@@ -1,0 +1,55 @@
+{
+  "schema": "give.tests.v1",
+  "cases": [
+    {
+      "input": "Aé𝄞B\n4\n",
+      "stdout": "Scalar 3, byte 7\nAé𝄞|B\n",
+      "exit": 0
+    },
+    {
+      "input": "Aé𝄞B\n2\n",
+      "stdout": "Scalar 2, byte 3\nAé|𝄞B\n",
+      "exit": 0
+    },
+    {
+      "input": "Aé𝄞B\n3\n",
+      "stdout": "",
+      "failure": "Contract"
+    },
+    {
+      "input": "Aé𝄞B\n5\n",
+      "stdout": "Scalar 4, byte 8\nAé𝄞B|\n",
+      "exit": 0
+    },
+    {
+      "input": "\n0\n",
+      "stdout": "Scalar 0, byte 0\n|\n",
+      "exit": 0
+    },
+    {
+      "input": "á\n1\n",
+      "stdout": "Scalar 1, byte 1\na|́\n",
+      "exit": 0
+    },
+    {
+      "input": "𐐀中\n0\n",
+      "stdout": "Scalar 0, byte 0\n|𐐀中\n",
+      "exit": 0
+    },
+    {
+      "input": "abc\n-1\n",
+      "stdout": "",
+      "failure": "Contract"
+    },
+    {
+      "input": "ABC\n4\n",
+      "stdout": "",
+      "failure": "Contract"
+    },
+    {
+      "input": "abc\ntext\n",
+      "stdout": "",
+      "failure": "InvalidValue"
+    }
+  ]
+}

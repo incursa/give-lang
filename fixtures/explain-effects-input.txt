@@ -1,0 +1,9 @@
+{"functions":[{"name":"main","parameters":[],"body":[
+ {"id":"zero","op":"const","value":0},
+ {"id":"ifLog","op":"if","args":["zero"],"body":[{"id":"log","op":"write","args":["zero"],"resource":"db"}]},
+ {"id":"z","op":"write","args":["zero"],"resource":"db"},
+ {"id":"readBack","op":"read","resource":"db"},
+ {"id":"a","op":"fail"},
+ {"id":"fence","op":"opaque","args":["zero"]},
+ {"id":"done","op":"write","args":["zero"],"resource":"audit"}
+],"returns":{"last":"readBack","saved":"z"}}]}

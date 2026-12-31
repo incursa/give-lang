@@ -1,0 +1,24 @@
+// A selected callback remains observable even if the caller discards our return.
+int Maybe(int flag, int key) {
+    if (flag) {
+        var ignored = Ask(key);
+        return key;
+    }
+    else { return key; }
+}
+
+int Four(int key) {
+    var a = Give(key);
+    var b = Give(key);
+    var c = Give(key);
+    var d = Give(key);
+    return key;
+}
+
+int Sixteen(int key) {
+    var a = Four(key);
+    var b = Four(key);
+    var c = Four(key);
+    var d = Four(key);
+    return key;
+}

@@ -1,0 +1,22 @@
+namespace Calendar.Api;
+import Incursa.Time;
+import Elapsed;
+
+private long End(long start, FixedDuration elapsed) {
+    return start + elapsed.ticks;
+}
+
+public long BookFor(long start, text raw, long otherStart, long otherEnd) {
+    if (Admit()) {
+        var elapsed = ParseElapsed(raw);
+        var booked = FromTicks(start, End(start, elapsed));
+        var ticks = booked.SharedTicks(FromTicks(otherStart, otherEnd));
+        var acknowledgement = Publish(ticks);
+        return ticks;
+    } else {
+        return -1;
+    }
+}
+
+public int Validate(text raw) { return CheckElapsed(raw); }
+public text BillingMonth(text raw) { return CanonicalMonth(raw); }

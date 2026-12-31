@@ -1,0 +1,9 @@
+namespace Letter;
+import Give.Console;
+import Pricing;
+
+public int main(int quantity) {
+    var charge = Line(quantity, 125);
+    Console.WriteLine("Invoice " + Describe(charge));
+    return 0;
+}

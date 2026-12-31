@@ -1,0 +1,13 @@
+int CasePrice(int quantity, int gross)
+{
+    if (quantity < 12)
+    {
+        return gross;
+    }
+    else
+    {
+        // Round the five percent discount down to whole cents.
+        var discount = gross / 20;
+        return gross - discount;
+    }
+}

@@ -1,0 +1,22 @@
+indexed main(bytes input)
+{
+    var frames = Segments(input, 14400);
+    var dark = CountWhere(frames, Dark);
+    var percentages = CheckedMap(dark, Percent);
+    var accepted = Filter(percentages, Black);
+    return Indexed(accepted);
+}
+
+int Dark(int sample)
+{
+    if (sample < 32) { return 1; }
+    else { return 0; }
+}
+
+int Percent(int count) { return count * 100 / 14400; }
+
+int Black(int percent)
+{
+    if (percent < 98) { return 0; }
+    else { return 1; }
+}

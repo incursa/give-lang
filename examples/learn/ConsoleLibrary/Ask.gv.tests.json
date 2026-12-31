@@ -1,0 +1,25 @@
+{
+  "schema": "give.tests.v1",
+  "cases": [
+    {
+      "input": "5\n8\n",
+      "stdout": "First: Result: 15\nSecond: Total: 23\n",
+      "exit": 0
+    },
+    {
+      "input": "-10\r\n-15\r\n",
+      "stdout": "First: Result: 0\nSecond: Total: 0\n",
+      "exit": 0
+    },
+    {
+      "input": "2147483638\n8\n",
+      "stdout": "First: ",
+      "failure": "Overflow"
+    },
+    {
+      "input": "5\n2147483633\n",
+      "stdout": "First: Result: 15\nSecond: ",
+      "failure": "Overflow"
+    }
+  ]
+}

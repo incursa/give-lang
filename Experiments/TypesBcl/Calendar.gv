@@ -1,0 +1,219 @@
+// Month zero is Gregorian January 0001. All dates are proleptic Gregorian.
+shape MonthLayout {
+    int monthNumber;
+    requires InMonthRange;
+    operation AddMonths;
+    operation AddYears;
+    operation DaysInMonth;
+    operation FirstDayNumber;
+}
+record MonthOnly extends MonthLayout { }
+record MonthScan { int year; int month; int yearDigits; int monthDigits; int separated; }
+
+// A tick is 100 ns. Calendar-relative years and months are deliberately absent.
+record FixedDuration { long ticks; }
+record DurationScan {
+    int previous;
+    int digits;
+    int negative;
+    int divisor;
+    long magnitude;
+    long ticks;
+}
+
+int InMonthRange(int n) {
+    return if (n < 0) { 0 } else { if (n < 119988) { 1 } else { 0 } };
+}
+
+int InRange(int n, int low, int high) {
+    return if (n < low) { 0 } else { if (high < n) { 0 } else { 1 } };
+}
+
+int ValidParts(int year, int month) {
+    return InRange(year, 1, 9999) & InRange(month, 1, 12);
+}
+
+MonthOnly FromParts(int year, int month) requires (ValidParts(year, month)) {
+    return MonthOnly((year - 1) * 12 + month - 1);
+}
+
+int YearOf(MonthLayout value) { return value.monthNumber / 12 + 1; }
+int MonthOf(MonthLayout value) { return value.monthNumber % 12 + 1; }
+
+MonthOnly AddMonths(MonthLayout value, int delta)
+    requires (InRange(delta, 0 - value.monthNumber, 119987 - value.monthNumber))
+{
+    return MonthOnly(value.monthNumber + delta);
+}
+
+MonthOnly AddYears(MonthLayout value, int years) requires (InRange(years, -9998, 9998)) {
+    return AddMonths(value, years * 12);
+}
+
+int CompareMonth(MonthLayout a, MonthLayout b) {
+    var difference = a.monthNumber - b.monthNumber;
+    return if (difference < 0) { -1 } else { if (difference) { 1 } else { 0 } };
+}
+
+int LeapYear(int year) requires (InRange(year, 1, 9999)) {
+    return if (year % 4) { 0 } else { if (year % 100) { 1 } else { if (year % 400) { 0 } else { 1 } } };
+}
+
+int DaysInMonth(MonthLayout value) {
+    var month = MonthOf(value);
+    if (month - 2) {
+        return 30 + (if (month < 8) { month % 2 } else { 1 - month % 2 });
+    } else {
+        return 28 + LeapYear(YearOf(value));
+    }
+}
+
+int FirstDayNumber(MonthLayout value) {
+    var year = YearOf(value);
+    var month = MonthOf(value);
+    var prior = year - 1;
+    var days = 365 * prior + prior / 4 - prior / 100 + prior / 400;
+    // March through December use the leap-adjusted day offset.
+    var correction = if (month < 3) { 0 } else { 2 - LeapYear(year) };
+    return days + (367 * month - 362) / 12 - correction;
+}
+
+long MonthStartTicks(MonthLayout value) { return FirstDayNumber(value) * 864000000000; }
+
+// Exact ASCII digit counts. A two-digit year is literal, with no moving century.
+int GoodYearWidth(int width) {
+    return if (width - 2) { if (width - 4) { 0 } else { 1 } } else { 1 };
+}
+
+MonthScan MonthStep(MonthScan s, int ch) {
+    var digit = ch - 48;
+    var valid = InRange(digit, 0, 9);
+    if (ch - 45) {
+        var year = if (s.separated) { s.year } else { s.year * 10 + digit };
+        var month = if (s.separated) { s.month * 10 + digit } else { s.month };
+        return MonthScan(Require(valid, year), month, s.yearDigits + (1 - s.separated), s.monthDigits + s.separated, s.separated);
+    } else {
+        var allowed = GoodYearWidth(s.yearDigits) & (1 - s.separated);
+        return MonthScan(Require(allowed, s.year), 0, s.yearDigits, 0, 1);
+    }
+}
+
+MonthOnly ParseMonth(text input) {
+    var raw = Utf8(input);
+    var data = Require(InRange(ByteCount(raw), 4, 7), raw);
+    var s = FoldBytes(data, MonthScan(0, 0, 0, 0, 0), MonthStep);
+    return FromParts(s.year, Require(InRange(s.monthDigits, 1, 2), s.month));
+}
+
+text TwoDigits(int n) requires (InRange(n, 0, 99)) {
+    return Concat(CodePoint(48 + n / 10), CodePoint(48 + n % 10));
+}
+
+text FormatMonth(MonthLayout value) {
+    var year = YearOf(value);
+    var prefix = Concat(TwoDigits(year / 100), TwoDigits(year % 100));
+    return Concat(prefix, Concat(CodePoint(45), TwoDigits(MonthOf(value))));
+}
+
+FixedDuration FixedParts(int weeks, int days, int hours, int minutes, int seconds, int milliseconds) {
+    var totalDays = Widen(weeks) * 7 + days;
+    var totalHours = totalDays * 24 + hours;
+    var totalMinutes = totalHours * 60 + minutes;
+    var totalSeconds = totalMinutes * 60 + seconds;
+    return FixedDuration((totalSeconds * 1000 + milliseconds) * 10000);
+}
+
+FixedDuration PlusDuration(FixedDuration x, FixedDuration y) {
+    return FixedDuration(x.ticks + y.ticks);
+}
+
+int UtcRange(long ticks) {
+    return if (ticks < 0) { 0 } else { if (ticks < 3155378976000000000) { 1 } else { 0 } };
+}
+
+long ApplyFixed(long start, FixedDuration duration)
+    requires (UtcRange(start))
+    ensures (UtcRange(result))
+{
+    var delta = duration.ticks;
+    var valid = if (delta < 0 - start) { 0 }
+        else { if (3155378975999999999 - start < delta) { 0 } else { 1 } };
+    return Require(valid, start + delta);
+}
+
+// Bounded ASCII subset. Unit ranks W=1, D=2, T=3, H=4, M=5, S=6.
+// Calendar years and months cannot be resolved by a fixed tick conversion.
+int UnitRank(int code) {
+    if (code < 80) {
+        // D, H and M
+        return if (code - 68) { if (code - 72) { if (code - 77) { 0 } else { 5 } } else { 4 } } else { 2 };
+    } else {
+        // S, T and W
+        return if (code - 83) { if (code - 84) { if (code - 87) { 0 } else { 1 } } else { 3 } } else { 6 };
+    }
+}
+
+long UnitTicks(int rank) {
+    if (rank < 3) {
+        return if (rank - 1) { 864000000000 } else { 6048000000000 };
+    } else {
+        var small = if (rank - 5) { 10000000 } else { 600000000 };
+        return if (rank - 4) { small } else { 36000000000 };
+    }
+}
+
+int EndComponent(DurationScan s, int rank) {
+    var previous = s.previous;
+    var divisor = s.divisor;
+    var section = if (previous < 3) { if (rank < 3) { 1 } else { 0 } } else { 1 };
+    var fractional = if (divisor) { if (rank - 6) { 0 } else { if (1 < divisor) { 1 } else { 0 } } }
+        else { 1 };
+    var ordered = if (previous < rank) { 1 } else { 0 };
+    return section & ordered & fractional & s.digits;
+}
+
+DurationScan FinishUnit(DurationScan s, int rank) {
+    if (rank - 3) {
+        var factor = if (s.divisor) { s.divisor } else { 1 };
+        var signed = if (s.negative) { 0 - s.magnitude } else { s.magnitude };
+        var ticks = s.ticks + signed * (UnitTicks(rank) / factor);
+        return DurationScan(Require(EndComponent(s, rank), rank), 0, 0, 0, 0, ticks);
+    } else {
+        var clean = if (s.digits | s.negative) { 0 } else { 1 };
+        var allowed = if (s.previous < 3) { clean } else { 0 };
+        return DurationScan(Require(allowed, 3), 0, 0, 0, 0, s.ticks);
+    }
+}
+
+DurationScan DurationMark(DurationScan s, int ch) {
+    if (ch - 45) {
+        var dot = if (s.divisor) { 0 } else { s.digits };
+        return if (ch - 46) { FinishUnit(s, UnitRank(ch & 223)) }
+            else { DurationScan(s.previous, s.digits, s.negative, Require(dot, 1), s.magnitude, s.ticks) };
+    } else {
+        var first = if (s.digits | s.negative) { 0 } else { 1 };
+        return DurationScan(s.previous, 0, Require(first, 1), 0, 0, s.ticks);
+    }
+}
+
+DurationScan DurationStep(DurationScan s, int ch) {
+    var digit = ch - 48;
+    if (InRange(digit, 0, 9)) {
+        var next = Require(if (s.divisor < 1000) { 1 } else { 0 }, s.divisor * 10);
+        return DurationScan(s.previous, 1, s.negative, next, s.magnitude * 10 + digit, s.ticks);
+    } else { return DurationMark(s, ch); }
+}
+
+FixedDuration ParseFixed(text input) {
+    var raw = Utf8(input);
+    var size = ByteCount(raw);
+    var sized = Require(InRange(size, 2, 128), raw);
+    var prefix = if ((ByteAt(sized, 0) & 223) - 80) { 0 } else { 1 };
+    var tail = Retain(Slice(Require(prefix, sized), 1, size - 1));
+    var end = FoldBytes(tail, DurationScan(0, 0, 0, 0, 0, 0), DurationStep);
+    var complete = if (end.digits | end.negative) { 0 } else { if (end.previous - 3) { 1 } else { 0 } };
+    return FixedDuration(Require(complete, end.ticks));
+}
+
+MonthOnlyResult TryParseMonth(text input) { return Attempt(ParseMonth(input)); }
+FixedDurationResult TryParseFixed(text input) { return Attempt(ParseFixed(input)); }

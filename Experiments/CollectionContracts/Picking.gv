@@ -1,0 +1,31 @@
+namespace Picking;
+import Collections;
+
+// The scanner reports one bay per batch, with repeats across batches.
+public string PickList(int bay, int capacity) requires (capacity >= 0) {
+    var first = Push<string>(Push<string>(Start<string>(), "oak"), "🎸");
+    var second = Push<string>(Start<string>(), "ash");
+    var third = Push<string>(Push<string>(Start<string>(), "oak"), "elm");
+    var afterFirst = AppendMatchingBatch<string>(Start<string>(), first, 4, bay);
+    var afterSecond = AppendMatchingBatch<string>(afterFirst, second, 7, bay);
+    var matches = AppendMatchingBatch<string>(afterSecond, third, 4, bay);
+    var picks = FirstItems<string>(matches, capacity);
+    var labels = "";
+    foreach (var label in picks.values) {
+        labels = labels + "[" + label + "]";
+    }
+    return labels;
+}
+
+public int Total(int bay, int capacity) requires (capacity >= 0) {
+    var first = Push<int>(Push<int>(Start<int>(), 0), 3);
+    var second = Push<int>(Start<int>(), 5);
+    var third = Push<int>(Push<int>(Start<int>(), 7), 2);
+    var afterFirst = AppendMatchingBatch<int>(Start<int>(), first, 4, bay);
+    var afterSecond = AppendMatchingBatch<int>(afterFirst, second, 7, bay);
+    var matches = AppendMatchingBatch<int>(afterSecond, third, 4, bay);
+    var picks = FirstItems<int>(matches, capacity);
+    var total = 0;
+    foreach (var amount in picks.values) { total += amount; }
+    return total;
+}

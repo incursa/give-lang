@@ -1,0 +1,7 @@
+namespace Print.Press;
+public int Active(int sheets) { return if (sheets < 1) { 0 } else { 1 }; }
+private int Boxes(int sheets) {
+    var partial = if (sheets % 500) { 1 } else { 0 };
+    return sheets / 500 + partial;
+}
+public int Handling(int sheets) { return Boxes(sheets) * 75; }

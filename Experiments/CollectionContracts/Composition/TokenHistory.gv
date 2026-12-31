@@ -1,0 +1,31 @@
+namespace TokenHistory;
+import Frontend.Assemble;
+import Frontend.Parser;
+import Give.Sequences;
+import Give.Stacks;
+import Indexes;
+
+// Keep every identifier occurrence in token order, including repeated names.
+public int Occurrence(string source, string name, int index) {
+    var tokens = Tokens(source);
+    var uses = EmptyIndex<string, List<int>>();
+    for (var i = 0; i < Count(tokens); i++) {
+        var token = tokens[i];
+        if (token.kind == "Identifier") {
+            var row = OpenName<List<int>>(uses, token.text);
+            var positions = EntryOr(row, NewList<int>());
+            uses = SetEntry(row, AddLast(positions, i));
+        }
+    }
+    return ItemAt(EntryValue(OpenName<List<int>>(uses, name)), index);
+}
+
+// Keep both revisions of one token. Copy the whole token so the parser
+// receives its original diagnostic location without scanning the text again.
+public string ParseEdit(string source, int destination, int replacement, int revision) {
+    var original = FromArray<Token>(Tokens(source));
+    var history = Push(Empty<Token>(), ItemAt(original, destination));
+    history = Push(history, ItemAt(original, replacement));
+    var edited = SetItem(original, destination, PeekAt(history, revision));
+    return Parse(ToArray<Token>(edited));
+}

@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Experiments/Computation/Monad.Computation.csproj" />
+    <!-- Required constants use the same checked, host-free executor as ordinary entries. -->
+    <ProjectReference Include="../Experiments/MapExecution/Monad.MapExecution.csproj" />
+    <!-- Local request navigation consumes private, build-specific origins. -->
+    <InternalsVisibleTo Include="GiveLocalRequests" />
+    <!-- Check inferred substitutions independently of source profiles and model lowering. -->
+    <InternalsVisibleTo Include="GenericChecks" />
+    <!-- The shared compiler owns the opt-in Console and HTTP profile. -->
+    <InternalsVisibleTo Include="Monad.Library" />
+    <Compile Include="../Contracts.cs;../Frontend.cs;../Format.cs" />
+  </ItemGroup>
+</Project>

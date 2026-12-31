@@ -1,0 +1,21 @@
+// A lookup can return zero, no value or a failure. No ordering is implied.
+IntOption main(Request request) {
+    return Rate(request, request.code);
+}
+
+shape Rates {
+    bytes present;
+    bytes amounts;
+}
+
+record Request {
+    int code;
+    bytes present;
+    bytes amounts;
+}
+
+IntOption Rate(Rates table, int code) {
+    var known = code >= 0 && code < ByteCount(table.present)
+        && table.present[code] != 0;
+    return Optional(known, table.amounts[code]);
+}

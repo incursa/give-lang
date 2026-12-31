@@ -1,0 +1,19 @@
+namespace Carry;
+import Receipts;
+
+public int Total(int n) {
+    var r = Receipt("", 0);
+    for (var i = 0; i < n; i++) {
+        r = Charge(r.lines, r.total, "Z", 2);
+    }
+    return r.total;
+}
+
+// Only the lines escape. A library validator may still require the total.
+public string Lines(int n) {
+    var r = Receipt("", 0);
+    for (var i = 0; i < n; i++) {
+        r = Charge(r.lines, r.total, "Z", 2);
+    }
+    return r.lines;
+}

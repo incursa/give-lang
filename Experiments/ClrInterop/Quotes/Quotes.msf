@@ -1,0 +1,23 @@
+/// Prices an order using the caller's JSON parser only when the bulk rate is needed.
+int PriceJson(int units, text json)
+{
+    if (units < 10)
+    {
+        var retail = units * 12;
+        return retail;
+    }
+    else
+    {
+        var rate = JsonRate(json);
+        var bulk = units * (rate + 1);
+        return bulk;
+    }
+}
+
+/// Fetches the supplier response on demand and applies the same pricing rule.
+int Price(int units)
+{
+    var json = Fetch(units);
+    var price = PriceJson(units, json);
+    return price;
+}

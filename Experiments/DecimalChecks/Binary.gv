@@ -1,0 +1,13 @@
+// Test input is exactly 19 bytes, with signed coefficients in big-endian order.
+// Prefix bytes are the two operand scales and the requested output scale.
+long ReadWord(long word, int octet) { return (word << 8) | octet; }
+long Operand(bytes data, int offset) {
+    return FoldBytes(Retain(Slice(data, offset, 8)), Widen(0), ReadWord);
+}
+long main(bytes data) {
+    var a = Decimal(Operand(data, 3), ByteAt(data, 0));
+    var b = Decimal(Operand(data, 11), ByteAt(data, 1));
+    var scale = ByteAt(data, 2);
+    var answer = a.MultiplyTo(b, scale);
+    return answer.coefficient;
+}

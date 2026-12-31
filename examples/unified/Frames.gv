@@ -1,0 +1,8 @@
+indexed main(bytes input) {
+    var pieces = Segments(input, 4);
+    return Indexed(SumBytes(Payload(pieces)));
+}
+
+slices Payload(slices pieces) {
+    return Slice(pieces, 1, 2);
+}

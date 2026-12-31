@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="Monad.Runtime" HintPath="$(Pinned)/Monad.Runtime.dll" />
+    <Reference Include="Monad.Computation" HintPath="$(Pinned)/Monad.Computation.dll" />
+    <Reference Include="Monad.MapExecution" HintPath="$(Pinned)/Monad.MapExecution.dll" />
+  </ItemGroup>
+</Project>

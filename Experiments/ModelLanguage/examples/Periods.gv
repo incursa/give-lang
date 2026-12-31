@@ -1,0 +1,23 @@
+namespace Calendar;
+
+// Integer-port application of the UTC, half-open Period rules from examples/periods.
+// Keep each boundary check visible when receiving raw ticks.
+bool Valid(long start, long end) {
+    var limit = Widen(86400) * 10000000 * 3652059 - 1;
+    return start >= 0 && start <= end && end <= limit;
+}
+
+long Later(long a, long b) { return if (a > b) { a } else { b }; }
+long Earlier(long a, long b) { return if (a < b) { a } else { b }; }
+
+public long SharedTicks(long a, long b, long c, long d)
+    requires (Valid(a, b) && Valid(c, d)) {
+    var lower = Later(a, c);
+    var upper = Earlier(b, d);
+    return if (lower < upper) { upper - lower } else { 0 };
+}
+
+public bool Contains(long start, long end, long tick)
+    requires (Valid(start, end) && Valid(tick, tick)) {
+    return start <= tick && tick < end;
+}

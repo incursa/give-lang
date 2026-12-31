@@ -1,0 +1,25 @@
+// The input and result are the same as ByteWindow.gv.
+// Only the chosen range is demanded. Retain owns a copy of that range.
+bytes main(Request request) {
+    var data = request.source;
+    var a = request.start.distance;
+    var b = request.end.distance;
+    var fromEnd = request.end.fromEnd;
+    var window = if (request.start.fromEnd) {
+        if (fromEnd) { data[^a..^b] } else { data[^a..b] }
+    } else {
+        if (fromEnd) { data[a..^b] } else { data[a..b] }
+    };
+    return Retain(window);
+}
+
+record Request {
+    bytes source;
+    Endpoint start;
+    Endpoint end;
+}
+
+record Endpoint {
+    int distance;
+    bool fromEnd;
+}

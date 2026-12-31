@@ -1,0 +1,21 @@
+namespace Transit;
+
+record Fare { bool express; int zone; int count; int query; }
+
+// A base fee followed by the fee per ride in each supported zone.
+private const bytes Standard = Unhex("0a00051e");
+private const bytes Express = Unhex("1e2864");
+
+public int main(Fare ticket) {
+    var rates = if (ticket.express) { Express } else { Standard };
+    if (ticket.query == 1) { return ByteCount(rates) - 1; }
+    if (ticket.query == 2) { return ByteAt(rates, ticket.zone); }
+    if (ticket.count == 0) { return 0; }
+
+    var zones = Retain(rates[1..]);
+    var total = rates[0];
+    for (var i = 0; i < Require(ticket.count > 0, ticket.count); i++) {
+        total = total + zones[ticket.zone];
+    }
+    return total;
+}

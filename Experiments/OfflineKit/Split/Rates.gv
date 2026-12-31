@@ -1,0 +1,14 @@
+namespace Rates;
+
+private const int LabelsPerSheet = 12;
+private const int CentsPerSheet = 80;
+
+public int Price(int labels)
+    requires(labels >= 0)
+{
+    var sheets = labels / LabelsPerSheet;
+    if (labels % LabelsPerSheet != 0) {
+        sheets = sheets + 1;
+    }
+    return sheets * CentsPerSheet;
+}

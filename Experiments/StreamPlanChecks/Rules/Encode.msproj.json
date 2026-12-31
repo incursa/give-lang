@@ -1,0 +1,12 @@
+{
+  "assembly": "StreamRules",
+  "type": "Example.StreamRules",
+  "sources": ["Encode.msf"],
+  "exports": ["Encode"],
+  "clrImports": [
+    { "name": "ShaOne", "input": "bytes", "output": "bytes", "effect": "pure" },
+    { "name": "Deflate", "input": "bytes", "output": "bytes", "effect": "pure" },
+    { "name": "Remember", "input": "bytes", "output": "int", "effect": "ordered", "resource": "seen" },
+    { "name": "Append", "input": "int", "secondInput": "bytes", "output": "int", "effect": "ordered", "resource": "output" }
+  ]
+}

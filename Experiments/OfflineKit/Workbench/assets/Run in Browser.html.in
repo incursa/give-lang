@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; worker-src blob:; base-uri 'none'; form-action 'none'">
+<title>Give · Run WebAssembly locally</title>
+<style>
+:root{color-scheme:light;--ink:#122e2e;--dim:#4c6666;--border:#cedad3;--accent:#096747;--pale:#e7f5eb;--paper:#f5f8f3;--mono:ui-monospace,SFMono-Regular,Consolas,monospace;font:16px/1.52 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);background:var(--paper)}
+*{box-sizing:border-box}
+body{margin:0}main,header{max-width:900px;margin:auto;padding:0 24px}
+header{height:80px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border)}
+.brand{display:flex;align-items:center;gap:9px;font-size:21px;font-weight:700;letter-spacing:-.045em}
+.brand svg{width:29px;height:29px}
+.brand span{border-left:1px solid var(--border);font-size:14px;letter-spacing:0;color:var(--dim);font-weight:500;padding-left:14px;margin-left:7px}
+.local{color:var(--dim);font-size:13px;display:flex;align-items:center;gap:7px}
+.local:before{content:'';height:7px;width:7px;background:var(--accent);border-radius:50%}
+h1{font-size:clamp(31px,5vw,44px);line-height:1.11;letter-spacing:-.045em;margin:44px 0 12px}
+p{margin:0;color:var(--dim)}
+.panel{display:grid;grid-template-columns:1fr 1fr;background:white;border:1px solid var(--border);border-radius:20px;overflow:hidden;margin:29px 0 22px;box-shadow:0 3px 6px #10382d05}
+.panel>div{padding:30px;min-width:0}
+label,.label{font-weight:600;font-size:14px;display:block}
+input,button{font:inherit;min-width:0;border:1px solid var(--border);border-radius:9px;background:white;color:var(--ink)}
+button{cursor:pointer;padding:8px 15px;font-size:14px;font-weight:550}
+button:hover{background:var(--pale);border-color:#80a894}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #199b75;outline-offset:4px}
+button:disabled{cursor:wait;opacity:.55}
+form{display:flex;gap:10px;margin:11px 0 16px}
+input{padding:11px 13px;font-family:var(--mono);width:100%;font-size:20px}
+form button{padding:10px 19px;background:var(--accent);border-color:var(--accent);color:white}
+form button:hover{background:#034431}
+#presets{display:flex;flex-wrap:wrap;gap:7px}
+#presets button{font-size:12px;color:var(--dim);padding:5px 9px}
+.result{background:var(--pale);color:var(--accent);border-left:1px solid var(--border)}
+.result[data-error=true]{background:#fceee5;color:#963807}
+output{display:block;font:600 clamp(28px,4.6vw,42px)/1.1 var(--mono);margin:13px 0;letter-spacing:-.055em;overflow-wrap:anywhere}
+#detail,#message,.hint{font-size:14px}
+#message{color:#943b16;margin-top:10px}
+#detail{color:inherit}
+#module{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:5px;color:var(--dim);font:13px var(--mono)}
+code{font-family:var(--mono);font-size:.91em;overflow-wrap:anywhere}
+details{border-top:1px solid var(--border);margin:27px 0 40px;padding-top:18px}
+summary{cursor:pointer;font-weight:600}
+details p{margin:12px 0;max-width:72ch}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+#identity{display:block;font-size:12px;color:var(--dim)}
+[hidden]{display:none!important}
+@media(max-width:710px){header{height:66px}h1{margin-top:28px}.panel{grid-template-columns:1fr}.panel>div{padding:22px}.result{border-left:0;border-top:1px solid var(--border)}.local{font-size:12px}}
+@media(max-width:405px){.brand span{display:none}header,main{padding:0 16px}}
+</style>
+<header>
+ <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#096747"/><path d="M23 10a9 9 0 1 0 0 12v-6h-7" fill="none" stroke="#fff" stroke-width="3.25" stroke-linecap="round" stroke-linejoin="round"/></svg>Give<span>WebAssembly</span></div>
+ <div class="local">Runs in this browser</div>
+</header>
+<main>
+ <h1 id="title">Convert inches to millimetres</h1>
+ <p id="intro">The browser runs the Give code in Length.gv and Bench.gv. The program returns tenths of a millimetre.</p>
+ <noscript>This page needs JavaScript and WebAssembly enabled.</noscript>
+ <section class="panel">
+  <div>
+   <label for="n" id="inputLabel">Whole inches</label>
+   <form id="run"><input id="n" spellcheck="false" aria-describedby="inputLabel" maxlength="32" value="12" autofocus autocomplete="off"><button id="submit">Run</button></form>
+   <div id="presets" aria-label="Try another input"><button data-n="12">12</button><button data-n="-1">−1</button><button data-n="8454660">8,454,660</button><button data-n="8454661">8,454,661</button></div>
+  </div>
+  <div class="result" id="result" role="status" aria-live="polite">
+   <div class="label" id="status">Give result</div><output id="value">…</output><p id="detail"></p>
+  </div>
+ </section>
+ <div id="module"><span id="origin">Bench.main</span><span id="info"></span></div>
+ <details id="own">
+  <summary>Run a different Give program</summary>
+  <p>Choose <code>api.json</code> and <code>GiveNumeric.wasm</code> together from one Give build. Use <code>give compile --target wasm</code> or the paired numeric build for a pure <code>int main(int)</code>. Select files you trust. The page checks that the module matches its manifest and sends nothing to a server.</p>
+  <div class="actions"><button id="choose">Choose two files</button><button id="reset">Restore the units example</button></div>
+  <input type="file" id="files" multiple accept=".json,.wasm" hidden>
+  <p id="message" role="alert"></p>
+  <p class="hint">The browser passes your input to the module's <code>run</code> export. A zero status means the second return value is the answer. Each run starts from scratch.</p>
+  <code id="identity"></code>
+ </details>
+</main>
+<script id="numeric-host">
+__NUMERIC_HOST__
+</script>
+<script type="text/plain" id="worker">
+onmessage = async ({data}) => {
+  try {
+    const run = await GiveNumeric.bind(data.bytes, data.digest);
+    postMessage(data.input === null ? {ready: true} : {result: run(data.input)});
+  } catch (error) { postMessage({error: error.message}); }
+};
+</script>
+<script>
+'use strict';
+const byId=id=>document.getElementById(id);
+const demoBytes = Uint8Array.from(atob('__WASM__'),ch=>ch.charCodeAt(0));
+const demo = {bytes:demoBytes, plan:'__PLAN__', digest:'__DIGEST__'};
+const names=['','Overflow','DivisionByZero','Bounds','Contract','InvalidValue'];
+const explanations=['','The result is outside the integer range.','A division used zero as its divisor.','An index or shift is out of range.','The input failed a precondition.','The program reported an invalid value.'];
+let active=demo,work=null,timer=null,version=0;
+function cancel(){
+  if (work) work.terminate();
+  work=null;
+  clearTimeout(timer);
+  byId('submit').disabled=!active;
+}
+function show(status,value,details,error=false){
+  byId('result').dataset.error=String(error);
+  byId('status').textContent=status;
+  byId('value').textContent=value;
+  byId('detail').textContent=details;
+}
+function unavailable(reason){show('Browser host','Unable to run',reason,true);}
+function select(entry){
+  active=entry;
+  const unit=entry===demo;
+  byId('title').textContent=unit?'Convert inches to millimetres':'Run your Give calculation';
+  byId('intro').textContent=unit?'The browser runs the Give code in Length.gv and Bench.gv. The program returns tenths of a millimetre.':'Enter a signed 32-bit integer for your compiled program.';
+  byId('inputLabel').textContent=unit?'Whole inches':'Integer input';
+  byId('origin').textContent=unit?'Bench.main · GiveNumeric.wasm':'GiveNumeric.wasm';
+  byId('info').textContent=entry.bytes.length+' bytes · plan '+entry.plan.slice(0,12)+'…';
+  byId('identity').textContent='Wasm SHA-256  '+entry.digest;
+  byId('submit').disabled=false;
+  byId('message').textContent='';
+  byId('presets').hidden=!unit;
+  show('Ready','—','Press Run to call the module.');
+}
+function execute(entry, input, success, failure) {
+  cancel();
+  byId('submit').disabled = true;
+  let url;
+  try {
+    const code = [byId('numeric-host').textContent, '\n', byId('worker').textContent];
+    url = URL.createObjectURL(new Blob(code, {type: 'text/javascript'}));
+    const current = work = new Worker(url);
+    function stop(message) {
+      if (work !== current) return;
+      cancel();
+      failure(message);
+    }
+    current.onmessage = ({data}) => {
+      if (work !== current) return;
+      if (typeof data?.error === 'string') return stop(data.error);
+      let answer;
+      try {
+        if (input === null) {
+          if (data?.ready !== true) throw new Error('The worker did not confirm the module.');
+        } else answer = GiveNumeric.result(data?.result);
+      } catch (error) { stop(error.message); return; }
+      cancel();
+      success(answer);
+    };
+    current.onerror = () => stop('The browser could not load the local Wasm worker.');
+    current.onmessageerror = () => stop('The browser could not read the Wasm worker response.');
+    timer = setTimeout(() => stop('The browser stopped this operation after five seconds.'), 5000);
+    current.postMessage({bytes: entry.bytes, digest: entry.digest, input});
+  } catch {
+    cancel();
+    failure('Open this file in a browser with WebAssembly and Web Workers.');
+  } finally {
+    if (url) URL.revokeObjectURL(url);
+  }
+}
+function run(){
+  if (!active) return;
+  cancel();
+  const text = byId('n').value;
+  let input;
+  try { input = GiveNumeric.integer(text); }
+  catch (error) { show('Input','Out of range',error.message,true); return; }
+  show('Running','…','Waiting for the module.');
+  execute(active, input, ([status, value]) => {
+    if (status) show('Give failure · status '+status,names[status],
+      active===demo&&status===4?'Length.gv requires a nonnegative length.':explanations[status],true);
+    else show('Give result · status 0',String(value),active===demo?(Number(value)/10).toFixed(1)+' mm':'Input '+text.trim());
+  }, unavailable);
+}
+byId('run').onsubmit=e=>{e.preventDefault();run()};
+byId('n').oninput=()=>{if(active){cancel();show('Ready','—','Press Run for this input.')}};
+for(const button of document.querySelectorAll('[data-n]')){
+  button.onclick=()=>{byId('n').value=button.dataset.n;run();};
+}
+function restore(){
+  version++; cancel(); select(demo);
+  byId('n').value='12';
+  run();
+}
+byId('reset').onclick=restore;
+byId('choose').onclick=()=>byId('files').click();
+byId('files').onchange=async e=>{
+  const pair=Array.from(e.target.files);
+  e.target.value='';
+  if (!pair.length) return;
+  const ticket=++version;
+  cancel(); active=null;
+  byId('message').textContent='';
+  byId('info').textContent=byId('identity').textContent='';
+  byId('title').textContent='Load a Give program';
+  byId('intro').textContent='Choose two files from the same build, or restore the units example.';
+  byId('inputLabel').textContent='Integer input';
+  byId('origin').textContent='No module selected';
+  byId('submit').disabled=true;
+  byId('presets').hidden=true;
+  show('Loading','…','Checking the files.');
+  function reject(message) {
+    if (version !== ticket) return;
+    byId('message').textContent = message;
+    show('Files','Check the pair','Choose a valid build or restore the example.',true);
+  }
+  try {
+    const entry = await GiveNumeric.files(pair);
+    if (version !== ticket) return;
+    execute(entry, null, () => select(entry), reject);
+  } catch (error) { reject(error.message); }
+};
+restore();
+</script>
+</html>

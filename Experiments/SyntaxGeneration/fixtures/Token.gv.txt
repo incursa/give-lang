@@ -1,0 +1,7 @@
+public record Token {
+    string kind;
+    string text;
+    int leadingStart;
+    int start;
+    int width;
+}

@@ -1,0 +1,8 @@
+namespace Analyze;
+import Lexemes;
+import Reader;
+
+public int main(int number) {
+    var original = Sample(number);
+    return Total(original) - Total(Change(original));
+}

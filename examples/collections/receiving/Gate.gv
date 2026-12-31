@@ -1,0 +1,19 @@
+namespace Gate;
+import Receiving;
+
+public union Review {
+    NoRepeat();
+    Repeat(string dock, ulong tag);
+}
+
+// Pick the earliest dock with more than one arrival and its final tag.
+// A repeat can have tag zero, and an empty dock name is valid.
+public Review LastRepeat(Arrival[] arrivals) {
+    var groups = GroupByDock(arrivals);
+    foreach (var group in groups) {
+        if (Count(group.tags) > 1) {
+            return Review.Repeat(group.dock, group.tags[Count(group.tags) - 1]);
+        }
+    }
+    return Review.NoRepeat();
+}

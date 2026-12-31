@@ -1,0 +1,36 @@
+namespace PrintShop;
+import Billing;
+import Projections;
+
+shape Printable = Numbered & HasAmount;
+interface Approved : Printable {}
+
+record SignedInvoice : Approved {
+    public string Number { get; init; }
+    public int Total { get; init; }
+}
+
+// A local rule always includes Number first.
+projection PickV2<Source, Fields> = Source { Number, Fields };
+record Ticket = PickV2<Invoice, Total>;
+record WorkingCopy = Omit<Invoice, StaffNote>;
+
+string Print<T>(T item) where T : Printable {
+    return item.Number + " / " + FormatInt(item.Total);
+}
+
+string Release<T>(T approved) where T : Approved {
+    return Print(approved);
+}
+
+public string Preview(int n) {
+    return Print(Ticket.From(Invoice("A17", n, 125, "private note")));
+}
+
+public int Copies(int n) {
+    return WorkingCopy.From(Invoice("A17", n, 125, "private note")).Quantity;
+}
+
+public string Final(int cents) {
+    return Release(SignedInvoice("A17", cents));
+}

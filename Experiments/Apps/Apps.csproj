@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Monad.Web" />
+    <InternalsVisibleTo Include="Monad.Remote" />
+    <InternalsVisibleTo Include="Monad.CommitBoundary" />
+    <ProjectReference Include="../../Compiler/Monad.Compiler.csproj" />
+    <ProjectReference Include="../../Simulation/Monad.Simulation.csproj" />
+    <EmbeddedResource Include="browser.js;map.js;index.html" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,29 @@
+namespace ParcelDesk;
+import Give.Sequences;
+import Give.Stacks;
+
+private record Parcel {
+    int number;
+    int grams;
+}
+
+// Three weights for the packing slip. Keep the original, record a correction,
+// then start the next batch in the same buffer.
+public int main(int count)
+    requires(count > 0)
+{
+    var batch = NewBuffer<Parcel>();
+    for (var i = 0; i < count; i++) {
+        batch = Write(batch, Parcel(i, i + 10));
+    }
+    var original = Snapshot(batch);
+    var pending = Push(Empty<Parcel>(), ItemAt(original, count - 1));
+    var corrected = Push(Pop(pending), Parcel(count - 1, 80));
+    var revised = SetItem(original, count - 1, Peek(corrected));
+
+    var next = Write(Reset(batch), Parcel(count, 50));
+    var slip = AddLast(NewList<int>(), Peek(pending).grams);
+    slip = AddLast(slip, ItemAt(revised, count - 1).grams);
+    slip = AddLast(slip, ItemAt(Snapshot(next), 0).grams);
+    return ItemAt(slip, 0) + ItemAt(slip, 1) + ItemAt(slip, 2);
+}

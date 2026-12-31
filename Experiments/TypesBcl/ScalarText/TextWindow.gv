@@ -1,0 +1,94 @@
+namespace Give.Text;
+
+// The selection [first, limit) and starting line [rowFirst, rowLimit)
+// count scalars. The line and UTF-16 column start at zero.
+public record TextLocation {
+    bool ok;
+    int first;
+    int limit;
+    int line;
+    int column;
+    int rowFirst;
+    int rowLimit;
+}
+
+private TextLocation MissingLocation() {
+    return TextLocation(false, -1, -1, -1, -1, -1, -1);
+}
+
+// Validate both endpoints, even if the caller asks only for the first.
+// Complete the starting line without scanning the rest of the document.
+public TextLocation TryTextLocation(string source, int offset, int length) {
+    if (offset < 0 || length < 0 || offset > Length(source) - length) { return MissingLocation(); }
+    var end = offset + length;
+    var units = 0;
+    var position = 0;
+    var first = -1;
+    var limit = -1;
+    var line = 0;
+    var base = 0;
+    var start = 0;
+    var stop = -1;
+    var cr = false;
+    foreach (var c in source) {
+        if (first < 0) {
+            if (units > offset) { return MissingLocation(); }
+            // Only a CR followed by something other than LF ends a line
+            // on its own. Both units of CRLF belong to the preceding line.
+            if (cr && c != '\n') {
+                line++;
+                base = units;
+                start = position;
+            }
+            if (units == offset) { first = position; }
+        }
+        if (limit < 0) {
+            if (units > end) { return MissingLocation(); }
+            if (units == end) { limit = position; }
+        }
+        if (first < 0 && c == '\n') {
+            line++;
+            base = units + 1;
+            start = position + 1;
+        }
+        if (first >= 0 && stop < 0 && (c == '\n' || c == '\r')) {
+            stop = if (cr && c == '\n') { position - 1 } else { position };
+        }
+        if (limit >= 0 && stop >= 0) { break; }
+        cr = c == '\r';
+        units += Utf16Width(c);
+        position++;
+    }
+    if (first < 0) {
+        if (units != offset) { return MissingLocation(); }
+        first = position;
+        if (cr) {
+            line++;
+            base = units;
+            start = position;
+        }
+    }
+    if (limit < 0) {
+        if (units != end) { return MissingLocation(); }
+        limit = position;
+    }
+    if (stop < 0) { stop = position; }
+    return TextLocation(true, first, limit, line, offset - base, start, stop);
+}
+
+public record TextWindow {
+    bool ok;
+    int first;
+    int limit;
+    int line;
+    int column;
+    string row;
+    string selection;
+}
+
+public TextWindow TryTextWindow(string source, int offset, int length) {
+    var site = TryTextLocation(source, offset, length);
+    if (!site.ok) { return TextWindow(false, -1, -1, -1, -1, "", ""); }
+    return TextWindow(true, site.first, site.limit, site.line, site.column,
+                      source[site.rowFirst..site.rowLimit], source[site.first..site.limit]);
+}

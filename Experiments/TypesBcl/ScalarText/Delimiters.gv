@@ -1,0 +1,20 @@
+namespace Give.Text;
+
+private Split SplitAtMatch(string text, string separator, int index) {
+    if (index < 0) { return Split(false, text, ""); }
+    return Split(true, text[..index], text[index + CodePointCount(separator)..]);
+}
+
+public Split SplitFirstText(string text, string separator) requires (separator != "") {
+    return SplitAtMatch(text, separator, IndexOfFrom(text, separator, 0));
+}
+
+public Split SplitLastText(string text, string separator) requires (separator != "") {
+    return SplitAtMatch(text, separator, LastIndexOf(text, separator));
+}
+
+// Select one field in the original text without copying the remaining suffix.
+public TextSpan FieldSpan(TextCursor start, char separator) {
+    var end = IndexOfCharFrom(start.source, separator, start.position);
+    return SpanTo(start, if (end < 0) { CodePointCount(start.source) } else { end });
+}

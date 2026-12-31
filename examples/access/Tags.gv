@@ -1,0 +1,30 @@
+namespace Prices;
+
+internal record Credit {
+    int cents;
+}
+
+public record Tag {
+    int cents;
+    requires Nonnegative;
+
+    private operation int Tenths() {
+        return self.cents / 10;
+    }
+
+    internal operation Credit Saving() {
+        return Credit(self.Tenths());
+    }
+
+    public operation int Sale() {
+        return self.cents - self.Saving().cents;
+    }
+
+    operation int Original() {
+        return self.cents;
+    }
+}
+
+private bool Nonnegative(int cents) {
+    return 0 <= cents;
+}

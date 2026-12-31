@@ -1,0 +1,69 @@
+namespace Pilot;
+
+private Stored[] InvalidHeader(int example) {
+    var tree = StartUnit("Demo");
+    if (example == 0) {
+        return Build(tree, MakeNamespace(NamespaceSyntax(Plain("namespace"), int[](), Token[](), Plain(";"))));
+    }
+    if (example == 1) {
+        return Build(tree, MakeImport(ImportSyntax(Plain("import"), Path(0, 0), Append(Token[](), Plain(",")), Plain(";"))));
+    }
+    if (example == 2) { return Build(tree, AccessToken("", "protected")); }
+    if (example == 3) { return Build(tree, MakeUnit(UnitSyntax(1, OnlyIndex(1), int[](), Plain("")))); }
+    if (example == 4) { return Build(tree, MakeUnit(UnitSyntax(1, int[](), OnlyIndex(0), Plain("")))); }
+    if (example == 5) { return Build(tree, MakeUnit(UnitSyntax(1, int[](), int[](), Plain("extra")))); }
+    return Build(tree, MakeUnit(UnitSyntax(1, int[](), int[](), Before("/*", ""))));
+}
+
+private Stored[] InvalidDeclaration(int example) {
+    var tree = Build(Stored[](), TypeToken("", "int"));
+    tree = Build(tree, MakeParameter(ParameterSyntax(0, Plain("x"))));
+    tree = Build(tree, MakeBlock(BlockSyntax(Plain("{"), int[](), Plain("}"))));
+    if (example == 7) {
+        return Build(tree, MakeRecord(RecordSyntax(-1, Plain("record"), Plain("R"), -1,
+            Plain("{"), OnlyIndex(1), Plain("}"))));
+    }
+    if (example == 8) {
+        return Build(tree, MakeField(FieldSyntax(1, Plain("x"), Plain(";"))));
+    }
+    if (example == 9) {
+        return Build(tree, MakeGenericType(GenericTypeSyntax(Plain("Box"), Plain("<"), int[](), Token[](), Plain(">"))));
+    }
+    if (example == 10) {
+        return Build(tree, MakeTypeParameters(TypeParametersSyntax(Plain("<"), OnlyIndex(0), Token[](), Plain(">"))));
+    }
+    if (example == 11) {
+        return Build(tree, MakeFunction(FunctionSyntax(0, 0, Plain("F"), -1,
+            Plain("("), int[](), Token[](), Plain(")"), 2)));
+    }
+    if (example == 12) {
+        return Build(tree, MakeFunction(FunctionSyntax(-1, 0, Plain("F"), -1,
+            Plain("("), Path(1, 1), Append(Token[](), Plain(".")), Plain(")"), 2)));
+    }
+    if (example == 13) {
+        return Build(tree, MakeFunction(FunctionSyntax(-1, 0, Plain("F"), -1,
+            Plain("("), OnlyIndex(1), Token[](), Plain(")"), 1)));
+    }
+    return Build(tree, MakeOperation(OperationSyntax(-1, Plain("operation"), 0, Plain("F"),
+        Plain("("), OnlyIndex(0), Token[](), Plain(")"), 2)));
+}
+
+private Stored[] InvalidDocumentEdit(int example) {
+    var tree = TokenUnit("\n");
+    if (example == 15) { return BrokenField(tree); }
+    if (example == 16) { return BrokenMember(tree); }
+    if (example == 17) {
+        // An identifier part is not a field, even though both carry names.
+        return Rewrite(tree, Count(tree) - 1, Path(1, 4), NodeChild("", 0));
+    }
+    if (example == 18) { return RewriteText(tree, Count(tree) - 1, Path(1, 1), "records"); }
+    if (example == 19) { return RewriteText(tree, Count(tree) - 1, Path(2, 5), ";"); }
+    return RewriteText(tree, Count(tree) - 1, Append(Path(1, 8), 1), "a.b");
+}
+
+public string RejectDocument(int example) {
+    var invalid = if (example < 7) { InvalidHeader(example) } else {
+        if (example < 15) { InvalidDeclaration(example) } else { InvalidDocumentEdit(example) }
+    };
+    return Print(Visit(invalid, Count(invalid) - 1, true));
+}

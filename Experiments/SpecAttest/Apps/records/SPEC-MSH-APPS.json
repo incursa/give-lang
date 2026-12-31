@@ -1,0 +1,100 @@
+{
+  "artifact_id": "SPEC-MSH-APPS",
+  "artifact_type": "specification",
+  "title": "Provisional compiled app observations",
+  "domain": "monadsharp",
+  "capability": "Console host and cooperative reads",
+  "status": "draft",
+  "owner": "Incursa",
+  "purpose": "Check observable behaviors of the offline sample apps and two demand controls.",
+  "requirements": [
+    {
+      "id": "REQ-MSH-APPS-0001",
+      "revision": 1,
+      "title": "Package contents",
+      "statement": "A successful sample build MUST emit nonempty app.dll, app.wasm, app.json and index.html files.",
+      "trace": {
+        "verified_by": [
+          "VER-MSH-APPS-0001"
+        ]
+      }
+    },
+    {
+      "id": "REQ-MSH-APPS-0002",
+      "revision": 1,
+      "title": "Calculator values",
+      "statement": "The calculator MUST return and write the selected signed 32-bit result with wrapping arithmetic, division truncated toward zero and the remainder signed like the dividend.",
+      "trace": {
+        "verified_by": [
+          "VER-MSH-APPS-0002"
+        ]
+      }
+    },
+    {
+      "id": "REQ-MSH-APPS-0003",
+      "revision": 1,
+      "title": "Calculator failures",
+      "statement": "The calculator MUST report an invalid operation or selected zero divisor as a modeled failure without writing an answer.",
+      "trace": {
+        "verified_by": [
+          "VER-MSH-APPS-0003"
+        ]
+      }
+    },
+    {
+      "id": "REQ-MSH-APPS-0004",
+      "revision": 1,
+      "title": "Released quote demand",
+      "statement": "When no possible demand remains the quote host MUST request cancellation of an active opt-in remote provider and account for its settlement before drain, retaining the local result even on a late failure.",
+      "trace": {
+        "verified_by": [
+          "VER-MSH-APPS-0004"
+        ]
+      }
+    },
+    {
+      "id": "REQ-MSH-APPS-0005",
+      "revision": 1,
+      "title": "Retained and ordinary inputs",
+      "statement": "The host MUST retain reads with another consumer or without cancellation opt-in through settlement.",
+      "trace": {
+        "verified_by": [
+          "VER-MSH-APPS-0005"
+        ]
+      }
+    },
+    {
+      "id": "REQ-MSH-APPS-0006",
+      "revision": 1,
+      "title": "Overlapping dashboard",
+      "statement": "The default dashboard MUST start both delayed reads before either settles and preserve the express write on a standard failure.",
+      "trace": {
+        "verified_by": [
+          "VER-MSH-APPS-0006"
+        ]
+      }
+    },
+    {
+      "id": "REQ-MSH-APPS-0007",
+      "revision": 1,
+      "title": "Serial dashboard",
+      "statement": "The serial dashboard MUST require a successful standard amount write before starting the express read.",
+      "trace": {
+        "verified_by": [
+          "VER-MSH-APPS-0007"
+        ]
+      }
+    },
+    {
+      "id": "REQ-MSH-APPS-0008",
+      "revision": 1,
+      "title": "Host input rejection",
+      "statement": "The CLI MUST reject unknown or out-of-range overrides, repeated reads of one input and cancelable inputs with zero delay.",
+      "trace": {
+        "verified_by": [
+          "VER-MSH-APPS-0008"
+        ]
+      }
+    }
+  ]
+}

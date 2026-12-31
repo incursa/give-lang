@@ -1,0 +1,26 @@
+using System.Runtime.CompilerServices;
+using Give.Bcl;
+using Monad.Generated;
+using Monad.Runtime;
+
+if (args is ["--runtime"])
+{
+    Console.WriteLine($"{Environment.Version} {Environment.ProcessorCount} {RuntimeFeature.IsDynamicCodeSupported}");
+    return 0;
+}
+if (args is not [var path]) return 2;
+using var budget = CpuExecution.Limit(1);
+#if FRAMES
+using var stream = File.OpenRead(path);
+var source = new SegmentSource(Segments.Contract, (width, visit, ct) =>
+    Segments.Visit(stream, width, visit, ct));
+foreach (var pair in SegmentPipeline.Run(source, default))
+    Console.WriteLine($"{pair[0]} {pair[1]}");
+#else
+var source = new RecordSource("Lines.NextBlock", "Lines.NextLine", 1, "Numbers.Int32",
+    Records.NextBlock, Records.NextLine, Records.Int32);
+long[] result = RecordPipeline.Run(File.ReadAllBytes(path), source, new RangeOptions(1, 0), default);
+if (result.Length != 1) return 3;
+Console.WriteLine(result[0]);
+#endif
+return 0;

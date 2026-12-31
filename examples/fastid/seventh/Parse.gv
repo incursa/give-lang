@@ -1,0 +1,39 @@
+namespace Incursa.Ids;
+import Incursa.Parsing;
+import Give.Characters;
+import Incursa.FastDigits;
+
+public record ParsedId {
+    bool ok;
+    long value;
+    string encoded;
+}
+
+public ParsedId TryParse(string input) {
+    var n = TryParseInt64(input);
+    if (n.ok) { return ParsedId(true, n.value, Encode(n.value)); }
+    return TryDecode(input);
+}
+
+public ParsedId TryDecode(string input) {
+    var invalid = ParsedId(false, 0, "0");
+    // Count the original UTF-16 units, including any surrounding whitespace.
+    if (Length(input) > 13) { return invalid; }
+    var bits = 0L;
+    var spelling = "";
+    var digits = false;
+    var ended = false;
+    foreach (var symbol in input) {
+        var c = ToUpperAscii(symbol);
+        spelling = $"{spelling}{c}";
+        if (IsWhiteSpace(c)) {
+            if (digits) { ended = true; }
+            continue;
+        }
+        var digit = Digit(c);
+        if (ended || (bits >>> 59) != 0 || digit < 0) { return invalid; }
+        digits = true;
+        bits = (bits << 5) | digit;
+    }
+    return if (digits) { ParsedId(true, Shuffle(bits), spelling) } else { invalid };
+}

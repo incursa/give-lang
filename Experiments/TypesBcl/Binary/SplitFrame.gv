@@ -1,0 +1,21 @@
+namespace Samples;
+import Give.Binary;
+
+public record SplitFrame { bytes payload; int firstNext; int secondNext; }
+
+// One framed payload in two chunks. The caller retains both unused tails.
+public SplitFrame ReadSplitFrame(bytes first, bytes second, int maximum)
+    requires (maximum >= 0 && maximum <= 1048576) {
+    var start = FeedVarUInt32(Utf8(""), first, 0, false);
+    var header = if (start.complete) { start } else { FeedVarUInt32(start.pending, second, 0, true) };
+    var at = if (start.complete) { 0 } else { header.next };
+    var remaining = ByteCount(first) - start.next;
+    var available = remaining + ByteCount(second) - at;
+    var fits = header.complete && header.value <= (ulong)maximum && header.value <= (ulong)available;
+    var size = (int)Require(fits, header.value);
+    var left = if (size < remaining) { size } else { remaining };
+    var right = size - left;
+    var a = Retain(Slice(first, start.next, left));
+    var b = Retain(Slice(second, at, right));
+    return SplitFrame(ConcatBytes(a, b), start.next + left, at + right);
+}

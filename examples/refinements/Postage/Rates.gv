@@ -1,0 +1,44 @@
+namespace Postage;
+
+private shape Weighed {
+    int grams;
+    requires Positive;
+    operation Blocks;
+}
+
+private record Parcel { int grams; }
+
+private bool Positive(int grams) { return grams > 0; }
+
+private int Blocks(Weighed parcel) {
+    return 1 + (parcel.grams - 1) / 100;
+}
+
+private interface Rate {
+    int cents;
+    operation int Price(int blocks)
+        requires (blocks > 0)
+        ensures (result > 0)
+        default ByWeight;
+}
+
+private record Standard implements Rate { int cents; }
+private record Express implements Rate {
+    int cents;
+    override Price = WithHandling;
+}
+
+private int ByWeight(Rate rate, int blocks) {
+    return rate.cents * blocks;
+}
+
+private int WithHandling(Rate rate, int blocks) {
+    return ByWeight(rate, blocks) + 75;
+}
+
+public int Quote(int grams, bool express) {
+    var parcel = Parcel(grams);
+    Rate rate = Standard(40);
+    if (express) { rate = Express(60); }
+    return rate.Price(parcel.Blocks());
+}

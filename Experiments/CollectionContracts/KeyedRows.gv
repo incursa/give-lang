@@ -1,0 +1,47 @@
+namespace Keyed;
+
+public record Entry<T> { int key; T value; }
+
+// The two columns grow together. Clients use AppendRow to preserve alignment.
+public record Rows<T> {
+    int[] keys;
+    T[] values;
+}
+
+public Rows<T> EmptyRows<T>() {
+    return Rows<T>(int[](), T[]());
+}
+
+public Rows<T> AppendRow<T>(Rows<T> rows, Entry<T> item) {
+    return Rows<T>(Append(rows.keys, item.key), Append(rows.values, item.value));
+}
+
+public bool Aligned<T>(Rows<T> rows) {
+    return Count(rows.keys) == Count(rows.values);
+}
+
+public Entry<T> ItemAt<T>(Rows<T> rows, int index, Entry<T> fallback) {
+    return if (Aligned<T>(rows)) {
+        if (index < 0) { fallback } else {
+            if (index < Count(rows.keys)) { Entry<T>(rows.keys[index], rows.values[index]) }
+            else { fallback }
+        }
+    } else {
+        fallback
+    };
+}
+
+public record LookupState<T> { int position; T selected; }
+
+// The latest matching row wins. A miss leaves the supplied fallback intact.
+public T LastByKey<T>(Rows<T> rows, int key, T fallback) {
+    var state = LookupState<T>(0, fallback);
+    foreach (T item in rows.values) {
+        if (rows.keys[state.position] == key) {
+            state = LookupState<T>(state.position + 1, item);
+        } else {
+            state = LookupState<T>(state.position + 1, state.selected);
+        }
+    }
+    return if (Aligned<T>(rows)) { state.selected } else { fallback };
+}

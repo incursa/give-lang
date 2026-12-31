@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../Experiments/MapExecution/Monad.MapExecution.csproj" />
+    <ProjectReference Include="../../Experiments/RecordBcl/RecordBcl.csproj" />
+    <ProjectReference Include="../../Experiments/Library/Library.csproj" />
+  </ItemGroup>
+</Project>

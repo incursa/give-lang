@@ -1,0 +1,156 @@
+namespace Give.SlotMaps;
+
+// Each registered ID points to its innermost live binding, or -1.
+// A new binding remembers the row it hides. Only rows below count are live.
+public record SlotMap<T> {
+    private int[] heads;
+    private int[] ids;
+    private int[] previous;
+    private int[] levels;
+    private T[] values;
+    private int[] starts;
+    private int depth;
+    private int count;
+}
+
+public SlotMap<T> NewSlotMap<T>() {
+    return SlotMap<T>(int[](), int[](), int[](), int[](), T[](), Append(int[](), 0), 0, 0);
+}
+
+// Registration survives scope exit. SlotCount before registration is
+// the new ID, so the caller never needs to fill holes in a sparse key space.
+public int SlotCount<T>(SlotMap<T> table) {
+    return Count(table.heads);
+}
+
+public SlotMap<T> RegisterSlot<T>(SlotMap<T> table) {
+    return SlotMap<T>(Append(table.heads, -1), table.ids, table.previous, table.levels,
+        table.values, table.starts, table.depth, table.count);
+}
+
+public int SlotDepth<T>(SlotMap<T> table) {
+    return table.depth;
+}
+
+public int BindingCount<T>(SlotMap<T> table) {
+    return table.count;
+}
+
+// Hidden outer declarations are still live. Departed rows are not.
+public int BindingIdAt<T>(SlotMap<T> table, int position) {
+    return table.ids[if (position < table.count) { position } else { -1 }];
+}
+
+public T BindingValueAt<T>(SlotMap<T> table, int position) {
+    return table.values[if (position < table.count) { position } else { -1 }];
+}
+
+public int SlotPosition<T>(SlotMap<T> table, int id) {
+    return table.heads[id];
+}
+
+public int SlotLevel<T>(SlotMap<T> table, int id) {
+    var row = table.heads[id];
+    return if (row < 0) { -1 } else { table.levels[row] };
+}
+
+private int Bound(int row) {
+    return Require(row >= 0, row);
+}
+
+public T SlotValue<T>(SlotMap<T> table, int id) {
+    return table.values[Bound(table.heads[id])];
+}
+
+public T SlotOr<T>(SlotMap<T> table, int id, T fallback) {
+    var row = table.heads[id];
+    return if (row < 0) { fallback } else { table.values[row] };
+}
+
+public SlotMap<T> EnterSlots<T>(SlotMap<T> table) {
+    var level = table.depth + 1;
+    var starts = if (level == Count(table.starts)) {
+        Append(table.starts, table.count)
+    } else { ReplaceAt(table.starts, level, table.count) };
+    return SlotMap<T>(table.heads, table.ids, table.previous, table.levels, table.values,
+        starts, level, table.count);
+}
+
+private bool Fresh(int row, int first) {
+    return Require(row < first, true);
+}
+
+// A new level may hide an outer binding. A second definition at the
+// same level would make the row ambiguous and is rejected.
+public SlotMap<T> BindSlot<T>(SlotMap<T> table, int id, T value) {
+    var old = table.heads[id];
+    if (Fresh(old, table.starts[table.depth])) {
+        var at = table.count;
+        var heads = ReplaceAt(table.heads, id, at);
+        if (at == Count(table.ids)) {
+            return SlotMap<T>(heads, Append(table.ids, id), Append(table.previous, old),
+                Append(table.levels, table.depth), Append(table.values, value),
+                table.starts, table.depth, at + 1);
+        }
+        return SlotMap<T>(heads, ReplaceAt(table.ids, at, id), ReplaceAt(table.previous, at, old),
+            ReplaceAt(table.levels, at, table.depth), ReplaceAt(table.values, at, value),
+            table.starts, table.depth, at + 1);
+    }
+    return table;
+}
+
+// An assignment changes the visible row, even when an outer level owns it.
+public SlotMap<T> AssignSlot<T>(SlotMap<T> table, int id, T value) {
+    var at = Bound(table.heads[id]);
+    if (at >= 0) {
+        return SlotMap<T>(table.heads, table.ids, table.previous, table.levels,
+            ReplaceAt(table.values, at, value), table.starts, table.depth, table.count);
+    }
+    return table;
+}
+
+private bool CheckDepth(int depth, int target) {
+    return Require(target >= 0 && target <= depth, true);
+}
+
+// Walk the departing rows backwards. This restores a chain of shadows
+// even when several intervening levels were empty.
+public SlotMap<T> RewindSlots<T>(SlotMap<T> table, int target) {
+    if (CheckDepth(table.depth, target)) {
+        if (target == table.depth) { return table; }
+        var keep = table.starts[target + 1];
+        var heads = table.heads;
+        for (var i = 0; i < table.count - keep; i++) {
+            var row = table.count - 1 - i;
+            heads = ReplaceAt(heads, table.ids[row], table.previous[row]);
+        }
+        return SlotMap<T>(heads, table.ids, table.previous, table.levels, table.values,
+            table.starts, target, keep);
+    }
+    return table;
+}
+
+public SlotMap<T> LeaveSlots<T>(SlotMap<T> table) {
+    return RewindSlots<T>(table, table.depth - 1);
+}
+
+// Retain the ID space and its live rows without keeping values from
+// completed scopes. Row positions and previous links stay unchanged.
+public SlotMap<T> TrimSlots<T>(SlotMap<T> table) {
+    if (table.count == Count(table.ids) && table.depth + 1 == Count(table.starts)) { return table; }
+    var ids = int[]();
+    var previous = int[]();
+    var levels = int[]();
+    var values = T[]();
+    for (var i = 0; i < table.count; i++) {
+        ids = Append(ids, table.ids[i]);
+        previous = Append(previous, table.previous[i]);
+        levels = Append(levels, table.levels[i]);
+        values = Append(values, table.values[i]);
+    }
+    var starts = int[]();
+    for (var j = 0; j < table.depth + 1; j++) {
+        starts = Append(starts, table.starts[j]);
+    }
+    return SlotMap<T>(table.heads, ids, previous, levels, values, starts, table.depth, table.count);
+}

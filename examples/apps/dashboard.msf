@@ -1,0 +1,16 @@
+int main()
+{
+    var standardCount = read(input.standard);
+    var standardFee = 5;
+    var standardCost = standardCount * standardFee;
+    var standardSubtotal = write(output.standardamount, standardCost);
+
+    var expressCount = read(input.express);
+    var expressFee = 8;
+    var expressCost = expressCount * expressFee;
+    var expressSubtotal = write(output.expressamount, expressCost);
+
+    var combined = standardSubtotal + expressSubtotal;
+    var shown = write(output.total, combined);
+    return shown;
+}

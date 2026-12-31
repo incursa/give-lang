@@ -1,0 +1,24 @@
+namespace Carrier;
+
+read int Rate(int code);
+
+public record Estimate {
+    int service;
+    int cents;
+}
+
+public record Options {
+    Estimate parcel;
+    Estimate express;
+}
+
+private Estimate Cost(int code, int count)
+{
+    var rate = Rate(code);
+    return Estimate(code, count * rate);
+}
+
+public Options Compare(int count)
+{
+    return Options(Cost(17, count), Cost(18, count));
+}

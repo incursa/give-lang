@@ -1,0 +1,17 @@
+// Find returns a byte offset within one half. Zero is a hit, -1 a miss.
+int Found(int offset)
+{
+    if (offset < 0) { return 0; }
+    else { return 1; }
+}
+
+int Exists(int file)
+{
+    var first = Find(file, 0);
+    if (first < 0)
+    {
+        var second = Find(file, 1);
+        return Found(second);
+    }
+    else { return 1; }
+}

@@ -1,0 +1,64 @@
+namespace Ledger;
+import Give.Sequences;
+import Indexes;
+
+public record Posting {
+    int number;
+    int cents;
+    requires Numbered;
+}
+
+private bool Numbered(int number, int cents) {
+    return number > 0;
+}
+
+public record Batch { string account; Posting[] entries; }
+public record Correction { int position; int cents; }
+public record Request { Batch[] batches; string account; Correction[] edits; }
+public record Statement { string account; Posting[] entries; int balance; }
+public record Audit { Statement[] before; Statement[] after; }
+
+// Repeated batches extend the same account in arrival order. An empty
+// batch still registers the account and fixes its place in the report.
+private IndexedDictionary<string, List<Posting>> Collect(Batch[] batches) {
+    var book = EmptyIndex<string, List<Posting>>();
+    foreach (var batch in batches) {
+        var row = OpenName<List<Posting>>(book, batch.account);
+        var previous = EntryOr(row, NewList<Posting>());
+        book = SetEntry(row, AddRange(previous, FromArray(batch.entries)));
+    }
+    return book;
+}
+
+private List<Posting> Correct(List<Posting> entries, Correction[] edits) {
+    var next = entries;
+    foreach (var edit in edits) {
+        // Each requested correction must succeed, even on an empty account
+        // or when a later edit replaces the same position.
+        serial correct {
+            var old = ItemAt(next, edit.position);
+            next = SetItem(next, edit.position, Posting(old.number, edit.cents));
+        }
+    }
+    return next;
+}
+
+private Statement[] Statements(IndexedDictionary<string, List<Posting>> book) {
+    var result = NewBuffer<Statement>();
+    for (var i = 0; i < IndexSize(book); i++) {
+        var entries = ToArray(IndexedValueAt(book, i));
+        var total = 0;
+        foreach (var entry in entries) {
+            total = total + entry.cents;
+        }
+        result = Write(result, Statement(IndexedKeyAt(book, i), entries, total));
+    }
+    return ToArray(Snapshot(result));
+}
+
+public Audit Review(Request request) {
+    var book = Collect(request.batches);
+    var row = OpenName<List<Posting>>(book, request.account);
+    var revised = SetEntry(row, Correct(EntryValue(row), request.edits));
+    return Audit(Statements(book), Statements(revised));
+}

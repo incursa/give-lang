@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Give · Benchmark scorecard</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f7fa;color:#182b42;font:15px/1.48 system-ui,sans-serif}
+main{max-width:1180px;margin:auto;padding:38px 24px}h1{letter-spacing:-.045em;font-size:clamp(28px,4vw,43px);line-height:1.1;margin:12px 0}
+.top,.controls,.key,header{display:flex;align-items:center;flex-wrap:wrap;gap:12px}.top,header{justify-content:space-between}
+.brand{font-weight:800;color:#185a67;font-size:16px;letter-spacing:.13em}.sub,small,.note{color:#47576b}.sub,small{font-size:13px}
+button,input,select{font:inherit;color:inherit;background:white;border:1px solid #c5ced8;border-radius:7px;padding:9px 11px}
+button,select{cursor:pointer}button:hover{background:#eff6f9}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #246ba6}
+.controls{margin:24px 0 15px;align-items:end}.controls label{font-weight:650;font-size:12px}.controls select,input{display:block;margin-top:5px;font-weight:450;font-size:14px;width:100%}
+.controls label:last-child{flex:1;min-width:155px}.key{font-size:13px;gap:7px;margin:12px 0}
+.win{background:#e0f5e8;color:#16583d}.near{background:#fff5cd;color:#724d06}.loss{background:#ffe7e4;color:#862d2d}.none{background:#eef1f5;color:#45566c}
+.key span{border-radius:6px;padding:6px 10px}.key b{margin-left:auto}
+.panel{border:1px solid #d6dee6;border-radius:12px;overflow:auto;background:white}table{width:100%;border-collapse:collapse;min-width:790px;font-variant-numeric:tabular-nums}
+th,td{padding:12px 15px;text-align:right}th{background:#1c3148;color:white;font-size:13px}th:first-child,td:first-child{text-align:left}
+td{font-weight:650;line-height:1.38;border-bottom:1px solid #142d4316}td small{font-weight:450;display:block;color:#384b5d;font-size:12px;margin-top:3px}
+td:nth-child(2){color:#253b50;font-size:14px}td:nth-child(3),td:nth-child(4),td:nth-child(5){font-size:17px;white-space:nowrap}
+.open{border:0;padding:0;text-align:left;background:none;font-weight:700;font-size:15px;color:#162e44}
+.open:hover{background:none;text-decoration:underline}.open:before{content:"＋";margin-right:6px}.open[aria-expanded=true]:before{content:"−"}
+td:first-child small{margin-left:21px}.details td{font-weight:400;background:#fff;color:#263d57;font-size:14px;padding:18px 24px}.details small{margin-left:0!important}
+.note{font-size:13px;max-width:92ch;line-height:1.6}footer{margin-top:22px}#empty{padding:24px}
+@media(max-width:700px){main{padding:20px 12px}.controls label{flex:1;min-width:140px}.key b{width:100%}th,td{padding:10px}.panel{border-radius:6px}}
+@media print{body,main{background:white;padding:0;margin:0;print-color-adjust:exact;-webkit-print-color-adjust:exact}.controls,header button,.details{display:none}
+h1{font-size:23px}th,td{padding:5px 10px}.panel{overflow:visible;border:0}tr{break-inside:avoid}td,td:nth-child(n),.open,th{font-size:12px}td small{font-size:10px}.open:before{display:none}td:first-child small{margin:0}}
+</style>
+<main>
+<header><div class="brand">GIVE &nbsp; / &nbsp; RESEARCH</div><div class="sub" id="machine"></div><button id="save">Export visible CSV</button></header>
+<h1>Benchmark scorecard</h1>
+<div>Median milliseconds · Lower is faster. Percentages show the change in time from the reference on the same row.</div>
+<div class="controls">
+<label>Color rows by<select id="mode"><option value="aot">Give Native AOT</option><option value="jit">Give CIL JIT</option></select></label>
+<label>Capture<select id="scope"><option value="current">Latest comparison</option><option value="added">Additional workloads</option><option value="all">All captures</option><option value="archive">Earlier controls</option></select></label>
+<label>Timing boundary<select id="clock"><option value="">All timings</option></select></label>
+<label>Find a benchmark<input id="query" type="search" placeholder="Try mixed, jq or N-Queens"></label>
+</div>
+<div class="key" aria-live="polite" id="key"></div>
+<div class="panel" role="region" aria-label="Scrollable benchmark results" tabindex="0">
+<table><thead><tr><th>Benchmark / test</th><th>Timing</th><th>Reference</th><th>Give CIL JIT</th><th>Give Native AOT</th><th id="rating"></th></tr></thead>
+<tbody id="body"></tbody></table><div hidden id="empty">No matching tests. Clear the search or change the capture.</div></div>
+<footer>
+<p class="note">The default capture includes specialized workloads and their complete reference programs. For DuckDB, the reference includes Python startup and SQL planning. The Dense reference is a local C++ control.</p>
+<p class="note">Select a test name for the work performed, source revision and sample ranges. An asterisk marks a variable sample set. Its standard deviation exceeds 10% of its mean or its range exceeds 25% of its median.</p>
+<p class="note">Colors describe observed medians. Green means more than 10% less time, yellow means within ±10%, and red means more than 10% more time. Gray means the selected deployment was unmeasured. These bands are descriptive. Compare changes over time only on the same workload, host and clock.</p>
+<p class="note">Encoder and search measure the operation inside a fresh process. Process time includes startup and shutdown. Warm pair measures repeated calls after startup. Worker counts describe the requested configuration. A shared reference can appear beside several schedules.</p>
+</footer></main>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id),data=JSON.parse($("data").textContent);
+const labels={win:"Faster",near:"Within 10%",loss:"Slower",none:"Unmeasured"};
+const fmt=x=>x.toLocaleString("en-US",{minimumFractionDigits:3,maximumFractionDigits:x<.01?6:3});
+const name=k=>({jit:"JIT",aot:"AOT",ref:"Reference"})[k];
+const diff=(r,k)=>r[k].ms/r.ref.ms-1;
+const grade=(r,k)=>!r[k]?"none":r[k].ms<r.ref.ms*.9?"win":r[k].ms>r.ref.ms*1.1?"loss":"near";
+function add(parent,tag,text,cls){const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;parent.append(n);return n}
+$("machine").textContent=data.cpu+"   /   .NET "+data.runtime+"   /   "+data.revision;
+for(const c of new Set(data.rows.map(r=>r.clock)))$("clock").add(new Option(c,c));
+let visible=[];
+function render(){
+ const mode=$("mode").value,scope=$("scope").value,clock=$("clock").value,q=$("query").value.toLowerCase().trim();
+ $("rating").textContent=name(mode)+" result";
+ visible=data.rows.filter(r=>(scope==="all"||(scope==="added"?r.added:!!r.archived===(scope==="archive")))&&(!clock||r.clock===clock)&&
+   [r.family,r.case,r.reference,r.source].join(" ").toLowerCase().includes(q));
+ const body=$("body");body.replaceChildren();$("empty").hidden=!!visible.length;
+ const key=$("key");key.replaceChildren();
+ for(const [g,label] of Object.entries(labels))add(key,"span",visible.filter(r=>grade(r,mode)===g).length+" "+label.toLowerCase(),g);
+ add(key,"b",visible.length+" comparisons");
+ for(const [i,r] of visible.entries()){
+   const g=grade(r,mode),tr=add(body,"tr",null,g),title=add(tr,"td"),btn=add(title,"button",r.family,"open");
+   add(title,"small",r.case);btn.setAttribute("aria-label",r.family+" "+r.case+" "+r.clock+" "+r.workers+" workers");btn.setAttribute("aria-expanded","false");btn.setAttribute("aria-controls","more"+i);
+   add(add(tr,"td",r.clock),"small",r.workers+" worker"+(r.workers===1?"":"s"));
+   for(const k of ["ref","jit","aot"]){
+     const s=r[k],td=add(tr,"td",s?fmt(s.ms)+(s.variable?"*":""):"—");
+     if(s)add(td,"small",k==="ref"?r.reference:(diff(r,k)>0?"+":"")+(diff(r,k)*100).toFixed(1)+"%");
+   }
+   add(tr,"td",labels[g]);
+   const extra=add(body,"tr",null,"details"),d=add(extra,"td",r.note);extra.hidden=true;extra.id="more"+i;d.colSpan=6;
+   if(r.work)add(d,"small",Object.entries(r.work).map(([key,v])=>key.replaceAll("_"," ")+" "+(typeof v==="number"?v.toLocaleString("en-US"):v)).join("  ·  "));
+   add(d,"small","Revision "+r.source+"  ·  "+["ref","jit","aot"].filter(k=>r[k]).map(k=>{
+     const xs=r[k].samples;return name(k)+" ("+xs.length+") "+fmt(Math.min(...xs))+"–"+fmt(Math.max(...xs))+" ms"}).join("   /   "));
+   btn.onclick=()=>{extra.hidden=!extra.hidden;btn.setAttribute("aria-expanded",String(!extra.hidden))};
+ }
+}
+for(const id of ["mode","scope","clock","query"])$(id).oninput=render;
+$("save").onclick=()=>{
+ const rows=[["Test","Case","Clock","Workers","Reference","Reference ms","Give JIT ms","Give AOT ms","Rated by","Result","Revision","Notes","Work"],
+ ...visible.map(r=>[r.family,r.case,r.clock,r.workers,r.reference,r.ref.ms,r.jit.ms,r.aot?.ms??"",name($("mode").value),labels[grade(r,$("mode").value)],r.source,r.note,r.work?JSON.stringify(r.work):""])];
+ const csv=rows.map(row=>row.map(x=>'"'+String(x).replaceAll('"','""')+'"').join(",")).join("\r\n");
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="give-benchmarks.csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+render();
+</script>
+</html>

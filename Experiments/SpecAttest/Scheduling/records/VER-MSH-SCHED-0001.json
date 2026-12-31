@@ -1,0 +1,18 @@
+{
+  "artifact_id": "VER-MSH-SCHED-0001",
+  "artifact_type": "verification",
+  "title": "Delayed read capacity",
+  "domain": "monadsharp",
+  "status": "planned",
+  "owner": "Incursa",
+  "verifies": [
+    "REQ-MSH-SCHED-0001"
+  ],
+  "scope": "Scheduling probe group 1",
+  "verification_method": "Offline CLI oracle",
+  "procedure": [
+    "Run bash Experiments/SpecAttest/Scheduling/run.sh with an absolute path to Apps.dll.",
+    "Require exit zero and inspect this group in the JSON snapshot."
+  ],
+  "expected_result": "Trip peaks at one, two and three for the corresponding limits and at three without a limit or at 256. An immediate result publishes during a delayed read."
+}

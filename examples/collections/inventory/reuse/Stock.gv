@@ -1,0 +1,12 @@
+namespace Stock;
+
+import Give.Collections;
+import Length;
+
+private const Page<Inches> Cuts = Page<Inches>(
+    Inches(12), Inches(0), Inches(10), Inches(8454660),
+    Inches(8454661), Inches(3), Inches(7), Inches(18));
+
+public int Cut(int n) {
+    return ToTenths(At(Cuts, n, Inches(-1)));
+}

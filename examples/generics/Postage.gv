@@ -1,0 +1,21 @@
+namespace Postage;
+
+private record Rate { int cents; requires Positive; }
+private bool Positive(int cents) { return cents > 0; }
+
+private record Pair<T> { T first; T second; }
+private record Schedule<T> { T value; }
+
+private T Choose<T>(bool useFirst, T first, T second)
+{
+    return if (useFirst) { first } else { second };
+}
+
+private const Schedule<Pair<Rate>> Prices =
+    Schedule<Pair<Rate>>(Pair<Rate>(Rate(75), Choose<Rate>(true, Rate(120), Rate(0))));
+
+public int main(int grams) requires (grams > 0)
+{
+    var rates = Prices.value;
+    return Choose<Rate>(grams <= 50, rates.first, rates.second).cents;
+}

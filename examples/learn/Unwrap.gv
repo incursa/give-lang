@@ -1,0 +1,9 @@
+namespace Labels;
+
+// [cat] arrives as five bytes. The two brackets are ASCII 91 and 93.
+public string main(string label) {
+    var data = Utf8(label);
+    var payload = data[1..^1];
+    var framed = data[0] == 91 && data[^1] == 93;
+    return Require(framed, DecodeUtf8(Retain(payload)));
+}

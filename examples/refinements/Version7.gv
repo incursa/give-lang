@@ -1,0 +1,14 @@
+// Consumer of the unchanged, portable Uuid module.
+shape Timestamped extends UuidV7 { operation Time; }
+record VerifiedV7 extends Timestamped { }
+record WireValue { bytes canonical; }
+
+long Time(Timestamped id) ensures (FitsUnixMillis(result)) {
+    return UnixMillis(id);
+}
+
+long main(bytes raw) {
+    var candidate = WireValue(raw);
+    if (candidate is Timestamped) { return candidate.Time(); }
+    else { return -1; }
+}

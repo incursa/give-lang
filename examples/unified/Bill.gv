@@ -1,0 +1,8 @@
+long main(int units) {
+    var rate = if (units < 10) { 300 } else { 250 };
+    return Cost(units, rate);
+}
+
+long Cost(long units, int rate) {
+    return units * rate;
+}

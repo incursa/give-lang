@@ -1,0 +1,54 @@
+namespace Give.Binary;
+
+// Every operation uses the declared word width, including at zero.
+public int PopCount64(ulong word) {
+    var count = 0;
+    for (var i = 0; i < 64; i++) {
+        count = count + (int)word[i];
+    }
+    return count;
+}
+
+public int PopCount32(uint word) { return PopCount64(word); }
+
+private int CountZeros(ulong word, int width, bool leading) {
+    var count = 0;
+    for (var i = 0; i < width; i++) {
+        var position = if (leading) { width - i - 1 } else { i };
+        if ((int)word[position] != 0) { break; }
+        count = count + 1;
+    }
+    return count;
+}
+
+public int LeadingZeroCount32(uint word) { return CountZeros(word, 32, true); }
+public int LeadingZeroCount64(ulong word) { return CountZeros(word, 64, true); }
+public int TrailingZeroCount32(uint word) { return CountZeros(word, 32, false); }
+public int TrailingZeroCount64(ulong word) { return CountZeros(word, 64, false); }
+
+public bool IsPowerOfTwo64(ulong word) { return word != 0 && (word & (word - 1UL)) == 0; }
+public bool IsPowerOfTwo32(uint word) { return IsPowerOfTwo64(word); }
+
+// The smallest representable power of two >= word. Both 0 and 1 map
+// to 1. The final addition or narrowing reports Overflow above the top bit.
+public ulong RoundUpPowerOfTwo64(ulong word) {
+    if (word <= 1UL) { return 1UL; }
+    var n = word - 1UL;
+    for (var i = 0; i < 6; i++) {
+        n = n | (n >>> (1 << i));
+    }
+    return n + 1UL;
+}
+
+public uint RoundUpPowerOfTwo32(uint word) { return (uint)RoundUpPowerOfTwo64(word); }
+
+private ulong ReverseLow(ulong word, int width) {
+    var reversed = 0UL;
+    for (var i = 0; i < width; i++) {
+        reversed = reversed.WithBit(width - 1 - i, word[i]);
+    }
+    return reversed;
+}
+
+public uint ReverseBits32(uint word) { return (uint)ReverseLow(word, 32); }
+public ulong ReverseBits64(ulong word) { return ReverseLow(word, 64); }

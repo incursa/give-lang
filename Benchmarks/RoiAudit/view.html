@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dedup · Matched encoder measurements</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:980px;padding:5vw 4vw;background:#f6f5ef;color:#162c34;font:16px/1.48 system-ui}
+header{border-top:4px solid;padding-top:12px}small,label{font:600 12px/1.4 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.08em}
+h1{font:normal clamp(36px,6vw,62px)/1.05 Georgia,serif;margin:22px 0 14px}p{max-width:76ch}section{background:white;padding:22px;border:1px solid #dadcd6;border-radius:9px;margin:24px 0}
+nav{display:flex;gap:20px;flex-wrap:wrap}select{display:block;font:16px system-ui;color:inherit;padding:9px 28px 9px 8px;background:white;border:1px solid #9eafad;border-radius:5px;margin-top:5px}
+.row{display:grid;align-items:center;grid-template-columns:162px 1fr 84px;gap:10px;border-top:1px solid #e4e9e8;padding:11px 0}
+b{text-align:right;font-variant-numeric:tabular-nums}.plot{height:23px;background:#f3f6f5;position:relative}.bar{height:100%;background:#137566}
+i{width:4px;height:9px;position:absolute;top:7px;transform:translateX(-50%);background:#15252d;border:1px solid white}
+small{color:#485e63}details{padding-top:12px;overflow-wrap:anywhere}summary{cursor:pointer}pre{white-space:pre-wrap;font-size:13px;overflow-wrap:anywhere}
+@media(max-width:600px){.row{grid-template-columns:1fr auto}.plot{grid-column:1/-1;grid-row:2}section{padding:12px}nav{gap:10px}}
+</style>
+<header><small>MonadSharp / PARSEC · Dedup</small><h1>One archive, three clocks</h1></header>
+<p>Compare medians within a single input and cutting policy. Each marker is one fresh process. The first block was excluded. Lower is better for the selected measure.</p>
+<nav><label>Input and cuts<select id="run"></select></label><label>Measure<select id="metric"><option value="wall">Encoder wall time</option><option value="cpu">Encoder CPU time</option><option value="process">Whole process wall time</option></select></label></nav>
+<section aria-live="polite">
+<small id="caption"></small><p id="work"></p><div id="bars"></div>
+<details><summary>Samples in block order, ms</summary><pre id="samples"></pre></details>
+<details><summary>Verified work and report hashes</summary><pre id="hashes"></pre></details>
+</section>
+<p id="policy"></p><p>The encoder clock covers the preloaded pipeline through output close. CPU adds time across threads. Whole process includes startup, input loading and exit. Independent archive checks follow timing. The CIL and AOT drivers use host chunking, hashing, compression, indexing and file I/O.</p>
+<p id="warning"></p><small>Exploratory · shared machine · no affinity guarantee</small>
+<script>
+const report=/*DATA*/;
+const el=id=>document.getElementById(id), select=el('run'), metric=el('metric');
+const labels={native:'PARSEC C',cs:'C#',cil:'CIL',aot:'Native AOT'};
+const colors={native:'#243f58',cs:'#687b81',cil:'#147668',aot:'#aa5124'};
+const ms=value=>(value/1e6).toFixed(3);
+report.runs.forEach((r,i)=>{
+ const kind=['test','simdev'].includes(r.case)?'PARSEC':'Generated';
+ select.add(new Option(kind+' '+r.case+' · '+r.cuts,i));
+ if(r.case==='simdev' && r.cuts==='pthreads') select.value=i;
+});
+function draw(){
+ const r=report.runs[select.value], key=metric.value, entries=Object.entries(r.variants);
+ const peak=Math.max(...entries.map(([,v])=>Math.max(...v[key])));
+ el('caption').textContent=metric.selectedOptions[0].text+' · ms · '+entries[0][1].measured+' trials each';
+ el('work').textContent=r.input_bytes.toLocaleString()+' input bytes → '+r.chunks+' chunks · '+r.literals+' compressed · '+r.duplicates+' references';
+ el('bars').replaceChildren();
+ el('samples').textContent='';
+ for(const [variant,v] of entries){
+   const [engine,mode]=variant.split('-'), name=labels[engine]+(mode?' · '+mode:'');
+   const row=document.createElement('div'),plot=document.createElement('div'),bar=document.createElement('div'),value=document.createElement('b');
+   row.className='row';plot.className='plot';bar.className='bar';bar.style.background=colors[engine];
+   const median=v['median_'+key+'_ns'];
+   bar.style.width=(100*median/peak)+'%';plot.append(bar);
+   for(const n of v[key]){const mark=document.createElement('i');mark.style.left=(100*n/peak)+'%';mark.title=ms(n)+' ms';plot.append(mark)}
+   value.textContent=ms(median);row.append(name,plot,value);el('bars').append(row);
+   el('samples').textContent+=name+'   '+v[key].map(ms).join('   ')+'\n';
+ }
+ el('hashes').textContent='SHA-256\nInput     '+r.input_sha256+'\nArchive   '+r.output_sha256+'\nDecisions '+r.decisions_sha256+'\nReport    '+report.sha256;
+ el('policy').textContent=r.cuts==='serial'?'Serial cuts with one worker per implementation.':'Two-level cuts. PARSEC uses two workers per parallel stage, eight pipeline threads in total. The managed cap of eight includes the caller. Actual utilization can differ.';
+ el('warning').textContent=report.warnings.join(' ');
+}
+select.onchange=metric.onchange=draw;draw();
+</script></html>

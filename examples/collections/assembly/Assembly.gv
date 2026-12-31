@@ -1,0 +1,19 @@
+namespace Assembly;
+import Parts;
+
+private int Cost(int[] prices, PartId item) requires(item.number <= Count(prices)) {
+    return prices[item.number - 1];
+}
+
+public int Total(Bill bill) requires(Count(bill.parts) > 0) {
+    var prices = int[]();
+    foreach (var part in bill.parts) {
+        var price = part switch {
+            Piece(cents) => cents,
+            Pair(left, right) => Cost(prices, left) + Cost(prices, right),
+            Pack(item, copies) => Require(copies > 0, Cost(prices, item) * copies)
+        };
+        prices = Append(prices, price);
+    }
+    return prices[Count(prices) - 1];
+}

@@ -1,0 +1,28 @@
+namespace Shipping;
+import Give.Predicates;
+
+private const int[] Empty = int[]();
+private const int[] Rates = Append(Append(Append(Empty, 0), 2), 4);
+private const bool Doubled = ForAll<int>(Rates, (int j) => Rates[j] == j + j);
+private const bool NoRows = ForAll<int>(Empty, (int j) => Empty[j] == j);
+
+public bool Built() {
+    return Doubled && NoRows;
+}
+
+public bool Matches(int last) {
+    var fees = Append(Rates, last);
+    return ForAll<int>(fees, (int j) => fees[j] == j + j);
+}
+
+public bool ValidRow(int i) {
+    return InBounds<int>(Rates, i);
+}
+
+public bool UntilMiss(int first, int divisor) {
+    return ForAll<int>(Rates, (int j) => j != first && 42 / divisor > j);
+}
+
+public bool Vacuous(int divisor) {
+    return ForAll<int>(Empty, (int j) => 42 / divisor > j);
+}

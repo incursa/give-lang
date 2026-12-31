@@ -1,0 +1,26 @@
+namespace Incursa.Time;
+
+// UTC ticks, inclusive start and exclusive end. Empty periods are valid.
+public record Period {
+    Instant start;
+    Instant end;
+    requires Ordered;
+
+    operation bool Contains(Instant point) {
+        return self.start.ticks <= point.ticks && point.ticks < self.end.ticks;
+    }
+
+    operation long SharedTicks(Period other) {
+        var lower = Later(self.start.ticks, other.start.ticks);
+        var upper = Earlier(self.end.ticks, other.end.ticks);
+        return if (lower < upper) { upper - lower } else { 0 };
+    }
+}
+
+private bool Ordered(Instant start, Instant end) { return start.ticks <= end.ticks; }
+private long Later(long a, long b) { return if (a > b) { a } else { b }; }
+private long Earlier(long a, long b) { return if (a < b) { a } else { b }; }
+
+public Period FromTicks(long start, long end) {
+    return Period(Instant(start), Instant(end));
+}

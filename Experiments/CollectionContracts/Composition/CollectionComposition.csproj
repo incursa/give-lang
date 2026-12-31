@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <CheckForOverflowUnderflow>true</CheckForOverflowUnderflow>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../Compiler/Monad.Compiler.csproj" />
+    <None Update="*.gv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../examples/collections/Sequences.gv;../../../examples/collections/Stack.gv;../../../examples/collections/IndexedDictionary.gv;../../../examples/collections/Dictionary.gv"
+          Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../SelfHosting/Lexer.gv;../../SelfHosting/Assemble.gv;../../SelfHosting/Parser.gv;../../SelfHosting/Frontend.gv;../../TypesBcl/ScalarText/Positions.gv"
+          Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

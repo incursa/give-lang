@@ -1,0 +1,11 @@
+interface Measured { long amount; }
+record Reading implements Measured { int sample; long amount; }
+
+long main(int n) {
+    var reading = Reading(1 / 0, n);
+    return Amount(reading);
+}
+
+long Amount(Measured value) {
+    return value.amount;
+}

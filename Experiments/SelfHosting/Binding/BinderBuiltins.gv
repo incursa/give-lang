@@ -1,0 +1,92 @@
+namespace Frontend.Binding;
+
+private bool ScalarCall(string name) {
+    return name == "CodePointAt" || name == "CodePoint" || name == "Utf8" ||
+        name == "ByteCount" || name == "Byte" || name == "ConcatBytes" ||
+        name == "ByteAt" || name == "ReplaceByte" || name == "Retain" ||
+        name == "FormatInt" || name == "ParseInt" || name == "Trim" || name == "Unhex";
+}
+
+// Text and byte scalar operations vary by their first argument. Only
+// concatenation takes a second byte sequence. Offsets and values are ints.
+private Application ScalarResult(Step step, Operand[] args) {
+    var name = step.word.text;
+    var binary = name == "CodePointAt" || name == "ByteAt" || name == "ConcatBytes";
+    var count = if (name == "ReplaceByte") { 3 } else { if (binary) { 2 } else { 1 } };
+    if (Count(args) != count) { return BadCall(IssueCode.MS5107(),step.word.site); }
+    var first = args[count - 1];
+    if (name == "FormatInt") {
+        if (!Receives(Scalar("int"),first)) { return BadCall(IssueCode.MS5108(),first.site); }
+        return Application(Scalar("string"),TypeArgument[](),false,Clean());
+    }
+    var expected = "bytes";
+    if (name == "CodePoint" || name == "Byte") { expected = "int"; }
+    if (name == "CodePointAt" || name == "Utf8" || name == "Trim" || name == "Unhex" || name == "ParseInt") {
+        expected = "text";
+    }
+    if (name == "Retain") { expected = "view"; }
+    if (!ScalarKind(first.type,expected) && !(name == "ByteCount" && ScalarKind(first.type,"view"))) {
+        return BadCall(IssueCode.MS5108(),first.site);
+    }
+    var next = if (name == "ConcatBytes") { "bytes" } else { "int" };
+    if (count >= 2 && !ScalarKind(args[count - 2].type,next)) {
+        return BadCall(IssueCode.MS5108(),args[count - 2].site);
+    }
+    if (count == 3 && !ScalarKind(args[0].type,"int")) { return BadCall(IssueCode.MS5108(),args[0].site); }
+    var numeric = name == "CodePointAt" || name == "ByteAt" || name == "ByteCount" || name == "ParseInt";
+    var result = if (numeric) { "int" } else { if (name == "CodePoint" || name == "Trim") { "string" } else { "bytes" } };
+    return Application(Scalar(result),TypeArgument[](),false,Clean());
+}
+
+private bool CollectionCall(string name) {
+    return ScalarCall(name) || name == "Count" || name == "Length" || name == "CodePointCount" ||
+        name == "Append" || name == "ReplaceAt" || name == "Require" || name == "Recover";
+}
+
+// Require preserves the guarded payload. Recover selects a common type
+// before checking the payload. Neither operation consumes an option or
+// result directly, since those have their own named handlers.
+private Application GuardedResult(Step step, Operand[] args) {
+    if (Count(args) != 2) { return BadCall(IssueCode.MS5107(),step.word.site); }
+    var first = args[1];
+    var value = args[0];
+    var type = value.type;
+    if (step.word.text == "Require") {
+        if (!OptionalGuard(first.type) && !(ScalarKind(first.type,"long") && Fits(first.number,"int"))) {
+            return BadCall(IssueCode.MS5108(),first.site);
+        }
+    } else {
+        var common = Common(first,value);
+        if (!common.valid) { return BadCall(IssueCode.MS5108(),step.site); }
+        type = common.type;
+    }
+    if (!type.array && (IsProduct(type.name) || StandaloneType(type.name))) {
+        return BadCall(IssueCode.MS5108(),value.site);
+    }
+    return Application(type,TypeArgument[](),false,Clean());
+}
+
+// Built-ins carry their result type without inventing a declaration id.
+// The incoming argument vector is in reverse evaluation order.
+private Application CollectionResult(Step step, Operand[] args) {
+    var name = step.word.text;
+    if (ScalarCall(name)) { return ScalarResult(step,args); }
+    if (name == "Require" || name == "Recover") { return GuardedResult(step,args); }
+    var append = name == "Append";
+    var replace = name == "ReplaceAt";
+    var count = if (append) { 2 } else { if (replace) { 3 } else { 1 } };
+    if (Count(args) != count) { return BadCall(IssueCode.MS5107(),step.word.site); }
+    var input = args[count - 1];
+    if (append || replace) {
+        if (!input.type.array) { return BadCall(IssueCode.Unsupported(),input.site); }
+        if (replace && !ScalarKind(args[1].type,"int")) { return BadCall(IssueCode.GV2032(),args[1].site); }
+        var element = WithStorage(input.type,false);
+        if (!Receives(element,args[0])) { return BadCall(IssueCode.MS5108(),args[0].site); }
+        return Application(input.type,TypeArgument[](),false,Clean());
+    }
+    var valid = if (name == "Count") {
+        input.type.array || ScalarKind(input.type,"lines") || ScalarKind(input.type,"slices") || ScalarKind(input.type,"ints")
+    } else { ScalarKind(input.type,"text") };
+    if (!valid) { return BadCall(IssueCode.MS5108(),input.site); }
+    return Application(Scalar("int"),TypeArgument[](),false,Clean());
+}

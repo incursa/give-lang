@@ -1,0 +1,12 @@
+{
+  "schema": "give.tests.v1",
+  "cases": [
+    {"input":"0","value":"0x00"},
+    {"input":"10","value":"0x0a"},
+    {"input":"42","value":"0x2a"},
+    {"input":"128","value":"0x80"},
+    {"input":"255","value":"0xff"},
+    {"input":"-1","failure":"Overflow"},
+    {"input":"256","failure":"Overflow"}
+  ]
+}

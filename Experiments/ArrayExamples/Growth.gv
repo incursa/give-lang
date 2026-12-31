@@ -1,0 +1,37 @@
+namespace Growth;
+import Collections;
+
+public int Size(int n) {
+    var items = int[]();
+    for (var i = 0; i < n; i++) {
+        items = Append(items, i);
+    }
+    return Count(items);
+}
+
+private Series<int> Build(int n) {
+    var items = Start<int>();
+    for (var i = 0; i < n; i++) {
+        items = Push<int>(items, i * 3);
+    }
+    return items;
+}
+
+private const Series<int> Empty = Build(0);
+private const Series<int> Single = Build(1);
+private const Series<int> Saved = Build(11);
+
+public int StoredSize(int version) {
+    if (version == 0) { return Count(Empty.values); }
+    if (version == 1) { return Count(Single.values); }
+    return Count(Saved.values);
+}
+
+public int Stored(int i) {
+    return Read<int>(Saved, i, -1);
+}
+
+public int Newest(int n) {
+    var items = Build(n);
+    return Read<int>(items, Count(items.values) - 1, -1);
+}

@@ -1,0 +1,13 @@
+namespace Incursa.Ids;
+import Give.Characters;
+
+// Derived from the encoding alphabet. I and L alias 1, O aliases 0.
+// FF marks the excluded letter U. One table covers A through Z.
+private const bytes Letters = Unhex("0A0B0C0D0E0F101101121301141500161718191AFF1B1C1D1E1F");
+
+private int Digit(char c) {
+    if (c >= '0' && c <= '9') { return (int)c - (int)'0'; }
+    if (c < 'A' || c > 'Z') { return -1; }
+    var digit = Letters[(int)c - (int)'A'];
+    return if (digit == 255) { -1 } else { digit };
+}

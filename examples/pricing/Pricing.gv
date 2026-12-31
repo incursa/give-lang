@@ -1,0 +1,32 @@
+namespace Shop;
+
+public record Tier {
+    int minimum;
+    int cents;
+    requires ValidTier;
+}
+
+private bool ValidTier(int minimum, int cents) {
+    return minimum > 0 && cents >= 0;
+}
+
+public record PricingRules {
+    string currency;
+    Tier standard;
+    Tier bulk;
+    requires Ordered;
+
+    operation int Total(int quantity) {
+        var tier = if (quantity >= self.bulk.minimum) { self.bulk } else { self.standard };
+        return quantity * tier.cents;
+    }
+}
+
+private bool Ordered(string currency, Tier standard, Tier bulk) {
+    return currency != "" && standard.minimum == 1 && bulk.minimum > standard.minimum;
+}
+
+public string Quote(int quantity) requires (quantity > 0) {
+    var rules = Rules;
+    return $"{rules.Total(quantity)} {rules.currency}";
+}

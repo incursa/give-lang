@@ -1,0 +1,13 @@
+namespace LabelLine;
+import Give.Json;
+import Give.Radix;
+
+public string Label(ulong id, string text) {
+    return "{\"id\":\"" + FormatHexUInt64(id, 16) + "\",\"label\":" + Quote(text) + "}";
+}
+
+// The caller supplies one complete JSON string token from a label scanner.
+public string main(string token) {
+    var parsed = TryParseString(token);
+    return Require(parsed.ok, Label(42UL, parsed.value));
+}

@@ -1,0 +1,23 @@
+namespace Levels;
+
+// A sequence of integer calibrations. Rounding after each step matters.
+private bytes Reduce(bytes samples) {
+    var result = Utf8("");
+    for (var i = 0; i < ByteCount(samples); i++) {
+        result = ConcatBytes(result, Byte((samples[i] * 3 + 2) / 4));
+    }
+    return result;
+}
+
+private bytes Invert(bytes samples) {
+    var result = Utf8("");
+    for (var i = 0; i < ByteCount(samples); i++) {
+        result = ConcatBytes(result, Byte(255 - samples[i]));
+    }
+    return result;
+}
+
+public bytes main(bytes samples) {
+    var adjusted = Reduce(samples);
+    return Reduce(Invert(adjusted));
+}

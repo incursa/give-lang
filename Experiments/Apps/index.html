@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MonadSharp · Execution lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#182e3b;background:#f3f5f4;font:15px/1.45 system-ui,sans-serif}
+main{max-width:1360px;margin:auto;padding:20px 3.2vw 30px}
+header,.row,.controls,.buttons,.summary,.tabs,.switch,.replay,.labels,.metric{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+header,.row,.summary,.metric,.labels{justify-content:space-between}
+header{padding-bottom:16px;border-bottom:1px solid #ccd7d8;font-weight:700;letter-spacing:-.02em}
+.logo{padding:5px 10px;background:#075b56;color:white;border-radius:9px;margin-right:9px;font:bold 16px monospace}
+header span+span{margin-left:10px}header small{color:#52706f;font-weight:500;letter-spacing:.01em}
+h1{letter-spacing:-.045em;font-size:clamp(26px,3vw,36px);margin:16px 0 4px;line-height:1.17}
+h2,h3{font-size:16px;letter-spacing:-.02em;margin:0}h3{font-size:14px}p{margin:0;color:#4d6468}
+button,input,select{border-radius:8px;border:1px solid #bfcbcb;font:inherit;background:white;color:inherit;padding:8px 10px;min-height:37px;max-width:100%}
+button,select{cursor:pointer;font-weight:570}button:hover{background:#dfeee9}button:disabled,select:disabled,input:disabled{opacity:.55;cursor:auto}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #e08a32;outline-offset:2px}
+#picker{min-width:216px;max-width:100%;font-size:14px}#shortcuts{display:flex;gap:5px;flex-wrap:wrap}
+#shortcuts button{font-size:13px;padding:6px 11px;border-color:transparent;background:transparent}
+#shortcuts button[aria-pressed=true]{background:white;border-color:#bccdcc;color:#075f59}
+.controls{margin:17px 0;align-items:end;gap:12px}#fields{display:flex;gap:12px;flex:1;flex-wrap:wrap}
+label{display:grid;gap:5px;color:#3f595c;font-size:13px;font-weight:550;min-width:0;overflow-wrap:anywhere}
+label input,label select{font-size:15px;color:#17373d;width:100%;height:40px}
+#fields label{flex:1;min-width:98px}
+#fields input[type=number]{min-width:0}
+.controls button{height:40px}button.primary{background:#08665e;color:white;border-color:#08665e;padding:8px 21px}
+button.primary:hover{background:#054f49}
+#settings{margin-bottom:16px}summary{cursor:pointer;color:#376465;font-size:14px;font-weight:550;width:fit-content}
+#options{display:flex;align-items:end;flex-wrap:wrap;gap:14px;background:white;padding:15px;margin-top:8px;border-radius:12px}
+#options label{min-width:148px;flex:1}#options input{max-width:175px}
+#policy{flex-basis:100%;font-size:13px}
+.grid{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);align-items:start;gap:16px}
+article,.panel{border:1px solid #d6dede;border-radius:16px;background:white;min-width:0}
+article{padding:20px}
+#status,.badge{padding:4px 10px;background:#e5f4f0;color:#096056;border-radius:16px;font-size:12px;font-weight:650}
+#status.fail,#notice{color:#ae3725}#status.fail{background:#fff0ec}
+#clock,.num,.duration,.labels,.metric b,#step{font-variant-numeric:tabular-nums}
+#clock{font-size:26px;font-weight:630;letter-spacing:-.04em}
+.stat{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px;color:#50676b;font-size:13px}
+#lanes{margin:16px 0;max-height:390px;overflow:auto}
+.lane{display:block;border:none;padding:8px 5px 10px;width:100%;text-align:left;border-radius:8px;overflow-wrap:anywhere}
+.lane:hover{background:#f6faf9}.lane+.lane{margin-top:4px}
+.labels{gap:5px;font-size:13px}.labels strong{font-size:15px;font-weight:650}
+.lane small{display:block;color:#5b7075;font-size:12px;font-weight:460}
+.track{position:relative;margin:8px 0 6px;height:17px;background:#edf1f2;overflow:hidden;border-radius:5px}
+.track b,.track i,.track em{position:absolute;height:100%;top:0;left:0}
+.track b{background:#137b6e;border-radius:4px}.running .track b{background:#386cd5}
+.track i{background:repeating-linear-gradient(-55deg,#dae2e9 0 3px,#e8edf2 3px 6px)}
+.track em{width:2px;background:#162f41}
+.running strong,.running .duration{color:#2057b3}.failed strong{color:#b13a23}.failed .track b{background:#c84936}
+.canceled strong,.requested strong{color:#98580c}.canceled .track b,.requested .track b{background:#c87716}
+.labels .duration{font-size:13px}.axis{display:flex;justify-content:space-between;color:#67797e;font:12px monospace;padding:0 5px}
+#explain{background:#edf4f2;border-radius:10px;padding:11px 13px;font-size:14px;color:#21554e;overflow-wrap:anywhere}
+.replay{gap:6px;margin:13px 0 9px}.replay button{font-size:14px;min-height:30px;padding:5px 10px}
+input[type=range]{flex:1;min-width:70px;padding:0;accent-color:#09786d}
+#step{font-size:12px;color:#496265}#notice{font-size:14px;margin-top:6px}
+.summary{border-top:1px solid #dee4e4;padding-top:12px;margin-top:10px}
+#result{font-size:28px;letter-spacing:-.04em;font-weight:680}#metrics,.muted,#timing{color:#576f74;font-size:13px}
+#metrics{margin-top:6px}.metric{margin:2px 0}.metric b{color:#193e45}
+.panel{background:#122934;color:#d5e3e5;border:none;overflow:hidden}
+.tabs{padding:9px 12px;border-bottom:1px solid #34505b;gap:3px}
+.tabs button{font-size:13px;color:#b7cdd2;background:transparent;border:0;min-height:30px;padding:7px 10px}
+.tabs button[aria-pressed=true],.tabs button:hover{background:#2c4a57;color:white}
+pre{margin:0;overflow:auto;max-height:588px;min-height:265px;padding:12px 0;font:13px/1.56 ui-monospace,Menlo,Consolas,monospace;tab-size:4;scrollbar-color:#48606a #122934}
+#log{padding:15px;white-space:pre-wrap;overflow-wrap:anywhere}
+.line{display:block;padding:0 12px 0 0;border-left:3px solid transparent;min-width:100%;width:max-content}
+.line .n{display:inline-block;width:40px;color:#829ea9;text-align:right;padding-right:12px;user-select:none}
+.line .kw{color:#a6c9ff}.line .comment{color:#95b3b4}.line .num{color:#ffd79a}
+.line .host{color:#71dfc6}.line .ann{color:#a2bbc4;font-size:11px}
+.line.running{background:#204577;border-color:#72aaff;color:white}
+.line.ok{border-color:#50b9a4}.line.requested,.line.canceled{background:#533d24;border-color:#ffb34f}
+.line.failed{background:#642d31;border-color:#fc856d}.line.blocked,.line.skipped{color:#8ba2a9}
+.line.current{box-shadow:inset 0 0 0 1px #f7d077}
+.legend{border-top:1px solid #34505b;font-size:12px;color:#bdd1d6;padding:12px 15px;display:flex;flex-wrap:wrap;gap:14px}
+.legend span:before{content:"";display:inline-block;background:var(--c);height:9px;width:9px;border-radius:3px;margin-right:6px}
+footer{margin-top:15px;color:#51696e;font-size:13px}
+[hidden]{display:none!important}
+@media(max-width:920px){.grid{grid-template-columns:1fr}.controls{align-items:end}#fields{flex-basis:100%}#lanes{max-height:300px}#code{max-height:440px}}
+@media(max-width:540px){main{padding:14px 12px}header{gap:12px}#picker{width:100%}article{padding:14px}#shortcuts button{padding:5px 6px}#fields label{min-width:80px}#fields{gap:7px}#fields input,#fields select{padding:6px}.controls{gap:8px}.buttons{flex:1;justify-content:end}button.primary{padding:8px 13px}.replay{gap:4px}.replay button{padding:4px 8px}.labels strong{font-size:14px}pre{font-size:12px}}
+</style>
+<main>
+<header><div><span class="logo">M</span> MonadSharp <span><small>Execution lab</small></span></div>
+<nav id="shortcuts" aria-label="Featured examples"></nav><select id="picker" aria-label="Choose a program"></select></header>
+<h1 id="title"></h1><p id="description"></p>
+<form id="form">
+<div class="controls">
+<div id="fields"></div>
+<label>Concurrent reads<select id="capacity"><option value="256">All ready</option><option value="1">1 at a time</option><option value="2">2 at a time</option><option value="3">3 at a time</option></select></label>
+<div class="buttons"><button type="button" id="reset">Reset</button><button class="primary" id="run">▶ Run program</button></div>
+</div>
+<details id="settings"><summary>Delays, cancellation and failures</summary>
+<div id="options"><label>Simulate failure<select id="fault"></select></label>
+<label id="ignoreLabel">Ignore cancellation<select id="ignore"></select></label>
+<div id="policy"></div></div></details>
+</form>
+<div class="grid">
+<article>
+<div class="row"><h2>Execution map</h2><span id="status" role="status">Ready</span></div>
+<div class="stat"><span id="clock">0.000 s</span><span id="active"></span></div>
+<div id="lanes"></div>
+<div class="replay"><button id="back" aria-label="Previous event">‹</button><button id="play">Replay</button><button id="next" aria-label="Next event">›</button><input type="range" id="scrub" aria-label="Recorded execution position" min="0" max="1000" value="0"><span id="step"></span></div>
+<div id="explain"></div>
+<div class="summary"><h2>Result</h2><div id="result" aria-live="polite">—</div></div>
+<div id="timing"></div><div id="metrics"></div>
+<div id="notice" role="alert"></div>
+</article>
+<section class="panel">
+<div class="tabs"><button>Live source</button><button>Console</button><button>All events</button><button>Host policy</button></div>
+<pre id="code" tabindex="0" aria-label="Source lines"></pre>
+<pre id="log" tabindex="0" hidden></pre>
+<div class="legend"><span style="--c:#72aaff">Running</span><span style="--c:#50b9a4">Completed</span><span style="--c:#ffb34f">Stopping / canceled</span><span style="--c:#fc856d">Failed</span></div>
+</section>
+</div>
+<footer>Each bar tracks one host input. Stripes show the remaining configured delay. Highlighted calls show overlapping work in expanded functions. WebAssembly computes the values and the browser schedules asynchronous timers. No worker threads or external services are used.</footer>
+</main>
+<script>
+/*HOST*/
+</script>
+<script>
+const apps=/*APPS*/;
+/*MAP*/
+</script>
+</html>

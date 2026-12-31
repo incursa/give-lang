@@ -1,0 +1,9 @@
+{
+  "title": "Slow supplier quote",
+  "description": "The order size arrives after 1.2 seconds. With 4 units, the $12 retail price lets the five-second supplier lookup stop early. Try 10 units to wait for the supplier rate plus $1 per unit.",
+  "inputs": [
+    { "name": "number", "label": "Units ordered", "value": 4, "delayMs": 1200, "provider": "timer", "cancelable": false },
+    { "name": "remote", "label": "Supplier rate per unit ($)", "value": 8, "delayMs": 5000, "provider": "timer" }
+  ],
+  "outputs": { "total": "Quote total ($)" }
+}

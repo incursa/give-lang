@@ -1,0 +1,24 @@
+give.model.0 checked.characters.1
+type t0 = "iteration.int"
+
+private Letters.Advance(%1: i32, %2: char) -> t0
+  %3: char = const 33
+  %4: bool = same(%2, %3)
+  %5: i32 = flag(%4)
+  %6: i32 = const 1 when (-%5)
+  %7: i32 = add.checked(%1, %6) when (-%5)
+  %8: i32 = select(%5, %1, %7)
+  %9: t0 = iteration.result(%4, %8)
+  result %9
+end
+
+export Letters.Count(%1: text) -> i32
+  %2: i32 = const 0
+  %3: i32 = iterate.text Letters.Advance pure(%1, %2)
+  result %3
+end
+
+export Letters.Equal(%1: text, %2: text) -> bool
+  %3: bool = same(%1, %2)
+  result %3
+end

@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The enclosing SpecAttest project globs *.cs. Keep its original test isolated. -->
+    <Compile Include="*.csx" />
+    <Reference Include="Monad" HintPath="$(CliDir)/Monad.dll" />
+    <Reference Include="Monad.Compiler" HintPath="$(CliDir)/Monad.Compiler.dll" />
+    <Reference Include="Monad.Simulation" HintPath="$(CliDir)/Monad.Simulation.dll"
+               Condition="Exists('$(CliDir)/Monad.Simulation.dll')" />
+  </ItemGroup>
+</Project>

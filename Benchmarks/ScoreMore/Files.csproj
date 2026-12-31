@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="Common.props" />
+  <ItemGroup>
+    <Compile Include="Files.cs;../Fclones/Catalog.cs;../../tmp/more/Bucket.cs" />
+    <Reference Include="DuplicateRules" HintPath="$(LibraryDir)/DuplicateRules.dll" />
+    <Reference Include="Monad.Runtime" HintPath="$(LibraryDir)/Monad.Runtime.dll" />
+    <Reference Include="Monad.Computation" HintPath="$(LibraryDir)/Monad.Computation.dll" />
+    <Reference Include="Monad.MapExecution" HintPath="$(LibraryDir)/Monad.MapExecution.dll" />
+  </ItemGroup>
+</Project>

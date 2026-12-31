@@ -1,0 +1,13 @@
+namespace Register;
+import Receipts;
+
+public Summary[] Close(Sale[] sales) {
+    return Group(sales);
+}
+
+public int main(int cents) {
+    var branch = Branch(40, 2);
+    var sales = Append(Sale[](), Sale(branch, 3, Price(9, cents)));
+    sales = Append(sales, Sale(branch, 4, Price(11, 50)));
+    return Close(sales)[2].charges.cents;
+}

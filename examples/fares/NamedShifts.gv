@@ -1,0 +1,17 @@
+namespace Station;
+import Transit;
+
+public record Shifts { int cost; int rides; bytes morning; bytes evening; }
+
+public int main(Shifts day) {
+    var rate = day.cost / day.rides;
+    var early = 0;
+    foreach (var quantity in day.morning) {
+        early = early + rate * quantity;
+    }
+    var late = 0;
+    foreach (var quantity in day.evening) {
+        late = late + rate * quantity;
+    }
+    return early + late;
+}

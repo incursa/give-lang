@@ -1,0 +1,31 @@
+namespace Api;
+
+ordered ledger int Authorize();
+read int Header();
+ordered ledger int Publish(int price);
+
+int Quote(int amount, int header) {
+    var fee = 5;
+    return amount + fee;
+}
+
+public int Fixed() {
+    var amount = 100;
+    var approved = Authorize();
+    var header = Header();
+    if (approved) {
+        var price = Quote(amount, header);
+        var receipt = Publish(price);
+        return price;
+    } else { return -1; }
+}
+
+public int Live(int amount) {
+    var approved = Authorize();
+    var header = Header();
+    if (approved) {
+        var price = Quote(amount, header);
+        var receipt = Publish(price);
+        return price;
+    } else { return -1; }
+}

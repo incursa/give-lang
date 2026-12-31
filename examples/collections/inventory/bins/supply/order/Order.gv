@@ -1,0 +1,15 @@
+namespace Desk;
+
+import Stock;
+
+read int Supplier(int number);
+
+private int Quote(int number) {
+    return WithDelivery(number, false, Supplier(number));
+}
+
+public int main(int number) {
+    var first = Quote(number);
+    var second = Quote(8);
+    return first + second;
+}

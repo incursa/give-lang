@@ -1,0 +1,36 @@
+/// Advance each cursor, then observe the pair without passing either result.
+text AdvanceBoth(int dx, int dy, text leftLabel, text rightLabel)
+{
+    var movedLeft = AdvanceLeft(dx);
+    var movedRight = AdvanceRight(dy);
+    var view = Snapshot(leftLabel, rightLabel);
+    return view;
+}
+
+int MoveLeft(int dx)
+{
+    var position = AdvanceLeft(dx);
+    return position;
+}
+
+int MoveRight(int dy)
+{
+    var position = AdvanceRight(dy);
+    return position;
+}
+
+text Inspect(text leftLabel, text rightLabel)
+{
+    var view = Snapshot(leftLabel, rightLabel);
+    return view;
+}
+
+int MaybeMoveLeft(int enabled, int dx)
+{
+    if (enabled)
+    {
+        var position = AdvanceLeft(dx);
+        return position;
+    }
+    else { return 0; }
+}

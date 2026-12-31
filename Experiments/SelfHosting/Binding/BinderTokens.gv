@@ -1,0 +1,117 @@
+namespace Frontend.Binding;
+import Frontend.Lexer;
+import Frontend.Assemble;
+
+// Keep the typed stream at the grammar boundary. Offsets are already
+// UTF-16 units. Leading trivia belongs to the next token, including EOF.
+private record Marks {
+    bool openParen;
+    bool closeParen;
+    bool openBrace;
+    bool closeBrace;
+    bool openBracket;
+    bool closeBracket;
+    bool comma;
+    bool dot;
+    bool semicolon;
+}
+
+private record TokenFlags {
+    bool identifier;
+    bool number;
+    bool quotedText;
+    bool character;
+    bool endOfFile;
+    bool templateStart;
+    bool templateText;
+    bool templateEnd;
+    bool holeStart;
+    bool holeEnd;
+    Marks mark;
+}
+
+private record Row {
+    Kind kind;
+    string text;
+    int start;
+    int width;
+    int leadingStart;
+}
+
+private Marks MarkOf(Punctuation mark) {
+    return mark switch {
+        OpenParen() => Marks(true,false,false,false,false,false,false,false,false),
+        CloseParen() => Marks(false,true,false,false,false,false,false,false,false),
+        OpenBrace() => Marks(false,false,true,false,false,false,false,false,false),
+        CloseBrace() => Marks(false,false,false,true,false,false,false,false,false),
+        OpenBracket() => Marks(false,false,false,false,true,false,false,false,false),
+        CloseBracket() => Marks(false,false,false,false,false,true,false,false,false),
+        Comma() => Marks(false,false,false,false,false,false,true,false,false),
+        Dot() => Marks(false,false,false,false,false,false,false,true,false),
+        Semicolon() => Marks(false,false,false,false,false,false,false,false,true)
+    };
+}
+
+private TokenFlags FlagsOf(Kind kind) {
+    var none = Marks(false,false,false,false,false,false,false,false,false);
+    var ordinary = TokenFlags(false,false,false,false,false,false,false,false,false,false,none);
+    return kind switch {
+        Bad() => ordinary, Operator(op) => ordinary, Keyword(word) => ordinary,
+        Punctuation(mark) => TokenFlags(false,false,false,false,false,false,false,false,false,false,MarkOf(mark)),
+        Identifier() => TokenFlags(true,false,false,false,false,false,false,false,false,false,none),
+        Number() => TokenFlags(false,true,false,false,false,false,false,false,false,false,none),
+        QuotedText() => TokenFlags(false,false,true,false,false,false,false,false,false,false,none),
+        Character() => TokenFlags(false,false,false,true,false,false,false,false,false,false,none),
+        EndOfFile() => TokenFlags(false,false,false,false,true,false,false,false,false,false,none),
+        TemplateStart() => TokenFlags(false,false,false,false,false,true,false,false,false,false,none),
+        TemplateText() => TokenFlags(false,false,false,false,false,false,true,false,false,false,none),
+        TemplateEnd() => TokenFlags(false,false,false,false,false,false,false,true,false,false,none),
+        HoleStart() => TokenFlags(false,false,false,false,false,false,false,false,true,false,none),
+        HoleEnd() => TokenFlags(false,false,false,false,false,false,false,false,false,true,none)
+    };
+}
+
+private Row ReadToken(Token token) {
+    var start = if (Count(token.leading) == 0) { token.start } else { token.leading[0].start };
+    return Row(token.kind,token.text,token.start,token.width,start);
+}
+
+private Row[] TokenRows(Token[] tokens) {
+    var rows = Row[]();
+    foreach (var token in tokens) {
+        rows = Append(rows,ReadToken(token));
+    }
+    return rows;
+}
+
+private IssueCode LexicalCode(Problem issue) {
+    return issue switch {
+        Unexpected(symbol) => IssueCode.Source(SourceCode.MS1001()),
+        UnclosedComment() => IssueCode.Source(SourceCode.MS1002()),
+        UnclosedQuote() => IssueCode.Source(SourceCode.MS1003()),
+        InvalidCharacter() => IssueCode.Source(SourceCode.GV2070()),
+        InvalidEscape() => IssueCode.Source(SourceCode.GV2020()),
+        Indentation() => IssueCode.Source(SourceCode.GV2027()),
+        MissingQuote() => IssueCode.Source(SourceCode.GV2025()),
+        MultipleDollars() => IssueCode.Source(SourceCode.GV2025()),
+        Nesting() => IssueCode.Source(SourceCode.GV2025()),
+        ClosingLine() => IssueCode.Source(SourceCode.GV2025()),
+        UnclosedInterpolation() => IssueCode.Source(SourceCode.GV2025()),
+        UnmatchedBrace() => IssueCode.Source(SourceCode.GV2026()),
+        BraceRun() => IssueCode.Source(SourceCode.GV2026()),
+        FormatSuffix() => IssueCode.Source(SourceCode.GV2026()),
+        UnclosedHole(braces) => IssueCode.Source(SourceCode.GV2026()),
+        QuoteCount(quotes) => IssueCode.Source(SourceCode.GV2025()),
+        UnclosedRaw(quotes) => IssueCode.Source(SourceCode.GV2025()),
+        BraceCount(braces) => IssueCode.Source(SourceCode.GV2026())
+    };
+}
+
+private BindingIssue[] LexicalIssues(Diagnostic[] diagnostics) {
+    var result = BindingIssue[]();
+    foreach (var issue in diagnostics) {
+        var site = Site(issue.start,issue.width);
+        result = Append(result,BindingIssue(LexicalCode(issue.problem),site));
+    }
+    return result;
+}

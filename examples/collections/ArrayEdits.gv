@@ -1,0 +1,44 @@
+namespace Give.ArrayEdits;
+
+// Check by subtraction so an invalid request cannot overflow first + length.
+private bool Within(int size, int first, int length) {
+    return Require(first >= 0 && first <= size && length >= 0 && length <= size - first, true);
+}
+
+public T[] CopyItems<T>(T[] items, int first, int length) {
+    var result = T[]();
+    if (Within(Count(items), first, length)) {
+        // An insertion at the end can keep the entire immutable prefix.
+        if (first == 0 && length == Count(items)) { return items; }
+        for (var i = 0; i < length; i++) {
+            result = Append(result, items[first + i]);
+        }
+    }
+    return result;
+}
+
+// Replace a contiguous range with any number of items. Read both inputs
+// from their original versions, even when they are the same array.
+public T[] SpliceItems<T>(T[] items, int first, int length, T[] replacement) {
+    if (Within(Count(items), first, length)) {
+        if (length == 0 && Count(replacement) == 0) { return items; }
+        if (first == 0 && length == Count(items)) { return replacement; }
+        var result = CopyItems<T>(items, 0, first);
+        for (var i = 0; i < Count(replacement); i++) {
+            result = Append(result, replacement[i]);
+        }
+        for (var j = first + length; j < Count(items); j++) {
+            result = Append(result, items[j]);
+        }
+        return result;
+    }
+    return items;
+}
+
+public T[] InsertItem<T>(T[] items, int position, T item) {
+    return SpliceItems<T>(items, position, 0, Append(T[](), item));
+}
+
+public T[] RemoveItem<T>(T[] items, int position) {
+    return SpliceItems<T>(items, position, 1, T[]());
+}

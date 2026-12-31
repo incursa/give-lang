@@ -1,0 +1,21 @@
+// Each open day splits a shipment of 120 pieces equally among the stores.
+// Count days from zero. A closure ends deliveries. A holiday skips one day.
+record Schedule {
+    int days;
+    int closure;
+    int holiday;
+    int opening;
+    int stores;
+    bool approved;
+}
+
+int main(Schedule plan) {
+    var daily = 120 / plan.stores;
+    var stock = plan.opening;
+    for (var day = 0; day < plan.days; day++) {
+        if (day == plan.closure) { break; }
+        if (day == plan.holiday) { continue; }
+        stock = Require(plan.approved, stock + daily);
+    }
+    return stock;
+}

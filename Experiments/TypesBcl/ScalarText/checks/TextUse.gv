@@ -1,0 +1,70 @@
+namespace TextUse;
+import Give.Text;
+
+public record Point { int scalar; int line; int column; }
+public record Relation { bool contained; bool overlaps; int first; int limit; }
+public record Parts { bool found; string left; string right; }
+
+public Point Locate(string source, int offset) {
+    var at = AtUtf16(source, offset);
+    return Point(at.position, LineNumber(at), Utf16Column(at));
+}
+
+public int Offset(string source, int line, int column) {
+    return Utf16Position(AtLineColumn(source, line, column));
+}
+
+public string Row(string source, int line) {
+    return SpanText(LineSpan(source, line));
+}
+
+public int Start(string source, int start, int length) {
+    return SpanFromUtf16(source, start, length).first;
+}
+
+public string Edit(string source, int start, int length, string value) {
+    return ReplaceSpan(SpanFromUtf16(source, start, length), value);
+}
+
+public string Inside(string source, int first, int limit, int offset, int count) {
+    return SpanText(Subspan(TextSpan(source, first, limit), offset, count));
+}
+
+public bool Has(string source, int first, int limit, int position) {
+    return ContainsPosition(TextSpan(source, first, limit), position);
+}
+
+public Relation Compare(string source, int a, int b, int c, int d) {
+    var left = TextSpan(source, a, b);
+    var right = TextSpan(source, c, d);
+    var both = Cover(left, right);
+    return Relation(ContainsSpan(left, right), Overlaps(left, right), both.first, both.limit);
+}
+
+public string Common(string source, int a, int b, int c, int d) {
+    return SpanText(Intersection(TextSpan(source, a, b), TextSpan(source, c, d)));
+}
+
+public int Across(string left, string right, int operation) {
+    var a = WholeText(left);
+    var b = WholeText(right);
+    if (operation == 0) { return Cover(a, b).limit; }
+    if (operation == 1) { return Intersection(a, b).limit; }
+    if (operation == 2) { return if (ContainsSpan(a, b)) { 1 } else { 0 }; }
+    return if (Overlaps(a, b)) { 1 } else { 0 };
+}
+
+public string Repeat(string value, int count) { return RepeatText(value, count); }
+
+public string Replace(string value, char target, string replacement) {
+    return ReplaceChar(value, target, replacement);
+}
+
+public Parts Separate(string source, string separator, bool last) {
+    var parts = if (last) { SplitLastText(source, separator) } else { SplitFirstText(source, separator) };
+    return Parts(parts.found, parts.before, parts.after);
+}
+
+public string Field(string source, int start, char separator) {
+    return SpanText(FieldSpan(TextCursor(source, start), separator));
+}

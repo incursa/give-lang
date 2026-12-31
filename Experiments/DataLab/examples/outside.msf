@@ -1,0 +1,16 @@
+text main(text source)
+{
+    var rate = ReadText(input.rate);
+    var parsed = ParseInt(rate);
+    var units = ParseInt(source);
+    if (units < 10)
+    {
+        var amount = units * 12;
+        return FormatInt(amount);
+    }
+    else
+    {
+        var total = units * (parsed + 1);
+        return FormatInt(total);
+    }
+}

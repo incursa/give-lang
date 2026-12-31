@@ -1,0 +1,10 @@
+namespace Warehouse;
+
+// Read both snapshots after applying the adjustment.
+public string Stock(int index, int units) {
+    var after = Change(Starting, index, units);
+    var bins = Count(Starting);
+    var before = Starting[index];
+    var revised = after[index];
+    return $"Bin {index} [{before} to {revised}], {bins} bins";
+}

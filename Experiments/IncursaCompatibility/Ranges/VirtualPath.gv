@@ -1,0 +1,104 @@
+namespace Incursa.Paths;
+import Give.Characters;
+
+// Keep indices in Unicode scalars. Only materialize a segment once its
+// trailing whitespace and the next separator have been identified.
+public record VirtualPath {
+    string canonical;
+    int count;
+    string leaf;
+    bool accepted;
+}
+
+public VirtualPath Parse(string input) {
+    var joined = "";
+    var leaf = "";
+    var count = 0;
+    var position = 0;
+    var first = -1;
+    var end = 0;
+    var accepted = false;
+    // A final separator flushes a pending segment without changing TryParse.
+    var size = CodePointCount(input);
+    foreach (var c in input + "/") {
+        if (c == '/') {
+            if (position < size) { accepted = true; }
+            if (first >= 0) {
+                leaf = input[first..end];
+                if (count > 0) { joined += "/"; }
+                joined += leaf;
+                count++;
+                first = -1;
+            }
+        } else if (!IsWhiteSpace(c)) {
+            accepted = true;
+            if (first < 0) { first = position; }
+            end = position + 1;
+        }
+        position++;
+    }
+    return VirtualPath(joined, count, leaf, accepted);
+}
+
+public string Render(VirtualPath path, char separator) {
+    var rendered = "";
+    foreach (var c in path.canonical) {
+        rendered += if (c == '/') { separator } else { c };
+    }
+    return rendered;
+}
+
+public string Combine(VirtualPath parent, VirtualPath child) {
+    var joiner = if (parent.count > 0 && child.count > 0) { "/" } else { "" };
+    return parent.canonical + joiner + child.canonical;
+}
+
+public record FileParts {
+    string stem;
+    string extension;
+    bool hasExtension;
+    string basePath;
+    bool isRoot;
+}
+
+public FileParts Inspect(VirtualPath path) {
+    var leaf = path.leaf;
+    var size = CodePointCount(leaf);
+    var cut = size;
+    var i = 0;
+    foreach (var c in leaf) {
+        if (c == '.') { cut = i; }
+        i++;
+    }
+    var stem = leaf[..cut];
+    var has = cut + 1 < size;
+    var extension = if (has) { leaf[cut..] } else { "" };
+    var directory = path.canonical[..^size];
+    return FileParts(stem, extension, has, directory + stem, path.count == 0);
+}
+
+public string ChangeExtension(FileParts file, string extension, bool remove) {
+    if (file.isRoot || remove) { return file.basePath; }
+    var dot = if (extension != "" && extension[0] == '.') { "" } else { "." };
+    return file.basePath + dot + extension;
+}
+
+// Surrogate pairs sort below U+E000 when comparing UTF-16 code units.
+private int Rank(char c) {
+    var n = (int)c;
+    return if (n >= 57344 && n < 65536) { 1114112 + n } else { n };
+}
+
+public int ComparePaths(VirtualPath left, VirtualPath right) {
+    var a = Render(left, '¦');
+    var b = Render(right, '¦');
+    var limit = CodePointCount(b);
+    var index = 0;
+    foreach (var c in a) {
+        if (index == limit) { return 1; }
+        var other = b[index];
+        if (c != other) { return if (Rank(c) < Rank(other)) { -1 } else { 1 }; }
+        index++;
+    }
+    return if (index < limit) { -1 } else { 0 };
+}

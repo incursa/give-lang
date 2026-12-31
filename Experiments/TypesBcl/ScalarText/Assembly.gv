@@ -1,0 +1,32 @@
+namespace Give.Text;
+
+// Each bit selects a shared block. Stop before doubling the last block.
+public string RepeatText(string value, int count) requires (count >= 0) {
+    if (value == "" || count == 0) { return ""; }
+    var result = "";
+    var block = value;
+    var remaining = count;
+    for (var i = 0; i < count; i++) {
+        if ((remaining & 1) != 0) { result = result + block; }
+        remaining = remaining >> 1;
+        if (remaining == 0) { break; }
+        block = block + block;
+    }
+    return result;
+}
+
+// Append whole unchanged runs. Never search the replacement itself.
+public string ReplaceChar(string text, char target, string replacement) {
+    var result = "";
+    var first = 0;
+    var i = 0;
+    foreach (var c in text) {
+        if (c == target) {
+            result = result + text[first..i] + replacement;
+            first = i + 1;
+        }
+        i++;
+    }
+    if (first == 0) { return text; }
+    return result + text[first..i];
+}

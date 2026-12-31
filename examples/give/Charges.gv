@@ -1,0 +1,33 @@
+interface Charge {
+    long units;
+    requires Valid;
+    operation long Total(long fee) requires (0 < fee) ensures (0 < result) default Standard;
+}
+
+record Retail implements Charge { long units; }
+record Member implements Charge {
+    long units;
+    override Total = Discounted;
+}
+
+int Valid(long units) {
+    return if (units < 0) { 0 } else { 1 };
+}
+
+long Standard(Charge item, long fee) {
+    return item.units + fee;
+}
+
+long Discounted(Charge item, long fee) {
+    return item.units + fee / 2;
+}
+
+Charge SelectCharge(int member) {
+    if (member) { return Member(100); }
+    else { return Retail(100); }
+}
+
+long main(int member) {
+    var charge = SelectCharge(member);
+    return charge.Total(10);
+}

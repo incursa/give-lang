@@ -1,0 +1,10 @@
+namespace Savings;
+
+// Deposit five dollars each week. The first week has index zero.
+public int main(int weeks) {
+    var dollars = 0;
+    for (var week = 0; week < weeks; week++) {
+        dollars = dollars + 5;
+    }
+    return dollars;
+}

@@ -1,0 +1,11 @@
+{
+  "schema": "give.tests.v1",
+  "cases": [
+    {"input":"","value":"0"},
+    {"input":"|extra","value":"0"},
+    {"input":"plain","value":"5"},
+    {"input":"🎸||A|rest","value":"5"},
+    {"input":"e\u0301||||","value":"6"},
+    {"input":"💡\u0000||📐|||end","value":"9"}
+  ]
+}

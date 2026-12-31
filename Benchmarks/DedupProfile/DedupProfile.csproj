@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <TieredCompilation>false</TieredCompilation>
+    <MonadSharpStream>Encode</MonadSharpStream>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../Dedup/Buffers.cs;../Dedup/Codec.cs;../Dedup/Pipeline.cs;../Dedup/Rabin.cs" />
+    <MonadSharpProject Include="../Dedup/Rules.msproj.json" />
+  </ItemGroup>
+  <Import Project="../../Experiments/BuildIntegration/MonadSharp.targets" />
+</Project>

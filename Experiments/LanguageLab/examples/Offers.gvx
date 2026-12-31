@@ -1,0 +1,6 @@
+namespace Offers;
+import Pricing;
+
+extension (Line item) {
+    public bool IsFree { get { return item.Total == 0; } }
+}

@@ -1,0 +1,34 @@
+namespace Signs;
+import Labels;
+
+// Show the final label for a bin, or inspect the most recently changed bin.
+public string Display(int bin, int changed, string label, bool newest, bool truncated) {
+    var numbers = Append(Append(Append(int[](), 7), 0), changed);
+    var labels = Append(Append(string[](), "oats"), "");
+    if (!truncated) { labels = Append(labels, label); }
+    var batch = FromColumns<string>(numbers, labels);
+    if (!Valid<string>(batch)) { return "invalid"; }
+    var keys = Keys<string>(batch);
+    var target = if (newest) { keys[^1] } else { bin };
+    var result = Latest<string>(batch, target, "");
+    return if (result.found) { $"{target}=[{result.value}]" } else { "missing" };
+}
+
+public record Query { int bin; int changed; string label; bool newest; bool truncated; }
+
+public string main(Query query) {
+    return Display(query.bin, query.changed, query.label, query.newest, query.truncated);
+}
+
+public string Stock(int bin, bool empty) {
+    var numbers = int[]();
+    var quantities = int[]();
+    if (!empty) {
+        numbers = Append(numbers, 7);
+        quantities = Append(quantities, 0);
+    }
+    var batch = FromColumns<int>(numbers, quantities);
+    if (!Valid<int>(batch)) { return "invalid"; }
+    var result = Latest<int>(batch, bin, 0);
+    return if (result.found) { $"{result.value}" } else { "missing" };
+}

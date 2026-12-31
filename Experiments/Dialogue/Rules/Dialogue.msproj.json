@@ -1,0 +1,11 @@
+{
+  "assembly": "ConversationRules",
+  "type": "Demo.Conversation",
+  "sources": ["Conversation.msf"],
+  "exports": ["Meet", "Pause"],
+  "clrImports": [
+    {"name":"WriteLine", "input":"text", "output":"int", "effect":"ordered", "resource":"terminal"},
+    {"name":"ReadLine", "input":"text", "output":"text", "effect":"ordered", "resource":"terminal"},
+    {"name":"Greeting", "input":"text", "output":"text", "effect":"read"}
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "assembly": "AsyncCases",
+  "type": "Generated.Cases",
+  "sources": ["Cases.msf"],
+  "exports": ["Once", "Shared", "Pair", "Join", "Diamond", "Guarded", "Deferred", "Ordered", "Deep"],
+  "clrImports": [
+    { "name": "Supply", "input": "int", "output": "int", "effect": "read" }
+  ]
+}

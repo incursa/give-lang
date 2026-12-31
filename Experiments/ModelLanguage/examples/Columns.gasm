@@ -1,0 +1,10 @@
+give.model.0 checked.columns.1
+
+export Columns.Edit(%1: i32, %2: i32) -> i32
+  %3: bytes = bytes "47495645434f4c31473f8a4be87595acac3717815602dd82b2a16c33ee46ff814a2700725ed1525200000000"
+  %4: i32 = column.count.i32(%3)
+  %5: bytes = column.append.i32(%3, %1)
+  %6: bytes = column.set.i32(%5, %4, %2)
+  %7: i32 = column.get.i32(%6, %4)
+  result %7
+end

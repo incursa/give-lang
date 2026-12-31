@@ -1,0 +1,105 @@
+namespace LocalReferences;
+import Frontend.Assemble;
+import Give.Forests;
+import Give.Dependencies;
+import Give.Reachability;
+import Indexes;
+
+private record Procedure { int token; int block; }
+private record Calls { Procedure[] functions; Neighbors[] links; int entry; }
+public record FunctionOrder { int[] tokens; int[] positions; int blocked; int last; }
+public record CallStep { int id; int parent; int distance; }
+public record CallTrace { CallStep[] steps; }
+
+// A closed set of simple functions and record constructors. Collect all names
+// before walking bodies so a call can refer to a later declaration.
+private Calls CollectCalls(Input input) {
+    var tokens = Tokens(input.source);
+    var tree = NewForest<Reduction>();
+    foreach (var reduction in input.rows) {
+        tree = AppendNode(tree, reduction, reduction.arity);
+    }
+    var unit = SingleRoot(tree);
+    var names = EmptyIndex<string, int>();
+    var functions = Procedure[]();
+    var declarations = 0;
+    for (var i = 0; i < ChildCount(tree, unit); i++) {
+        var id = ChildAt(tree, unit, i);
+        var row = NodeAt(tree, id);
+        if (row.kind == "Function") {
+            var name = NodeAt(tree, ChildAt(tree, id, 0)).end;
+            var body = ChildAt(tree, id, ChildCount(tree, id) - 1);
+            names = AddName<int>(names, tokens[name].text, Count(functions));
+            functions = Append(functions, Procedure(name, Require(NodeAt(tree, body).kind == "Block", body)));
+            declarations = declarations + 1;
+        } else if (row.kind == "Aggregate") {
+            var first = row.first;
+            if (tokens[first].text == "public" || tokens[first].text == "private") {
+                first = first + 1;
+            }
+            var key = Require(tokens[first].text == "record", tokens[first + 1].text);
+            names = AddName<int>(names, key, -1);
+            declarations = declarations + 1;
+        } else if (row.kind != "Namespace") {
+            return Require(false, Calls(functions, Neighbors[](), -1));
+        }
+    }
+
+    var links = Neighbors[]();
+    for (var j = 0; j < Count(functions); j++) {
+        var block = functions[j].block;
+        var targets = NodeId[]();
+        for (var k = SubtreeStart(tree, block); k < block; k++) {
+            var item = NodeAt(tree, k);
+            if (item.kind == "Call") {
+                var callee = GetNameOr<int>(names, tokens[item.first].text, -2);
+                // Constructors don't need a function slot. An unknown name
+                // cannot be treated as a constructor.
+                if (Require(callee >= -1, callee) >= 0) {
+                    targets = Append(targets, NodeId(callee));
+                }
+            }
+        }
+        links = Append(links, Neighbors(targets));
+    }
+    var entry = GetNameOr<int>(names, "main", -1);
+    return Require(IndexSize(names) == declarations, Calls(functions, links, entry));
+}
+
+// Follow outgoing calls from main even when the full unit contains a cycle.
+// The IDs are declaration numbers. Constructors do not get a number.
+public CallTrace TraceCalls(Input input) {
+    var calls = CollectCalls(input);
+    var roots = Append(NodeId[](), NodeId(Require(calls.entry >= 0, calls.entry)));
+    var walk = Traverse(calls.links, roots);
+    var steps = CallStep[]();
+    for (var i = 0; i < VisitCount(walk); i++) {
+        var row = VisitAt(walk, i);
+        steps = Append(steps, CallStep(row.id, row.parent, row.distance));
+    }
+    return CallTrace(steps);
+}
+
+public FunctionOrder OrderCalls(Input input) {
+    var calls = CollectCalls(input);
+    var graph = NewDependencies<Procedure>();
+    foreach (var procedure in calls.functions) { graph = AddTask(graph, procedure); }
+    var size = TaskCount(graph);
+    for (var j = 0; j < size; j++) {
+        foreach (var callee in calls.links[j].targets) {
+            graph = Needs(graph, j, callee.value);
+        }
+    }
+    var order = OrderTasks(graph);
+    if (BlockedCount(order) > 0) {
+        var last = TaskAt(graph, LastBlocked(order)).token;
+        return FunctionOrder(int[](), int[](), BlockedCount(order), last);
+    }
+    var result = int[]();
+    var positions = int[]();
+    for (var p = 0; p < size; p++) {
+        result = Append(result, ScheduledTask(order, p).token);
+        positions = Append(positions, TaskPosition(order, p));
+    }
+    return FunctionOrder(result, positions, 0, -1);
+}

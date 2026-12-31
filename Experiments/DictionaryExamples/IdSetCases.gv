@@ -1,0 +1,30 @@
+namespace IdSetCases;
+import IdSets;
+
+private int UpdateIds(int operation, int ids, int item) {
+    return if (operation == 0) { SingleId(item) } else {
+        if (operation == 1) { AddId(ids, item) } else {
+            if (operation == 2) { RemoveId(ids, item) } else {
+                if (HasId(ids, item)) { 1 } else { 0 }
+            }
+        }
+    };
+}
+
+private int LookupId(int operation, int ids, int item, int other) {
+    return if (operation == 4) { IdCount(ids) } else {
+        if (operation == 5) { CountBefore(ids, item) } else {
+            if (operation == 6) { FindId(ids, item) } else { IdAtOr(ids, item, other) }
+        }
+    };
+}
+
+public int main(int operation, int ids, int item, int other) {
+    return if (operation < 4) { UpdateIds(operation, ids, item) } else {
+        if (operation < 8) { LookupId(operation, ids, item, other) } else {
+            if (operation == 8) { UnionIds(ids, other) } else {
+                if (operation == 9) { CommonIds(ids, other) } else { ExceptIds(ids, other) }
+            }
+        }
+    };
+}

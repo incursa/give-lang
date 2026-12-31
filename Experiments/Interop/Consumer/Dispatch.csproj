@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ShippingDir Condition="'$(ShippingDir)' == ''">$(MSBuildThisFileDirectory)lib</ShippingDir>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="Shipping">
+      <HintPath>$(ShippingDir)/Shipping.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="Monad.Runtime">
+      <HintPath>$(ShippingDir)/Monad.Runtime.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+  </ItemGroup>
+</Project>

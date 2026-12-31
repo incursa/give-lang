@@ -1,0 +1,10 @@
+{
+  "assembly": "Freight.Rules",
+  "type": "Freight.Tariff",
+  "imports": ["Shared Rates/Handling.msproj.json"],
+  "sources": ["Charge.msf"],
+  "exports": ["Charge"],
+  "clrImports": [
+    { "name": "Lookup", "input": "text", "output": "int", "effect": "read" }
+  ]
+}

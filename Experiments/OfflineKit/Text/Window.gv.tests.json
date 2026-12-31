@@ -1,0 +1,40 @@
+{
+  "schema": "give.tests.v1",
+  "cases": [
+    {
+      "input": "<Aé𝄞>\n",
+      "stdout": "Scalars 3, UTF-16 4, UTF-8 7\n[A][é][𝄞]\n",
+      "exit": 0
+    },
+    {
+      "input": "<>\n",
+      "stdout": "Scalars 0, UTF-16 0, UTF-8 0\n\n",
+      "exit": 0
+    },
+    {
+      "input": "(é中)\n",
+      "stdout": "Scalars 3, UTF-16 3, UTF-8 6\n[e][́][中]\n",
+      "exit": 0
+    },
+    {
+      "input": "[abc]\n",
+      "stdout": "Scalars 3, UTF-16 3, UTF-8 3\n[a][b][c]\n",
+      "exit": 0
+    },
+    {
+      "input": "A🌒B\n",
+      "stdout": "Scalars 1, UTF-16 2, UTF-8 4\n[🌒]\n",
+      "exit": 0
+    },
+    {
+      "input": "𝄞\n",
+      "stdout": "",
+      "failure": "Bounds"
+    },
+    {
+      "input": "\n",
+      "stdout": "",
+      "failure": "Bounds"
+    }
+  ]
+}

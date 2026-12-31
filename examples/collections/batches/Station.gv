@@ -1,0 +1,39 @@
+namespace Station;
+
+public record Window {
+    int start;
+    int end;
+    requires Valid;
+}
+
+private bool Valid(int start, int end) {
+    return start < end;
+}
+
+public record Reading {
+    Window period;
+    int value;
+}
+
+public record Warning {
+    int row;
+    string message;
+}
+
+public record Batch {
+    Reading[] rows;
+    Warning[] warnings;
+}
+
+public record Report {
+    int revision;
+    Batch batch;
+}
+
+public Report Sample(int n) {
+    var rows = Append(Reading[](), Reading(Window(0, 10), 120 / n));
+    rows = Append(rows, Reading(Window(10, 20), 42));
+    var warnings = Warning[]();
+    if (n == 0) { warnings = Append(warnings, Warning(0, "missing")); }
+    return Report(7, Batch(rows, warnings));
+}

@@ -1,0 +1,60 @@
+namespace SlotCases;
+import Give.SlotMaps;
+
+// Outer bindings, an inherited assignment, two nested shadows, a new
+// registration and a sibling scope all share the original snapshot.
+public int Inspect(int mode, int id) {
+    var base = RegisterSlot(RegisterSlot(NewSlotMap<int>()));
+    var root = BindSlot(BindSlot(base, 0, 11), 1, 22);
+    var child = AssignSlot(BindSlot(EnterSlots(root), 0, 33), 1, 44);
+    var deeper = BindSlot(EnterSlots(EnterSlots(child)), 0, 55);
+    var last = BindSlot(RegisterSlot(deeper), 2, 66);
+    var outer = RewindSlots(last, 0);
+    var sibling = BindSlot(EnterSlots(outer), 2, 77);
+    if (mode == 0) { return SlotValue(root, id); }
+    if (mode == 1) { return SlotValue(child, id); }
+    if (mode == 2) { return SlotValue(last, id); }
+    if (mode == 3) { return SlotLevel(last, id); }
+    if (mode == 4) { return SlotPosition(last, id); }
+    if (mode == 5) { return SlotOr(outer, id, -10); }
+    if (mode == 6) { return SlotValue(sibling, id); }
+    if (mode == 7) { return SlotValue(outer, id); }
+    if (mode == 8) { return SlotLevel(outer, id); }
+    if (mode == 9) { return SlotValue(AssignSlot(outer, id, 90), id); }
+    if (mode == 10) { return SlotCount(BindSlot(outer, id, 90)); }
+    if (mode == 11) { return SlotDepth(LeaveSlots(outer)); }
+    if (mode == 12) { return SlotDepth(RewindSlots(last, id)); }
+    if (mode == 13) { return SlotValue(RewindSlots(last, id), 0); }
+    if (mode == 14) { return BindingCount(RewindSlots(last, id)); }
+    if (mode == 15) { return SlotOr(outer, id, Require(false, 0)); }
+    if (mode == 16) { return SlotPosition(sibling, id); }
+    if (mode == 17) { return SlotValue(LeaveSlots(sibling), id); }
+    if (mode == 18) { return SlotPosition(outer, id); }
+    if (mode == 19) { return SlotValue(LeaveSlots(last), id); }
+    if (mode == 21) { return BindingIdAt(last, id); }
+    if (mode == 22) { return BindingValueAt(last, id); }
+    if (mode == 23) { return BindingValueAt(outer, id); }
+    if (mode == 24) { return BindingIdAt(outer, id); }
+    if (mode == 25) { return SlotCount(AssignSlot(outer, id, Require(false, 0))); }
+    if (mode == 26) { return SlotValue(TrimSlots(LeaveSlots(last)), id); }
+    if (mode == 27) { return SlotValue(RewindSlots(TrimSlots(LeaveSlots(last)), 0), id); }
+    if (mode == 28) { return SlotValue(BindSlot(EnterSlots(TrimSlots(outer)), 2, 88), id); }
+    if (mode == 29) { return SlotCount(TrimSlots(outer)); }
+    if (mode == 30) { return SlotPosition(TrimSlots(last), id); }
+    if (mode == 31) { return SlotCount(AssignSlot(outer, id, 1 / 0)); }
+    return BindingCount(BindSlot(last, id, 100));
+}
+
+public int Visit(int width, int depth, int mode) {
+    var table = NewSlotMap<int>();
+    for (var i = 0; i < width; i++) {
+        table = BindSlot(RegisterSlot(table), i, i + 10);
+    }
+    for (var j = 0; j < depth; j++) {
+        table = BindSlot(EnterSlots(table), width - 1, j + 100);
+    }
+    if (mode == 0) { return SlotValue(table, 0); }
+    if (mode == 1) { return SlotValue(table, width - 1); }
+    if (mode == 2) { return SlotValue(RewindSlots(table, 0), width - 1); }
+    return SlotValue(LeaveSlots(table), 0);
+}

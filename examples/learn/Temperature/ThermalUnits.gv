@@ -1,0 +1,20 @@
+namespace ThermalUnits;
+
+// A reading and a difference are distinct inputs even though both store
+// signed tenths of a degree Celsius.
+public record CelsiusReadingTenths { int amount; }
+public record CelsiusDifferenceTenths { int amount; }
+
+private const long Nine = 9L;
+private const long Five = 5L;
+private const long FahrenheitZero = 1600L;
+
+public int ReadingFahrenheitTenths(CelsiusReadingTenths reading) {
+    var numerator = Nine * Widen(reading.amount) + FahrenheitZero;
+    return Narrow(numerator / Five);
+}
+
+public int DifferenceFahrenheitTenths(CelsiusDifferenceTenths difference) {
+    var numerator = Nine * Widen(difference.amount);
+    return Narrow(numerator / Five);
+}

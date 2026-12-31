@@ -1,0 +1,6 @@
+namespace TileShop.Warehouse;
+import TileShop.Packing;
+
+public int main(int tiles) {
+    return BoxesFor(tiles);
+}

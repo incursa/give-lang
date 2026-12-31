@@ -1,0 +1,18 @@
+{
+  "artifact_id": "VER-MSH-CHOICE-0007",
+  "artifact_type": "verification",
+  "title": "Select lowering",
+  "domain": "monadsharp",
+  "status": "planned",
+  "owner": "Incursa",
+  "verifies": [
+    "REQ-MSH-CHOICE-0007"
+  ],
+  "scope": "Cases.csx rule 7",
+  "verification_method": "Offline CLI oracle",
+  "procedure": [
+    "Run bash Experiments/SpecAttest/Choice/run.sh with an absolute path to Monad.dll.",
+    "Inspect the case observations for this requirement."
+  ],
+  "expected_result": "Check Flow v1, opposite arm guards, outputs and a nested select forwarding outer values."
+}

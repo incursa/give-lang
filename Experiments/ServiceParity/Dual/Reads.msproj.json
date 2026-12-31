@@ -1,0 +1,9 @@
+{
+  "assembly": "Independent",
+  "type": "Independent.Reads",
+  "sources": ["Reads.msf"],
+  "exports": ["Forward", "Opposite", "Ratio", "Remainder", "Product", "Below"],
+  "clrImports": [
+    { "name": "Load", "input": "int", "output": "int", "effect": "read" }
+  ]
+}

@@ -1,0 +1,112 @@
+namespace Incursa.Parsing;
+
+// Decimal text only. The default accepts invariant Integer syntax.
+// The Strict entry points require the unique base-ten spelling of the value.
+public record ParsedInt8 { bool ok; sbyte value; }
+public record ParsedUInt8 { bool ok; byte value; }
+public record ParsedInt16 { bool ok; short value; }
+public record ParsedUInt16 { bool ok; ushort value; }
+public record ParsedInt32 { bool ok; int value; }
+public record ParsedUInt32 { bool ok; uint value; }
+public record ParsedInt64 { bool ok; long value; }
+public record ParsedUInt64 { bool ok; ulong value; }
+
+private record Magnitude { bool ok; bool negative; ulong value; }
+
+private bool Space(char c) { return c == ' ' || (c >= '\t' && c <= '\r'); }
+
+// Use a nonnegative magnitude, including for the most negative signed value.
+// Each caller supplies its largest positive value (always at least 127).
+private Magnitude Scan(string input, ulong maximum, bool signed, bool strict) {
+    var valid = true;
+    var negative = false;
+    var digits = false;
+    var total = 0UL;
+    // 0 before sign, 1 after sign or digit, 2 trailing spaces, 3 trailing NULs
+    var phase = 0;
+    foreach (var c in input) {
+        if (!strict && phase == 0 && Space(c)) { continue; }
+        if (phase == 0 && (c == '+' || c == '-')) {
+            negative = c == '-';
+            if (strict && (!negative || !signed)) { valid = false; break; }
+            phase = 1;
+            continue;
+        }
+        if (!strict && digits && c == '\0') { phase = 3; continue; }
+        if (!strict && digits && phase < 3 && Space(c)) { phase = 2; continue; }
+        if (phase >= 2 || c < '0' || c > '9') { valid = false; break; }
+        if (strict && digits && total == 0) { valid = false; break; }
+        var digit = (ulong)((int)c - (int)'0');
+        var limit = if (negative && signed) { maximum + 1 } else { maximum };
+        if (total > (limit - digit) / 10) { valid = false; break; }
+        total = total * 10 + digit;
+        phase = 1;
+        digits = true;
+    }
+    // Invariant unsigned parsing accepts minus zero. Canonical forms never do.
+    if (!valid || !digits || (negative && strict && total == 0) || (negative && !signed && total != 0)) {
+        return Magnitude(false, false, 0);
+    }
+    return Magnitude(true, negative, total);
+}
+
+private long SignedValue(Magnitude n) {
+    if (n.value == (1UL << 63)) { return -9223372036854775808; }
+    return if (n.negative) { -(long)n.value } else { (long)n.value };
+}
+
+private ParsedInt8 ReadInt8(string input, bool strict) {
+    var n = Scan(input, 127UL, true, strict);
+    return ParsedInt8(n.ok, (sbyte)SignedValue(n));
+}
+public ParsedInt8 TryParseInt8(string input) { return ReadInt8(input, false); }
+public ParsedInt8 TryParseInt8Strict(string input) { return ReadInt8(input, true); }
+
+private ParsedUInt8 ReadUInt8(string input, bool strict) {
+    var n = Scan(input, 255UL, false, strict);
+    return ParsedUInt8(n.ok, (byte)n.value);
+}
+public ParsedUInt8 TryParseUInt8(string input) { return ReadUInt8(input, false); }
+public ParsedUInt8 TryParseUInt8Strict(string input) { return ReadUInt8(input, true); }
+
+private ParsedInt16 ReadInt16(string input, bool strict) {
+    var n = Scan(input, 32_767UL, true, strict);
+    return ParsedInt16(n.ok, (short)SignedValue(n));
+}
+public ParsedInt16 TryParseInt16(string input) { return ReadInt16(input, false); }
+public ParsedInt16 TryParseInt16Strict(string input) { return ReadInt16(input, true); }
+
+private ParsedUInt16 ReadUInt16(string input, bool strict) {
+    var n = Scan(input, 65_535UL, false, strict);
+    return ParsedUInt16(n.ok, (ushort)n.value);
+}
+public ParsedUInt16 TryParseUInt16(string input) { return ReadUInt16(input, false); }
+public ParsedUInt16 TryParseUInt16Strict(string input) { return ReadUInt16(input, true); }
+
+private ParsedInt32 ReadInt32(string input, bool strict) {
+    var n = Scan(input, 2_147_483_647UL, true, strict);
+    return ParsedInt32(n.ok, (int)SignedValue(n));
+}
+public ParsedInt32 TryParseInt32(string input) { return ReadInt32(input, false); }
+public ParsedInt32 TryParseInt32Strict(string input) { return ReadInt32(input, true); }
+
+private ParsedUInt32 ReadUInt32(string input, bool strict) {
+    var n = Scan(input, 4_294_967_295UL, false, strict);
+    return ParsedUInt32(n.ok, (uint)n.value);
+}
+public ParsedUInt32 TryParseUInt32(string input) { return ReadUInt32(input, false); }
+public ParsedUInt32 TryParseUInt32Strict(string input) { return ReadUInt32(input, true); }
+
+private ParsedInt64 ReadInt64(string input, bool strict) {
+    var n = Scan(input, 9_223_372_036_854_775_807UL, true, strict);
+    return ParsedInt64(n.ok, SignedValue(n));
+}
+public ParsedInt64 TryParseInt64(string input) { return ReadInt64(input, false); }
+public ParsedInt64 TryParseInt64Strict(string input) { return ReadInt64(input, true); }
+
+private ParsedUInt64 ReadUInt64(string input, bool strict) {
+    var n = Scan(input, 18_446_744_073_709_551_615UL, false, strict);
+    return ParsedUInt64(n.ok, n.value);
+}
+public ParsedUInt64 TryParseUInt64(string input) { return ReadUInt64(input, false); }
+public ParsedUInt64 TryParseUInt64Strict(string input) { return ReadUInt64(input, true); }

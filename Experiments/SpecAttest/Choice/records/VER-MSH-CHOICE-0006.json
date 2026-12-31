@@ -1,0 +1,18 @@
+{
+  "artifact_id": "VER-MSH-CHOICE-0006",
+  "artifact_type": "verification",
+  "title": "Branch scope",
+  "domain": "monadsharp",
+  "status": "planned",
+  "owner": "Incursa",
+  "verifies": [
+    "REQ-MSH-CHOICE-0006"
+  ],
+  "scope": "Cases.csx rule 6",
+  "verification_method": "Offline CLI oracle",
+  "procedure": [
+    "Run bash Experiments/SpecAttest/Choice/run.sh with an absolute path to Monad.dll.",
+    "Inspect the case observations for this requirement."
+  ],
+  "expected_result": "Accept valid local references. Reject cross-arm references even in the dormant arm and reject escaped locals."
+}

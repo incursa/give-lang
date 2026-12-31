@@ -1,0 +1,17 @@
+namespace Gauges;
+import Give.Collections;
+
+// Sample volumes in millilitres from the eight collectors.
+private const Page<int> Samples = Page<int>(0, 4, 9, 3, 8, 0, 2, 7);
+
+private int Total(Page<int> samples) {
+    return samples.a + samples.b + samples.c + samples.d
+        + samples.e + samples.f + samples.g + samples.h;
+}
+
+public int CorrectedTotal(int station, int volume) {
+    var corrected = With<int>(Samples, station, volume);
+    var previous = At<int>(Samples, station, 0);
+    var current = At<int>(corrected, station, 0);
+    return Total(Samples) - previous + current;
+}

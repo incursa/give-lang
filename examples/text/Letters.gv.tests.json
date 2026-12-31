@@ -1,0 +1,12 @@
+{
+  "schema": "give.tests.v1",
+  "cases": [
+    {"input": "", "value": "0"},
+    {"input": "-", "value": "0"},
+    {"input": "A🎸!stop", "value": "2"},
+    {"input": "é", "value": "1"},
+    {"input": "e\u0301", "value": "2"},
+    {"input": "!🎸", "value": "0"},
+    {"input": "a\u0000b", "value": "3"}
+  ]
+}

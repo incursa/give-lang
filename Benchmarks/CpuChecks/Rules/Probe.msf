@@ -1,0 +1,99 @@
+// Declaration order deliberately opposes operand order.
+int Pair(int x, int y) {
+    var right = Mix(y);
+    var left = Mix(x);
+    return left + right;
+}
+
+int Cheap(int x, int y) {
+    var one = Mix(x);
+    var two = Mix(y);
+    return one + two;
+}
+
+int CommonParameter(int x) {
+    var first = Mix(x);
+    var second = Mix(x);
+    return first + second;
+}
+
+int Shared(int x) {
+    var once = Mix(x);
+    var first = once + 1;
+    var second = once + 2;
+    return first + second;
+}
+
+int Discard(int x, int y) {
+    var unused = Mix(x);
+    var used = Mix(y);
+    return used;
+}
+
+int Guarded(int flag, int x, int y) {
+    var left = Mix(x);
+    var right = Mix(y);
+    if (flag) { return left; }
+    else { return right; }
+}
+
+serial int Serial(int x, int y) {
+    var right = Mix(y);
+    var left = Mix(x);
+    return left + right;
+}
+
+int Plain(int x, int y) {
+    return x + y;
+}
+
+int BinaryCallback(int x, int y) {
+    var left = Mix(x);
+    var right = Mix(y);
+    var result = Join(left, right);
+    return result;
+}
+
+int Asynchronous(int x, int y) {
+    var left = Mix(x);
+    var right = Mix(y);
+    var unused = Read(y);
+    return left + right;
+}
+
+int Ordered(int x, int y) {
+    var effect = Send(y);
+    var left = Mix(x);
+    var right = Mix(y);
+    return left + right;
+}
+
+// A dormant pure callback must remain dormant even with a binary root.
+int Selective(int x, int y) {
+    var untouched = Mix(y);
+    var first = Mix(x);
+    var second = Mix(x);
+    return first + second;
+}
+
+text BclPair(text x, text y) {
+    var left = Utf8(x);
+    var right = Utf8(y);
+    var prefix = Hex(left);
+    var suffix = Hex(right);
+    var combined = Concat(prefix, suffix);
+    return combined;
+}
+
+int Conditional(int flag, int x, int y, int z) {
+    var chosen = Guarded(flag, x, y);
+    var other = Mix(z);
+    return chosen + other;
+}
+
+bytes Arrays(bytes source, int x, int y) {
+    var left = Change(source, x);
+    var right = Change(source, y);
+    var both = ConcatBytes(left, right);
+    return both;
+}

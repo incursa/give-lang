@@ -1,0 +1,6 @@
+namespace Museum.Counter;
+import Museum.Tickets;
+
+public int Quote(int exhibit) {
+    return TicketPrice(exhibit);
+}

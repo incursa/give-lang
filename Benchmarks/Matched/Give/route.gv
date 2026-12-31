@@ -1,0 +1,10 @@
+record Query { long address; long network; long prefix; long hop; }
+
+bool Address(long x) { return x >= 0 && x <= (Widen(1) << 32) - 1; }
+long main(Query q) {
+    var valid = Address(q.address) && Address(q.network) && q.prefix >= 0 && q.prefix <= 32 && Address(q.hop);
+    var shift = 32 - Narrow(q.prefix);
+    return Require(valid, if ((q.address >>> shift) == (q.network >>> shift)) {
+        q.hop
+    } else { Widen(-1) });
+}

@@ -1,0 +1,16 @@
+namespace Learn;
+import Lesson.Steps;
+import Give.Console;
+
+private const int Seed = Advance(-5);
+
+public serial int main()
+{
+    Console.Write("First: ");
+    int x = ParseInt(Console.ReadLine());
+    Console.WriteLine("Result: " + Advance(x));
+    Console.Write("Second: ");
+    int y = ParseInt(Console.ReadLine());
+    Console.WriteLine("Total: " + (Advance(y) + Seed));
+    return 0;
+}

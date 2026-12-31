@@ -1,0 +1,56 @@
+namespace Give.Text;
+
+public record TextCursor { string source; int position; requires ValidCursor; }
+public record TextRead { char symbol; TextCursor next; }
+public record TextSpan { string source; int first; int limit; requires ValidSpan; }
+
+// Even an empty range requires an exact scalar boundary. No look-ahead.
+private bool ValidCursor(string source, int position) {
+    return position >= 0 && Recover(Length(source[position..position]) == 0, false);
+}
+
+private bool ValidSpan(string source, int first, int limit) {
+    return first >= 0 && first <= limit && ValidCursor(source, limit);
+}
+
+public TextCursor StartCursor(string source) {
+    return TextCursor(source, 0);
+}
+
+public int Utf16Position(TextCursor cursor) {
+    return Length(cursor.source[..cursor.position]);
+}
+
+public bool AtEnd(TextCursor cursor) {
+    return Utf16Position(cursor) == Length(cursor.source);
+}
+
+public char PeekChar(TextCursor cursor) requires(!AtEnd(cursor)) {
+    return cursor.source[cursor.position];
+}
+
+public TextCursor Advance(TextCursor cursor, int count)
+    requires(count >= 0 && count <= Length(cursor.source) - cursor.position) {
+    return TextCursor(cursor.source, cursor.position + count);
+}
+
+public TextRead ReadChar(TextCursor cursor)
+    requires(!AtEnd(cursor)) {
+    return TextRead(cursor.source[cursor.position], Advance(cursor, 1));
+}
+
+public TextSpan SpanTo(TextCursor cursor, int limit) {
+    return TextSpan(cursor.source, cursor.position, limit);
+}
+
+public string SpanText(TextSpan span) {
+    return span.source[span.first..span.limit];
+}
+
+public int Utf16Start(TextSpan span) {
+    return Length(span.source[..span.first]);
+}
+
+public int Utf16Length(TextSpan span) {
+    return Length(span.source[span.first..span.limit]);
+}

@@ -1,0 +1,10 @@
+import {createBackend} from './backend.mjs';
+
+async function image(name) {
+    const response = await fetch(new URL(name, import.meta.url));
+    if (!response.ok) throw new Error('Cannot load ' + name);
+    return new Uint8Array(await response.arrayBuffer());
+}
+
+const [compiler, offsets] = await Promise.all([image('compiler.wasm'), image('offset.wasm')]);
+export default createBackend(compiler, offsets);

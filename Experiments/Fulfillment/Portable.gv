@@ -1,0 +1,9 @@
+namespace Fulfillment.Portable;
+import Fulfillment.Orders;
+
+public record Request { bytes frame; int stock; int price; }
+
+public int main(Request request) {
+    var order = ReadOrder(request.frame);
+    return Charge(order.units, request.stock, request.price);
+}

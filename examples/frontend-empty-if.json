@@ -1,0 +1,20 @@
+{
+  "functions": [
+    {
+      "name": "main",
+      "parameters": [],
+      "body": [
+        { "id": "ticket", "op": "const", "value": 1 },
+        { "id": "condition", "op": "read", "resource": "config" },
+        {
+          "id": "sequence", "op": "serial",
+          "body": [
+            { "id": "route", "op": "if", "args": ["condition"], "body": [], "else": [] },
+            { "id": "publish", "op": "write", "resource": "log", "args": ["ticket"] }
+          ]
+        }
+      ],
+      "returns": { "published": "publish" }
+    }
+  ]
+}

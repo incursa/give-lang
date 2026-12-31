@@ -1,0 +1,16 @@
+{
+  "assembly":"CpuRules",
+  "type":"Generated.Cases",
+  "sources":["Probe.msf"],
+  "exports":[
+    "Pair", "Cheap", "CommonParameter", "Shared", "Discard", "Guarded", "Serial",
+    "Plain", "BinaryCallback", "Asynchronous", "Ordered", "Selective", "BclPair", "Conditional", "Arrays"
+  ],
+  "clrImports":[
+    {"name":"Mix","input":"int","output":"int","effect":"pure"},
+    {"name":"Change","input":"bytes","secondInput":"int","output":"bytes","effect":"pure"},
+    {"name":"Join","input":"int","secondInput":"int","output":"int","effect":"pure"},
+    {"name":"Read","input":"int","output":"int","effect":"read"},
+    {"name":"Send","input":"int","output":"int","effect":"ordered","resource":"terminal"}
+  ]
+}

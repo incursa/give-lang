@@ -1,0 +1,49 @@
+// Synthetic source. The host supplies the integer kernels.
+int Pair(int a, int b, int rounds) {
+    var left = Mix(a, rounds);
+    /* 🔹 */ var right = Mix(b, rounds);
+    var total = left + right;
+    return total;
+}
+
+serial int SerialPair(int a, int b, int rounds) {
+    var left = Mix(a, rounds);
+    var right = Mix(b, rounds);
+    var total = left + right;
+    return total;
+}
+
+int Chain(int a, int rounds) {
+    var left = Mix(a, rounds);
+    var right = Mix(left, rounds);
+    var total = left + right;
+    return total;
+}
+
+int Choice(int which, int a, int b, int rounds) {
+    if (which) {
+        var left = Mix(a, rounds);
+        return left;
+    } else {
+        var right = Mix(b, rounds);
+        return right;
+    }
+}
+
+int Unused(int a, int b, int rounds) {
+    var left = Mix(a, rounds);
+    var unused = Mix(b, rounds);
+    return left;
+}
+
+int Wrapped(int a, int b, int rounds) {
+    var left = Kernel(a, rounds);
+    var right = Kernel(b, rounds);
+    var total = left + right;
+    return total;
+}
+
+int Kernel(int seed, int rounds) {
+    var valueOut = Mix(seed, rounds);
+    return valueOut;
+}

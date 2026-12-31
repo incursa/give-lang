@@ -1,0 +1,16 @@
+namespace Window;
+import Give.Console;
+import Give.Text;
+
+// The scanner hands us a line surrounded by one scalar on each side.
+public int main() {
+    var line = Console.ReadLine();
+    var label = line[1..^1];
+    Console.WriteLine($"Scalars {CodePointCount(label)}, UTF-16 {Length(label)}, UTF-8 {Utf8ByteCount(label)}");
+    var marked = "";
+    foreach (var symbol in label) {
+        marked = marked + $"[{symbol}]";
+    }
+    Console.WriteLine(marked);
+    return 0;
+}

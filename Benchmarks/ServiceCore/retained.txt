@@ -1,0 +1,14 @@
+ed09203497552f0f67d6bb87749b261abb3a14561634e691c01ba7aa8dcebbcf
+Quoting.Service interfaces=[] providers=0
+  Quote bytes=132 ops=36 cond=1 switchLabels=0 methodTokens+arithmetic=[call ArgumentNullException.ThrowIfNull, call ArgumentNullException.ThrowIfNull, call ArgumentNullException.ThrowIfNull, call AsyncSequence.get_CurrentTrace, call Observation.get_IsEnabled, call AsyncSequence.RunUntraced, call AsyncSequence.RunTraced]
+Quoting.Service+<Quote>Sequence interfaces=[IAsyncSequence,IUntracedSequence] providers=3
+  Advance bytes=293 ops=112 cond=5 switchLabels=3 methodTokens+arithmetic=[call AsyncSequence.ReadOne, call ValueTask`1.get_IsCompletedSuccessfully, call ValueTask`1.get_Result, call AsyncSequence.ReadOne, call ValueTask`1.get_IsCompletedSuccessfully, call ValueTask`1.get_Result, call AsyncSequence.Check, call Library.Div, add, call AsyncSequence.ReadOne, call ValueTask`1.get_IsCompletedSuccessfully, call ValueTask`1.get_Result]
+  AdvanceUntraced bytes=272 ops=106 cond=5 switchLabels=3 methodTokens+arithmetic=[call AsyncSequence.InvokeOneUntraced, call ValueTask`1.get_IsCompletedSuccessfully, call ValueTask`1.get_Result, call AsyncSequence.InvokeOneUntraced, call ValueTask`1.get_IsCompletedSuccessfully, call ValueTask`1.get_Result, call CancellationToken.ThrowIfCancellationRequested, call Library.Div, add, call AsyncSequence.InvokeOneUntraced, call ValueTask`1.get_IsCompletedSuccessfully, call ValueTask`1.get_Result]
+Quoting.ServiceBound interfaces=[] providers=0
+  <Compute> bytes=7 ops=6 cond=0 switchLabels=0 methodTokens+arithmetic=[mul, add]
+  <Read> bytes=12 ops=4 cond=0 switchLabels=0 methodTokens+arithmetic=[call ServiceBound.<Compute>, call Task.FromResult]
+  Quote bytes=58 ops=20 cond=2 switchLabels=0 methodTokens+arithmetic=[call CancellationToken.get_CanBeCanceled, call ProviderObservation.get_IsEnabled, call <ClosedSequence>.Quote, ldftn ServiceBound.<Read>, newobj Func`3..ctor, call Service.Quote]
+Quoting.ServiceBound+<ClosedSequence> interfaces=[] providers=0
+  Quote bytes=72 ops=19 cond=0 switchLabels=0 methodTokens+arithmetic=[call ArgumentNullException.ThrowIfNull, call ArgumentNullException.ThrowIfNull, call AsyncSequence.RunUntraced]
+Quoting.ServiceBound+<ClosedSequence>+<Quote>Sequence interfaces=[IUntracedSequence] providers=2
+  AdvanceUntraced bytes=223 ops=91 cond=4 switchLabels=2 methodTokens+arithmetic=[call AsyncSequence.InvokeOneUntraced, call ValueTask`1.get_IsCompletedSuccessfully, call ValueTask`1.get_Result, mul, add, call CancellationToken.ThrowIfCancellationRequested, call Library.Div, add, call AsyncSequence.InvokeOneUntraced, call ValueTask`1.get_IsCompletedSuccessfully, call ValueTask`1.get_Result]

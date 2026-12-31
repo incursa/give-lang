@@ -1,0 +1,49 @@
+namespace Give.Text;
+
+private record LineInfo { int number; int first; int limit; int next; }
+
+// For a point, scan just its prefix. Only a final CR needs a look ahead
+// to decide whether the point lies inside a CRLF on the preceding line.
+private LineInfo FindLine(string source, int number, int position) {
+    var first = 0;
+    var line = 0;
+    var size = CodePointCount(source);
+    var stop = if (position >= 0) { position } else { size };
+    for (var i = 0; i < stop; i++) {
+        if (i < first) { continue; }
+        var c = source[i];
+        if (c != '\r' && c != '\n') { continue; }
+        var next = i + 1;
+        if (c == '\r' && next < size && source[next] == '\n') { next++; }
+        if (line == number || next > stop) {
+            return LineInfo(line, first, i, next);
+        }
+        first = next;
+        line++;
+    }
+    return LineInfo(line, first, stop, stop);
+}
+
+public int LineNumber(TextCursor point) {
+    return FindLine(point.source, -1, point.position).number;
+}
+
+public int Utf16Column(TextCursor point) {
+    var row = FindLine(point.source, -1, point.position);
+    return Length(point.source[row.first..point.position]);
+}
+
+public TextSpan LineSpan(string source, int line) requires (line >= 0) {
+    var row = FindLine(source, line, -1);
+    return TextSpan(source, Require(row.number == line, row.first), row.limit);
+}
+
+public TextCursor AtLineColumn(string source, int line, int column)
+    requires (line >= 0 && column >= 0) {
+    var row = FindLine(source, line, -1);
+    var content = source[row.first..row.next];
+    var width = Length(content);
+    var valid = row.number == line && (column < width || (column == width && row.limit == row.next));
+    var distance = Require(valid, Utf16ToScalarOffset(content, column));
+    return TextCursor(source, row.first + distance);
+}

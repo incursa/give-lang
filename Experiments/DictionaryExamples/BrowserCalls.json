@@ -1,0 +1,59 @@
+[
+  {
+    "functions": [
+      "int main(){return Left()+Right();}",
+      "int Left(){return Leaf()+1;}",
+      "int Leaf(){return 4;}",
+      "int Right(){return Left()+Leaf();}"
+    ],
+    "order": [2, 1, 3, 0],
+    "trace": [[0, -1, 0], [1, 0, 1], [3, 0, 1], [2, 1, 2]],
+    "answer": 14
+  },
+  {
+    "functions": [
+      "int Outer(){return Inner();}",
+      "int Inner(){return Outer();}",
+      "int Independent(){return 3;}",
+      "int main(){return Outer();}",
+      "int Last(){return 9;}"
+    ],
+    "blocked": [0, 1, 3],
+    "trace": [[3, -1, 0], [0, 3, 1], [1, 0, 2]]
+  },
+  {
+    "functions": [
+      "int main(){return First()+Middle()+Last();}",
+      "int First(){return 1;}",
+      "int Middle(){return Last();}",
+      "int Last(){return 8;}",
+      "int Unused(){return First();}"
+    ],
+    "order": [1, 3, 4, 2, 0],
+    "alternate": [3, 1, 4, 2, 0],
+    "trace": [[0, -1, 0], [1, 0, 1], [2, 0, 1], [3, 0, 1]],
+    "answer": 17
+  },
+  {
+    "functions": [
+      "int main(){return Good();}",
+      "int Bad(){return Bad();}",
+      "int Good(){return 1;}"
+    ],
+    "blocked": [1],
+    "trace": [[0, -1, 0], [2, 0, 1]],
+    "reachableAnswer": 1
+  },
+  {
+    "functions": [
+      "int main(){return A()+A();}",
+      "int A(){return B()+C();}",
+      "int B(){return C()+D();}",
+      "int C(){return D();}",
+      "int D(){return 7;}"
+    ],
+    "order": [4, 3, 2, 1, 0],
+    "trace": [[0, -1, 0], [1, 0, 1], [2, 1, 2], [3, 1, 2], [4, 2, 3]],
+    "answer": 42
+  }
+]

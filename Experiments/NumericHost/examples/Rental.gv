@@ -1,0 +1,21 @@
+// Rent a storage unit. Each day adds 1% of the balance, rounded
+// toward zero, then the customer's share of the daily fee.
+record Rental {
+    int days;
+    int opening;
+    int fee;
+    int shares;
+}
+
+int Charge(int balance, int daily) {
+    return balance + balance / 100 + daily;
+}
+
+int Close(int left, int balance, int daily) {
+    if (left <= 0) { return balance; }
+    return Close(left - 1, Charge(balance, daily), daily);
+}
+
+int main(Rental rental) {
+    return Close(rental.days, rental.opening, rental.fee / rental.shares);
+}

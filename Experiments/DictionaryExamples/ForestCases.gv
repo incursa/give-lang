@@ -1,0 +1,81 @@
+namespace ForestCases;
+import Give.Forests;
+
+// Join leaves 0 and 1, then join their parent and a third leaf.
+private Forest<int> Example() {
+    var a = AppendNode(NewForest<int>(), 10, 0);
+    var b = AppendNode(a, 11, 0);
+    var c = AppendNode(b, 12, 2);
+    var d = AppendNode(c, 13, 0);
+    return AppendNode(d, 14, 2);
+}
+
+public int Inspect(int action, int node, int position) {
+    var tree = Example();
+    if (action == 0) { return NodeAt(tree, node); }
+    if (action == 1) { return ChildCount(tree, node); }
+    if (action == 2) { return ChildAt(tree, node, position); }
+    if (action == 3) { return RootAt(tree, position); }
+    if (action == 4) { return SingleRoot(tree); }
+    if (action == 5) { return SingleRoot(NewForest<int>()); }
+    if (action == 6) { return SingleRoot(AppendNode(tree, 15, 0)); }
+    if (action == 7) { return NodeCount(AppendNode(tree, 15, node)); }
+    if (action == 8) { return RootCount(AppendNode(tree, 15, node)); }
+    var changed = SetNode(tree, node, 90);
+    if (action == 9) { return NodeAt(changed, position) - NodeAt(tree, position); }
+    if (action == 10) { return ChildAt(changed, node, position); }
+    return NodeCount(changed);
+}
+
+public int Wide(int width, int index) {
+    var batch = NewForest<int>();
+    for (var i = 0; i < width; i++) {
+        batch = AppendNode(batch, 2 * i, 0);
+    }
+    var group = AppendNode(batch, -1, width);
+    return NodeAt(group, ChildAt(group, SingleRoot(group), index));
+}
+
+public int Copy(int node, int action, int at) {
+    var tree = Example();
+    if (action == 0) { return SubtreeStart(tree, node); }
+    var copy = AppendSubtree(tree, tree, node);
+    var root = RootAt(copy, 1);
+    if (action == 1) { return NodeCount(copy); }
+    if (action == 2) { return SubtreeStart(copy, root); }
+    if (action == 3) { return NodeAt(copy, at); }
+    if (action == 4) { return ChildAt(copy, root, at); }
+    if (action == 5) { return NodeAt(SetNode(copy, root, 99), node); }
+    var extracted = AppendSubtree(NewForest<int>(), tree, node);
+    return NodeAt(extracted, SingleRoot(extracted));
+}
+
+public int Chain(int depth) {
+    var tree = AppendNode(NewForest<int>(), 0, 0);
+    for (var i = 0; i < depth; i++) {
+        tree = AppendNode(tree, i + 1, 1);
+    }
+    var copy = AppendSubtree(NewForest<int>(), tree, SingleRoot(tree));
+    var node = SingleRoot(copy);
+    var total = NodeAt(copy, node);
+    for (var j = 0; j < depth; j++) {
+        node = ChildAt(copy, node, 0);
+        total = total + NodeAt(copy, node);
+    }
+    return total;
+}
+
+// Both the edited occurrence and its replacement belong to the same snapshot.
+public int Edit(int cut, int replacement, int query, int at) {
+    var original = Example();
+    var edited = ReplaceSubtree(original, cut, original, replacement);
+    if (query == 0) { return NodeCount(edited); }
+    if (query == 1) { return NodeValues(edited)[at]; }
+    if (query == 2) { return ChildCount(edited, at); }
+    if (query == 3) { return SubtreeSize(edited, at); }
+    if (query == 4) { return SingleRoot(edited); }
+    if (query == 5) { return ChildAt(edited, SingleRoot(edited), at); }
+    var two = AppendNode(original, 15, 0);
+    var changed = ReplaceSubtree(two, cut, original, replacement);
+    return RootAt(changed, at);
+}

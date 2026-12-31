@@ -1,0 +1,9 @@
+{
+  "assembly": "ToolingPairs",
+  "type": "Demo.Pairs",
+  "sources": ["Pairs.msf"],
+  "exports": ["Pair", "SerialPair", "Chain", "Choice", "Unused", "Wrapped"],
+  "clrImports": [
+    {"name": "Mix", "input": "int", "secondInput": "int", "output": "int", "effect": "pure"}
+  ]
+}

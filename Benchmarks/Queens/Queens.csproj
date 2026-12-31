@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <MonadSharpProject Include="Rules/Queens.msproj.json" />
+  </ItemGroup>
+  <Import Project="../../Experiments/BuildIntegration/MonadSharp.targets" />
+  <Target Name="BuildPrefixSearch" AfterTargets="ReferenceMonadSharp"
+          Condition="'$(DesignTimeBuild)' != 'true'">
+    <PropertyGroup>
+      <_SearchPlan>$(_MonadDir)search.json</_SearchPlan>
+      <_SearchOutput>$(_MonadDir)search</_SearchOutput>
+    </PropertyGroup>
+    <RemoveDir Directories="$(_SearchOutput)" />
+    <Exec Command="dotnet &quot;@(_MonadTool->'%(FullPath)')&quot; search-plan &quot;@(MonadSharpProject)&quot; Attacks Decide &gt; &quot;$(_SearchPlan)&quot;" />
+    <Exec Command="dotnet &quot;@(_MonadTool->'%(FullPath)')&quot; build-search &quot;$(_SearchPlan)&quot; &quot;$(_SearchOutput)&quot;" />
+    <ItemGroup>
+      <Reference Include="$(_SearchOutput)/PrefixSearch.dll" Private="true" />
+    </ItemGroup>
+  </Target>
+</Project>

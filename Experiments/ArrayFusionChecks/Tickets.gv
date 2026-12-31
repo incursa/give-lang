@@ -1,0 +1,36 @@
+namespace Admissions;
+
+private int[] Paying(bytes ages) {
+    var kept = int[]();
+    for (var i = 0; i < ByteCount(ages); i++) {
+        var age = ages[i];
+        if (age >= 12) {
+            kept = Append(kept, age);
+        }
+    }
+    return kept;
+}
+
+private int Price(int age) {
+    return age * 3 + 25;
+}
+
+private int[] Prices(int[] ages) {
+    var results = int[]();
+    for (var i = 0; i < Count(ages); i++) {
+        results = Append(results, Price(ages[i]));
+    }
+    return results;
+}
+
+private int Total(int[] amounts) {
+    var total = 0;
+    for (var i = 0; i < Count(amounts); i++) {
+        total = total + amounts[i];
+    }
+    return total;
+}
+
+public int main(bytes ages) {
+    return Total(Prices(Paying(ages)));
+}

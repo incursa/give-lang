@@ -1,0 +1,17 @@
+// This helper can publish early before the read settles.
+fn main() {
+    let one = 1;
+    let delay = read(db);
+    let pair = call split(one, delay);
+
+    serial commit {
+        let gate = check(pair.late);
+        let save = write(audit, pair.early);
+    }
+    return { early = pair.early, late = pair.late };
+}
+
+fn split(x, y) {
+    let double = add(x, x);
+    return { early = double, late = y };
+}

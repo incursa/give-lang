@@ -1,0 +1,62 @@
+namespace Give.Binary;
+import Give.Characters;
+
+// Decode exactly one scalar. Let the strict decoder reject illegal lead
+// bytes, continuations, overlong forms, surrogates and truncated tails.
+public char ReadUtf8Scalar(bytes data, int offset)
+    requires (offset >= 0 && offset < ByteCount(data)) {
+    var lead = data[offset];
+    if (lead < 128) { return (char)lead; }
+    var width = if (lead < 224) { 2 } else { if (lead < 240) { 3 } else { 4 } };
+    var left = ByteCount(data) - offset;
+    var size = if (left < width) { left } else { width };
+    return DecodeUtf8(Retain(Slice(data, offset, size)))[0];
+}
+
+private int UnitAt(bytes data, int offset, bool little) {
+    return if (little) { Read16LE(data, offset) } else { Read16BE(data, offset) };
+}
+
+private bytes WriteUnit(int unit, bool little) {
+    return if (little) { Write16LE(unit) } else { Write16BE(unit) };
+}
+
+// The caller chooses the byte order. A leading U+FEFF is ordinary data.
+private string DecodeUnits(bytes data, bool little) requires (ByteCount(data) % 2 == 0) {
+    var result = "";
+    var offset = 0;
+    var size = ByteCount(data);
+    while (offset < size) {
+        var unit = UnitAt(data, offset, little);
+        offset += 2;
+        if (IsHighSurrogate(unit)) {
+            var low = UnitAt(data, offset, little);
+            var scalar = 0x10000 + (unit - 0xD800) * 1024 + (low - 0xDC00);
+            result = result + Require(IsLowSurrogate(low), (char)scalar);
+            offset += 2;
+        } else {
+            result = result + Require(!IsLowSurrogate(unit), (char)unit);
+        }
+    }
+    return result;
+}
+
+private bytes EncodeUnits(string text, bool little) requires (Length(text) <= 524288) {
+    var result = Utf8("");
+    foreach (var c in text) {
+        if (IsSupplementary(c)) {
+            var pair = (int)c - 0x10000;
+            var high = WriteUnit(0xD800 + pair / 1024, little);
+            var low = WriteUnit(0xDC00 + pair % 1024, little);
+            result = ConcatBytes(result, ConcatBytes(high, low));
+        } else {
+            result = ConcatBytes(result, WriteUnit((int)c, little));
+        }
+    }
+    return result;
+}
+
+public string DecodeUtf16LE(bytes data) { return DecodeUnits(data, true); }
+public string DecodeUtf16BE(bytes data) { return DecodeUnits(data, false); }
+public bytes EncodeUtf16LE(string text) { return EncodeUnits(text, true); }
+public bytes EncodeUtf16BE(string text) { return EncodeUnits(text, false); }

@@ -1,0 +1,107 @@
+namespace Give.Text;
+import Give.Characters;
+
+public record LineRead { TextSpan content; TextCursor next; }
+
+// Check a proposed endpoint without indexing the remainder of the text.
+// The UTF-16 upper bound also makes the addition safe at extreme counts.
+public bool CanRead(TextCursor point, int count) requires (count >= 0) {
+    if (count > Length(point.source) - point.position) { return false; }
+    return ValidCursor(point.source, point.position + count);
+}
+
+public char PeekAhead(TextCursor point, int distance) {
+    return PeekChar(Advance(point, distance));
+}
+
+public TextCursor Retreat(TextCursor point, int count) requires (count >= 0 && count <= point.position) {
+    return TextCursor(point.source, point.position - count);
+}
+
+public TextSpan SpanBetween(TextCursor first, TextCursor end) requires (first.source == end.source) {
+    return SpanTo(first, end.position);
+}
+
+// Walk only the requested distance, never materializing the encoded text.
+// The available UTF-16 length bounds the number of scalars in either
+// direction. Stop at the end even when a requested UTF-8 offset is too large.
+private TextCursor MoveUnits(TextCursor point, int distance, bool backwards, bool bytesMode)
+    requires (distance >= 0) {
+    if (distance == 0) { return point; }
+    var offset = Utf16Position(point);
+    var available = if (backwards) { offset } else { Length(point.source) - offset };
+    var maximum = if (bytesMode) { 3L * available } else { (long)available };
+    var bound = Require(distance <= maximum, available);
+    var position = point.position;
+    var used = 0;
+    var remaining = bound;
+    for (var i = 0; i < bound; i++) {
+        var index = if (backwards) { position - 1 } else { position };
+        var symbol = point.source[index];
+        var units = Utf16Width(symbol);
+        used += if (bytesMode) { Utf8Width(symbol) } else { units };
+        remaining -= units;
+        position = if (backwards) { index } else { position + 1 };
+        if (used >= distance || remaining == 0) { break; }
+    }
+    return TextCursor(point.source, Require(used == distance, position));
+}
+
+public TextCursor AdvanceUtf16(TextCursor point, int distance) {
+    return MoveUnits(point, distance, false, false);
+}
+
+public TextCursor RetreatUtf16(TextCursor point, int distance) {
+    return MoveUnits(point, distance, true, false);
+}
+
+public TextCursor AdvanceUtf8(TextCursor point, int distance) {
+    return MoveUnits(point, distance, false, true);
+}
+
+public TextCursor RetreatUtf8(TextCursor point, int distance) {
+    return MoveUnits(point, distance, true, true);
+}
+
+// A changed position signals a match. Empty patterns cannot make progress.
+public TextCursor SkipPrefix(TextCursor point, string prefix) requires (prefix != "") {
+    var width = CodePointCount(prefix);
+    if (!CanRead(point, width)) { return point; }
+    for (var i = 0; i < width; i++) {
+        if (point.source[point.position + i] != prefix[i]) { return point; }
+    }
+    return Advance(point, width);
+}
+
+private int ScanRun(TextCursor point, bool spaces) {
+    var position = point.position;
+    var remaining = Length(point.source) - Utf16Position(point);
+    var bound = remaining;
+    for (var i = 0; i < bound; i++) {
+        var c = point.source[position];
+        if (spaces) {
+            if (!IsWhiteSpace(c)) { break; }
+        } else {
+            if (c == '\r' || c == '\n') { break; }
+        }
+        position++;
+        remaining -= Utf16Width(c);
+        if (remaining == 0) { break; }
+    }
+    return position;
+}
+
+public TextCursor SkipWhiteSpace(TextCursor point) {
+    return TextCursor(point.source, ScanRun(point, true));
+}
+
+// Exclude the terminator and consume a CRLF together. Each successful
+// read advances, including an empty line and an unterminated last line.
+public LineRead ReadLine(TextCursor point) requires (!AtEnd(point)) {
+    var limit = ScanRun(point, false);
+    var end = TextCursor(point.source, limit);
+    if (AtEnd(end)) { return LineRead(SpanTo(point, limit), end); }
+    var pair = PeekChar(end) == '\r' && CanRead(end, 2) && PeekAhead(end, 1) == '\n';
+    var next = Advance(end, if (pair) { 2 } else { 1 });
+    return LineRead(SpanTo(point, limit), next);
+}

@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Computation/Monad.Computation.csproj" />
+    <ProjectReference Include="../../Compiler/Monad.Compiler.csproj" />
+    <None Include="../ArrayExamples/Series.gv;../ArrayExamples/Growth.gv;../../examples/fastid/array/Alphabet.gv" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../examples/collections/Stack.gv;../../examples/collections/Sequences.gv;../../examples/collections/growth/ParcelDesk.gv" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../examples/collections/FrozenDictionary.gv" Link="FrozenDictionary.gv" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

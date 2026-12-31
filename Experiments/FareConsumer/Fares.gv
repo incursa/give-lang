@@ -1,0 +1,19 @@
+namespace Routes;
+
+private record Route { int[] miles; }
+private const Route[] RoutesByNumber = Append(
+    Append(Route[](), Route(Append(int[](), 7))),
+    Route(Append(Append(int[](), 8), 9)));
+
+public record Booking { int route; int centsPerMile; }
+public record Trip { int segments; int miles; }
+public record Fare { Trip trip; int cents; }
+
+public Fare main(Booking request) requires(request.centsPerMile >= 0) {
+    var miles = RoutesByNumber[request.route].miles;
+    var distance = 0;
+    for (var i = 0; i < Count(miles); i++) {
+        distance += miles[i];
+    }
+    return Fare(Trip(Count(miles), distance), distance * request.centsPerMile);
+}

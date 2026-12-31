@@ -1,0 +1,19 @@
+/// Count overflow stock only when the local shelf cannot fill the basket.
+int Available(text shelf, text basket, text overflow)
+{
+    var local = ReadCount(shelf);
+    var needed = ReadCount(basket);
+    var extra = ReadCount(overflow);
+    if (local < needed) { return local + extra; }
+    else { return local; }
+}
+
+/// The serial scope requires each read to finish in source order.
+serial int Ordered(text shelf, text basket, text overflow)
+{
+    var local = ReadCount(shelf);
+    var needed = ReadCount(basket);
+    var extra = ReadCount(overflow);
+    if (local < needed) { return local + extra; }
+    else { return local; }
+}

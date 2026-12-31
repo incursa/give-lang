@@ -1,0 +1,12 @@
+{
+  "assembly": "BrowserChecks",
+  "type": "Demo.BrowserChecks",
+  "sources": ["Checks.msf"],
+  "exports": ["Branch", "Split", "Shared", "Buffers", "Divide", "Remainder", "Pick"],
+  "clrImports": [
+    { "name": "Put", "input": "int", "output": "int", "effect": "ordered", "resource": "ledger" },
+    { "name": "Audit", "input": "int", "output": "int", "effect": "ordered", "resource": "audit" },
+    { "name": "Probe", "input": "int", "output": "int", "effect": "read" },
+    { "name": "Edit", "input": "bytes", "secondInput": "int", "output": "bytes", "effect": "pure" }
+  ]
+}

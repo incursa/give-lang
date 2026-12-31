@@ -1,0 +1,12 @@
+namespace Warehouse;
+import Give.Console;
+import Give.Http;
+
+public int main() {
+    var response = GetText("stock", 16);
+    var units = ParseInt(Require(response.success, response.body));
+    var available = units - 3;
+    Console.WriteLine("Available after reservation");
+    Console.WriteLine(available);
+    return available;
+}

@@ -1,0 +1,12 @@
+// A batch has a setup charge and a price per item, even for an empty list.
+int ParcelCents(int orderNumber, int customerNumber, int unitCents, List<text> labels) {
+    var count = Size(labels);
+    var amount = Price(orderNumber, customerNumber, unitCents, count);
+    return amount;
+}
+
+int TransferCents(int orderNumber, int customerNumber, int unitCents, List<byte> payload) {
+    var count = Size(payload);
+    var amount = Price(orderNumber, customerNumber, unitCents, count);
+    return amount;
+}

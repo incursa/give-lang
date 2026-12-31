@@ -1,0 +1,25 @@
+namespace Gauges;
+
+public record Pair { int low; int high; }
+public record Channels { Pair left; Pair right; }
+public record Sample { int site; Channels data; }
+public record Total { Channels peaks; }
+
+public Total[] Peaks(Sample[] samples) {
+    var groups = Total[]();
+    for (var i=0; i<4; i++) {
+        groups = Append(groups, Total(Channels(Pair(0,0), Pair(0,0))));
+    }
+    foreach (var sample in samples) {
+        var key = sample.site & 3;
+        var prior = groups[key].peaks;
+        var left = sample.data.left;
+        var right = sample.data.right;
+        var low = if (left.low < prior.left.low) { left.low } else { prior.left.low };
+        var high = if (left.high > prior.left.high) { left.high } else { prior.left.high };
+        var otherLow = if (right.low < prior.right.low) { right.low } else { prior.right.low };
+        var otherHigh = if (right.high > prior.right.high) { right.high } else { prior.right.high };
+        groups = ReplaceAt(groups,key,Total(Channels(Pair(low,high),Pair(otherLow,otherHigh))));
+    }
+    return groups;
+}

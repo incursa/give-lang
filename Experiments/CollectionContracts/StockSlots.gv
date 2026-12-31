@@ -1,0 +1,11 @@
+namespace Inventory;
+
+private T AtOr<T>(T[] values, int slot, T fallback) {
+    return if (slot < 0) { fallback } else {
+        if (slot < Count(values)) { values[slot] } else { fallback }
+    };
+}
+
+private T[] Edit<T>(T[] values, int slot, T replacement) {
+    return ReplaceAt(values, slot, replacement);
+}

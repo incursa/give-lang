@@ -1,0 +1,37 @@
+namespace Pages;
+
+private const FrozenBytes Codes = FreezePages(64, Page);
+private const FrozenBytes Marker = FreezePages(1, End);
+
+private bytes End(int n) { return Byte(255); }
+private bytes Page(int page)
+{
+    var data = Byte(page);
+    for (var i = 0; i < 16; i++)
+    {
+        data = ConcatBytes(data, data);
+    }
+    return data;
+}
+
+private int Window(int stop)
+{
+    var total = 0;
+    foreach (var item in Codes[2097150..2097154])
+    {
+        if (item == stop) { break; }
+        total = total + item;
+    }
+    return total;
+}
+
+public int main(int mode, int n)
+{
+    var selected = if (mode < 0) { Marker } else { Codes };
+    if (mode == 1) { return Codes[n]; }
+    if (mode == 2) { return ByteCount(Retain(Codes[..n])); }
+    if (mode == 3) { return Require(n >= 0, Codes[n]); }
+    if (mode == 4) { return ByteCount(Codes) + n; }
+    if (mode == 5) { return Window(n); }
+    return ByteAt(selected, n);
+}

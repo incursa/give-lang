@@ -1,0 +1,12 @@
+namespace Calculator;
+import Give.Console;
+import Give.Http;
+
+public int main() {
+    var quantity = ParseInt(Console.ReadLine());
+    var response = GetText("price", 16);
+    var price = ParseInt(Require(response.success, response.body));
+    var discounted = price - 25;
+    Console.WriteLine(discounted);
+    return quantity * discounted;
+}

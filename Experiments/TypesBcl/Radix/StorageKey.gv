@@ -1,0 +1,13 @@
+namespace StorageKey;
+import Give.Radix;
+
+// One canonical ASCII key for each unsigned 64-bit identifier.
+public string FromId(ulong id) { return "k-" + FormatRadixUInt64(id, 36); }
+
+public ulong ToId(string key) requires (Length(key) >= 3 && Length(key) <= 15) {
+    var data = Utf8(key);
+    var prefix = data[0] == 107 && data[1] == 45;
+    var digits = DecodeUtf8(Retain(Require(prefix, data)[2..]));
+    var parsed = TryParseRadixUInt64(digits, 36);
+    return Require(parsed.ok, parsed.value);
+}

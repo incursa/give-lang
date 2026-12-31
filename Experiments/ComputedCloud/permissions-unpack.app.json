@@ -1,0 +1,18 @@
+{
+  "title": "Unix mode to permission bits",
+  "description": "Enter the three owner, group and other digits from 000 to 777. Each digit must be 0 through 7. A 1 grants the permission and a 0 leaves it off.",
+  "inputs": [
+    { "name": "mode", "label": "Unix mode (three octal digits)", "value": 644 }
+  ],
+  "outputs": {
+    "ownerRead": "Owner read",
+    "ownerWrite": "Owner write",
+    "ownerExecute": "Owner execute",
+    "groupRead": "Group read",
+    "groupWrite": "Group write",
+    "groupExecute": "Group execute",
+    "otherRead": "Other read",
+    "otherWrite": "Other write",
+    "otherExecute": "Other execute"
+  }
+}

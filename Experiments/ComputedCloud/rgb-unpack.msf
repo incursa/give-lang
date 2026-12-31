@@ -1,0 +1,28 @@
+int main() {
+    var raw = read(input.packed);
+    var color = Color(raw);
+
+    var red = color / 65536;
+    var green = color / 256 % 256;
+    var blue = color % 256;
+    var r = write(output.red, red);
+    var g = write(output.green, green);
+    var b = write(output.blue, blue);
+    return color;
+}
+
+int Color(int packed) {
+    if (packed < 0) {
+        return fail();
+    } else {
+        return Color24(packed);
+    }
+}
+
+int Color24(int packed) {
+    if (packed < 16777216) {
+        return packed;
+    } else {
+        return fail();
+    }
+}

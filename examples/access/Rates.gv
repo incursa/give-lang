@@ -1,0 +1,10 @@
+namespace Prices;
+
+// Tax is five percent of the original price, rounded down to cents.
+internal int Tax(int cents) {
+    return cents / 20;
+}
+
+public int Quote(int cents) {
+    return Tag(cents).Sale() + Tax(cents);
+}

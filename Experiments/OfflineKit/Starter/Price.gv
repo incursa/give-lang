@@ -1,0 +1,8 @@
+namespace Shop;
+
+// Price in cents for a nonnegative number of prints.
+private int PerPrint() { return 25; }
+
+public int main(int prints) {
+    return Require(prints >= 0, prints * PerPrint());
+}

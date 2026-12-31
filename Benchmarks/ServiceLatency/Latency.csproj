@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <IlcTreatWarningsAsErrors>true</IlcTreatWarningsAsErrors>
+    <IlcSingleThreaded>true</IlcSingleThreaded>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(Lab)/latency/References.cs" />
+    <Reference Include="Quoting" HintPath="$(Lab)/Quote/lib/Quoting.dll" />
+    <Reference Include="MatchedFlows" HintPath="$(Lab)/extra/lib/MatchedFlows.dll" />
+    <Reference Include="Monad.Runtime" HintPath="$(Lab)/Quote/lib/Monad.Runtime.dll" />
+  </ItemGroup>
+</Project>

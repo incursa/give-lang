@@ -1,0 +1,25 @@
+namespace Shipping;
+import Collections;
+
+// Pickup is free. An unknown delivery method has no quoted rate.
+public int main(text method) {
+    var rates = Add(Add(Empty<text, int>(), "pickup", 0), "local", 475);
+    var index = Find(rates, method);
+    if (index < 0) { return -1; }
+    return ValueAt(rates, index);
+}
+
+// Receive a new stock line or return units to an existing line.
+// The blank key represents unpackaged goods. Report the requested line after the edit.
+public text Receive(text item, int units, bool create, text requested, int fallback) {
+    var stock = Add(Add(Empty<text, int>(), "", 0), "box", 8);
+    if (Require(units >= 0, create)) {
+        stock = Add(stock, item, units);
+    } else {
+        int updated = GetOr(stock, item, 0) + units;
+        stock = Replace(stock, item, updated);
+    }
+    var lines = Size(stock);
+    var balance = GetOr(stock, requested, fallback);
+    return $"{lines} lines, {balance} units";
+}

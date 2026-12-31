@@ -1,0 +1,24 @@
+namespace Transit;
+import Collections;
+
+private record Directory<V> { Dictionary<string, V> byCode; }
+
+private Directory<V> Register<V>(Directory<V> catalog, string code, V item) {
+    return Directory<V>(Add<string, V>(catalog.byCode, code, item));
+}
+
+// Codes are ordinal. Precomposed Å and A followed by a combining ring are distinct.
+public string Platform(string code) {
+    var numbers = Directory<int>(Empty<string, int>());
+    var first = Register(numbers, "Å", 0);
+    var second = Register(first, "Å", 12);
+    var platforms = Register(second, "B", 2);
+    var names = Directory<string>(Empty<string, string>());
+    var named = Register(names, "Å", "");
+    var signs = Register(named, "Å", "北口");
+    var index = Find(platforms.byCode, code);
+    if (index < 0) { return "unknown"; }
+    var number = ValueAt(platforms.byCode, index);
+    var sign = GetOr(signs.byCode, code, "unsigned");
+    return $"Platform {number} [{sign}]";
+}

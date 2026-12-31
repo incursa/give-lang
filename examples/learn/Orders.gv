@@ -1,0 +1,18 @@
+namespace Orders;
+
+// Each new row adds one more seat. The first row is free.
+public int main(int rows) {
+    var total = 0;
+    for (var row = 0; row < rows; row++) {
+        var subtotal = 0;
+        for (var column = 0; column < row + 1; column++) {
+            {
+                var price = 5;
+                subtotal = subtotal + price;
+            }
+        }
+        if (subtotal == 5) { continue; }
+        total = total + subtotal;
+    }
+    return total;
+}

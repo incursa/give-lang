@@ -1,0 +1,30 @@
+{
+  "schema": "monadsharp.adapter.v1",
+  "assembly": "MembershipRules",
+  "type": "Membership.Rules",
+  "export": "Assess",
+  "namespace": "Renewals.Generated",
+  "facade": "Assessment",
+  "request": "Application",
+  "inputs": [
+    { "name": "Membership", "parameter": "membershipId", "kind": "int", "nominal": "MembershipId", "min": 1 },
+    { "name": "Account", "parameter": "accountId", "kind": "int", "nominal": "AccountId", "min": 1 },
+    { "name": "AsOfDay", "parameter": "asOfDay", "kind": "int", "min": 0, "max": 3652058 },
+    { "name": "ExpiryDay", "parameter": "expiryDay", "kind": "int", "presence": "hasExpiry", "min": 0, "max": 3652058 },
+    { "name": "GraceDays", "parameter": "graceDays", "kind": "int", "presence": "hasGrace", "min": 0, "max": 365 }
+  ],
+  "callbacks": [
+    { "name": "LookupGrace", "input": "int", "secondInput": "int", "output": "int", "effect": "read", "min": 0, "max": 365 }
+  ],
+  "version": 1,
+  "response": "Receipt",
+  "outputs": [
+    { "name": "DaysLate", "kind": "int", "min": 0, "max": 3652058 },
+    { "name": "AppliedGrace", "kind": "int", "min": 0, "max": 365 }
+  ],
+  "rejections": [
+    { "code": 1, "reason": "NoExpiry" },
+    { "code": 2, "reason": "TooEarly" },
+    { "code": 3, "reason": "GraceElapsed" }
+  ]
+}

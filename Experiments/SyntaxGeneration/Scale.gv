@@ -1,0 +1,61 @@
+namespace Pilot;
+
+private Stored[] Chain(int depth) {
+    var tree = Build(Stored[](), Name("x"));
+    for (var i = 0; i < depth; i++) {
+        tree = Build(tree, MakeGroup(GroupSyntax(Plain("("), i, Plain(")"))));
+    }
+    return tree;
+}
+
+private Stored[] Wide(int width) {
+    var tree = Build(Stored[](), Name("f"));
+    tree = Build(tree, Name("x"));
+    var args = int[]();
+    var commas = Token[]();
+    for (var i = 0; i < width; i++) {
+        args = Append(args, 1);
+        if (i > 0) { commas = Append(commas, Plain(",")); }
+    }
+    return Build(tree, Invoke(0, args, commas));
+}
+
+// Follow every nested value or the last argument. The other arguments
+// still point at the same immutable name in both snapshots.
+public string DistantEdit(bool wide, int size) requires (size > 0) {
+    var original = if (wide) { Wide(size) } else { Chain(size) };
+    var path = int[]();
+    if (wide) {
+        path = Append(path, 2 * size);
+    } else {
+        for (var i = 0; i < size; i++) {
+            path = Append(path, 1);
+        }
+    }
+    var root = Count(original) - 1;
+    var edited = RewriteText(original, root, Append(path, 0), "last");
+    return Field(Print(Visit(edited, Count(edited) - 1, true))) + Print(Visit(original, root, true));
+}
+
+// Emit one character for every node or token. All tokens in these two
+// workloads have width one and no trivia. The host supplies the whole
+// expected sequence, independently of the generated child accessors.
+public string Scale(bool wide, int size) requires (size > 0) {
+    var tree = if (wide) { Wide(size) } else { Chain(size) };
+    var events = Visit(tree, Count(tree) - 1, true);
+    var trace = "";
+    var offset = 0;
+    foreach (var item in events) {
+        if (item.start != offset || item.fullStart != offset || item.fullEnd != item.end) { return "bad start"; }
+        if (item.kind == "Token") {
+            offset = offset + 1;
+            if (item.end != offset) { return "bad end"; }
+            trace = trace + item.token.text;
+        } else {
+            if (item.kind == "Name" && item.end != offset + 1) { return "bad name"; }
+            if (item.kind == "Group" && item.end != 2 * size + 1 - offset) { return "bad group"; }
+            trace = trace + item.kind[0];
+        }
+    }
+    return Field(Print(events)) + trace;
+}

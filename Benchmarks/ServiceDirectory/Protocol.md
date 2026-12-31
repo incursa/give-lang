@@ -1,0 +1,17 @@
+# Directory · three sequential reads with and without suspension
+
+Use the ordinary [Directory function](../MatchedMore/Flows.msf) from plan b7bd5882dd14ef85e35eada2d9b9617978307a3feaeaced67e8282a5b2b8d5b2. The baseline is the exact seq build from Slot 04. For Slot 18 use the Slot 17 production overlays seq, trace07, guard11, direct17 in order. Exclude the test-only adaptation. Record its exact overlay hashes in order, compiler, inspection, JIT dependencies and Native AOT binary. Require the async-sequence route, three callback sites, no guards and no join on both sides. Historical drivers and captures stay unchanged.
+
+Reuse the [Slot 04 caller](../ServiceLatency/Program.cs), all 2,048 ascending IDs and the independent [MatchedMore oracle](../MatchedMore/model.py). In directory-cached, every read uses a cached successful task and the exported task must be complete on return. In directory-held, hold Resolve(account) on a fresh pending task. Require the service still pending, exactly one new first call, no further Fetch or Badge yet, and no early release. Release once with account + 17. Fetch returns 3 × shard + 11 and Badge returns entry + 101. Both are cached successful tasks. Check the ordered digest of inputs, arguments, releases, completions and replies. Settle each request before issuing the next. This tests a genuine suspension, with neither an imposed network delay nor a required thread switch.
+
+* Direct uses the historical ChainReference verbatim without isolation or trace handling. Null tasks, foreign cancellation and ambient changes have different behavior.
+* Matched uses the same straight-line algorithm with an isolated provider await per callback, checked cancellation, trace slots 2, 3, 4 and failure conversion. Ambient context and synchronization isolation address CLR interoperability.
+* Give calls the emitted Matched.Flows.Directory through the same typed delegate.
+
+Each arm runs 28 scenarios both with and without an observer. Vary the supplied delegates, check dependent arguments, ambient writes, faults, cancellation, no work after failure and pending settlement at every position. Across both builds and JIT and Native AOT that gives 672 controls and 24 complete untraced oracle traversals. No intentionally hostile inputs enter timing.
+
+## Paired schedule
+
+Keep cached and held separate. Project Slot 04 onto these cases in both deployments. Follow the [ServiceVariants protocol](../ServiceVariants/Protocol.md) for runtime settings, odd-block arm permutations and even-block full reversal. Twelve blocks × two cases × two targets × two builds × three arms = 288 fresh serial processes. Use the real shared host lock and a dedicated reservation. Sample host load around each block. Retain all observations and any failure. No automatic retries or deletion.
+
+Each process keeps the first traversal separate, checks four warmups, then measures 16 batches of 8,192 requests. Preserve individual and empty timer rows as quantized diagnostics. Compare medians of 12 paired ratios of process median batch means. Report positions 3 and 10 as exploratory bounds, all ratios, ranges, order groups, controls and within-build differences. Report process CPU above the 100 μs accounting floor and managed bytes separately. Flag a median time change of at least 5% if the bounds exclude one. Highlight slowdowns, control drift and order reversals. No pooling, tail, causality or production scaling claims.

@@ -1,0 +1,7 @@
+namespace Words;
+import Give.Console;
+
+public int main() {
+    Console.WriteLine("Hi, 💡!");
+    return 0;
+}

@@ -1,0 +1,46 @@
+namespace Give.Buckets;
+
+// The outer index names the bucket. Positions are local to each bucket.
+public record Bucket<T> {
+    private T[] items;
+}
+
+public record Buckets<T> {
+    private Bucket<T>[] rows;
+}
+
+public Buckets<T> EmptyBuckets<T>() {
+    return Buckets<T>(Bucket<T>[]());
+}
+
+public Buckets<T> AddBucket<T>(Buckets<T> groups) {
+    return Buckets<T>(Append(groups.rows, Bucket<T>(T[]())));
+}
+
+public int BucketCount<T>(Buckets<T> groups) {
+    return Count(groups.rows);
+}
+
+public int ItemCount<T>(Buckets<T> groups, int bucket) {
+    return Count(groups.rows[bucket].items);
+}
+
+public T[] BucketItems<T>(Buckets<T> groups, int bucket) {
+    return groups.rows[bucket].items;
+}
+
+public T ItemAt<T>(Buckets<T> groups, int bucket, int position) {
+    return groups.rows[bucket].items[position];
+}
+
+public Buckets<T> AddItem<T>(Buckets<T> groups, int bucket, T item) {
+    var row = groups.rows[bucket];
+    var next = Bucket<T>(Append(row.items, item));
+    return Buckets<T>(ReplaceAt(groups.rows, bucket, next));
+}
+
+public Buckets<T> SetItem<T>(Buckets<T> groups, int bucket, int position, T item) {
+    var row = groups.rows[bucket];
+    var next = Bucket<T>(ReplaceAt(row.items, position, item));
+    return Buckets<T>(ReplaceAt(groups.rows, bucket, next));
+}

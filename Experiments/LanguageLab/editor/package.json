@@ -1,0 +1,15 @@
+{
+  "name": "give-language-lab",
+  "displayName": "Give Language Lab (experiment)",
+  "description": "Inspect trial Give property and generic bindings in a development host.",
+  "publisher": "incursa",
+  "version": "0.0.1",
+  "private": true,
+  "engines": { "vscode": "^1.85.0" },
+  "main": "./extension.cjs",
+  "capabilities": { "untrustedWorkspaces": { "supported": false } },
+  "contributes": {
+    "languages": [{ "id": "give-lab", "extensions": [".gvx"], "aliases": ["Give Lab"] }],
+    "commands": [{ "command": "giveLab.check", "title": "Give Lab: Check Open Files" }]
+  }
+}

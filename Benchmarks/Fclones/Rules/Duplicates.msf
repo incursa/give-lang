@@ -1,0 +1,70 @@
+// Counts are distinct physical files in a single size bucket, never paths.
+int Keep(int distinct)
+{
+    if (distinct < 2) { return 0; }
+    else { return 1; }
+}
+
+int Window(int size)
+{
+    if (size < 4096) { return size; }
+    else { return 4096; }
+}
+
+int CheckTail(int survivors, int size, int suffixThreshold)
+{
+    var eligible = Keep(survivors);
+    if (size < suffixThreshold) { return survivors; }
+    else
+    {
+        var afterTail = TailIfNeeded(eligible, survivors);
+        return afterTail;
+    }
+}
+
+int TailIfNeeded(int eligible, int survivors)
+{
+    if (eligible)
+    {
+        var length = 4096;
+        var afterTail = Suffix(survivors, length);
+        return afterTail;
+    }
+    else { return 0; }
+}
+
+int FullIfNeeded(int candidates)
+{
+    var eligible = Keep(candidates);
+    if (eligible)
+    {
+        var matches = Contents(candidates);
+        return matches;
+    }
+    else { return 0; }
+}
+
+int Refine(int distinct, int size, int suffixThreshold)
+{
+    var window = Window(size);
+    var afterHead = Prefix(distinct, window);
+    var candidates = CheckTail(afterHead, size, suffixThreshold);
+    // The pinned upstream rehashes at exactly the prefix boundary.
+    if (size < 4096) { return candidates; }
+    else
+    {
+        var matches = FullIfNeeded(candidates);
+        return matches;
+    }
+}
+
+int Discover(int distinct, int size, int suffixThreshold)
+{
+    var eligible = Keep(distinct);
+    if (eligible)
+    {
+        var result = Refine(distinct, size, suffixThreshold);
+        return result;
+    }
+    else { return 0; }
+}

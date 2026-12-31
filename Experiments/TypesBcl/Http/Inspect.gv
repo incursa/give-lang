@@ -1,0 +1,29 @@
+namespace Inspect;
+import Give.Http;
+
+// This caller needs no network capability.
+public string Greeting(bytes packet) {
+    var reply = ReadTextResponse(packet, 4096);
+    if (!reply.success) { return "Unavailable"; }
+    return reply.body;
+}
+
+// Construct and validate the complete request without sending anything.
+public string Method(string method, string mediaType, bytes body) {
+    var request = HttpRequestMessage(HttpMethod(method), "sample", HttpContent(mediaType, body), 0);
+    return request.method.name;
+}
+
+public record Field { bool found; string value; }
+public Field Lookup(bytes data, string name, int occurrence) {
+    var match = HeaderAt(HttpHeaders(data), name, occurrence);
+    return Field(match.found, match.value);
+}
+
+public bytes Pair(string name, string value) {
+    return Header(name, value).data;
+}
+
+public string FieldName(bytes data, int index) {
+    return FieldAt(HttpHeaders(data), index).name;
+}

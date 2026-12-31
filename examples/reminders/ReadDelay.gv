@@ -1,0 +1,26 @@
+// One delay per reminder. Accept identical repeated lines from a pasted list.
+record Delay {
+    bool supplied;
+    int error;
+    long ticks;
+}
+
+Delay main(string raw) {
+    var entries = NonEmpty(TrimLines(SplitLines(raw)));
+    var value = JoinLines(Distinct(entries));
+    var supplied = Optional(ByteCount(Utf8(value)) > 0, value);
+    return Resolve(supplied, ParseDelay, NoReminder);
+}
+
+Delay NoReminder() { return Delay(false, 0, 0); }
+
+Delay ParseDelay(string input) {
+    var duration = TryParseFixed(input);
+    return Resolve(duration, Accepted, Rejected);
+}
+
+Delay Accepted(FixedDuration elapsed) {
+    return Delay(true, 0, elapsed.ticks);
+}
+
+Delay Rejected(int code) { return Delay(true, code, 0); }

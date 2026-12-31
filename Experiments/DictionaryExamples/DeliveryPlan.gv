@@ -1,0 +1,36 @@
+namespace DeliveryPlan;
+import Give.Reachability;
+
+public record Depot { int code; int[] connections; }
+public record Network { Depot[] depots; int[] origins; int[] orders; }
+public record Route { int position; int legs; int[] codes; }
+public record Plan { int[] dispatch; Route[] routes; }
+
+// Connections and order destinations use positions in the depot list.
+// Drivers receive depot codes, with the departure point first.
+public Plan Schedule(Network network) {
+    var graph = Neighbors[]();
+    foreach (var depot in network.depots) {
+        var links = NodeId[]();
+        foreach (var connection in depot.connections) {
+            links = Append(links, NodeId(connection));
+        }
+        graph = Append(graph, Neighbors(links));
+    }
+    var roots = NodeId[]();
+    foreach (var origin in network.origins) { roots = Append(roots, NodeId(origin)); }
+    var walk = Traverse(graph, roots);
+    var dispatch = int[]();
+    for (var i = 0; i < VisitCount(walk); i++) {
+        dispatch = Append(dispatch, network.depots[VisitAt(walk, i).id].code);
+    }
+    var routes = Route[]();
+    foreach (var order in network.orders) {
+        var codes = int[]();
+        foreach (var stop in PathTo(walk, order)) {
+            codes = Append(codes, network.depots[stop.value].code);
+        }
+        routes = Append(routes, Route(VisitPosition(walk, order), DistanceTo(walk, order), codes));
+    }
+    return Plan(dispatch, routes);
+}

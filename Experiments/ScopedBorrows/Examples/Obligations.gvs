@@ -1,0 +1,99 @@
+namespace Obligations;
+
+// The result is an int literal. Its validator still needs the borrow.
+scoped record Grade {
+    int value;
+    view evidence;
+    requires Approved;
+}
+
+bool Approved(int value, view evidence) {
+    return ByteAt(evidence, 0) == 1;
+}
+
+int Validated(view source) {
+    var proof = Grade(7, source);
+    var score = proof.value;
+    return score;
+}
+
+scoped record Envelope {
+    int count;
+    Grade detail;
+}
+
+int Outer(view source, int length) {
+    var computed = Grade(9, Slice(source, 1, length));
+    var row = Envelope(17, computed);
+    return row.count;
+}
+
+int CheckedChild(view source, int length) {
+    var computed = Grade(9, Slice(source, 1, length));
+    var row = Envelope(17, computed);
+    return row.detail.value;
+}
+
+int Constant(view unused) {
+    return 42;
+}
+
+int Ignored(view source, int length) {
+    return Constant(Slice(source, 9, length));
+}
+
+int Maybe(view source, bool use) {
+    return if (use) { ByteAt(source, 0) } else { 17 };
+}
+
+int Arithmetic(view source, int divisor) {
+    return ByteAt(source, 0) / divisor;
+}
+
+int Increment(view source, int current) {
+    return ByteAt(source, 0) + current;
+}
+
+int Depending(view source, int length) {
+    var a = Retain(Slice(source, 0, length));
+    var late = (int i) => ByteAt(a, i) + ByteAt(source, i);
+    return late(0);
+}
+
+bytes Chosen(view source, int length) {
+    var suffix = Slice(source, 1, length);
+    return Retain(suffix);
+}
+
+view Leak(view source) {
+    return Slice(source, 0, 1);
+}
+
+Envelope LeakNested(view source) {
+    return Envelope(17, Grade(9, source));
+}
+
+int OptionalCopy(view source, bool keep) {
+    var selected = Retain(Slice(source, 1, 1));
+    return if (keep) { ByteAt(selected, 0) } else { 99 };
+}
+
+int NoCopy(view source) {
+    var unused = Retain(Slice(source, 1, 1));
+    return 7;
+}
+
+int EarlierFault(view source, int divisor) {
+    var next = ByteAt(source, 0);
+    return (1 / divisor) + next;
+}
+
+int Guard(view source, bool valid) {
+    var next = ByteAt(source, 0);
+    return Require(valid, next);
+}
+
+int BothPaths(view source, bool increase) {
+    var value = ByteAt(source, 0);
+    return if (increase) { value + 1 } else { value - 1 };
+}

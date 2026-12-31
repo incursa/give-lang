@@ -1,0 +1,24 @@
+serial text main(text source)
+{
+    var remote = ReadText(input.rate);
+    var units = ParseInt(source);
+    var result = Quote(units, remote);
+    return result;
+}
+
+text Quote(int units, text remote)
+{
+    if (units < 10)
+    {
+        var amount = units * 12;
+        var retail = FormatInt(amount);
+        return retail;
+    }
+    else
+    {
+        var rate = ParseInt(remote);
+        var total = units * (rate + 1);
+        var bulk = FormatInt(total);
+        return bulk;
+    }
+}

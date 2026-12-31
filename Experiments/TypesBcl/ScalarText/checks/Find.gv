@@ -1,0 +1,8 @@
+namespace Find;
+import Give.Text;
+
+public record Query { string text; string needle; int start; }
+
+public int main(Query query) {
+    return IndexOfFrom(query.text, query.needle, query.start);
+}

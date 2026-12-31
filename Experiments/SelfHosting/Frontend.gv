@@ -1,0 +1,364 @@
+namespace Frontend;
+import Frontend.Lexer;
+import Frontend.Assemble;
+import Frontend.Parser;
+
+private string HexCode(int value) {
+    var digits = "0123456789ABCDEF";
+    var result = "";
+    var v = value;
+    for (var k = 0; k < 6; k++) {
+        var c = digits[v % 16];
+        result = $"{c}" + result;
+        v = v / 16;
+        if (v == 0 && k >= 3) { break; }
+    }
+    return result;
+}
+
+private string Json(string text) {
+    var result = "\"";
+    var start = 0;
+    var i = 0;
+    foreach (var c in text) {
+        if (c < ' ' || c == '"' || c == '\\') {
+            result = result + text[start..i] + "\\u" + HexCode((int)c);
+            start = i + 1;
+        }
+        i = i + 1;
+    }
+    return result + text[start..i] + "\"";
+}
+
+private record Message {
+    string code;
+    string text;
+}
+
+private Message Describe(Problem problem) {
+    return problem switch {
+        Unexpected(symbol) => Message("MS1001","Unexpected character U+" + HexCode((int)symbol) + "."),
+        UnclosedComment() => Message("MS1002","Unterminated block comment. Expected '*/'."),
+        UnclosedQuote() => Message("MS1003","Unterminated text literal. Expected a closing double quote."),
+        InvalidCharacter() => Message("GV2070","Expected exactly one Unicode scalar in single quotes. Use '\\u0041' or '\\U0001F3B8' for a scalar escape."),
+        InvalidEscape() => Message("GV2020","Invalid text literal. Use JSON escapes and valid Unicode."),
+        Indentation() => Message("GV2027","Match the spaces and tabs before the closing raw string delimiter."),
+        MissingQuote() => Message("GV2025","Expected a quoted string after '$'."),
+        MultipleDollars() => Message("GV2025","Multiple '$' signs require a raw string."),
+        Nesting() => Message("GV2025","String nesting exceeds 16."),
+        ClosingLine() => Message("GV2025","A multiline closing delimiter needs its own line."),
+        UnclosedInterpolation() => Message("GV2025","Unterminated interpolated string."),
+        UnmatchedBrace() => Message("GV2026","Unmatched closing interpolation brace."),
+        BraceRun() => Message("GV2026","Use more '$' signs to include this brace run as text."),
+        FormatSuffix() => Message("GV2026","Interpolation accepts one expression. Format and alignment suffixes are unsupported."),
+        UnclosedHole(braces) => Message("GV2026","Unclosed expression. Expected " + FormatInt(braces) + " closing interpolation braces."),
+        QuoteCount(quotes) => Message("GV2025","Close the raw string with exactly " + FormatInt(quotes) + " quotes."),
+        UnclosedRaw(quotes) => Message("GV2025","Unterminated raw string. Expected " + FormatInt(quotes) + " closing quotes."),
+        BraceCount(braces) => Message("GV2026","Expected " + FormatInt(braces) + " closing interpolation braces.")
+    };
+}
+
+// Only the inspection report exposes the historical one-character syntax
+// column. Neither scanning nor parsing consumes this projection.
+private record Display {
+    string name;
+    string syntax;
+}
+
+private string LegacyIdentifier(string text) {
+    if (text == "namespace") { return "N"; }
+    if (text == "import") { return "I"; }
+    if (text == "public" || text == "private" || text == "internal") { return "A"; }
+    if (text == "var") { return "V"; }
+    if (text == "for") { return "F"; }
+    if (text == "foreach") { return "J"; }
+    if (text == "in") { return "K"; }
+    if (text == "break") { return "B"; }
+    if (text == "continue") { return "C"; }
+    if (text == "const") { return "D"; }
+    if (text == "record") { return "R"; }
+    if (text == "requires") { return "Q"; }
+    if (text == "ensures") { return "W"; }
+    if (text == "mut") { return "M"; }
+    if (text == "operation") { return "O"; }
+    if (text == "int" || text == "uint" || text == "long" || text == "ulong" ||
+        text == "sbyte" || text == "byte" || text == "short" || text == "ushort" ||
+        text == "bit" || text == "char") { return "p"; }
+    if (text == "interface" || text == "shape" || text == "class") { return "Y"; }
+    if (text == "implements") { return "y"; }
+    if (text == "ordered") { return "k"; }
+    if (text == "read") { return "c"; }
+    if (text == "equality" || text == "ordinal") { return "U"; }
+    if (text == "static") { return "Z"; }
+    if (text == "extends") { return "x"; }
+    if (text == "theorem") { return "m"; }
+    if (text == "proves") { return "w"; }
+    if (text == "by") { return "b"; }
+    if (text == "rewrite") { return "d"; }
+    if (text == "operator") { return "P"; }
+    if (text == "override") { return "j"; }
+    if (text == "default") { return "f"; }
+    if (text == "is") { return "z"; }
+    return "v";
+}
+
+private Display ShowKeyword(Keyword item) {
+    return item switch {
+        Fn() => Display("Fn","?"),
+        Let() => Display("Let","?"),
+        Call() => Display("Call","?"),
+        Serial() => Display("Serial","S"),
+        Par() => Display("Par","?"),
+        If() => Display("If","i"),
+        Else() => Display("Else","s"),
+        Return() => Display("Return","r")
+    };
+}
+
+private Display ShowPunctuation(Punctuation item) {
+    return item switch {
+        OpenParen() => Display("OpenParen","("),
+        CloseParen() => Display("CloseParen",")"),
+        OpenBrace() => Display("OpenBrace","{"),
+        CloseBrace() => Display("CloseBrace","}"),
+        Comma() => Display("Comma",","),
+        Semicolon() => Display("Semicolon",";"),
+        Dot() => Display("Dot","."),
+        OpenBracket() => Display("OpenBracket","["),
+        CloseBracket() => Display("CloseBracket","]")
+    };
+}
+
+private Display ShowOperator(Operator item) {
+    return item switch {
+        Equal() => Display("Equal","="),
+        Minus() => Display("Minus","-"),
+        Less() => Display("Less","<"),
+        Plus() => Display("Plus","+"),
+        Star() => Display("Star","*"),
+        Slash() => Display("Slash","/"),
+        Percent() => Display("Percent","%"),
+        Ampersand() => Display("Ampersand","&"),
+        Pipe() => Display("Pipe","|"),
+        Caret() => Display("Caret","^"),
+        Greater() => Display("Greater",">"),
+        Not() => Display("Not","!"),
+        Tilde() => Display("Tilde","~"),
+        DotDot() => Display("DotDot",":"),
+        ShiftLeft() => Display("ShiftLeft","l"),
+        ShiftRight() => Display("ShiftRight","g"),
+        UnsignedShiftRight() => Display("UnsignedShiftRight","u"),
+        LessEqual() => Display("LessEqual","L"),
+        GreaterEqual() => Display("GreaterEqual","G"),
+        EqualEqual() => Display("EqualEqual","E"),
+        NotEqual() => Display("NotEqual","X"),
+        AndAlso() => Display("AndAlso","a"),
+        OrElse() => Display("OrElse","o")
+    };
+}
+
+private Display ShowToken(Token token) {
+    return token.kind switch {
+        Identifier() => Display("Identifier",LegacyIdentifier(token.text)),
+        Number() => Display("Number",if (token.text == "0") { "0" } else { "n" }),
+        Keyword(word) => ShowKeyword(word),
+        Punctuation(mark) => ShowPunctuation(mark),
+        Operator(op) => ShowOperator(op),
+        Bad() => Display("Bad","?"),
+        EndOfFile() => Display("EndOfFile","$"),
+        Character() => Display("Character","q"),
+        QuotedText() => Display("QuotedText","q"),
+        TemplateStart() => Display("TemplateStart","T"),
+        TemplateText() => Display("TemplateText","t"),
+        HoleStart() => Display("HoleStart","H"),
+        HoleEnd() => Display("HoleEnd","h"),
+        TemplateEnd() => Display("TemplateEnd","e")
+    };
+}
+
+private string ShowTrivia(TriviaKind kind) {
+    return kind switch {
+        Whitespace() => "Whitespace", LineBreak() => "LineBreak",
+        LineComment() => "LineComment", BlockComment() => "BlockComment"
+    };
+}
+
+private string Flag(bool value) {
+    return if (value) { "true" } else { "false" };
+}
+
+private string ShowFragment(Fragment fragment) {
+    return fragment switch {
+        Absent() => "null",
+        Value(text,raw,margin,line) => "[" + Json(text) + "," + Flag(raw) + "," + FormatInt(margin) + "," + Flag(line) + "]"
+    };
+}
+
+private string Location(string name, int start, int width, string text) {
+    return "[\"" + name + "\"," + FormatInt(start) + "," + FormatInt(width) + "," + Json(text);
+}
+
+private string Leading(Trivia[] items) {
+    var result = "[";
+    for (var i = 0; i < Count(items); i++) {
+        if (i > 0) { result = result + ","; }
+        var item = items[i];
+        result = result + Location(ShowTrivia(item.kind),item.start,item.width,item.text) + "]";
+    }
+    return result + "]";
+}
+
+private string Issues(Diagnostic[] issues) {
+    var result = "[";
+    for (var i = 0; i < Count(issues); i++) {
+        if (i > 0) { result = result + ","; }
+        var issue = issues[i];
+        var message = Describe(issue.problem);
+        result = result + Location(message.code,issue.start,issue.width,message.text) + "]";
+    }
+    return result + "]";
+}
+
+public string Lex(string source) {
+    var stream = Tokens(source);
+    var rows = "";
+    var syntax = "";
+    for (var i = 0; i < Count(stream.tokens); i++) {
+        var token = stream.tokens[i];
+        var display = ShowToken(token);
+        syntax = syntax + display.syntax;
+        if (i > 0) { rows = rows + ","; }
+        rows = rows + Location(display.name,token.start,token.width,token.text) +
+            "," + Leading(token.leading) + "," + ShowFragment(token.fragment) + "]";
+    }
+    return "{\"syntax\":\"" + syntax + "\",\"tokens\":[" + rows + "],\"diagnostics\":" + Issues(stream.diagnostics) + "}";
+}
+
+private string DeclarationName(DeclarationKind kind) {
+    return kind switch {
+        Unit() => "Unit",
+        Namespace() => "Namespace",
+        Import() => "Import",
+        Ordered() => "Ordered",
+        Read() => "Read",
+        Aggregate() => "Aggregate",
+        Constant() => "Constant",
+        Theorem() => "Theorem",
+        Function() => "Function",
+        Premise() => "Premise",
+        Rewrite() => "Rewrite",
+        Key() => "Key",
+        Invariant() => "Invariant",
+        Override() => "Override",
+        FieldDecl() => "FieldDecl",
+        Operation() => "Operation",
+        Contract() => "Contract",
+        Parameter() => "Parameter",
+        Type() => "Type",
+        Union() => "Union",
+        Variant() => "Variant"
+    };
+}
+
+private string StatementName(StatementKind kind) {
+    return kind switch {
+        Block() => "Block",
+        Return() => "Return",
+        Branch() => "Branch",
+        Each() => "Each",
+        For() => "For",
+        Transfer() => "Transfer",
+        CallStatement() => "CallStatement",
+        Let() => "Let",
+        Assign() => "Assign",
+        Update() => "Update"
+    };
+}
+
+private string ExpressionName(ExpressionKind kind) {
+    return kind switch {
+        Name() => "Name",
+        Call() => "Call",
+        Integer() => "Integer",
+        Text() => "Text",
+        Template() => "Template",
+        Choice() => "Choice",
+        Cast() => "Cast",
+        Group() => "Group",
+        Unary() => "Unary",
+        Lambda() => "Lambda",
+        MemberCall() => "MemberCall",
+        Field() => "Field",
+        Index() => "Index",
+        FromEnd() => "FromEnd",
+        Hole() => "Hole",
+        Writable() => "Writable",
+        TypeTest() => "TypeTest",
+        Binary() => "Binary",
+        Switch() => "Switch",
+        Case() => "Case"
+    };
+}
+
+private string NodeName(NodeKind kind) {
+    return kind switch {
+        Declaration(item) => DeclarationName(item),
+        Statement(item) => StatementName(item),
+        Expression(item) => ExpressionName(item)
+    };
+}
+
+private string Expectation(Expected expected) {
+    return expected switch {
+        Identifier() => "id",
+        EndOfFile() => "$",
+        OpenParen() => "(",
+        CloseParen() => ")",
+        OpenBrace() => "{",
+        CloseBrace() => "}",
+        OpenBracket() => "[",
+        CloseBracket() => "]",
+        Semicolon() => ";",
+        Dot() => ".",
+        Else() => "s",
+        TemplateEnd() => "e",
+        HoleEnd() => "h",
+        In() => "K",
+        Proves() => "w",
+        Equal() => "=",
+        Less() => "<",
+        Greater() => ">",
+        Plus() => "+",
+        Atom() => "atom",
+        Declaration() => "declaration",
+        Incomplete() => "incomplete",
+        Budget() => "budget"
+    };
+}
+
+private string ShowError(SyntaxDiagnostic issue) {
+    return "{\"error\":\"" + Expectation(issue.expected) + "\",\"token\":" + FormatInt(issue.token) +
+        ",\"start\":" + FormatInt(issue.start) + ",\"width\":" + FormatInt(issue.width) + "}";
+}
+
+private string ShowNodes(Node[] nodes) {
+    var output = "{\"nodes\":[";
+    for (var i = 0; i < Count(nodes); i++) {
+        var node = nodes[i];
+        if (i > 0) { output = output + ","; }
+        output = output + "[\"" + NodeName(node.kind) + "\"," + FormatInt(node.first) + "," +
+            FormatInt(node.limit) + "," + FormatInt(node.children) + "]";
+    }
+    return output + "]}";
+}
+
+public string Render(ParseResult result) {
+    return result switch {
+        Tree(nodes) => ShowNodes(nodes),
+        Error(issue) => ShowError(issue)
+    };
+}
+
+public string main(string source) {
+    return Render(Parse(Tokens(source)));
+}

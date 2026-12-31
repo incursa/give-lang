@@ -1,0 +1,45 @@
+// A distinct provider contract. Never reuse an attempt or reopen a completed job.
+// State 0 missing, 1 failed, 2 running, 3 complete. Command 0 start, 1 finish, 2 fail.
+record Request {
+    int state;
+    long version;
+    long attempt;
+    int command;
+    long expectedVersion;
+    long expectedAttempt;
+}
+record Decision {
+    bool accepted;
+    int state;
+    long version;
+    long attempt;
+    bool publish;
+}
+
+Decision Unchanged(Request r) {
+    return Decision(false, r.state, r.version, r.attempt, false);
+}
+
+Decision Start(Request r) {
+    var ready = r.state == 0 || r.state == 1;
+    return if (ready) {
+        Decision(true, 2, r.version + 1, r.attempt + 1, false)
+    } else { Unchanged(r) };
+}
+
+Decision Settle(Request r) {
+    var current = r.state == 2 && r.expectedAttempt == r.attempt;
+    var complete = r.command == 1;
+    return if (current) {
+        Decision(true, if (complete) { 3 } else { 1 }, r.version + 1, r.attempt, complete)
+    } else { Unchanged(r) };
+}
+
+Decision main(Request r)
+    requires (r.state >= 0 && r.state <= 3 && r.command >= 0 && r.command <= 2 &&
+              r.version >= 0 && r.expectedVersion >= 0 && r.attempt >= 0 &&
+              ((r.command == 0 && r.expectedAttempt == 0) || (r.command != 0 && r.expectedAttempt > 0))) {
+    return if (r.version != r.expectedVersion) { Unchanged(r) } else {
+        if (r.command == 0) { Start(r) } else { Settle(r) }
+    };
+}

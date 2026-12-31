@@ -1,0 +1,9 @@
+{
+  "assembly": "StockRules",
+  "type": "Shop.Stock",
+  "sources": ["Stock.msf"],
+  "exports": ["Available", "Ordered"],
+  "clrImports": [
+    {"name":"ReadCount", "input":"text", "output":"int", "effect":"read"}
+  ]
+}

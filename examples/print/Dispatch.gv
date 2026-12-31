@@ -1,0 +1,8 @@
+namespace Print.Dispatch;
+import Print.Press;
+
+public long main(lines queue) {
+    var sheets = Decode(queue, Numbers.Int32);
+    var active = Filter(sheets, Active);
+    return Sum(Take(Map(active, Handling), 3));
+}

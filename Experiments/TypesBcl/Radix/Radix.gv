@@ -1,0 +1,67 @@
+namespace Give.Radix;
+
+public record ParsedWord { bool ok; ulong value; }
+public record ParsedInteger { bool ok; long value; }
+private record Magnitude { bool ok; bool negative; ulong value; }
+
+// Canonical lower-case ASCII. A radix is a caller contract. Malformed
+// data, including overflow, returns a failed result with a zero payload.
+private Magnitude Scan(string input, int radix, bool signed) {
+    if (Length(input) == 0 || Length(input) > 65) { return Magnitude(false, false, 0); }
+    var negative = false;
+    var seen = false;
+    var value = 0UL;
+    var basis = (ulong)radix;
+    var maximum = if (signed) { 9223372036854775807UL } else { 18446744073709551615UL };
+    foreach (var c in input) {
+        if (signed && !seen && !negative && c == '-') {
+            negative = true;
+            maximum = 9223372036854775808UL;
+            continue;
+        }
+        if (seen && value == 0) { return Magnitude(false, false, 0); }
+        var n = if (c >= '0' && c <= '9') { (int)c - (int)'0' } else {
+            if (c >= 'a' && c <= 'z') { (int)c - (int)'a' + 10 } else { 36 }
+        };
+        if (n >= radix) { return Magnitude(false, false, 0); }
+        var digit = (ulong)n;
+        if (value > (maximum - digit) / basis) { return Magnitude(false, false, 0); }
+        value = value * basis + digit;
+        seen = true;
+    }
+    if (!seen || (negative && value == 0)) { return Magnitude(false, false, 0); }
+    return Magnitude(true, negative, value);
+}
+
+public ParsedWord TryParseRadixUInt64(string input, int radix) requires (radix >= 2 && radix <= 36) {
+    var parsed = Scan(input, radix, false);
+    return ParsedWord(parsed.ok, parsed.value);
+}
+
+public ParsedInteger TryParseRadixInt64(string input, int radix) requires (radix >= 2 && radix <= 36) {
+    var parsed = Scan(input, radix, true);
+    if (parsed.negative && parsed.value == 9223372036854775808UL) {
+        return ParsedInteger(true, -9223372036854775808L);
+    }
+    var magnitude = (long)parsed.value;
+    return ParsedInteger(parsed.ok, if (parsed.negative) { -magnitude } else { magnitude });
+}
+
+public string FormatRadixUInt64(ulong value, int radix) requires (radix >= 2 && radix <= 36) {
+    var basis = (ulong)radix;
+    var remaining = value;
+    var output = "";
+    for (var i = 0; i < 64; i++) {
+        var digit = (int)(remaining % basis);
+        var scalar = if (digit < 10) { (int)'0' + digit } else { (int)'a' + digit - 10 };
+        output = CodePoint(scalar) + output;
+        remaining = remaining / basis;
+        if (remaining == 0) { break; }
+    }
+    return output;
+}
+
+public string FormatRadixInt64(long value, int radix) requires (radix >= 2 && radix <= 36) {
+    if (value < 0) { return "-" + FormatRadixUInt64((ulong)(-(value + 1L)) + 1UL, radix); }
+    return FormatRadixUInt64((ulong)value, radix);
+}

@@ -1,0 +1,4 @@
+namespace Browser;
+import Playground;
+
+public bytes main(string source) { return Compile(source); }

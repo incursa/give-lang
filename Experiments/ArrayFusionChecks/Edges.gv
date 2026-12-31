@@ -1,0 +1,56 @@
+namespace Camera;
+private const int Width = 1024;
+
+private int BlurByte(bytes src, int i) {
+    if (i < Width + 1) { return 0; }
+    if (i >= ByteCount(src) - (Width + 1)) { return 0; }
+    var x = i % Width;
+    if (x == 0) { return 0; }
+    if (x == Width - 1) { return 0; }
+    var a = i - Width;
+    var b = i + Width;
+    var top = src[a - 1] + 2 * src[a] + src[a + 1];
+    var middle = src[i - 1] + 2 * src[i] + src[i + 1];
+    var bottom = src[b - 1] + 2 * src[b] + src[b + 1];
+    return (top + 2 * middle + bottom + 8) / 16;
+}
+
+private bytes Blur(bytes src) {
+    var image = Utf8("");
+    for (var i = 0; i < ByteCount(src); i++) {
+        image = ConcatBytes(image, Byte(BlurByte(src, i)));
+    }
+    return image;
+}
+
+private int Magnitude(int x) {
+    if (x < 0) { return 0 - x; }
+    return x;
+}
+
+private int EdgeByte(bytes src, int i) {
+    if (i < Width + 1) { return 0; }
+    if (i >= ByteCount(src) - (Width + 1)) { return 0; }
+    var x = i % Width;
+    if (x == 0) { return 0; }
+    if (x == Width - 1) { return 0; }
+    var a = i - Width;
+    var b = i + Width;
+    var gx = src[a + 1] + 2 * src[i + 1] + src[b + 1] - src[a - 1] - 2 * src[i - 1] - src[b - 1];
+    var gy = src[b - 1] + 2 * src[b] + src[b + 1] - src[a - 1] - 2 * src[a] - src[a + 1];
+    var strength = Magnitude(gx) + Magnitude(gy);
+    if (strength > 255) { return 255; }
+    return strength;
+}
+
+private bytes Edges(bytes src) {
+    var image = Utf8("");
+    for (var i = 0; i < ByteCount(src); i++) {
+        image = ConcatBytes(image, Byte(EdgeByte(src, i)));
+    }
+    return image;
+}
+
+public bytes main(bytes pixels) {
+    return Edges(Blur(pixels));
+}

@@ -1,0 +1,324 @@
+{
+  "schema": "give.more.v1",
+  "revision": "8e79f30821d87d2a5a21a5753bf69c027c257e27",
+  "cpu": "Apple M4 Pro",
+  "rows": [
+    {
+      "family": "UTS",
+      "case": "T1",
+      "reference": "Native C",
+      "note": "UTS 2.1 sequential DFS. Give emits branching rules. Host stack, SHA-1 and extra checksum differ from upstream recursion and BRG SHA-1.",
+      "input_sha256": "e6aa878d5935686051b02bad58d243f6338392703e97f094f3a8bc5180af3d9f",
+      "work": {
+        "nodes": 4130071,
+        "leaves": 3305118,
+        "depth": 10,
+        "managed_checksum": "1b0607dd20722ac1",
+        "flags": "-t 1 -a 3 -d 10 -b 4 -r 19"
+      },
+      "clock": "Process",
+      "workers": 1,
+      "ref": [
+        314.347375,
+        312.550375,
+        316.595375,
+        314.691959,
+        314.191209,
+        319.031958,
+        313.103459,
+        318.542084,
+        313.994792
+      ],
+      "jit": [
+        723.7945,
+        731.251708,
+        731.406709,
+        728.53125,
+        720.242375,
+        720.686125,
+        719.566041,
+        736.314542,
+        712.226417
+      ],
+      "aot": [
+        715.338084,
+        731.955208,
+        728.448166,
+        726.776208,
+        724.44225,
+        727.4425,
+        726.507167,
+        719.714792,
+        715.281834
+      ]
+    },
+    {
+      "family": "UTS",
+      "case": "T3",
+      "reference": "Native C",
+      "note": "UTS 2.1 sequential DFS. Give emits branching rules. Host stack, SHA-1 and extra checksum differ from upstream recursion and BRG SHA-1.",
+      "input_sha256": "9f1d5d23a79a86147a4ac6df82cd0e4b50e802af1483ec104f62f21f51b3d7ca",
+      "work": {
+        "nodes": 4112897,
+        "leaves": 3599034,
+        "depth": 1572,
+        "managed_checksum": "30cc16e1abec82e3",
+        "flags": "-t 0 -b 2000 -q 0.124875 -m 8 -r 42"
+      },
+      "clock": "Process",
+      "workers": 1,
+      "ref": [
+        291.11,
+        290.666708,
+        287.218166,
+        290.698583,
+        292.524584,
+        294.0015,
+        283.660792,
+        292.5575,
+        296.546208
+      ],
+      "jit": [
+        706.160375,
+        710.668958,
+        686.676208,
+        690.989167,
+        709.603916,
+        696.150333,
+        719.203166,
+        724.064417,
+        700.266
+      ],
+      "aot": [
+        652.987917,
+        652.248375,
+        650.145042,
+        657.760375,
+        665.23525,
+        650.286542,
+        653.568791,
+        689.877583,
+        662.202125
+      ]
+    },
+    {
+      "family": "fclones",
+      "case": "small",
+      "reference": "Native Rust",
+      "note": "fclones 0.35.0 SHA-256 CLI. Width one per Rust pool, not a single OS thread. Give rules drive host file reads and hashing. Reports differ in metadata. Native byte counts modeled from verified pruning.",
+      "input_sha256": "86e57a719569b4b77e4cd07b3571f12917219e49919753e847233a3dcf57b43d",
+      "work": {
+        "selected_files": 58,
+        "prefix_hashes": 57,
+        "suffix_hashes": 8,
+        "full_hashes": 13,
+        "full_hash_bytes": 802818,
+        "logical_hash_bytes": 940034,
+        "skipped_full_vs_selected": 45,
+        "files": 60,
+        "input_bytes": 1131354,
+        "suffix_threshold": 65536,
+        "groups": 9,
+        "groups_sha256": "9c383c6472a8a174aa0041de8646f529b4fc565e77ebb47c0cbe40f56b03e820"
+      },
+      "clock": "Process",
+      "workers": 1,
+      "ref": [
+        50.649,
+        37.8615,
+        38.307,
+        36.704875,
+        38.347625,
+        40.377792,
+        38.195583,
+        39.469458,
+        42.6085
+      ],
+      "jit": [
+        80.049209,
+        75.330416,
+        77.304916,
+        75.839375,
+        80.201833,
+        80.176334,
+        83.812667,
+        79.623583,
+        85.741625
+      ],
+      "aot": [
+        9.928417,
+        9.996625,
+        9.820333,
+        10.28,
+        10.543208,
+        12.6005,
+        10.65175,
+        11.41575,
+        12.672917
+      ]
+    },
+    {
+      "family": "Dense",
+      "case": "dense-65536",
+      "reference": "Native C++",
+      "note": "Local direct C++ control, not an external suite. Same little-endian records, wrapping arithmetic and ordered digest. Includes startup and file I/O.",
+      "input_sha256": "422d06f2c2049d6fd9c388aa8e7f5cd7b4c79368b6b42a92e40cc4e1bcac34d4",
+      "work": {
+        "rows": 65536,
+        "digest": 4105621761,
+        "bytes": 524288,
+        "rounds_per_row": 16,
+        "seed": 152026
+      },
+      "clock": "Process",
+      "workers": 1,
+      "ref": [
+        9.420708,
+        4.838542,
+        3.751416,
+        3.908042,
+        3.55,
+        3.774667,
+        5.032542,
+        4.795792,
+        3.669584
+      ],
+      "jit": [
+        74.567583,
+        46.719459,
+        46.777084,
+        44.105458,
+        44.590458,
+        46.840416,
+        44.791458,
+        45.840375,
+        50.910875
+      ],
+      "aot": [
+        21.710583,
+        20.698792,
+        20.457417,
+        20.43175,
+        20.8865,
+        20.408625,
+        20.555,
+        21.96925,
+        20.074417
+      ]
+    },
+    {
+      "family": "fclones",
+      "case": "mixed",
+      "reference": "Native Rust",
+      "note": "fclones 0.35.0 SHA-256 CLI. Width one per Rust pool, not a single OS thread. Give rules drive host file reads and hashing. Reports differ in metadata. Native byte counts modeled from verified pruning.",
+      "input_sha256": "1b490ff67bb690c51d6cbc0e07927d8c211675104fb8cd047d3a0fb7df4c9572",
+      "work": {
+        "selected_files": 1856,
+        "prefix_hashes": 1824,
+        "suffix_hashes": 256,
+        "full_hashes": 416,
+        "full_hash_bytes": 25690176,
+        "logical_hash_bytes": 30081088,
+        "skipped_full_vs_selected": 1440,
+        "files": 1920,
+        "input_bytes": 36203824,
+        "suffix_threshold": 65536,
+        "groups": 257,
+        "groups_sha256": "6bf440db302c9c6e6270d794bd4f550c48d9e55203a96ce2c064537604f1f045"
+      },
+      "clock": "Process",
+      "workers": 1,
+      "ref": [
+        141.189458,
+        142.746208,
+        142.758458,
+        148.936458,
+        140.904584,
+        148.138042,
+        153.279375,
+        176.050958,
+        152.893625
+      ],
+      "jit": [
+        131.651041,
+        129.905834,
+        132.565334,
+        130.304875,
+        137.287125,
+        135.343042,
+        148.269,
+        145.901542,
+        146.689291
+      ],
+      "aot": [
+        58.945292,
+        56.862958,
+        58.958583,
+        62.645958,
+        58.66625,
+        64.908875,
+        68.218708,
+        67.472667,
+        68.289708
+      ]
+    },
+    {
+      "family": "fclones",
+      "case": "medium",
+      "reference": "Native Rust",
+      "note": "fclones 0.35.0 SHA-256 CLI. Width one per Rust pool, not a single OS thread. Give rules drive host file reads and hashing. Reports differ in metadata. Native byte counts modeled from verified pruning.",
+      "input_sha256": "10ee8d70536defb4675c913dff9653fb68cd64293b335fc576722e45ed7f6d85",
+      "work": {
+        "selected_files": 7424,
+        "prefix_hashes": 7296,
+        "suffix_hashes": 1024,
+        "full_hashes": 1664,
+        "full_hash_bytes": 102760704,
+        "logical_hash_bytes": 120324352,
+        "skipped_full_vs_selected": 5760,
+        "files": 7680,
+        "input_bytes": 144821440,
+        "suffix_threshold": 65536,
+        "groups": 1025,
+        "groups_sha256": "1f7f8ac025738148de8b09efa6e43f77162ed58ad068ed269e678d5b66064db1"
+      },
+      "clock": "Process",
+      "workers": 1,
+      "ref": [
+        501.028917,
+        489.07775,
+        488.896917,
+        556.602958,
+        495.702125,
+        542.363292,
+        515.77875,
+        514.298917,
+        480.869416
+      ],
+      "jit": [
+        318.774666,
+        329.59,
+        312.598375,
+        291.904459,
+        340.429083,
+        325.667667,
+        309.008084,
+        315.676292,
+        294.431542
+      ],
+      "aot": [
+        230.75825,
+        239.455333,
+        232.489708,
+        234.252708,
+        263.564084,
+        227.602333,
+        230.610291,
+        241.506833,
+        216.756375
+      ]
+    }
+  ],
+  "runtime": "10.0.16",
+  "protocol": "9 fresh processes per arm after one checked discard. Process wall in ms, launch through output capture and exit."
+}

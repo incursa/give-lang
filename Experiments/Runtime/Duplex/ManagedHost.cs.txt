@@ -1,0 +1,115 @@
+using System.Globalization;
+using System.Runtime.CompilerServices;
+using System.Text;
+
+namespace Give.Generated;
+
+public static partial class Application
+{
+    private static readonly UTF8Encoding Utf8 = new(false, true);
+    private static int DecimalInt(string text)
+    {
+        if (int.TryParse(text, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out int n)
+            && text == n.ToString(CultureInfo.InvariantCulture)) return n;
+        throw new FormatException("Expected a signed decimal integer");
+    }
+
+    // Bind the named grant before the first effect.
+    public static async Task<int> Main(string[] args)
+    {
+        if (args is ["--identity"])
+        {
+            Console.WriteLine(RuntimeFeature.IsDynamicCodeSupported ? "managed" : "native");
+            return 0;
+        }
+        bool trace = args is [.., "--trace"];
+        if (trace) args = args[..^1];
+        void Log(string message) { if (trace) Console.Error.WriteLine(message); }
+        int budget = int.MaxValue;
+        if (args is [.., "--max-writes", var count] && int.TryParse(count, out var limit) && limit >= 0)
+        {
+            budget = limit;
+            args = args[..^2];
+        }
+        Uri endpoint = null;
+        if (RequiredGet == null ? args.Length != 0 :
+            args is not ["--get", var name, var url] || name != RequiredGet ||
+            !Uri.TryCreate(url, UriKind.Absolute, out endpoint) || endpoint.Scheme != "http" ||
+            endpoint.Host != "127.0.0.1" || endpoint.UserInfo.Length != 0 || endpoint.Fragment.Length != 0)
+        {
+            Console.Error.WriteLine("Expected the declared loopback GET grant: " + RequiredGet);
+            return 2;
+        }
+        using var client = new HttpClient(new HttpClientHandler {
+            AllowAutoRedirect = false, UseCookies = false, UseProxy = false
+        });
+        using var output = new StreamWriter(Console.OpenStandardOutput(), Utf8) { NewLine = "\n" };
+        StreamReader input = null;
+        async Task<string> Read()
+        {
+            Log("start Console.ReadLine");
+            // Console reads may block a worker. Never hold up dispatch of
+            // an independent request on the invoking thread.
+            string value = await Task.Run(() =>
+            {
+                input ??= new StreamReader(Console.OpenStandardInput(), Utf8, false);
+                return input.ReadLine() ?? throw new EndOfStreamException();
+            });
+            Log("finish Console.ReadLine");
+            return value;
+        }
+        async Task Write(string text)
+        {
+            Log("start Console.WriteLine");
+            if (budget-- == 0) throw new IOException("Write limit reached.");
+            await output.WriteLineAsync(text);
+            await output.FlushAsync();
+            Log("finish Console.WriteLine");
+        }
+        async Task<byte[]> Send()
+        {
+            Log("start Give.Http.SendV3");
+            using var response = await client.GetAsync(endpoint, HttpCompletionOption.ResponseHeadersRead);
+            int status = (int)response.StatusCode;
+            // Like the fetch provider's redirect policy, refuse a redirect
+            // before another destination can be contacted.
+            if (status is 301 or 302 or 303 or 307 or 308 && response.Headers.Contains("Location"))
+                throw new IOException("Unexpected redirect.");
+            using var body = await response.Content.ReadAsStreamAsync();
+            byte[] packet = new byte[19];
+            packet[0] = (byte)(status >> 8);
+            packet[1] = (byte)status;
+            int size = 2;
+            while (size < packet.Length)
+            {
+                int n = await body.ReadAsync(packet.AsMemory(size));
+                if (n == 0)
+                {
+                    Log("finish Give.Http.SendV3");
+                    return packet[..size];
+                }
+                size += n;
+            }
+            throw new IOException("Response exceeds the grant.");
+        }
+        try
+        {
+            var result = await Invoke(Read, Write, Send);
+            Console.Error.WriteLine("result " + result.ToString(CultureInfo.InvariantCulture));
+            return 0;
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            var message = ex switch
+            {
+                OverflowException => "Overflow",
+                FormatException => "Expected a signed decimal integer",
+                InvalidDataException => "Invalid HTTP response",
+                _ => "Provider failure"
+            };
+            Console.Error.WriteLine("error " + message);
+            return 1;
+        }
+        finally { input?.Dispose(); }
+    }
+}

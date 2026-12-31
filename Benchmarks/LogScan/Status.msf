@@ -1,0 +1,11 @@
+int ErrorKind(int status)
+{
+    if (status < 500) { return 1; }
+    else { return 2; }
+}
+
+int Category(int status)
+{
+    if (status < 400) { return 0; }
+    else { return ErrorKind(status); }
+}

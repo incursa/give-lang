@@ -1,0 +1,16 @@
+{
+  "functions": [
+    {
+      "name": "main",
+      "parameters": [],
+      "body": [
+        { "id": "seed", "op": "const", "value": 3 },
+        { "id": "delay", "op": "read", "resource": "db" },
+        { "id": "twice", "op": "add", "args": ["seed", "seed"] },
+        { "id": "total", "op": "add", "args": ["twice", "delay"] },
+        { "id": "publish", "op": "write", "resource": "preview", "args": ["twice"] }
+      ],
+      "returns": { "early": "twice", "late": "total" }
+    }
+  ]
+}

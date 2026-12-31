@@ -1,0 +1,15 @@
+{
+  "schema": "give.tests.v1",
+  "cases": [
+    {"input":"{\"type\":\"Rental\",\"fields\":{\"days\":\"3\",\"opening\":\"1000\",\"fee\":\"120\",\"shares\":\"3\"}}","value":"1151"},
+    {"input":"{\"type\":\"Rental\",\"fields\":{\"days\":\"1\",\"opening\":\"1000\",\"fee\":\"120\",\"shares\":\"3\"}}","value":"1050"},
+    {"input":"{\"type\":\"Rental\",\"fields\":{\"days\":\"0\",\"opening\":\"300\",\"fee\":\"50\",\"shares\":\"0\"}}","value":"300"},
+    {"input":"{\"type\":\"Rental\",\"fields\":{\"days\":\"-2147483648\",\"opening\":\"-26\",\"fee\":\"-2147483648\",\"shares\":\"-1\"}}","value":"-26"},
+    {"input":"{\"type\":\"Rental\",\"fields\":{\"days\":\"1\",\"opening\":\"18\",\"fee\":\"1\",\"shares\":\"0\"}}","failure":"DivisionByZero"},
+    {"input":"{\"type\":\"Rental\",\"fields\":{\"days\":\"1\",\"opening\":\"0\",\"fee\":\"-2147483648\",\"shares\":\"-1\"}}","failure":"Overflow"},
+    {"input":"{\"type\":\"Rental\",\"fields\":{\"days\":\"2\",\"opening\":\"-150\",\"fee\":\"-21\",\"shares\":\"2\"}}","value":"-172"},
+    {"input":"{\"type\":\"Rental\",\"fields\":{\"days\":\"1\",\"opening\":\"2147483647\",\"fee\":\"-100000000\",\"shares\":\"1\"}}","failure":"Overflow"},
+    {"input":"{\"type\":\"Rental\",\"fields\":{\"days\":\"1\",\"opening\":\"2147483647\",\"fee\":\"0\",\"shares\":\"0\"}}","failure":"Overflow"},
+    {"input":"{\"type\":\"Rental\",\"fields\":{\"days\":\"2\",\"opening\":\"80\",\"fee\":\"100\",\"shares\":\"3\"}}","value":"147"}
+  ]
+}

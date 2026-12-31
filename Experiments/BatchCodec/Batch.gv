@@ -1,0 +1,94 @@
+namespace Batch;
+import Give.Binary;
+
+// One fixed-width source row is tag, three little-endian words, size and up to 15 payload bytes.
+private bytes Encode(bytes rows) requires (ByteCount(rows) % 41 == 0) {
+    var wire = Utf8("");
+    for (var i = 0; i < ByteCount(rows) / 41; i++) {
+        var p = i * 41;
+        var a = ReadUInt64LE(rows, p + 1);
+        var b = ReadUInt64LE(rows, p + 9);
+        var c = ReadUInt64LE(rows, p + 17);
+        var n = rows[p + 25];
+        var data = Retain(Slice(rows, p + 26, Require(n <= 15, n)));
+        var header = ConcatBytes(Byte(rows[p]), WriteVarUInt64(a));
+        var rest = ConcatBytes(WriteVarUInt64(b), WriteVarUInt64(c));
+        var tail = ConcatBytes(WriteVarUInt64((ulong)n), data);
+        wire = ConcatBytes(wire, ConcatBytes(ConcatBytes(header, rest), tail));
+    }
+    return wire;
+}
+
+private ulong[] Read(bytes wire, int count) {
+    var items = ulong[]();
+    var pos = 0;
+    for (var i = 0; i < count; i++) {
+        var tag = wire[pos];
+        var a = ReadVarUInt64(wire, pos + 1);
+        var b = ReadVarUInt64(wire, a.next);
+        var c = ReadVarUInt64(wire, b.next);
+        var len = ReadVarUInt64(wire, c.next);
+        var n = (int)Require(len.value <= (ulong)(ByteCount(wire) - len.next), len.value);
+        var end = len.next + n;
+        var edges = if (n > 0) { wire[len.next] ^ (wire[end - 1] << 8) } else { 0 };
+        var item = (ulong)tag ^ a.value ^ b.value ^ c.value ^ (len.value << 16) ^ (ulong)edges;
+        items = Append(items, item);
+        pos = end;
+    }
+    return Require(pos == ByteCount(wire), items);
+}
+
+// Low 64 bits of (state xor value) times (256 * 2^32 + 435).
+private ulong Mix(ulong state, ulong value) {
+    var x = state ^ value;
+    var low = x & 4294967295UL;
+    var high = x >>> 32;
+    return (low * 435UL & 4294967295UL) |
+        (((high * 435UL + low * 256UL + ((low * 435UL) >>> 32)) & 4294967295UL) << 32);
+}
+
+private ulong Reduce(ulong seed, ulong[] values) {
+    var h = seed;
+    for (var i = 0; i < Count(values); i++) {
+        h = Mix(h, values[i]);
+    }
+    return h;
+}
+
+public ulong main(bytes r0, bytes r1, bytes r2, bytes r3, bytes r4, bytes r5, bytes r6, bytes r7, bytes r8, bytes r9, bytes r10, bytes r11, bytes r12, bytes r13, bytes r14, bytes r15) {
+    var w0 = Encode(r0);
+    var w1 = Encode(r1);
+    var w2 = Encode(r2);
+    var w3 = Encode(r3);
+    var w4 = Encode(r4);
+    var w5 = Encode(r5);
+    var w6 = Encode(r6);
+    var w7 = Encode(r7);
+    var w8 = Encode(r8);
+    var w9 = Encode(r9);
+    var w10 = Encode(r10);
+    var w11 = Encode(r11);
+    var w12 = Encode(r12);
+    var w13 = Encode(r13);
+    var w14 = Encode(r14);
+    var w15 = Encode(r15);
+    var size = (ulong)(ByteCount(w0) + ByteCount(w1) + ByteCount(w2) + ByteCount(w3) + ByteCount(w4) + ByteCount(w5) + ByteCount(w6) + ByteCount(w7) + ByteCount(w8) + ByteCount(w9) + ByteCount(w10) + ByteCount(w11) + ByteCount(w12) + ByteCount(w13) + ByteCount(w14) + ByteCount(w15));
+    var h = Mix(14695981039346656037UL, size);
+    var h1 = Reduce(h, Read(w0, ByteCount(r0) / 41));
+    var h2 = Reduce(h1, Read(w1, ByteCount(r1) / 41));
+    var h3 = Reduce(h2, Read(w2, ByteCount(r2) / 41));
+    var h4 = Reduce(h3, Read(w3, ByteCount(r3) / 41));
+    var h5 = Reduce(h4, Read(w4, ByteCount(r4) / 41));
+    var h6 = Reduce(h5, Read(w5, ByteCount(r5) / 41));
+    var h7 = Reduce(h6, Read(w6, ByteCount(r6) / 41));
+    var h8 = Reduce(h7, Read(w7, ByteCount(r7) / 41));
+    var h9 = Reduce(h8, Read(w8, ByteCount(r8) / 41));
+    var h10 = Reduce(h9, Read(w9, ByteCount(r9) / 41));
+    var h11 = Reduce(h10, Read(w10, ByteCount(r10) / 41));
+    var h12 = Reduce(h11, Read(w11, ByteCount(r11) / 41));
+    var h13 = Reduce(h12, Read(w12, ByteCount(r12) / 41));
+    var h14 = Reduce(h13, Read(w13, ByteCount(r13) / 41));
+    var h15 = Reduce(h14, Read(w14, ByteCount(r14) / 41));
+    var h16 = Reduce(h15, Read(w15, ByteCount(r15) / 41));
+    return Mix(h16, size);
+}

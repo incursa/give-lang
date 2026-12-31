@@ -1,0 +1,7 @@
+namespace Counter;
+
+import Desk;
+
+public int main(int slot) {
+    return Lookup(slot);
+}

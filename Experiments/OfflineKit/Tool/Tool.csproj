@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>give</AssemblyName>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AppHostDotNetSearch>AppLocal</AppHostDotNetSearch>
+    <!-- The self-contained kit only uses the tools it ships. -->
+    <DefineConstants Condition="'$(SelfContained)' != 'true'">$(DefineConstants);GIVE_SDK</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../Library/Library.csproj" />
+    <!-- Preserve the former backend in source only. -->
+    <Compile Remove="NativeC/**/*.cs" />
+    <None Remove="NativeC/**/*" />
+    <Compile Include="../Session.cs;../../RecordRunner/UnixOutput.cs" />
+    <EmbeddedResource Include="../Starter/*" LogicalName="Starter.%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

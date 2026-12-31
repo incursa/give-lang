@@ -1,0 +1,31 @@
+namespace LogPacket;
+import Give.Binary;
+import Give.Characters;
+import Give.Text;
+
+// Four little-endian sequence bytes, two big-endian length bytes and
+// a UTF-8 "channel::message" payload. The limit includes the header.
+public bytes Encode(long sequence, string line, int maximum) {
+    var header = ConcatBytes(Write32LE(sequence), Write16BE(0));
+    var packet = AppendBytes(header, Utf8(line), maximum);
+    return WriteBytesAt(packet, 4, Write16BE(ByteCount(packet) - 6));
+}
+
+private bool ValidChannel(string channel) {
+    if (channel == "") { return false; }
+    foreach (var c in channel) {
+        if (!IsAsciiLetter(c) && !IsAsciiDigit(c) && c != '_') { return false; }
+    }
+    return true;
+}
+
+public string Display(bytes packet)
+    requires (ByteCount(packet) >= 6 && Read16BE(packet, 4) == ByteCount(packet) - 6) {
+    var id = Read32LE(packet, 0);
+    var payload = ByteSlice(packet, 6, ByteCount(packet) - 6);
+    var parts = SplitFirstText(DecodeUtf8(payload), "::");
+    var channel = TrimWhiteSpace(parts.before);
+    var message = TrimWhiteSpace(parts.after);
+    var escaped = ReplaceChar(ReplaceChar(message, '\r', "\\r"), '\n', "\\n");
+    return Require(parts.found && ValidChannel(channel), $"[{id}] {channel}: {escaped}");
+}

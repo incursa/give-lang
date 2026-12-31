@@ -1,0 +1,6 @@
+{
+  "assembly": "Shared",
+  "type": "Test.Shared",
+  "sources": ["Helpers.msf"],
+  "exports": []
+}

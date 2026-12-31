@@ -1,0 +1,259 @@
+{
+  "schema": "monadsharp.library.v1",
+  "assembly": "Quoting",
+  "type": "Quoting.Service",
+  "assemblySha256": "FBF802FAF46BED0D5459A8FC1719074768C47369C9E0112876BD154433D59E7D",
+  "runtimeSha256": "9222C6F26B6A91FB257C0631D9E6284BC24D1A21F98E4CD16D383213002506D1",
+  "exports": [
+    {
+      "name": "Quote",
+      "returnKind": "int",
+      "isAsync": true,
+      "clrImports": [
+        {
+          "name": "Authorize",
+          "input": "int",
+          "output": "int",
+          "effect": "ordered",
+          "resource": "policy"
+        },
+        {
+          "name": "Lookup",
+          "input": "int",
+          "output": "int",
+          "effect": "read"
+        },
+        {
+          "name": "Publish",
+          "input": "int",
+          "output": "int",
+          "effect": "ordered",
+          "resource": "ledger"
+        }
+      ],
+      "cpu": {
+        "strategy": "inline",
+        "reason": "async-host",
+        "left": null,
+        "right": null,
+        "grainNanoseconds": 75000
+      },
+      "stream": null,
+      "roots": [
+        9,
+        2,
+        7
+      ],
+      "access": [],
+      "summary": null,
+      "location": {
+        "file": "Quote.msf",
+        "start": 4,
+        "length": 5,
+        "line": 1,
+        "column": 5
+      },
+      "parameters": [
+        {
+          "name": "request",
+          "kind": "int"
+        }
+      ],
+      "graph": {
+        "result": 9,
+        "nodes": [
+          {
+            "id": 1,
+            "op": "Parameter",
+            "kind": "int",
+            "literal": 0,
+            "resource": null,
+            "inputs": [],
+            "guards": [],
+            "after": [],
+            "location": {
+              "file": "Quote.msf",
+              "start": 14,
+              "length": 7,
+              "line": 1,
+              "column": 15
+            },
+            "callSites": []
+          },
+          {
+            "id": 2,
+            "op": "ClrCall",
+            "kind": "int",
+            "literal": null,
+            "resource": "Authorize",
+            "inputs": [
+              1
+            ],
+            "guards": [],
+            "after": [],
+            "location": {
+              "file": "Quote.msf",
+              "start": 43,
+              "length": 18,
+              "line": 3,
+              "column": 19
+            },
+            "callSites": []
+          },
+          {
+            "id": 3,
+            "op": "ClrCall",
+            "kind": "int",
+            "literal": null,
+            "resource": "Lookup",
+            "inputs": [
+              1
+            ],
+            "guards": [
+              2
+            ],
+            "after": [],
+            "location": {
+              "file": "Quote.msf",
+              "start": 107,
+              "length": 15,
+              "line": 6,
+              "column": 22
+            },
+            "callSites": []
+          },
+          {
+            "id": 4,
+            "op": "Const",
+            "kind": "int",
+            "literal": 12000,
+            "resource": null,
+            "inputs": [],
+            "guards": [
+              2
+            ],
+            "after": [],
+            "location": {
+              "file": "Quote.msf",
+              "start": 145,
+              "length": 5,
+              "line": 7,
+              "column": 22
+            },
+            "callSites": []
+          },
+          {
+            "id": 5,
+            "op": "Div",
+            "kind": "int",
+            "literal": null,
+            "resource": null,
+            "inputs": [
+              4,
+              3
+            ],
+            "guards": [
+              2
+            ],
+            "after": [],
+            "location": {
+              "file": "Quote.msf",
+              "start": 145,
+              "length": 14,
+              "line": 7,
+              "column": 22
+            },
+            "callSites": []
+          },
+          {
+            "id": 6,
+            "op": "Add",
+            "kind": "int",
+            "literal": null,
+            "resource": null,
+            "inputs": [
+              5,
+              1
+            ],
+            "guards": [
+              2
+            ],
+            "after": [],
+            "location": {
+              "file": "Quote.msf",
+              "start": 145,
+              "length": 24,
+              "line": 7,
+              "column": 22
+            },
+            "callSites": []
+          },
+          {
+            "id": 7,
+            "op": "ClrCall",
+            "kind": "int",
+            "literal": null,
+            "resource": "Publish",
+            "inputs": [
+              6
+            ],
+            "guards": [
+              2
+            ],
+            "after": [],
+            "location": {
+              "file": "Quote.msf",
+              "start": 186,
+              "length": 15,
+              "line": 8,
+              "column": 16
+            },
+            "callSites": []
+          },
+          {
+            "id": 8,
+            "op": "Const",
+            "kind": "int",
+            "literal": -1,
+            "resource": null,
+            "inputs": [],
+            "guards": [
+              -2
+            ],
+            "after": [],
+            "location": {
+              "file": "Quote.msf",
+              "start": 227,
+              "length": 2,
+              "line": 10,
+              "column": 19
+            },
+            "callSites": []
+          },
+          {
+            "id": 9,
+            "op": "Select",
+            "kind": "int",
+            "literal": null,
+            "resource": null,
+            "inputs": [
+              2,
+              7,
+              8
+            ],
+            "guards": [],
+            "after": [],
+            "location": {
+              "file": "Quote.msf",
+              "start": 67,
+              "length": 165,
+              "line": 4,
+              "column": 5
+            },
+            "callSites": []
+          }
+        ]
+      }
+    }
+  ]
+}

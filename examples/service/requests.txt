@@ -1,0 +1,8 @@
+Store.Api.Total|allow|40|unused
+Store.Api.Sale|allow|65|unused
+Store.Api.Sale|allow|120|12
+Store.Api.Total|deny|invalid|invalid
+Store.Api.Status|allow|invalid|invalid
+Store.Api.Sale|allow|120|invalid
+Store.Api.Sale|cancel|invalid|invalid
+Store.Api.Total|allow|21|unused

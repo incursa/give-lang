@@ -1,0 +1,43 @@
+namespace Zones;
+import Collections;
+import Receipts;
+
+private Dictionary<string, int> Prices() {
+    var z = Add<string, int>(Empty<string, int>(), "Z", 2);
+    var local = Add<string, int>(z, "local", 0);
+    return Add<string, int>(local, "A", 4);
+}
+
+private const Dictionary<string, int> Standard = Prices();
+
+private Dictionary<string, int> SelectPrices(bool empty) {
+    return if (empty) { Empty<string, int>() } else { Standard };
+}
+
+public int SizeOf(bool empty) {
+    return Size<string, int>(SelectPrices(empty));
+}
+
+public bool Has(bool empty, string key) {
+    return ContainsKey<string, int>(SelectPrices(empty), key);
+}
+
+public int Price(bool empty, string key, int fallback) {
+    return GetOr<string, int>(SelectPrices(empty), key, fallback);
+}
+
+// The library supplies aligned pairs in insertion order. No second lookup.
+public string Bill(bool empty, int target) {
+    var prices = SelectPrices(empty);
+    var count = Size<string, int>(prices);
+    var lines = "";
+    var total = 0;
+    if (target <= 0) { return ""; }
+    for (var i = 0; i < count; i++) {
+        var receipt = Charge(lines, total, KeyAt<string, int>(prices, i), ValueAt<string, int>(prices, i));
+        lines = receipt.lines;
+        total = receipt.total;
+        if (total >= target) { break; }
+    }
+    return lines;
+}

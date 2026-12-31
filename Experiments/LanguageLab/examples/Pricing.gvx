@@ -1,0 +1,44 @@
+namespace Pricing;
+
+public string Describe<T>(T item) where T : Priced {
+    return FormatInt(item.Total) + " cents";
+}
+
+public int Preview<T>(T item) where T : HasTotal {
+    return item.Total;
+}
+
+public record Line : Priced {
+    public int Quantity { get; init; }
+    public int UnitPrice { get; init; }
+    requires Quantity >= 0 && UnitPrice >= 0;
+
+    public int Total { get { return Quantity * UnitPrice; } }
+}
+
+public record Fee : Priced {
+    public int Total { get; init; }
+    requires Total >= 0;
+}
+
+// An estimate has a readable Total but never opts into final billing.
+public record Estimate {
+    public int Total { get; init; }
+}
+
+public interface Priced {
+    int Total { get; }
+}
+
+public shape HasTotal {
+    int Total { get; }
+}
+
+public record Box<T> {
+    public T Value { get; init; }
+    public T Current { get { return this.Value; } }
+}
+
+public T Open<T>(Box<T> box) {
+    return box.Value;
+}

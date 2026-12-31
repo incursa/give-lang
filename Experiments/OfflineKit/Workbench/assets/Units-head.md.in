@@ -1,0 +1,10 @@
+# Debug your first Give HTTP request
+
+The program takes whole inches and returns tenths of a millimetre. A request for 12 inches returns `3048`. You'll stop inside the calculation while that same request waits.
+
+## Open a project
+
+Double-click **Open Give.command** on a Mac with VS Code in Applications. Choose a folder you control outside the kit. Keep Terminal open while you work.
+
+* **Use the supplied files.** Copy the **Units** folder outside this kit, open the copy with the launcher, then open Length.gv and Bench.gv. [Start at the breakpoint](#stop-inside-a-real-post).
+* **Write the code yourself.** Use **New Folder** in the picker, then follow the steps below.

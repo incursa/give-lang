@@ -1,0 +1,6 @@
+namespace Subscriptions;
+import Billing.Statements;
+
+public long main(long opened) {
+    return GraceEnd(opened);
+}

@@ -1,0 +1,152 @@
+namespace Monitor;
+
+public record Report { bytes image; bytes signal; }
+
+private const int Width = 1024;
+
+private int BlurByte(bytes src, int i) {
+    if (i < Width + 1) { return 0; }
+    if (i >= ByteCount(src) - (Width + 1)) { return 0; }
+    var x = i % Width;
+    if (x == 0) { return 0; }
+    if (x == Width - 1) { return 0; }
+    var a = i - Width;
+    var b = i + Width;
+    var top = src[a - 1] + 2 * src[a] + src[a + 1];
+    var middle = src[i - 1] + 2 * src[i] + src[i + 1];
+    var bottom = src[b - 1] + 2 * src[b] + src[b + 1];
+    return (top + 2 * middle + bottom + 8) / 16;
+}
+
+private bytes Blur(bytes src) {
+    var image = Utf8("");
+    for (var i = 0; i < ByteCount(src); i++) {
+        image = ConcatBytes(image, Byte(BlurByte(src, i)));
+    }
+    return image;
+}
+
+private int Magnitude(int x) {
+    if (x < 0) { return 0 - x; }
+    return x;
+}
+
+private int EdgeByte(bytes src, int i) {
+    if (i < Width + 1) { return 0; }
+    if (i >= ByteCount(src) - (Width + 1)) { return 0; }
+    var x = i % Width;
+    if (x == 0) { return 0; }
+    if (x == Width - 1) { return 0; }
+    var a = i - Width;
+    var b = i + Width;
+    var gx = src[a + 1] + 2 * src[i + 1] + src[b + 1] - src[a - 1] - 2 * src[i - 1] - src[b - 1];
+    var gy = src[b - 1] + 2 * src[b] + src[b + 1] - src[a - 1] - 2 * src[a] - src[a + 1];
+    var strength = Magnitude(gx) + Magnitude(gy);
+    if (strength > 255) { return 255; }
+    return strength;
+}
+
+private bytes Edges(bytes src) {
+    var image = Utf8("");
+    for (var i = 0; i < ByteCount(src); i++) {
+        image = ConcatBytes(image, Byte(EdgeByte(src, i)));
+    }
+    return image;
+}
+
+// Smooth a signal, measure changes, then smooth the result.
+// Each stage keeps one byte per input sample.
+private int Average(bytes xs, int i) {
+    if (i < 1) { return 0; }
+    if (i >= ByteCount(xs) - 1) { return 0; }
+    return (xs[i - 1] + 2 * xs[i] + xs[i + 1]) / 4;
+}
+
+private bytes Smooth(bytes xs) {
+    var result = Utf8("");
+    for (var i = 0; i < ByteCount(xs); i++) {
+        result = ConcatBytes(result, Byte(Average(xs, i)));
+    }
+    return result;
+}
+
+private int Difference(bytes xs, int i) {
+    if (i < 2) { return 0; }
+    if (i >= ByteCount(xs) - 3) { return 0; }
+    var delta = xs[i + 3] - xs[i - 2];
+    if (delta < 0) { return 0 - delta; }
+    return delta;
+}
+
+private bytes Changes(bytes xs) {
+    var result = Utf8("");
+    for (var i = 0; i < ByteCount(xs); i++) {
+        result = ConcatBytes(result, Byte(Difference(xs, i)));
+    }
+    return result;
+}
+
+private bytes ProcessSignal(bytes samples) {
+    var baseline = Smooth(Smooth(samples));
+    return Smooth(Changes(baseline));
+}
+
+public Report main(bytes pixels, bytes samples) {
+    var outline = Edges(Blur(pixels));
+    var pulse = ProcessSignal(samples);
+    return Report(outline, pulse);
+}
+
+// A 128-sample moving average. Round after each pass. A position
+// without a complete window produces zero.
+private int Eight(bytes data, int i) {
+    return data[i] + data[i + 1] + data[i + 2] + data[i + 3]
+         + data[i + 4] + data[i + 5] + data[i + 6] + data[i + 7];
+}
+
+private int Block(bytes data, int i) {
+    return Eight(data, i) + Eight(data, i + 8)
+         + Eight(data, i + 16) + Eight(data, i + 24);
+}
+
+private int WideAverage(bytes data, int i) {
+    if (i >= ByteCount(data) - 127) { return 0; }
+    var total = Block(data, i) + Block(data, i + 32)
+              + Block(data, i + 64) + Block(data, i + 96);
+    return (total + 64) / 128;
+}
+
+private bytes WideSmooth(bytes data) {
+    var result = Utf8("");
+    for (var i = 0; i < ByteCount(data); i++) {
+        result = ConcatBytes(result, Byte(WideAverage(data, i)));
+    }
+    return result;
+}
+
+public Report Trend(bytes pixels, bytes samples) {
+    var outline = Edges(Blur(pixels));
+    var trend = WideSmooth(WideSmooth(samples));
+    return Report(outline, trend);
+}
+
+public record Inspection { bytes strip; bytes capture; bytes trend; }
+
+public Inspection Inspect(bytes pixels, bytes samples, bytes secondary) {
+    var shared = Blur(pixels);
+    var outline = Edges(shared);
+    var preview = Smooth(shared);
+    var baseline = WideSmooth(samples);
+    var changes = Changes(baseline);
+    var trend = WideSmooth(baseline);
+    var right = Changes(secondary);
+    var strip = Smooth(ConcatBytes(outline, right));
+    return Inspection(strip, ConcatBytes(changes, preview), trend);
+}
+
+public record SignalBands { bytes trend; bytes changes; }
+
+public SignalBands Bands(bytes samples) {
+    var baseline = WideSmooth(samples);
+    return SignalBands(WideSmooth(baseline), Changes(baseline));
+}

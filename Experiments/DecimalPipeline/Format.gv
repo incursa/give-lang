@@ -1,0 +1,12 @@
+// Signed two's complement, independent of host byte order.
+long ReadOctet(long word, int octet) { return (word << 8) | octet; }
+
+Decimal AmountAt(bytes input, int offset) {
+    var data = Retain(Slice(input, offset + 1, 8));
+    var coefficient = FoldBytes(data, Widen(0), ReadOctet);
+    return Decimal(coefficient, ByteAt(input, offset));
+}
+
+text main(bytes input) requires (EqualInt(ByteCount(input), 9)) {
+    return FormatDecimal(AmountAt(input, 0));
+}

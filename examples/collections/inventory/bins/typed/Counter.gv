@@ -1,0 +1,7 @@
+namespace Counter;
+
+import Stock;
+
+public int main(int number) {
+    return Position(number);
+}

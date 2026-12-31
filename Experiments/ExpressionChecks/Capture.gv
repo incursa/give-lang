@@ -1,0 +1,51 @@
+namespace Prices;
+
+read int Fee();
+
+private int Adjust(int price, int fee) {
+    return price + fee;
+}
+
+public int Shared(int quantity) {
+    var fee = Fee();
+    if (quantity == 0) {
+        return 0;
+    } else if (quantity == 1) {
+        return Adjust(10, fee);
+    } else {
+        return Adjust(10, fee) + Adjust(20, fee);
+    }
+}
+
+public int Fresh() {
+    return Adjust(10, Fee()) + Adjust(20, Fee());
+}
+
+private int Discounted(int price, int fee) {
+    return if (price == 0) { 0 } else { price + fee };
+}
+
+private int Twice(int price, int fee) {
+    return Discounted(price, fee) + Discounted(price, fee);
+}
+
+public int Discount(int price) {
+    var fee = Fee();
+    return Twice(price, fee);
+}
+
+public int TwoItems(int price) {
+    return Twice(price, Fee()) + Twice(price, Fee());
+}
+
+private bool Both(bool first, bool second) {
+    return first && second;
+}
+
+public int Gated(int enabled) {
+    return if (Both((enabled != 0), (Fee() != 0))) { 1 } else { 0 };
+}
+
+public int Agree(int expected) {
+    return if ((expected != 0) == (Fee() != 0)) { 1 } else { 0 };
+}

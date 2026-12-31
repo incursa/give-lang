@@ -1,0 +1,8 @@
+import {createStandaloneCompiler} from './BrowserWasm.Standalone.mjs';
+import {createCompilerBackend} from './compilerBackend.mjs';
+import {loadProgram} from './playground.mjs';
+
+const response = await fetch(new URL('give-compiler.wasm', import.meta.url));
+if (!response.ok) throw new Error('Cannot load the standalone compiler.');
+const compiler = await WebAssembly.compile(await response.arrayBuffer());
+export default createCompilerBackend(createStandaloneCompiler(compiler), loadProgram);

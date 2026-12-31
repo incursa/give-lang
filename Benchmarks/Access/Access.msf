@@ -1,0 +1,13 @@
+int Pair(int left, int right)
+{
+    var a = Compute(left);
+    var b = Compute(right);
+    return a + b;
+}
+
+bytes Candidate(int repeatedSize, int file, bytes absent)
+{
+    var digest = Fingerprint(file);
+    if (repeatedSize) { return digest; }
+    else { return absent; }
+}

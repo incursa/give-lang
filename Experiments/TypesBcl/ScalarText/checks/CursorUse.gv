@@ -1,0 +1,36 @@
+namespace CursorUse;
+import Give.Text;
+
+public int Position(string text, int p) {
+    return Utf16Position(TextCursor(text, p));
+}
+
+public int Peek(string text, int p) {
+    return (int)PeekChar(TextCursor(text, p));
+}
+
+public int Forward(string text, int p, int step) {
+    var cursor = TextCursor(text, p);
+    var moved = Advance(cursor, step);
+    return Utf16Position(moved) - Utf16Position(cursor);
+}
+
+public int FromRead(string text, int p) {
+    return ReadChar(TextCursor(text, p)).next.position;
+}
+
+public int SpanStart(string text, int lo, int hi) {
+    return Utf16Start(TextSpan(text, lo, hi));
+}
+
+public int SpanWidth(string text, int lo, int hi) {
+    return Utf16Length(TextSpan(text, lo, hi));
+}
+
+public string SpanValue(string text, int lo, int hi) {
+    return SpanText(TextSpan(text, lo, hi));
+}
+
+public int Direct(string text, int lo, int hi) {
+    return TextSpan(text, lo, hi).first;
+}

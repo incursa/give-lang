@@ -1,0 +1,96 @@
+namespace Pilot;
+
+// Offsets and source spans are in UTF-16 code units. A missing token
+// claims its insertion point before the next token can claim that offset.
+private int Locate(Occurrence[] events, int offset)
+    requires (offset >= -1 && offset <= events[0].fullEnd)
+{
+    if (offset == -1) { return -1; }
+    for (var i = 0; i < Count(events); i++) {
+        var item = events[i];
+        if (item.kind != "Token") { continue; }
+        if (offset >= item.fullStart && offset < item.fullEnd) { return i; }
+        if (offset == item.start && (item.token.missing || item.slot == "eof")) { return i; }
+    }
+    return Require(false, -1);
+}
+
+// An arena index may have several parents. Follow the selected occurrence
+// back to the root and keep punctuation in the child ordinals.
+private int[] Address(Occurrence[] events, int selected) {
+    var reverse = int[]();
+    var index = selected;
+    for (var i = 0; i < Count(events); i++) {
+        if (events[index].parent < 0) { break; }
+        reverse = Append(reverse, events[index].ordinal);
+        index = events[index].parent;
+    }
+    var path = int[]();
+    for (var i = 0; i < Count(reverse); i++) {
+        path = Append(path, reverse[Count(reverse) - 1 - i]);
+    }
+    return path;
+}
+
+private bool Editable(Occurrence[] events, int selected, int offset) {
+    if (selected < 0) { return false; }
+    var item = events[selected];
+    var owner = events[item.parent];
+    if (owner.kind == "Member" && item.slot == "name") {
+        return offset >= item.start && offset < item.end;
+    }
+    if (owner.kind == "TypeName" && item.slot == "identifier") {
+        var container = events[owner.parent].kind;
+        if (container != "GenericCall" && container != "GenericType" &&
+            container != "ArrayType" && container != "ArrayCreation") { return false; }
+    } else if (owner.kind != "Integer" || item.slot != "literal") { return false; }
+    if (item.token.missing) { return offset == item.start; }
+    return offset >= item.start - Length(item.token.skipped) && offset < item.end;
+}
+
+private Stored[] Patch(Stored[] tree, Occurrence[] events, int offset, string text) {
+    var found = Locate(events, offset);
+    var selected = Require(Editable(events, found, offset), found);
+    var token = events[selected].token;
+    var replacement = Token(token.leading, "", text, token.trailing, false, "");
+    return Rewrite(tree, Count(tree) - 1, Address(events, selected), TokenChild("", replacement));
+}
+
+// Browser value ports carry text. Each accepted edit contributes one
+// offset:spelling line. Names and decimal tokens cannot contain delimiters.
+// Remeasure after each rewrite because the following offsets can move.
+private Stored[] Reopen(string steps, string history)
+    requires (history == "" || history[CodePointCount(history) - 1] == '\n')
+{
+    var tree = BrowserDocument(steps);
+    var begin = 0;
+    var split = -1;
+    var length = CodePointCount(history);
+    for (var i = 0; i < length; i++) {
+        if (history[i] == ':') {
+            split = Require(split < 0 && i > begin, i);
+        } else if (history[i] == '\n') {
+            var colon = Require(split > begin && split + 1 < i, split);
+            var digits = history[begin..colon];
+            var offset = ParseInt(digits);
+            var events = Visit(tree, Count(tree) - 1, false);
+            tree = Patch(tree, events, Require(FormatInt(offset) == digits, offset), history[(colon + 1)..i]);
+            begin = i + 1;
+            split = -1;
+        }
+    }
+    return tree;
+}
+
+public int BrowserOccurrence(string steps, string history, string snapshot, int offset) {
+    var tree = Reopen(steps, history);
+    var events = Visit(tree, Count(tree) - 1, false);
+    return Locate(events, Require(Print(events) == snapshot, offset));
+}
+
+public string BrowserEdit(string steps, string history, string snapshot, int offset, string text, bool complete) {
+    var tree = Reopen(steps, history);
+    var events = Visit(tree, Count(tree) - 1, false);
+    var edited = Patch(tree, events, Require(Print(events) == snapshot, offset), text);
+    return Observe(Visit(edited, Count(edited) - 1, complete));
+}

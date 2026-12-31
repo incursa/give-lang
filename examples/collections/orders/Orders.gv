@@ -1,0 +1,33 @@
+namespace Orders;
+
+public record Order {
+    int store;
+    int units;
+    int price;
+}
+
+public record Totals {
+    int orders;
+    int items;
+    int revenue;
+    int peak;
+}
+
+private Totals Include(Totals prior, Order order) {
+    var units = order.units & 31;
+    var cost = units * (order.price & 255);
+    var largest = if (cost > prior.peak) { cost } else { prior.peak };
+    return Totals(prior.orders + 1, prior.items + units, prior.revenue + cost, largest);
+}
+
+public Totals[] Group(Order[] orders) {
+    var groups = Totals[]();
+    for (var i = 0; i < 1024; i++) {
+        groups = Append(groups, Totals(0, 0, 0, 0));
+    }
+    foreach (var order in orders) {
+        var key = order.store & 1023;
+        groups = ReplaceAt(groups, key, Include(groups[key], order));
+    }
+    return groups;
+}

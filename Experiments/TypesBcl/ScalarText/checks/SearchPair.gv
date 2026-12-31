@@ -1,0 +1,17 @@
+namespace SearchPair;
+import Give.Text;
+
+public record Pattern { string needle; int start; }
+public record Request { string text; Pattern left; Pattern right; }
+public record Matches { int firstFromStart; bool present; int last; }
+public record Reply { Matches left; Matches right; }
+
+private Matches Search(string text, Pattern pattern) {
+    return Matches(IndexOfFrom(text, pattern.needle, pattern.start),
+                   ContainsText(text, pattern.needle),
+                   LastIndexOf(text, pattern.needle));
+}
+
+public Reply main(Request request) {
+    return Reply(Search(request.text, request.left), Search(request.text, request.right));
+}

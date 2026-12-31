@@ -1,0 +1,69 @@
+namespace Give.Text;
+
+public int Utf16CodeUnitCount(string text) {
+    return Length(text);
+}
+
+private int Utf8Width(char c) {
+    var value = (int)c;
+    if (value < 128) { return 1; }
+    if (value < 2048) { return 2; }
+    if (value < 65536) { return 3; }
+    return 4;
+}
+
+// Count the strict encoding without allocating it. A valid text value can
+// require more encoded bytes than fit in a single Give bytes value.
+public int Utf8ByteCount(string text) {
+    var total = 0;
+    foreach (var c in text) { total += Utf8Width(c); }
+    return total;
+}
+
+// Stop at the first boundary reaching the requested offset. An overshoot
+// means the requested UTF-16 position splits a surrogate pair.
+private int ConvertOffset(string text, int offset, bool fromUtf16) {
+    if (offset == 0) { return 0; }
+    var scalars = 0;
+    var units = 0;
+    foreach (var c in text) {
+        scalars += 1;
+        units += if ((int)c < 65536) { 1 } else { 2 };
+        if ((fromUtf16 && units >= offset) || (!fromUtf16 && scalars == offset)) { break; }
+    }
+    if (fromUtf16) { return Require(units == offset, scalars); }
+    return Require(scalars == offset, units);
+}
+
+public int ScalarToUtf16Offset(string text, int offset)
+    requires (offset >= 0 && offset <= Length(text)) {
+    return ConvertOffset(text, offset, false);
+}
+
+public int Utf16ToScalarOffset(string text, int offset)
+    requires (offset >= 0 && offset <= Length(text)) {
+    return ConvertOffset(text, offset, true);
+}
+
+// Walk only the requested prefix. A byte position strictly inside a
+// multibyte sequence overshoots and fails the same check as a short input.
+private int ConvertUtf8Offset(string text, int offset, bool fromBytes) {
+    if (offset == 0) { return 0; }
+    var consumed = 0;
+    var converted = 0;
+    foreach (var c in text) {
+        var width = Utf8Width(c);
+        consumed += if (fromBytes) { width } else { 1 };
+        converted += if (fromBytes) { 1 } else { width };
+        if (consumed >= offset) { break; }
+    }
+    return Require(consumed == offset, converted);
+}
+
+public int ScalarToUtf8Offset(string text, int offset) requires (offset >= 0) {
+    return ConvertUtf8Offset(text, offset, false);
+}
+
+public int Utf8ToScalarOffset(string text, int offset) requires (offset >= 0) {
+    return ConvertUtf8Offset(text, offset, true);
+}

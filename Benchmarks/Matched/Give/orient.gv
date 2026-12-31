@@ -1,0 +1,7 @@
+record Query { long ax; long ay; long bx; long by; }
+
+bool Coordinate(long x) { return x >= (Widen(-2147483647) - 1) && x <= 2147483647; }
+long main(Query q) {
+    var valid = Coordinate(q.ax) && Coordinate(q.ay) && Coordinate(q.bx) && Coordinate(q.by);
+    return Require(valid, q.ax * q.by - q.ay * q.bx);
+}

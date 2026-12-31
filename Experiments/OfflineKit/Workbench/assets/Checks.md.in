@@ -1,0 +1,31 @@
+# What travels with a Give program
+
+This is a local preview built for Apple silicon. The toolchain runs on the supplied .NET __VERSION__ runtime. The preview compiler, debugger and parts of the runtime are implemented in C#. You write Give. The developer commands use prebuilt tools and don't run a C# compiler, an SDK restore or a package manager.
+
+## Try it without a repository
+
+* Open the [terminal guide](CLI.md) to create and test a single source file. Move the folder made by `give build` away from the kit and start its `run` file. Keep the folder intact, including the relative link to the player.
+* [Make a native Console app](Native.md#send-a-console-app-as-one-file) from the greeting or print shop. Try a valid quantity, a contract failure and a malformed number. [Compare the three targets](Native.md#inspect-the-generated-code) or copy **Shop builds/aot/GiveApp** alone to an empty folder.
+* [Share a library between two callers](Shop.md). The terminal caller uses Console I/O. The numeric caller works with a live request in VS Code and exports to CIL or Wasm. Changing one sheet price from 80 to 90 takes the quote for thirteen labels from 160 to 180. Previously built files retain the earlier result.
+* [Run the two-file units example](Units.md) in the private editor. For 12 inches the result is 3048 tenths of a millimetre. Try −1 for Contract, 8454661 for Overflow and 12 again for recovery. The live debugger uses the checked Give evaluator. The editor also supports [saved inventory runs](Inventory.md) with four pure libraries.
+* [Compile the same two files](Native.md#compile-the-saved-units-library-and-caller) using the supplied .NET 10.0.1 Native AOT tools and Apple's linker. This compiles the generated CIL with a fixed input and output host. Check the executable on its own. On the test Mac, `otool -L Convert` should list only macOS libraries.
+* [Export the same calculation](CLI.md#export-the-program-you-debugged) for .NET and WebAssembly. The HTML example includes the original Wasm bytes. A browser supplies the execution engine. Each integer call returns a status and a value. The page accepts a separately selected, matching manifest and module for a one-integer program. The file check catches a mix-up. Use only software you trust.
+* [Run the bitset example](CLI.md#count-bits-with-two-source-files). The full workload returns 2502005. The small check returns 27 both as in-memory CIL and through the checked interpreter. This route operates on a retained Give package, separate from the single-file native command.
+
+## Build identities
+
+The CLI and the editor's execution tools share byte-identical compiler, computation, map execution and runtime libraries. The extension runs from a temporary VS Code profile. It carries a separately built language server. The version label by itself can't identify this development extension.
+
+| Item | SHA-256 |
+| --- | --- |
+| Editor package | `__VSIX__` |
+| Original units plan | `__PLAN__` |
+| Original Wasm file | `__WASM__` |
+
+## Limits
+
+The test Mac uses macOS 27.2.1 and VS Code 1.151.1. Checks use temporary folders and isolated tool paths on the same Mac. Older macOS versions, Intel Macs and first launch after a public download need separate verification. This preview has no Developer ID signature or notarization. The included .NET packs are local test versions.
+
+The kit doesn't change your system PATH or install an extension into your normal profile. VS Code is optional and must already be in Applications to use the private editor. The editor may ask whether you trust your chosen project. Keep its terminal open. Quit the private app when you finish.
+
+The folder build carries the checked player and its runtime. Choose `compile --target cil`, `compile --target aot` or `compile --target wasm` to compile a supported program. Native AOT uses the same CIL as the managed target. The app includes the required runtime support and runs without an installed framework. Only an explicit `native --player` packages a checked plan as one file. The compiled numeric program uses a line protocol. Pipe in the numbers as shown in Native.md. Supplier grants and HTTP services need their own hosts.

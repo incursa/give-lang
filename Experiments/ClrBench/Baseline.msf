@@ -1,0 +1,33 @@
+int ReadRate(text json)
+{
+    var rate = JsonRate(json);
+    return rate;
+}
+
+int PriceJson(int units, text json)
+{
+    // The retail branch can finish without demanding the parser.
+    var rate = JsonRate(json);
+    if (units < 10)
+    {
+        var retail = units * 12;
+        return retail;
+    }
+    else
+    {
+        var bulk = units * (rate + 1);
+        return bulk;
+    }
+}
+
+int LocalAdjustment(int number)
+{
+    var adjusted = (number * 17 + 5) % 97;
+    return adjusted;
+}
+
+int ImportedAdjustment(int number)
+{
+    var adjusted = Adjust(number);
+    return adjusted;
+}

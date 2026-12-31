@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <!-- This executable compiles a test-only copy of the scalar runner.
+         A compiler implementation dependency must never shadow it. -->
+    <DisableTransitiveProjectReferences>true</DisableTransitiveProjectReferences>
+    <DefineConstants>$(DefineConstants);FROZEN_READ_CANDIDATE</DefineConstants>
+    <OutputType>Exe</OutputType>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../Compiler/Monad.Compiler.csproj"/>
+    <ProjectReference Include="../Computation/Monad.Computation.csproj"/>
+    <ProjectReference Include="../Runtime/Monad.Runtime.csproj"/>
+    <ProjectReference Include="../ModelLanguage/Codec/Monad.ModelLanguage.csproj"/>
+    <!-- Compile the exact scalar engine in this test assembly only. -->
+    <Compile Include="../MapExecution/ScalarRunner*.cs;../MapExecution/ScalarTrace.cs;../MapExecution/IterationCursor.cs;../MapExecution/CheckedWork.cs"/>
+    <Compile Include="../FrozenResources/FrozenStore.cs;../FrozenResources/FrozenManifest.cs"/>
+  </ItemGroup>
+</Project>

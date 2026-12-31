@@ -1,0 +1,594 @@
+namespace Frontend.Binding;
+import Frontend.Assemble;
+import Give.Stacks;
+
+private record Pending {
+    StepKind kind;
+    Spelling name;
+    Spelling argument;
+    int previousCount;
+    int precedence;
+    Spelling[] names;
+    int arity;
+}
+
+private record ExpressionState {
+    int at;
+    Stack<Pending> frames;
+    int count;
+    bool needValue;
+    Step[] steps;
+    bool valid;
+}
+
+private Step PlainStep(StepKind kind, Spelling word, int count, Spelling argument, Site site) {
+    return Step(kind,word,count,argument,site,Spelling[]());
+}
+
+private Step FromSpelling(StepKind kind, Spelling word) {
+    return PlainStep(kind,word,0,Absent(),word.site);
+}
+
+private Step ValueStep(StepKind kind, Row word) {
+    return FromSpelling(kind,WordAt(word));
+}
+
+private ExpressionState RefuseExpression(ExpressionState state) {
+    return ExpressionState(state.at,state.frames,state.count,state.needValue,state.steps,false);
+}
+
+private ExpressionState Begin(ExpressionState state, StepKind kind, Row name, Spelling argument, int next) {
+    var frame = Pending(kind,WordAt(name),argument,state.count,0,Spelling[](),0);
+    return ExpressionState(next,Push(state.frames,frame),0,true,state.steps,true);
+}
+
+private ExpressionState Leaf(ExpressionState state, StepKind kind, Row word, int next) {
+    var steps = Append(state.steps,ValueStep(kind,word));
+    return ExpressionState(next,state.frames,state.count,false,steps,true);
+}
+
+private bool ConversionName(string text) {
+    return text == "int" || text == "uint" || text == "sbyte" || text == "byte" ||
+        text == "short" || text == "ushort" || text == "long" || text == "ulong" ||
+        text == "bit" || text == "char";
+}
+
+private ExpressionState ReadValue(Row[] rows, ExpressionState state) {
+    var p = state.at;
+    var token = rows[p];
+    if (token.text == "(" && state.needValue) {
+        if (ConversionName(At(rows,p + 1).text) && At(rows,p + 2).text == ")") {
+            var cast = Pending(StepKind.Cast(),WordAt(token),SpellingAt(rows,p + 1),0,11,Spelling[](),0);
+            return ExpressionState(p + 3,Push(state.frames,cast),state.count,true,state.steps,true);
+        }
+        return Begin(state,StepKind.Group(),token,Absent(),p + 1);
+    }
+    if (state.needValue && token.text == "if" && At(rows,p + 1).text == "(") {
+        return Begin(state,StepKind.Choice(),token,Absent(),p + 2);
+    }
+    return ReadAtom(rows,state);
+}
+
+private ExpressionState ReadAtom(Row[] rows, ExpressionState state) {
+    var p = state.at;
+    var token = rows[p];
+    var member = token.text == "." && !state.needValue;
+    if (member) {
+        p = p + 1;
+        token = At(rows,p);
+        if (!FlagsOf(token.kind).identifier) { return RefuseExpression(state); }
+    } else if (!state.needValue) { return RefuseExpression(state); }
+    p = p + 1;
+    if (FlagsOf(token.kind).number) { return Leaf(state,StepKind.Integer(),token,p); }
+    if (FlagsOf(token.kind).quotedText) { return Leaf(state,StepKind.Text(),token,p); }
+    if (FlagsOf(token.kind).character) { return Leaf(state,StepKind.Character(),token,p); }
+    if (!FlagsOf(token.kind).identifier) { return RefuseExpression(state); }
+    return ReadName(rows,state,token,p,member);
+}
+
+private bool ArrayConstructor(Row[] rows, int p) {
+    return At(rows,p).text == "[" && At(rows,p + 1).text == "]" &&
+        At(rows,p + 2).text == "(" && At(rows,p + 3).text == ")";
+}
+
+// Keep each explicit argument's span. A failed angle-list lookahead
+// leaves the comparison operators for the ordinary expression parser.
+private NamesResult ApplicationTypes(Row[] rows, int at) {
+    if (At(rows,at).text == "<") {
+        var args = Angles(rows,at);
+        if (args.valid && (At(rows,args.next).text == "(" || ArrayConstructor(rows,args.next))) { return args; }
+    }
+    return NamesResult(Spelling[](),at,true);
+}
+
+private ExpressionState ReadName(Row[] rows, ExpressionState state, Row token, int at, bool member) {
+    var args = ApplicationTypes(rows,at);
+    var p = args.next;
+    if (!member && ArrayConstructor(rows,p)) {
+        var empty = Step(StepKind.EmptyArray(),WordAt(token),0,Absent(),Through(token,rows[p + 3]),args.names);
+        return ExpressionState(p + 4,state.frames,state.count,false,Append(state.steps,empty),true);
+    }
+    if (At(rows,p).text == "(") {
+        var kind = if (member) { StepKind.Method() } else { StepKind.Call() };
+        var frame = Pending(kind,WordAt(token),Absent(),state.count,0,args.names,0);
+        var steps = if (member) { state.steps } else { Append(state.steps,ValueStep(StepKind.Callee(),token)) };
+        return ExpressionState(p + 1,Push(state.frames,frame),0,true,steps,true);
+    }
+    if (member) { return Leaf(state,StepKind.Field(),token,p); }
+    if (token.text == "true" || token.text == "false") { return Leaf(state,StepKind.Boolean(),token,p); }
+    if (At(rows,p).text == "." && At(rows,p + 2).text == "(") {
+        return Leaf(state,StepKind.Qualifier(),token,p);
+    }
+    return Leaf(state,StepKind.Variable(),token,p);
+}
+
+// Operators share a stack with calls, groups and interpolation holes.
+// Each enclosing frame has precedence zero, so reductions never reach
+// into the caller. Keep the operator token for source-local diagnostics.
+private int BinaryRank(string text) {
+    if (text == "*" || text == "/" || text == "%") { return 10; }
+    if (text == "+" || text == "-") { return 9; }
+    if (text == "<<" || text == ">>" || text == ">>>") { return 8; }
+    if (text == "&") { return 7; }
+    if (text == "^") { return 6; }
+    if (text == "|") { return 5; }
+    if (Comparison(text)) { return 4; }
+    if (text == "==" || text == "!=") { return 3; }
+    if (text == "&&") { return 2; }
+    if (text == "||") { return 1; }
+    return 0;
+}
+
+private StepKind BinaryKind(int rank, string text) {
+    if (rank <= 2) { return StepKind.Logical(); }
+    if (rank == 3) { return StepKind.Equality(); }
+    if (rank == 4) { return StepKind.Compare(); }
+    if (text == "+") { return StepKind.Add(); }
+    return StepKind.Arithmetic();
+}
+
+private ExpressionState Reduce(ExpressionState state, int minimum) {
+    if (!state.valid || state.needValue) { return state; }
+    var frames = state.frames;
+    var steps = state.steps;
+    for (var i = 0; i < Depth(state.frames); i++) {
+        var op = Peek(frames);
+        if (op.precedence < minimum) { break; }
+        steps = Append(steps,PlainStep(op.kind,op.name,0,op.argument,op.name.site));
+        frames = Pop(frames);
+    }
+    return ExpressionState(state.at,frames,state.count,false,steps,true);
+}
+
+private ExpressionState PendingOperator(ExpressionState state, Row token, StepKind kind, int rank) {
+    var op = Pending(kind,WordAt(token),Absent(),0,rank,Spelling[](),0);
+    return ExpressionState(state.at + 1,Push(state.frames,op),state.count,true,state.steps,true);
+}
+
+private ExpressionState Prefix(Row[] rows, ExpressionState state) {
+    var p = state.at;
+    var token = rows[p];
+    var number = At(rows,p + 1);
+    // Keep the sign with the magnitude for the two signed minima.
+    if (token.text == "-" && FlagsOf(number.kind).number) {
+        var literal = PlainStep(StepKind.NegativeInteger(),WordAt(number),0,Absent(),Through(token,number));
+        return ExpressionState(p + 2,state.frames,state.count,false,Append(state.steps,literal),true);
+    }
+    var kind = if (token.text == "!") { StepKind.Not() } else { StepKind.UnaryNumber() };
+    return PendingOperator(state,token,kind,11);
+}
+
+// Brackets leave the receiver below the supplied bounds on the value stack.
+// An omitted endpoint contributes no operand. A caret changes the origin
+// of a distance, but its type is checked in the same way as a forward index.
+private ExpressionState Bracket(Row[] rows, ExpressionState state, Pending frame) {
+    var p = state.at;
+    var text = TextOfRow(rows,p);
+    var count = if (state.needValue) { state.count } else { state.count + 1 };
+    if (text == ".." && frame.argument.text == "") {
+        var slice = Pending(StepKind.Slice(),frame.name,SpellingAt(rows,p),frame.previousCount,0,Spelling[](),0);
+        return ExpressionState(p + 1,Push(Pop(state.frames),slice),count,true,state.steps,true);
+    }
+    if (text != "]" || (frame.argument.text == "" && count != 1)) { return RefuseExpression(state); }
+    var site = EnclosingSite(frame.name.site,rows,p);
+    var step = PlainStep(frame.kind,frame.name,count,frame.argument,site);
+    return ExpressionState(p + 1,Pop(state.frames),frame.previousCount,false,Append(state.steps,step),true);
+}
+
+private ExpressionState ChoicePart(Row[] rows, ExpressionState state, Pending frame) {
+    if (state.needValue) { return RefuseExpression(state); }
+    var p = state.at;
+    if (state.count == 0 && TextOfRow(rows,p) == ")" && At(rows,p + 1).text == "{") {
+        return ExpressionState(p + 2,state.frames,1,true,state.steps,true);
+    }
+    if (state.count == 1 && TextOfRow(rows,p) == "}" && At(rows,p + 1).text == "else" && At(rows,p + 2).text == "{") {
+        return ExpressionState(p + 3,state.frames,2,true,state.steps,true);
+    }
+    if (state.count != 2 || TextOfRow(rows,p) != "}") { return RefuseExpression(state); }
+    var site = EnclosingSite(frame.name.site,rows,p);
+    var choice = PlainStep(frame.kind,frame.name,3,Absent(),site);
+    return ExpressionState(p + 1,Pop(state.frames),frame.previousCount,false,Append(state.steps,choice),true);
+}
+
+private record PatternNames {
+    Spelling[] bindings;
+    int next;
+    bool valid;
+}
+
+private PatternNames ReadBindings(Row[] rows, int start) {
+    var bindings = Spelling[]();
+    var p = start;
+    for (var i = start; i < Count(rows); i++) {
+        var token = At(rows,p);
+        if (token.text == ")") { return PatternNames(bindings,p + 1,true); }
+        if (!FlagsOf(token.kind).identifier) { break; }
+        bindings = Append(bindings,WordAt(token));
+        p = p + 1;
+        if (At(rows,p).text == ",") { p = p + 1; }
+        else if (At(rows,p).text != ")") { break; }
+    }
+    return PatternNames(bindings,p,false);
+}
+
+private ExpressionState BeginArm(Row[] rows, ExpressionState state, int start, int count) {
+    var name = At(rows,start);
+    if (!FlagsOf(name.kind).identifier || At(rows,start + 1).text != "(") { return RefuseExpression(state); }
+    var names = ReadBindings(rows,start + 2);
+    var p = names.next;
+    if (!names.valid || At(rows,p).text != "=" || At(rows,p + 1).text != ">") {
+        return RefuseExpression(state);
+    }
+    var pattern = Step(StepKind.Pattern(),WordAt(name),count,Absent(),Through(name,rows[p - 1]),names.bindings);
+    var current = Peek(state.frames);
+    var variants = Append(current.names,WordAt(name));
+    var arm = Pending(current.kind,current.name,current.argument,current.previousCount,0,variants,Count(names.bindings));
+    return ExpressionState(p + 2,Push(Pop(state.frames),arm),count,true,Append(state.steps,pattern),true);
+}
+
+private ExpressionState SwitchPart(Row[] rows, ExpressionState state, Pending frame) {
+    var p = state.at;
+    if (state.needValue) { return RefuseExpression(state); }
+    var leave = PlainStep(StepKind.Flow(ControlKind.Leave()),SpellingAt(rows,p),frame.arity,Absent(),Location(rows[p]));
+    var ended = ExpressionState(p,state.frames,state.count,false,Append(state.steps,leave),true);
+    if (TextOfRow(rows,p) == ",") {
+        p = p + 1;
+        if (At(rows,p).text != "}") { return BeginArm(rows,ended,p,state.count + 1); }
+    }
+    if (At(rows,p).text != "}") { return RefuseExpression(state); }
+    var site = EnclosingSite(frame.name.site,rows,p);
+    var step = Step(StepKind.Select(),frame.name,state.count + 1,Absent(),site,frame.names);
+    return ExpressionState(p + 1,Pop(state.frames),frame.previousCount,false,Append(ended.steps,step),true);
+}
+
+// A named handler is a function reference. Preserve its token and leave
+// lookup, arity and parameter compatibility to the semantic pass.
+private ExpressionState ResolveHandlers(Row[] rows, ExpressionState state, Pending frame) {
+    var p = state.at;
+    var first = SpellingAt(rows,p + 1);
+    var second = SpellingAt(rows,p + 3);
+    var close = if (TextOfRow(rows,p + 4) == ",") { p + 5 } else { p + 4 };
+    var handlers = Append(Append(Spelling[](),first),second);
+    var step = Step(frame.kind,frame.name,1,frame.argument,EnclosingSite(frame.name.site,rows,close),handlers);
+    return ExpressionState(close + 1,Pop(state.frames),frame.previousCount,false,Append(state.steps,step),true);
+}
+
+private bool NamedHandlers(Row[] rows, int at) {
+    if (At(rows,at + 2).text != ",") { return false; }
+    if (!FlagsOf(At(rows,at + 1).kind).identifier || !FlagsOf(At(rows,at + 3).kind).identifier) { return false; }
+    return At(rows,at + 4).text == ")" || (At(rows,at + 4).text == "," && At(rows,at + 5).text == ")");
+}
+
+private ExpressionState Delimiter(Row[] rows, ExpressionState state) {
+    if (Depth(state.frames) == 0) { return RefuseExpression(state); }
+    var p = state.at;
+    var token = rows[p];
+    var frame = Peek(state.frames);
+    if (frame.precedence != 0) { return RefuseExpression(state); }
+    if (frame.argument.text == "{") { return SwitchPart(rows,state,frame); }
+    if (frame.name.text == "[") { return Bracket(rows,state,frame); }
+    if (frame.name.text == "if") { return ChoicePart(rows,state,frame); }
+    if (token.text != ")" && token.text != ",") { return RefuseExpression(state); }
+    if (token.text == ",") {
+        if (state.needValue) { return RefuseExpression(state); }
+        if (frame.name.text == "Resolve" && state.count == 0 && NamedHandlers(rows,p)) {
+            return ResolveHandlers(rows,state,frame);
+        }
+        return ExpressionState(p + 1,state.frames,state.count + 1,true,state.steps,true);
+    }
+    if (state.needValue && TextOfRow(rows,p - 1) != "(" && TextOfRow(rows,p - 1) != ",") {
+        return RefuseExpression(state);
+    }
+    var count = if (state.needValue) { state.count } else { state.count + 1 };
+    if (frame.name.text == "(" && count != 1) { return RefuseExpression(state); }
+    var site = Site(frame.name.site.start,token.start + token.width - frame.name.site.start);
+    var result = Append(state.steps,Step(frame.kind,frame.name,count,frame.argument,site,frame.names));
+    return ExpressionState(p + 1,Pop(state.frames),frame.previousCount,false,result,true);
+}
+
+// Template text is opaque even when its spelling is an operator or
+// delimiter. A hole uses the normal expression stack, so nested templates,
+// calls and groups restore their own enclosing count and pending operator.
+private ExpressionState TemplatePart(ExpressionState state, Row token) {
+    var p = state.at;
+    if (FlagsOf(token.kind).templateStart) {
+        if (!state.needValue) { return RefuseExpression(state); }
+        return Begin(state,StepKind.Text(),token,Absent(),p + 1);
+    }
+    if (Depth(state.frames) == 0) { return RefuseExpression(state); }
+    if (FlagsOf(token.kind).templateText) {
+        return ExpressionState(p + 1,state.frames,0,true,state.steps,true);
+    }
+    if (FlagsOf(token.kind).holeStart) {
+        return Begin(state,StepKind.Hole(),token,Absent(),p + 1);
+    }
+    var frame = Peek(state.frames);
+    var steps = state.steps;
+    var hole = FlagsOf(token.kind).holeEnd;
+    if (hole) {
+        if (state.needValue || state.count != 0) { return RefuseExpression(state); }
+    }
+    var site = Site(frame.name.site.start,token.start + token.width - frame.name.site.start);
+    steps = Append(steps,PlainStep(frame.kind,frame.name,0,Absent(),site));
+    return ExpressionState(p + 1,Pop(state.frames),frame.previousCount,hole,steps,true);
+}
+
+private record Statement {
+    int next;
+    bool returned;
+    Body body;
+}
+
+private Statement NoStatement(int at) {
+    return Statement(at,false,Body(false,Step[]()));
+}
+
+private ExpressionState NextPart(Row[] rows, ExpressionState state) {
+    var token = rows[state.at];
+    var kind = FlagsOf(token.kind);
+    if (kind.holeEnd) { return TemplatePart(Reduce(state,1),token); }
+    if (kind.templateStart || kind.templateText || kind.templateEnd || kind.holeStart) {
+        return TemplatePart(state,token);
+    }
+    if (!state.needValue && token.text == "switch" && At(rows,state.at + 1).text == "{") {
+        var started = Begin(state,StepKind.Select(),token,SpellingAt(rows,state.at + 1),state.at + 2);
+        return BeginArm(rows,started,started.at,0);
+    }
+    return OrdinaryPart(rows,state);
+}
+
+private ExpressionState OrdinaryPart(Row[] rows, ExpressionState state) {
+    var token = rows[state.at];
+    var text = token.text;
+    if (text == ")" || text == "," || text == "]" || text == ".." || text == "}") {
+        return Delimiter(rows,Reduce(state,1));
+    }
+    if (!state.needValue && text == "[") { return Begin(state,StepKind.Index(),token,Absent(),state.at + 1); }
+    if (state.needValue && text == "^" && Depth(state.frames) > 0 && Peek(state.frames).name.text == "[") {
+        return ExpressionState(state.at + 1,state.frames,state.count,true,state.steps,true);
+    }
+    if (state.needValue) {
+        if (text == "-" || text == "+" || text == "~" || text == "!") { return Prefix(rows,state); }
+    } else {
+        var rank = BinaryRank(text);
+        if (rank > 0) { return PendingOperator(Reduce(state,rank),token,BinaryKind(rank,text),rank); }
+    }
+    return ReadValue(rows,state);
+}
+
+// Each visit consumes syntax. Equal precedence reduces left to right.
+// Prefix operators stay pending until after calls and member access.
+private ExpressionState Expression(Row[] rows, int start, int end, Step[] steps) {
+    var state = ExpressionState(start,Empty<Pending>(),0,true,steps,true);
+    for (var i = start; i < end; i++) {
+        if (state.at >= end || !state.valid) { break; }
+        var token = rows[state.at];
+        if (token.text == ";" && !FlagsOf(token.kind).templateText) { break; }
+        state = NextPart(rows,state);
+    }
+    return Reduce(state,1);
+}
+
+private Statement ReadStatement(Row[] rows, int start, int end, bool constant, Step[] prior) {
+    var p = start;
+    var token = rows[p];
+    var returned = constant || token.text == "return";
+    var local = ReadType(Named(Absent()),start,false);
+    var assign = !returned && FlagsOf(token.kind).identifier && At(rows,p + 1).text == "=";
+    if (!constant) {
+        if (returned) { p = p + 1; }
+        else if (assign) { p = p + 2; }
+        else {
+            local = TypeAt(rows,p);
+            if (!local.valid || !FlagsOf(At(rows,local.next).kind).identifier ||
+                At(rows,local.next + 1).text != "=") { return NoStatement(start); }
+            p = local.next + 2;
+        }
+    }
+    var result = Expression(rows,p,end,prior);
+    return FinishStatement(rows,start,end,returned,assign,local,result);
+}
+
+private Statement FinishStatement(Row[] rows, int start, int end, bool returned, bool assign, ReadType local, ExpressionState result) {
+    if (!result.valid || result.needValue || Depth(result.frames) != 0 || result.at >= end) {
+        return NoStatement(start);
+    }
+    if (TextOfRow(rows,result.at) != ";") { return NoStatement(start); }
+    var token = SpellingAt(rows,start);
+    var steps = result.steps;
+    if (returned) { steps = Append(steps,FromSpelling(StepKind.Return(),SpellingAt(rows,result.at))); }
+    else if (assign) { steps = Append(steps,FromSpelling(StepKind.Flow(ControlKind.Assign()),token)); }
+    else {
+        var name = SpellingAt(rows,local.next);
+        steps = Append(steps,Step(StepKind.Store(local.type.array),name,0,local.type.head,name.site,local.type.arguments));
+    }
+    return Statement(result.at + 1,returned,Body(true,steps));
+}
+
+// A lexical scope records the number of locals belonging to its parent.
+// The bounds of a counted loop are evaluated before its index enters scope.
+private union Region {
+    Then();
+    Alternate();
+    Counted();
+}
+
+private record Block {
+    Region kind;
+    int priorLocals;
+    bool priorReturn;
+}
+
+private record BlockState {
+    int at;
+    Stack<Block> blocks;
+    int locals;
+    int loops;
+    bool returned;
+    Body body;
+}
+
+private BlockState UnknownBlock(BlockState state) {
+    return BlockState(state.at,state.blocks,state.locals,state.loops,false,Body(false,Step[]()));
+}
+
+private bool CompleteValue(ExpressionState value, int end) {
+    return value.at == end && value.valid && !value.needValue && Depth(value.frames) == 0;
+}
+
+// priorReturn means every completed arm of this chain returned. A missing
+// final else always leaves a path to the next statement.
+private BlockState ReadIf(Row[] rows, BlockState state, int end, bool priorReturn) {
+    var p = state.at;
+    if (At(rows,p + 1).text != "(") { return UnknownBlock(state); }
+    var close = Close(rows,p + 1,false);
+    if (close + 1 >= end || TextOfRow(rows,close + 1) != "{") { return UnknownBlock(state); }
+    var test = Expression(rows,p + 2,close,state.body.steps);
+    if (!CompleteValue(test,close)) { return UnknownBlock(state); }
+    var check = ValueStep(StepKind.Flow(ControlKind.Condition()),rows[p]);
+    var block = Block(Region.Then(),state.locals,priorReturn);
+    var body = Body(true,Append(test.steps,check));
+    return BlockState(close + 2,Push(state.blocks,block),0,state.loops,false,body);
+}
+
+private bool CountedHeader(Row[] rows, int start, int close) {
+    if (start + 13 >= close || TextOfRow(rows,start + 1) != "(") { return false; }
+    if (TextOfRow(rows,start + 2) != "int" && TextOfRow(rows,start + 2) != "var") { return false; }
+    var name = rows[start + 3];
+    return FlagsOf(name.kind).identifier && TextOfRow(rows,start + 4) == "=" &&
+        TextOfRow(rows,close - 4) == ";" && TextOfRow(rows,close - 3) == name.text &&
+        TextOfRow(rows,close - 2) == "+" && TextOfRow(rows,close - 1) == "+";
+}
+
+private BlockState ReadFor(Row[] rows, BlockState state, int end) {
+    var p = state.at;
+    var close = Close(rows,p + 1,false);
+    if (close + 1 >= end || TextOfRow(rows,close + 1) != "{" || !CountedHeader(rows,p,close)) {
+        return UnknownBlock(state);
+    }
+    var name = rows[p + 3];
+    var first = Expression(rows,p + 5,close - 4,state.body.steps);
+    var semi = first.at;
+    if (!CompleteValue(first,semi) || semi + 3 >= close - 4 || TextOfRow(rows,semi) != ";" ||
+        TextOfRow(rows,semi + 1) != name.text || TextOfRow(rows,semi + 2) != "<") { return UnknownBlock(state); }
+    var last = Expression(rows,semi + 3,close - 4,first.steps);
+    if (!CompleteValue(last,close - 4)) { return UnknownBlock(state); }
+    var enter = ValueStep(StepKind.Flow(ControlKind.Loop()),name);
+    var block = Block(Region.Counted(),state.locals,false);
+    var body = Body(true,Append(last.steps,enter));
+    return BlockState(close + 2,Push(state.blocks,block),1,state.loops + 1,false,body);
+}
+
+private BlockState ReadEach(Row[] rows, BlockState state, int end) {
+    var p = state.at;
+    if (p + 6 >= end || TextOfRow(rows,p + 1) != "(" || TextOfRow(rows,p + 2) != "var" ||
+        !FlagsOf(rows[p + 3].kind).identifier || TextOfRow(rows,p + 4) != "in") { return UnknownBlock(state); }
+    var close = Close(rows,p + 1,false);
+    if (close + 1 >= end || TextOfRow(rows,close + 1) != "{") { return UnknownBlock(state); }
+    var source = Expression(rows,p + 5,close,state.body.steps);
+    if (!CompleteValue(source,close)) { return UnknownBlock(state); }
+    var enter = ValueStep(StepKind.Flow(ControlKind.Each()),rows[p + 3]);
+    var block = Block(Region.Counted(),state.locals,false);
+    var body = Body(true,Append(source.steps,enter));
+    return BlockState(close + 2,Push(state.blocks,block),1,state.loops + 1,false,body);
+}
+
+private BlockState EndBlock(Row[] rows, BlockState state, int end) {
+    if (Depth(state.blocks) == 0) { return UnknownBlock(state); }
+    var frame = Peek(state.blocks);
+    var rest = Pop(state.blocks);
+    var p = state.at;
+    var leave = PlainStep(StepKind.Flow(ControlKind.Leave()),SpellingAt(rows,p),state.locals,Absent(),Location(rows[p]));
+    var body = Body(true,Append(state.body.steps,leave));
+    var first = frame.kind switch { Then() => true, Alternate() => false, Counted() => false };
+    var loop = frame.kind switch { Then() => false, Alternate() => false, Counted() => true };
+    var complete = frame.priorReturn && state.returned;
+    if (first && At(rows,p + 1).text == "else") {
+        if (At(rows,p + 2).text == "if") {
+            var outer = BlockState(p + 2,rest,frame.priorLocals,state.loops,false,body);
+            return ReadIf(rows,outer,end,complete);
+        }
+        if (At(rows,p + 2).text != "{") { return UnknownBlock(state); }
+        var arm = Block(Region.Alternate(),frame.priorLocals,complete);
+        return BlockState(p + 3,Push(rest,arm),0,state.loops,false,body);
+    }
+    var loops = if (loop) { state.loops - 1 } else { state.loops };
+    return BlockState(p + 1,rest,frame.priorLocals,loops,!first && complete,body);
+}
+
+private BlockState SimpleStatement(Row[] rows, BlockState state, int end, bool constant) {
+    var p = state.at;
+    var token = rows[p];
+    if (!constant && (token.text == "break" || token.text == "continue") && At(rows,p + 1).text == ";") {
+        var jump = PlainStep(StepKind.Flow(ControlKind.Jump()),WordAt(token),state.loops,Absent(),Location(token));
+        var body = Body(true,Append(state.body.steps,jump));
+        return BlockState(p + 2,state.blocks,state.locals,state.loops,state.loops > 0,body);
+    }
+    var line = ReadStatement(rows,p,end,constant,state.body.steps);
+    var declared = !line.returned && At(rows,p + 1).text != "=";
+    var count = if (declared) { state.locals + 1 } else { state.locals };
+    return BlockState(line.next,state.blocks,count,state.loops,line.returned,line.body);
+}
+
+private BlockState ReadBlockPart(Row[] rows, BlockState state, int end, bool constant) {
+    var text = TextOfRow(rows,state.at);
+    if (text == "}") { return EndBlock(rows,state,end); }
+    if (state.returned) { return UnknownBlock(state); }
+    if (!constant && text == "if") { return ReadIf(rows,state,end,true); }
+    if (!constant && text == "foreach") { return ReadEach(rows,state,end); }
+    if (!constant && text == "for") { return ReadFor(rows,state,end); }
+    return SimpleStatement(rows,state,end,constant);
+}
+
+// Evaluate a precondition before any locals exist. Start the postcondition
+// after the complete body with a fresh parameter scope and the result.
+private Body ReadClause(Row[] rows, int first, int next, Step[] before, bool post) {
+    var steps = before;
+    if (post) { steps = Append(steps,ValueStep(StepKind.Flow(ControlKind.Postcondition()),rows[first])); }
+    var expression = Expression(rows,first + 2,next - 1,steps);
+    if (!CompleteValue(expression,next - 1)) { return Body(false,Step[]()); }
+    var check = ValueStep(StepKind.Flow(ControlKind.Condition()),rows[first]);
+    return Body(true,Append(expression.steps,check));
+}
+
+private Body ReadBody(Row[] rows, BodyRange range, bool constant) {
+    var start = range.first;
+    var end = range.end;
+    var initial = Body(true,Step[]());
+    var post = start - 1;
+    if (range.clauses > 0 && range.clauses < post) {
+        post = AfterClause(rows,range.clauses,"requires");
+        if (post > range.clauses) {
+            initial = ReadClause(rows,range.clauses,post,initial.steps,false);
+            if (!initial.supported) { return initial; }
+        }
+    }
+    var state = BlockState(start,Empty<Block>(),0,0,false,initial);
+    for (var i = start; i < end; i++) {
+        if (state.at >= end || !state.body.supported) { break; }
+        state = ReadBlockPart(rows,state,end,constant);
+    }
+    if (!state.returned || state.at != end || Depth(state.blocks) != 0) { return Body(false,Step[]()); }
+    if (post < start - 1) { return ReadClause(rows,post,start - 1,state.body.steps,true); }
+    return state.body;
+}

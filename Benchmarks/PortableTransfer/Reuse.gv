@@ -1,0 +1,12 @@
+namespace Reuse;
+
+private record Pair { int first; int prior; }
+private Pair Step(Pair p, int i) {
+    if (i % 2 == 0) { return p; }
+    return Pair(p.first + 1, p.first + 10);
+}
+
+public int Run(int n) {
+    var row = Fold(n, Pair(0, 100), Step);
+    return row.first * 100 + row.prior;
+}

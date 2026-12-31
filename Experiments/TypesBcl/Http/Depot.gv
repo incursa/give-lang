@@ -1,0 +1,9 @@
+namespace Depot;
+import Give.Http;
+
+public int Refill(int sku) {
+    var stock = GetText($"https://stock.invalid/items/{sku}", 32);
+    if (!stock.success) { return stock.status; }
+    if (stock.body != "low") { return 0; }
+    return Post("orders", Utf8($"{sku}"), 32).status;
+}

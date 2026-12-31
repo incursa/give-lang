@@ -1,0 +1,11 @@
+namespace Kiosk;
+import Give.Console;
+import Rates;
+
+public serial int main() {
+    Console.WriteLine("How many labels?");
+    int count = ParseInt(Console.ReadLine());
+    int total = Price(count);
+    Console.WriteLine("Price " + total + " cents");
+    return 0;
+}

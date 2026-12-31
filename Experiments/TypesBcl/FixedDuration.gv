@@ -1,0 +1,16 @@
+record FixedQuery {
+    long start;
+    int weeks;
+    int days;
+    int hours;
+    int minutes;
+    int seconds;
+    int milliseconds;
+}
+record FixedAnswer { long elapsedTicks; long endTicks; }
+
+FixedAnswer main(FixedQuery input) {
+    var elapsed = FixedParts(input.weeks, input.days, input.hours,
+        input.minutes, input.seconds, input.milliseconds);
+    return FixedAnswer(elapsed.ticks, ApplyFixed(input.start, elapsed));
+}

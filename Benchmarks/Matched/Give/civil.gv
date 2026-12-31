@@ -1,0 +1,16 @@
+record Query { long year; long month; long day; long minute; }
+
+bool Leap(long y) { return (y % 4 == 0) && ((y % 100 != 0) || (y % 400 == 0)); }
+long Days(long m, bool leap) {
+    return if (m == 2) { if (leap) { Widen(29) } else { Widen(28) } }
+        else { if (m == 4 || m == 6 || m == 9 || m == 11) { Widen(30) } else { Widen(31) } };
+}
+long main(Query q) {
+    var leap = Leap(q.year);
+    var valid = q.year >= 1 && q.year <= 9999 && q.month >= 1 && q.month <= 12
+        && q.day >= 1 && q.day <= Days(q.month, leap) && q.minute >= 0 && q.minute < 1440;
+    var y = q.year - 1;
+    var correction = if (q.month <= 2) { Widen(0) } else { if (leap) { Widen(1) } else { Widen(2) } };
+    var ordinal = y * 365 + y / 4 - y / 100 + y / 400 + (367 * q.month - 362) / 12 - correction + q.day - 1;
+    return Require(valid, ordinal * 1440 + q.minute);
+}

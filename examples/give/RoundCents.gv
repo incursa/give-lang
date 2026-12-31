@@ -1,0 +1,4 @@
+long main(long thousandths) {
+    var result = Rescale(Decimal(thousandths, 3), 2);
+    return result.coefficient;
+}

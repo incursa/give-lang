@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "nodes": [
+    {
+      "id": "main/one", "function": "main", "location": "/functions/0/body/0",
+      "op": "const", "inputs": [], "value": 1, "resource": null,
+      "guards": [], "success": [], "order": []
+    },
+    {
+      "id": "main/delay", "function": "main", "location": "/functions/0/body/1",
+      "op": "read", "inputs": [], "value": null, "resource": "db",
+      "guards": [], "success": [], "order": []
+    },
+    {
+      "id": "main/pair/double", "function": "split", "location": "/functions/1/body/0",
+      "op": "add", "inputs": ["main/one", "main/one"], "value": null, "resource": null,
+      "guards": [], "success": [], "order": []
+    },
+    {
+      "id": "main/commit/gate", "function": "main", "location": "/functions/0/body/3/body/0",
+      "op": "check", "inputs": ["main/delay"], "value": null, "resource": null,
+      "guards": [], "success": [], "order": []
+    },
+    {
+      "id": "main/commit/save", "function": "main", "location": "/functions/0/body/3/body/1",
+      "op": "write", "inputs": ["main/pair/double"], "value": null, "resource": "audit",
+      "guards": [], "success": ["main/commit/gate"], "order": []
+    }
+  ],
+  "outputs": { "early": "main/pair/double", "late": "main/delay" }
+}

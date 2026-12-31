@@ -1,0 +1,20 @@
+namespace Station;
+import Transit;
+
+public record Shifts { int cost; int rides; bytes morning; bytes evening; }
+
+public int main(Shifts day) {
+    var early = 0;
+    foreach (var quantity in day.morning) {
+        if (quantity == 255) { break; }
+        if (quantity == 0) { continue; }
+        early = early + Fare(day.cost, day.rides, quantity);
+    }
+    var late = 0;
+    foreach (var quantity in day.evening) {
+        if (quantity == 255) { break; }
+        if (quantity == 0) { continue; }
+        late = late + Fare(day.cost, day.rides, quantity);
+    }
+    return early + late;
+}

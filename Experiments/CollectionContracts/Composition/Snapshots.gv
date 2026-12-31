@@ -1,0 +1,153 @@
+namespace Snapshots;
+import Give.Sequences;
+import Give.Stacks;
+import Indexes;
+
+// Both arguments still refer to the old storage when the first write lands.
+public int Copy(int n, int at) {
+    var batch = NewBuffer<int>();
+    for (var i = 0; i < n; i++) {
+        batch = Write(batch, i + 1);
+    }
+    var original = Snapshot(batch);
+    var revised = WriteRange(Write(Reset(batch), 0), original);
+    return ToArray(Snapshot(revised))[at];
+}
+
+// Read the whole result and the original again. A recording can
+// distinguish writes into the two vacant positions from further growth.
+public int Refill() {
+    var saved = FromArray(Append(Append(int[](), 3), 5));
+    var next = WriteRange(Write(Reset(ToBuffer(saved)), 1), saved);
+    var values = ToArray(Snapshot(next));
+    var original = ToArray(AddRange(NewList<int>(), saved));
+    return if (Count(values) == 3 && values[0] == 1 && values[1] == 3 && values[2] == 5
+        && Count(original) == 2 && original[0] == 3 && original[1] == 5) { 1 } else { 0 };
+}
+
+public int Repeat(int n, int at) {
+    var items = NewList<int>();
+    for (var i = 0; i < n; i++) {
+        items = AddLast(items, i);
+    }
+    return ItemAt(AddRange(items, items), at);
+}
+
+public int Prefix(int choice) {
+    var original = FromArray(Append(Append(Append(int[](), 1), 2), 3));
+    var empty = Reset(ToBuffer(original));
+    var first = Snapshot(Write(empty, 8));
+    var twice = WriteRange(ToBuffer(first), first);
+    if (choice == 0) { return Count(ToArray(Snapshot(empty))); }
+    if (choice == 1) { return Count(ToArray(first)); }
+    if (choice == 2) { return Count(ToArray(Snapshot(twice))); }
+    if (choice == 3) { return ToArray(Snapshot(twice))[1]; }
+    if (choice == 4) { return ToArray(Snapshot(twice))[2]; }
+    if (choice == 5) { return ItemAt(first, 1); }
+    if (choice == 6) { return ItemAt(SetItem(first, 1, 7), 0); }
+    if (choice == 7) { return ToArray(original)[2]; }
+    if (choice == 8) { return ListCount(AddRange(first, Snapshot(empty))); }
+    if (choice == 9) { return ItemAt(AddRange(Snapshot(empty), first), 0); }
+    return Written(WriteRange(twice, Snapshot(empty)));
+}
+
+public int Frame(int offset) {
+    var full = Push(Push(Push(Empty<int>(), 0), 5), 17);
+    return PeekAt(Pop(full), offset);
+}
+
+public int Top(int choice) {
+    var full = Push(Push(Empty<int>(), 9), 0);
+    var revised = ReplaceTop(full, 7);
+    var empty = Pop(Pop(revised));
+    if (choice == 0) { return PeekOr(full, 1 / (choice - choice)); }
+    if (choice == 1) { return PeekOr(empty, 8); }
+    if (choice == 2) { return PeekOr(empty, 1 / (choice - choice)); }
+    if (choice == 3) { return PeekAt(empty, 0); }
+    if (choice == 4) { return Peek(ReplaceTop(empty, 3)); }
+    if (choice == 5) { return Depth(Pop(empty)); }
+    if (choice == 6) { return Depth(revised); }
+    if (choice == 7) { return Peek(revised); }
+    if (choice == 8) { return Peek(Push(ReplaceTop(empty, 7), 8)); }
+    return Peek(Pop(revised));
+}
+
+// Two rows start from the same immutable value. Change just one child.
+public int Matrix(int row, int column) {
+    var shared = FromArray(Append(Append(int[](), 1), 2));
+    var one = AddLast(NewList<List<int>>(), shared);
+    var rows = AddRange(one, one);
+    var edit = AddLast(SetItem(ItemAt(rows, 1), 1, 8), 9);
+    var revised = SetItem(rows, 1, edit);
+    var history = Push(Push(Empty<List<List<int>>>(), rows), revised);
+    if (row < 0) { return ItemAt(ItemAt(PeekAt(history, 1), 1), column); }
+    return ItemAt(ItemAt(Peek(history), row), column);
+}
+
+private record Bin { int number; List<int> counts; }
+
+private Bin WithCount(Bin bin, int position, int value) {
+    return Bin(bin.number, SetItem(bin.counts, position, value));
+}
+
+// Keep the corrected bin and then append the original inventory for audit.
+public int Recount(int row, int position) {
+    var first = Bin(7, FromArray(Append(Append(int[](), 3), 5)));
+    var saved = FromArray(Append(Append(Bin[](), first), Bin(8, NewList<int>())));
+    var pending = Push(Empty<Bin>(), first);
+    var revised = ReplaceTop(pending, WithCount(Peek(pending), 0, 42));
+    var batch = Write(Reset(ToBuffer(saved)), Peek(revised));
+    var bin = ItemAt(Snapshot(WriteRange(batch, saved)), row);
+    if (position == -1) { return bin.number; }
+    return ItemAt(bin.counts, position);
+}
+
+private record Reading { int number; int payload; requires Valid; }
+
+private bool Valid(int number, int payload) {
+    return number > 0;
+}
+
+// An update checks the previous length. It need not read a new payload
+// just to report the resulting count.
+public int Demand(int choice) {
+    var bad = SetItem(NewList<int>(), 0, 15);
+    var broken = 1 / (choice - choice);
+    var batch = Write(NewBuffer<int>(), broken);
+    var invalid = Write(NewBuffer<Reading>(), Reading(0, 1));
+    if (choice == 0) { return ListCount(AddLast(bad, 11)); }
+    if (choice == 1) { return Written(Write(batch, 2)); }
+    if (choice == 2) { return ListCount(AddLast(Snapshot(batch), 2)); }
+    if (choice == 3) { return ListCount(AddLast(Snapshot(invalid), Reading(1, 2))); }
+    if (choice == 4) { return ListCount(TrimList(bad)); }
+    if (choice == 5) { return Written(TrimBuffer(batch)); }
+    if (choice == 6) { return ListCount(TrimList(Snapshot(invalid))); }
+    if (choice == 7) { return ListCount(AddLast(NewList<int>(), broken)); }
+    return ListCount(AddLast(NewList<Reading>(), Reading(1, broken)));
+}
+
+private record Key { int id; equality(id); ordinal(id); }
+
+public int ByKey(int id, int choice) {
+    var book = EmptyIndex<Key, int>();
+    for (var i = 0; i < 17; i++) {
+        book = AddIndexed(book, Key(i * 105), i);
+    }
+    var row = OpenIndexed(book, Key(id));
+    if (choice == 0) { return EntryValue(row); }
+    if (choice == 1) { return EntryValue(OpenIndexed(SetEntry(row, 72), Key(id))); }
+    if (choice == 2) { return IndexFind(SetEntry(row, 72), Key(id)); }
+    if (choice == 3) { return IndexSize(ReplaceIndexed(book, Key(id), 72)); }
+    if (choice == 4) {
+        var revised = SetEntry(row, 72);
+        return EntryValue(OpenIndexed(revised, Key(id))) - EntryValue(row);
+    }
+    return IndexSize(AddIndexed(book, Key(id), 72));
+}
+
+public int ByWord(ulong id) {
+    var book = AddWord(EmptyIndex<ulong, int>(), 0UL, 10);
+    book = AddWord(book, 2147483647UL, 20);
+    book = AddWord(book, 18446744073709551615UL, 30);
+    return EntryValue(OpenWord(book, id));
+}

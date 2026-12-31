@@ -1,0 +1,10 @@
+fn main() {
+    let flag = read(flag);
+    if branch (flag) {
+        let danger = write(log, flag);
+    } else {
+        let fallback = read(log);
+    }
+    let after = read(log);
+    return { result = after };
+}

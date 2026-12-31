@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../MapExecution/Monad.MapExecution.csproj" />
+    <ProjectReference Include="../RecordBcl/RecordBcl.csproj" />
+    <ProjectReference Include="../Library/Library.csproj" />
+    <None Include="../../examples/periods/Instants.gv;../../examples/periods/Periods.gv;../../examples/periods/Move.gv;../../examples/periods/Window.gv"
+          Link="periods/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../PayloadWriter/Telemetry.gv" Link="Telemetry.gv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../PayloadWriter/Write.gv" Link="Write.gv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../TypesBcl/Binary/Wrapping.gv;../TypesBcl/Binary/Pulse.gv;../TypesBcl/Binary/BitOperations.gv;../TypesBcl/Binary/VarInt.gv;../TypesBcl/Binary/Frames.gv;../TypesBcl/Binary/CompactMessage.gv"
+          Link="binary/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../SensorWriter/Encode.gv" Link="Encode.gv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../SensorConsumer/Sensor.gv" Link="Sensor.gv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../ArrayExamples/Series.gv" Link="Series.gv" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

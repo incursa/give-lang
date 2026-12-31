@@ -1,0 +1,6 @@
+namespace ReadingNominalClient;
+import ThermalUnits;
+
+public int main(int celsiusTenths) {
+    return ReadingFahrenheitTenths(CelsiusReadingTenths(celsiusTenths));
+}

@@ -1,0 +1,49 @@
+// Sixteen expanded polynomial rounds. All arithmetic is in the source language.
+int Round(int x, int key)
+{
+    var y = x * 1664525 + key;
+    return y * (y - 17) + 1013904223;
+}
+
+int Four(int x, int key)
+{
+    var a = Round(x, key);
+    var b = Round(a, key);
+    var c = Round(b, key);
+    var d = Round(c, key);
+    return d;
+}
+
+int Dense(int x, int key)
+{
+    var a = Four(x, key);
+    var b = Four(a, key);
+    var c = Four(b, key);
+    var d = Four(c, key);
+    return d;
+}
+
+int Pick(int x, int a, int b)
+{
+    if (x < 0) { return a; } else { return b; }
+}
+
+// Spin is an explicit benchmark capability. The source language has no bit shifts.
+int Pair(int left, int right, int rounds)
+{
+    var a = Spin(left, rounds);
+    var b = Spin(right, rounds);
+    return a + b;
+}
+
+int Shared(int seed, int rounds)
+{
+    var x = Spin(seed, rounds);
+    return x + x;
+}
+
+int Unused(int seed, int rounds)
+{
+    var x = Spin(seed, rounds);
+    return seed;
+}

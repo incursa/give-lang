@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- The distributed runtime travels with the user's assembly. Its identity
+         must not change with the checkout directory or unrelated Git commits. -->
+    <PathMap>$(MSBuildProjectDirectory)=/_/Monad.Runtime</PathMap>
+    <!-- An external artifacts directory moves generated sources and the PDB outside the project. -->
+    <PathMap Condition="'$(ArtifactsPath)' != ''">$(BaseIntermediateOutputPath)=/_/Monad.Runtime/obj/,$(PathMap)</PathMap>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <EnableSourceControlManagerQueries>false</EnableSourceControlManagerQueries>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Monad.MapExecution" />
+    <EmbeddedResource Include="../ConsolePortable/unicode17.json" LogicalName="Give.Console.unicode17" />
+    <Compile Include="../RecordRunner/UnixOutput.cs" Link="UnixOutput.cs" />
+  </ItemGroup>
+</Project>

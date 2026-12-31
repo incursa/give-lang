@@ -1,0 +1,7 @@
+namespace SheetCount;
+import Studio.Sheets;
+
+public serial int main(int labels)
+{
+    return Quote(labels).sheets;
+}

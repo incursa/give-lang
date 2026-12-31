@@ -1,0 +1,487 @@
+{
+  "schema": "monadsharp.library.v1",
+  "assembly": "MatchedFlows",
+  "type": "Matched.Flows",
+  "assemblySha256": "E431C6AE8579A406D1DE0324120E5C522FD020F3B39B1BFCD128A7C6CDD5D889",
+  "runtimeSha256": "9222C6F26B6A91FB257C0631D9E6284BC24D1A21F98E4CD16D383213002506D1",
+  "exports": [
+    {
+      "name": "Directory",
+      "returnKind": "int",
+      "isAsync": true,
+      "clrImports": [
+        {
+          "name": "Resolve",
+          "input": "int",
+          "output": "int",
+          "effect": "read"
+        },
+        {
+          "name": "Fetch",
+          "input": "int",
+          "output": "int",
+          "effect": "read"
+        },
+        {
+          "name": "Badge",
+          "input": "int",
+          "output": "int",
+          "effect": "read"
+        }
+      ],
+      "cpu": {
+        "strategy": "inline",
+        "reason": "async-host",
+        "left": null,
+        "right": null,
+        "grainNanoseconds": 75000
+      },
+      "stream": null,
+      "roots": [
+        4
+      ],
+      "access": [],
+      "summary": null,
+      "location": {
+        "file": "Flows.msf",
+        "start": 4,
+        "length": 9,
+        "line": 1,
+        "column": 5
+      },
+      "parameters": [
+        {
+          "name": "account",
+          "kind": "int"
+        }
+      ],
+      "graph": {
+        "result": 4,
+        "nodes": [
+          {
+            "id": 1,
+            "op": "Parameter",
+            "kind": "int",
+            "literal": 0,
+            "resource": null,
+            "inputs": [],
+            "guards": [],
+            "after": [],
+            "location": {
+              "file": "Flows.msf",
+              "start": 18,
+              "length": 7,
+              "line": 1,
+              "column": 19
+            },
+            "callSites": []
+          },
+          {
+            "id": 2,
+            "op": "ClrCall",
+            "kind": "int",
+            "literal": null,
+            "resource": "Resolve",
+            "inputs": [
+              1
+            ],
+            "guards": [],
+            "after": [],
+            "location": {
+              "file": "Flows.msf",
+              "start": 45,
+              "length": 16,
+              "line": 3,
+              "column": 17
+            },
+            "callSites": []
+          },
+          {
+            "id": 3,
+            "op": "ClrCall",
+            "kind": "int",
+            "literal": null,
+            "resource": "Fetch",
+            "inputs": [
+              2
+            ],
+            "guards": [],
+            "after": [],
+            "location": {
+              "file": "Flows.msf",
+              "start": 79,
+              "length": 12,
+              "line": 4,
+              "column": 17
+            },
+            "callSites": []
+          },
+          {
+            "id": 4,
+            "op": "ClrCall",
+            "kind": "int",
+            "literal": null,
+            "resource": "Badge",
+            "inputs": [
+              3
+            ],
+            "guards": [],
+            "after": [],
+            "location": {
+              "file": "Flows.msf",
+              "start": 104,
+              "length": 12,
+              "line": 5,
+              "column": 12
+            },
+            "callSites": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "Balance",
+      "returnKind": "int",
+      "isAsync": true,
+      "clrImports": [
+        {
+          "name": "Asset",
+          "input": "int",
+          "output": "int",
+          "effect": "read"
+        },
+        {
+          "name": "Offset",
+          "input": "int",
+          "output": "int",
+          "effect": "read"
+        }
+      ],
+      "cpu": {
+        "strategy": "inline",
+        "reason": "async-host",
+        "left": null,
+        "right": null,
+        "grainNanoseconds": 75000
+      },
+      "stream": null,
+      "roots": [
+        4
+      ],
+      "access": [],
+      "summary": null,
+      "location": {
+        "file": "Flows.msf",
+        "start": 125,
+        "length": 7,
+        "line": 8,
+        "column": 5
+      },
+      "parameters": [
+        {
+          "name": "account",
+          "kind": "int"
+        }
+      ],
+      "graph": {
+        "result": 4,
+        "nodes": [
+          {
+            "id": 1,
+            "op": "Parameter",
+            "kind": "int",
+            "literal": 0,
+            "resource": null,
+            "inputs": [],
+            "guards": [],
+            "after": [],
+            "location": {
+              "file": "Flows.msf",
+              "start": 137,
+              "length": 7,
+              "line": 8,
+              "column": 17
+            },
+            "callSites": []
+          },
+          {
+            "id": 2,
+            "op": "ClrCall",
+            "kind": "int",
+            "literal": null,
+            "resource": "Asset",
+            "inputs": [
+              1
+            ],
+            "guards": [],
+            "after": [],
+            "location": {
+              "file": "Flows.msf",
+              "start": 164,
+              "length": 14,
+              "line": 10,
+              "column": 17
+            },
+            "callSites": []
+          },
+          {
+            "id": 3,
+            "op": "ClrCall",
+            "kind": "int",
+            "literal": null,
+            "resource": "Offset",
+            "inputs": [
+              1
+            ],
+            "guards": [],
+            "after": [],
+            "location": {
+              "file": "Flows.msf",
+              "start": 197,
+              "length": 15,
+              "line": 11,
+              "column": 18
+            },
+            "callSites": []
+          },
+          {
+            "id": 4,
+            "op": "Add",
+            "kind": "int",
+            "literal": null,
+            "resource": null,
+            "inputs": [
+              2,
+              3
+            ],
+            "guards": [],
+            "after": [],
+            "location": {
+              "file": "Flows.msf",
+              "start": 225,
+              "length": 14,
+              "line": 12,
+              "column": 12
+            },
+            "callSites": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "Labels",
+      "returnKind": "bytes",
+      "isAsync": false,
+      "clrImports": [],
+      "cpu": {
+        "strategy": "inline",
+        "reason": "no-binary-join",
+        "left": null,
+        "right": null,
+        "grainNanoseconds": 75000
+      },
+      "stream": null,
+      "roots": [
+        9
+      ],
+      "access": [],
+      "summary": null,
+      "location": {
+        "file": "Flows.msf",
+        "start": 250,
+        "length": 6,
+        "line": 15,
+        "column": 7
+      },
+      "parameters": [
+        {
+          "name": "raw",
+          "kind": "bytes"
+        }
+      ],
+      "graph": {
+        "result": 9,
+        "nodes": [
+          {
+            "id": 1,
+            "op": "Parameter",
+            "kind": "bytes",
+            "literal": 0,
+            "resource": null,
+            "inputs": [],
+            "guards": [],
+            "after": [],
+            "location": {
+              "file": "Flows.msf",
+              "start": 263,
+              "length": 3,
+              "line": 15,
+              "column": 20
+            },
+            "callSites": []
+          },
+          {
+            "id": 2,
+            "op": "DecodeUtf8",
+            "kind": "text",
+            "literal": null,
+            "resource": null,
+            "inputs": [
+              1
+            ],
+            "guards": [],
+            "after": [],
+            "location": {
+              "file": "Flows.msf",
+              "start": 290,
+              "length": 15,
+              "line": 17,
+              "column": 21
+            },
+            "callSites": []
+          },
+          {
+            "id": 3,
+            "op": "SplitLines",
+            "kind": "lines",
+            "literal": null,
+            "resource": null,
+            "inputs": [
+              2
+            ],
+            "guards": [],
+            "after": [],
+            "location": {
+              "file": "Flows.msf",
+              "start": 322,
+              "length": 21,
+              "line": 18,
+              "column": 16
+            },
+            "callSites": []
+          },
+          {
+            "id": 4,
+            "op": "TrimLines",
+            "kind": "lines",
+            "literal": null,
+            "resource": null,
+            "inputs": [
+              3
+            ],
+            "guards": [],
+            "after": [],
+            "location": {
+              "file": "Flows.msf",
+              "start": 361,
+              "length": 15,
+              "line": 19,
+              "column": 17
+            },
+            "callSites": []
+          },
+          {
+            "id": 5,
+            "op": "NonEmpty",
+            "kind": "lines",
+            "literal": null,
+            "resource": null,
+            "inputs": [
+              4
+            ],
+            "guards": [],
+            "after": [],
+            "location": {
+              "file": "Flows.msf",
+              "start": 393,
+              "length": 15,
+              "line": 20,
+              "column": 16
+            },
+            "callSites": []
+          },
+          {
+            "id": 6,
+            "op": "Distinct",
+            "kind": "lines",
+            "literal": null,
+            "resource": null,
+            "inputs": [
+              5
+            ],
+            "guards": [],
+            "after": [],
+            "location": {
+              "file": "Flows.msf",
+              "start": 427,
+              "length": 14,
+              "line": 21,
+              "column": 18
+            },
+            "callSites": []
+          },
+          {
+            "id": 7,
+            "op": "Sort",
+            "kind": "lines",
+            "literal": null,
+            "resource": null,
+            "inputs": [
+              6
+            ],
+            "guards": [],
+            "after": [],
+            "location": {
+              "file": "Flows.msf",
+              "start": 460,
+              "length": 12,
+              "line": 22,
+              "column": 18
+            },
+            "callSites": []
+          },
+          {
+            "id": 8,
+            "op": "JoinLines",
+            "kind": "text",
+            "literal": null,
+            "resource": null,
+            "inputs": [
+              7
+            ],
+            "guards": [],
+            "after": [],
+            "location": {
+              "file": "Flows.msf",
+              "start": 491,
+              "length": 17,
+              "line": 23,
+              "column": 18
+            },
+            "callSites": []
+          },
+          {
+            "id": 9,
+            "op": "Utf8",
+            "kind": "bytes",
+            "literal": null,
+            "resource": null,
+            "inputs": [
+              8
+            ],
+            "guards": [],
+            "after": [],
+            "location": {
+              "file": "Flows.msf",
+              "start": 521,
+              "length": 12,
+              "line": 24,
+              "column": 12
+            },
+            "callSites": []
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+// Bitset fixture adapted from Anomaly BVR-41. See LICENSE-Anomaly.txt.
+namespace Sets;
+import Give.Binary;
+
+// Low 64 bits of a product. All four limbs are at most 2^32 - 1.
+private ulong LowProduct(ulong x, ulong y) {
+    var mask = 4294967295UL;
+    var lo = (x & mask) * (y & mask);
+    var cross = (((x >>> 32) * (y & mask)) & mask)
+              + (((y >>> 32) * (x & mask)) & mask);
+    var high = ((lo >>> 32) + cross) & mask;
+    return (high << 32) | (lo & mask);
+}
+
+private ulong Mix(ulong x) {
+    var a = LowProduct(x ^ (x >>> 30), 13787848793156543929UL);
+    var b = LowProduct(a ^ (a >>> 27), 10723151780598845931UL);
+    return b ^ (b >>> 31);
+}
+
+private ulong Word(int start) {
+    var word = 0UL;
+    for (var j = 0; j < 64; j++) {
+        var sample = Mix((ulong)(start + j));
+        word = word | (((sample & 1UL) ^ 1UL) << j);
+    }
+    return word;
+}
+
+private ulong[] Fill(int start, int words) {
+    var buffer = ulong[]();
+    for (var i = 0; i < words; i++) {
+        buffer = Append(buffer, Word(start + i * 64));
+    }
+    return buffer;
+}
+
+private ulong[] Intersect(ulong[] left, ulong[] right) {
+    var both = ulong[]();
+    for (var i = 0; i < Count(left); i++) {
+        both = Append(both, left[i] & right[i]);
+    }
+    return both;
+}
+
+private int Ones(ulong[] buffer) {
+    var total = 0;
+    for (var i = 0; i < Count(buffer); i++) {
+        total = total + PopCount64(buffer[i]);
+    }
+    return total;
+}
+
+public serial int Joint(int offset) {
+    var left0 = Fill(0, 78125);
+    var left1 = Fill(5000000, 78125);
+    var right0 = Fill(offset, 78125);
+    var right1 = Fill(5000000 + offset, 78125);
+    var first = Intersect(left0, right0);
+    var last = Intersect(left1, right1);
+    return Ones(first) + Ones(last);
+}
+
+public int main() {
+    var total = Joint(999);
+    return Require(total == 2502005, total);
+}
+
+// Smaller probes of the same builders and reader.
+public int Size(int offset) {
+    return Ones(Fill(offset, 78125)) + Ones(Fill(5000000 + offset, 78125));
+}
+
+public serial int PageCount(int start, int words, int offset) {
+    var left = Fill(start, words);
+    var right = Fill(start + offset, words);
+    return Ones(Intersect(left, right));
+}
+
+public ulong Sample(int index, int offset) {
+    return Fill(index * 64 + offset, 1)[0];
+}
+
+public serial ulong Common(int index, int offset) {
+    var left = Fill(index * 64, 1);
+    var right = Fill(index * 64 + offset, 1);
+    return Intersect(left, right)[0];
+}

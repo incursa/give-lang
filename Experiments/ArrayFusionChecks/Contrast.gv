@@ -1,0 +1,42 @@
+namespace Photo;
+
+private int[] Frequencies(bytes pixels) {
+    var bins = int[]();
+    for (var i = 0; i < 256; i++) {
+        bins = Append(bins, 0);
+    }
+    for (var j = 0; j < ByteCount(pixels); j++) {
+        var level = pixels[j];
+        bins = ReplaceAt(bins, level, bins[level] + 1);
+    }
+    return bins;
+}
+
+private int Level(int[] bins, int rank) {
+    var total = 0;
+    var level = 0;
+    for (var i = 0; i < Count(bins); i++) {
+        total = total + bins[i];
+        if (total <= rank) { level = i + 1; }
+    }
+    return level;
+}
+
+private int Stretch(int x, int low, int high) {
+    if (low >= high) { return x; }
+    if (x <= low) { return 0; }
+    if (x >= high) { return 255; }
+    return (x - low) * 255 / (high - low);
+}
+
+public bytes main(bytes pixels) {
+    var bins = Frequencies(pixels);
+    var clipped = ByteCount(pixels) / 100;
+    var low = Level(bins, clipped);
+    var high = Level(bins, ByteCount(pixels) - 1 - clipped);
+    var result = Utf8("");
+    for (var i = 0; i < ByteCount(pixels); i++) {
+        result = ConcatBytes(result, Byte(Stretch(pixels[i], low, high)));
+    }
+    return result;
+}

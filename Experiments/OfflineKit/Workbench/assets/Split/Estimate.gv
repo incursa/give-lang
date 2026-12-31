@@ -1,0 +1,6 @@
+namespace Estimate;
+import Rates;
+
+public int main(int labels) {
+    return Price(labels);
+}

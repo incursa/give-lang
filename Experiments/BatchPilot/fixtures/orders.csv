@@ -1,0 +1,5 @@
+order_id,customer,sku,quantity,zone
+G100,"Ramos, Eli",APPLES,4,local
+G101,Harper,OATS,12,rural
+G102,"Pat ""Pip"" Lee",RICE,3,pickup
+G103,Noor,MILK,10,local

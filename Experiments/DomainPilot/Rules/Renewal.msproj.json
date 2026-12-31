@@ -1,0 +1,9 @@
+{
+  "assembly": "MembershipRules",
+  "type": "Membership.Rules",
+  "sources": ["Renewal.msf"],
+  "exports": ["Assess"],
+  "clrImports": [
+    { "name": "LookupGrace", "input": "int", "secondInput": "int", "output": "int", "effect": "read" }
+  ]
+}

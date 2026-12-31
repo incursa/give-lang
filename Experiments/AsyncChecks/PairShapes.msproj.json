@@ -1,0 +1,9 @@
+{
+  "assembly": "PairShapes",
+  "type": "Generated.PairShapes",
+  "sources": ["PairShapes.msf"],
+  "exports": ["GuardedPair", "SerialPair", "ExtraRoot", "SeparateInputs", "ReversedSlots", "SharedRead"],
+  "clrImports": [
+    { "name": "Supply", "input": "int", "output": "int", "effect": "read" }
+  ]
+}

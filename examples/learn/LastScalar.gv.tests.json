@@ -1,0 +1,14 @@
+{
+  "schema": "give.tests.v1",
+  "cases": [
+    {"input":"", "value":""},
+    {"input":"A", "value":"A"},
+    {"input":"José", "value":"é"},
+    {"input":"Jose\u0301", "value":"\u0301"},
+    {"input":"A🎸", "value":"🎸"},
+    {"input":"🎸A", "value":"A"},
+    {"input":"👩\u200d💻", "value":"💻"},
+    {"input":"Line\r\n", "value":"\n"},
+    {"input":"END\u0000", "value":"\u0000"}
+  ]
+}

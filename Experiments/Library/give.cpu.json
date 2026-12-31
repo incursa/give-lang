@@ -1,0 +1,19 @@
+{
+  "schema": "give.cpu.v1",
+  "targets": [
+    {
+      "architecture": "arm64",
+      "features": ["vector128", "advsimd"],
+      "minimumBytes": 64,
+      "wordVectors": 4,
+      "maxElementNodes": 12
+    },
+    {
+      "architecture": "x64",
+      "features": ["vector128", "ssse3"],
+      "minimumBytes": 64,
+      "wordVectors": 2,
+      "maxElementNodes": 12
+    }
+  ]
+}

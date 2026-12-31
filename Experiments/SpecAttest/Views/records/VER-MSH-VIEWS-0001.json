@@ -1,0 +1,18 @@
+{
+  "artifact_id": "VER-MSH-VIEWS-0001",
+  "artifact_type": "verification",
+  "title": "Shape projection",
+  "domain": "monadsharp",
+  "status": "planned",
+  "owner": "Incursa",
+  "verifies": [
+    "REQ-MSH-VIEWS-0001"
+  ],
+  "scope": "Cases.csx rule 1",
+  "verification_method": "Offline CLI oracle",
+  "procedure": [
+    "Run bash Experiments/SpecAttest/Views/run.sh with an absolute path to Monad.dll.",
+    "Inspect check and run observations for this requirement."
+  ],
+  "expected_result": "Accept both field positions and an undeclared structural match. Reject missing fields."
+}

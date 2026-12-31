@@ -1,0 +1,12 @@
+{
+  "assembly": "LatencyRules",
+  "type": "Ops.Latency",
+  "sources": ["Latency.msf"],
+  "exports": ["Route"],
+  "clrImports": [
+    { "name": "Summarize", "input": "bytes", "output": "bytes", "effect": "pure" },
+    { "name": "Escalate", "input": "bytes", "output": "int", "effect": "ordered", "resource": "history" },
+    { "name": "Detail", "input": "bytes", "output": "bytes", "effect": "pure" },
+    { "name": "Publish", "input": "int", "secondInput": "bytes", "output": "int", "effect": "ordered", "resource": "inbox" }
+  ]
+}

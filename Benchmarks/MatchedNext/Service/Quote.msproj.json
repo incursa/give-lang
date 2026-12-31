@@ -1,0 +1,11 @@
+{
+  "assembly": "Quoting",
+  "type": "Quoting.Service",
+  "sources": ["Quote.msf"],
+  "exports": ["Quote"],
+  "clrImports": [
+    { "name": "Authorize", "input": "int", "output": "int", "effect": "ordered", "resource": "policy" },
+    { "name": "Lookup", "input": "int", "output": "int", "effect": "read" },
+    { "name": "Publish", "input": "int", "output": "int", "effect": "ordered", "resource": "ledger" }
+  ]
+}

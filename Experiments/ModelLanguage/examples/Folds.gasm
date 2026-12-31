@@ -1,0 +1,28 @@
+give.model.0 checked.folds.1
+record Totals.Pair(sum: i32, visits: i32)
+
+private Totals.Advance(%1: Totals.Pair, %2: i32) -> Totals.Pair
+  %3: i32 = field sum(%1)
+  %4: i32 = field visits(%1)
+  %5: i32 = add.checked(%3, %2)
+  %6: i32 = const 1
+  %7: i32 = add.checked(%4, %6)
+  %8: Totals.Pair = make(%5, %7)
+  result %8
+end
+
+export Totals.Bytes(%1: bytes, %2: i32) -> i32
+  %3: i32 = const 0
+  %4: Totals.Pair = make(%2, %3)
+  %5: Totals.Pair = fold.bytes Totals.Advance(%1, %4)
+  %6: i32 = field sum(%5)
+  result %6
+end
+
+export Totals.Count(%1: i32, %2: i32) -> i32
+  %3: i32 = const 0
+  %4: Totals.Pair = make(%2, %3)
+  %5: Totals.Pair = fold.count Totals.Advance(%1, %4)
+  %6: i32 = field sum(%5)
+  result %6
+end

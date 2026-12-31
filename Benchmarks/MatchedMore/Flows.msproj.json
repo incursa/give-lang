@@ -1,0 +1,13 @@
+{
+  "assembly": "MatchedFlows",
+  "type": "Matched.Flows",
+  "sources": ["Flows.msf"],
+  "exports": ["Directory", "Balance", "Labels"],
+  "clrImports": [
+    { "name": "Resolve", "input": "int", "output": "int", "effect": "read" },
+    { "name": "Fetch", "input": "int", "output": "int", "effect": "read" },
+    { "name": "Badge", "input": "int", "output": "int", "effect": "read" },
+    { "name": "Asset", "input": "int", "output": "int", "effect": "read" },
+    { "name": "Offset", "input": "int", "output": "int", "effect": "read" }
+  ]
+}

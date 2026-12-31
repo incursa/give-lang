@@ -1,0 +1,8 @@
+{
+  "assembly":"AccessRules", "type":"Bench.Rules",
+  "sources":["Access.msf"], "exports":["Pair","Candidate"],
+  "clrImports":[
+    {"name":"Compute", "input":"int", "output":"int", "effect":"read"},
+    {"name":"Fingerprint", "input":"int", "output":"bytes", "effect":"read"}
+  ]
+}

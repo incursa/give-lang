@@ -1,0 +1,18 @@
+{
+  "artifact_id": "VER-MSH-CHOICE-0002",
+  "artifact_type": "verification",
+  "title": "Selected demand",
+  "domain": "monadsharp",
+  "status": "planned",
+  "owner": "Incursa",
+  "verifies": [
+    "REQ-MSH-CHOICE-0002"
+  ],
+  "scope": "Cases.csx rule 2",
+  "verification_method": "Offline CLI oracle",
+  "procedure": [
+    "Run bash Experiments/SpecAttest/Choice/run.sh with an absolute path to Monad.dll.",
+    "Inspect the case observations for this requirement."
+  ],
+  "expected_result": "Hold main/second. Require 1 for 1 and 9 and no result for 10 and 11. Check forwarded outer producers in both directions."
+}

@@ -1,0 +1,245 @@
+namespace Indexes;
+
+// Positions follow insertion order. A zero link ends the chain.
+// Keep the original bucket codes so growth never has to scan a name again.
+public record IndexedDictionary<K, V> {
+    private K[] keys;
+    private V[] values;
+    private int[] heads;
+    private int[] links;
+    private int[] codes;
+}
+
+public IndexedDictionary<K, V> EmptyIndex<K, V>() {
+    return IndexedDictionary<K, V>(K[](), V[](), int[](), int[](), int[]());
+}
+
+private int Bucket(int code, int width) {
+    // Keep the minimum int legal.
+    var slot = code % width;
+    return if (slot < 0) { slot + width } else { slot };
+}
+
+private int TextCode(string text) {
+    // 31 * 67108858 + 1114111 fits a signed int even at U+10FFFF.
+    var code = 0;
+    foreach (var symbol in text) {
+        code = (code * 31 + (int)symbol) % 67108859;
+    }
+    return code;
+}
+
+public int IndexSize<K, V>(IndexedDictionary<K, V> d) {
+    return Count(d.keys);
+}
+
+private int FindCode<K, V>(IndexedDictionary<K, V> d, K key, int code) {
+    var n = Count(d.keys);
+    if (n == 0) { return -1; }
+    var head = Bucket(code, Count(d.heads));
+    var next = d.heads[head];
+    for (var p = 0; p < n; p++) {
+        if (next == 0) { break; }
+        var row = next - 1;
+        if (d.codes[row] == code && d.keys[row] == key) { return row; }
+        next = d.links[row];
+    }
+    return -1;
+}
+
+private V GetCodeOr<K, V>(IndexedDictionary<K, V> d, K key, int code, V fallback) {
+    var row = FindCode<K, V>(d, key, code);
+    return if (row < 0) { fallback } else { d.values[row] };
+}
+
+// Grow before inserting the eighth key, then double plus one. Stop
+// resizing at 131071 heads so even a full index fits an int column.
+// Further keys can still extend the chains up to the column limit.
+private IndexedDictionary<K, V> InsertMissing<K, V>(IndexedDictionary<K, V> d, K key, int code, V item) {
+    var n = Count(d.keys);
+    var width = Count(d.heads);
+    var heads = d.heads;
+    var links = d.links;
+    if (n == width && width < 131071) {
+        width = if (width == 0) { 7 } else { width + width + 1 };
+        heads = int[]();
+        links = int[]();
+        for (var i = 0; i < width; i++) {
+            heads = Append(heads, 0);
+        }
+        for (var j = 0; j < n; j++) {
+            var home = Bucket(d.codes[j], width);
+            links = Append(links, heads[home]);
+            heads = ReplaceAt(heads, home, j + 1);
+        }
+    }
+    var slot = Bucket(code, width);
+    return IndexedDictionary<K, V>(Append(d.keys, key), Append(d.values, item),
+        ReplaceAt(heads, slot, n + 1), Append(links, heads[slot]), Append(d.codes, code));
+}
+
+private IndexedDictionary<K, V> UpdateRow<K, V>(IndexedDictionary<K, V> d, int row, V item) {
+    return IndexedDictionary<K, V>(d.keys, ReplaceAt(d.values, row, item), d.heads, d.links, d.codes);
+}
+
+private IndexedDictionary<K, V> AddCode<K, V>(IndexedDictionary<K, V> d, K key, int code, V item) {
+    return if (Require(FindCode<K, V>(d, key, code) < 0, true)) {
+        InsertMissing<K, V>(d, key, code, item)
+    } else { d };
+}
+
+private IndexedDictionary<K, V> ReplaceCode<K, V>(IndexedDictionary<K, V> d, K key, int code, V item) {
+    var row = FindCode<K, V>(d, key, code);
+    return if (Require(row >= 0, true)) {
+        UpdateRow<K, V>(d, row, item)
+    } else { d };
+}
+
+private IndexedDictionary<K, V> SetCode<K, V>(IndexedDictionary<K, V> d, K key, int code, V item) {
+    var row = FindCode<K, V>(d, key, code);
+    return if (row < 0) { InsertMissing<K, V>(d, key, code, item) } else { UpdateRow<K, V>(d, row, item) };
+}
+
+public K IndexedKeyAt<K, V>(IndexedDictionary<K, V> d, int position) {
+    return d.keys[position];
+}
+
+public V IndexedValueAt<K, V>(IndexedDictionary<K, V> d, int position) {
+    return d.values[position];
+}
+
+// Positions follow the keys in this snapshot. A caller that has already
+// found a row can update it without hashing or walking the chain again.
+public IndexedDictionary<K, V> ReplaceIndexedAt<K, V>(IndexedDictionary<K, V> d, int position, V item) {
+    return if (Require(position >= 0 && position < Count(d.keys), true)) {
+        UpdateRow<K, V>(d, position, item)
+    } else { d };
+}
+
+public int IndexFind<K, V>(IndexedDictionary<K, V> d, K key) {
+    return FindCode<K, V>(d, key, (int)key);
+}
+
+public V GetIndexedOr<K, V>(IndexedDictionary<K, V> d, K key, V fallback) {
+    return GetCodeOr<K, V>(d, key, (int)key, fallback);
+}
+
+public IndexedDictionary<K, V> AddIndexed<K, V>(IndexedDictionary<K, V> d, K key, V item) {
+    return AddCode<K, V>(d, key, (int)key, item);
+}
+
+public IndexedDictionary<K, V> ReplaceIndexed<K, V>(IndexedDictionary<K, V> d, K key, V item) {
+    return ReplaceCode<K, V>(d, key, (int)key, item);
+}
+
+public IndexedDictionary<K, V> SetIndexed<K, V>(IndexedDictionary<K, V> d, K key, V item) {
+    return SetCode<K, V>(d, key, (int)key, item);
+}
+
+public int NameFind<V>(IndexedDictionary<string, V> d, string key) {
+    return FindCode<string, V>(d, key, TextCode(key));
+}
+
+public V GetNameOr<V>(IndexedDictionary<string, V> d, string key, V fallback) {
+    return GetCodeOr<string, V>(d, key, TextCode(key), fallback);
+}
+
+public IndexedDictionary<string, V> AddName<V>(IndexedDictionary<string, V> d, string key, V item) {
+    return AddCode<string, V>(d, key, TextCode(key), item);
+}
+
+public IndexedDictionary<string, V> ReplaceName<V>(IndexedDictionary<string, V> d, string key, V item) {
+    return ReplaceCode<string, V>(d, key, TextCode(key), item);
+}
+
+public IndexedDictionary<string, V> SetName<V>(IndexedDictionary<string, V> d, string key, V item) {
+    return SetCode<string, V>(d, key, TextCode(key), item);
+}
+
+// Every bit of an unsigned word contributes to the routing code. Distinct
+// keys can share that code. FindCode still compares the complete key.
+private int WordCode(ulong key) {
+    return (int)(key % 2147483647UL);
+}
+
+public int WordFind<V>(IndexedDictionary<ulong, V> d, ulong key) {
+    return FindCode<ulong, V>(d, key, WordCode(key));
+}
+
+public V GetWordOr<V>(IndexedDictionary<ulong, V> d, ulong key, V fallback) {
+    return GetCodeOr<ulong, V>(d, key, WordCode(key), fallback);
+}
+
+public IndexedDictionary<ulong, V> AddWord<V>(IndexedDictionary<ulong, V> d, ulong key, V item) {
+    return AddCode<ulong, V>(d, key, WordCode(key), item);
+}
+
+public IndexedDictionary<ulong, V> ReplaceWord<V>(IndexedDictionary<ulong, V> d, ulong key, V item) {
+    return ReplaceCode<ulong, V>(d, key, WordCode(key), item);
+}
+
+public IndexedDictionary<ulong, V> SetWord<V>(IndexedDictionary<ulong, V> d, ulong key, V item) {
+    return SetCode<ulong, V>(d, key, WordCode(key), item);
+}
+
+// A lookup belongs to one immutable dictionary. Neither the searched key
+// nor a numeric position can be changed by the caller.
+public record IndexEntry<K, V> {
+    private IndexedDictionary<K, V> owner;
+    private K key;
+    private int code;
+    private int row;
+}
+
+private IndexEntry<K, V> OpenCode<K, V>(IndexedDictionary<K, V> d, K key, int code) {
+    return IndexEntry<K, V>(d, key, code, FindCode<K, V>(d, key, code));
+}
+
+public IndexEntry<K, V> OpenIndexed<K, V>(IndexedDictionary<K, V> d, K key) {
+    return OpenCode<K, V>(d, key, (int)key);
+}
+
+public IndexEntry<string, V> OpenName<V>(IndexedDictionary<string, V> d, string key) {
+    return OpenCode<string, V>(d, key, TextCode(key));
+}
+
+public IndexEntry<ulong, V> OpenWord<V>(IndexedDictionary<ulong, V> d, ulong key) {
+    return OpenCode<ulong, V>(d, key, WordCode(key));
+}
+
+public bool EntryHasValue<K, V>(IndexEntry<K, V> entry) {
+    return entry.row >= 0;
+}
+
+public V EntryOr<K, V>(IndexEntry<K, V> entry, V fallback) {
+    return if (entry.row < 0) { fallback } else { entry.owner.values[entry.row] };
+}
+
+// A required read checks the saved search result before indexing the column.
+public V EntryValue<K, V>(IndexEntry<K, V> entry) {
+    return entry.owner.values[Require(entry.row >= 0, entry.row)];
+}
+
+public IndexedDictionary<K, V> SetEntry<K, V>(IndexEntry<K, V> entry, V item) {
+    return if (entry.row < 0) {
+        InsertMissing<K, V>(entry.owner, entry.key, entry.code, item)
+    } else {
+        UpdateRow<K, V>(entry.owner, entry.row, item)
+    };
+}
+
+// Intern a key without repeating the search. A hit keeps its original value
+// and position. A miss appends exactly one row to the searched snapshot.
+public IndexEntry<K, V> EnsureEntry<K, V>(IndexEntry<K, V> entry, V initial) {
+    if (entry.row >= 0) { return entry; }
+    var next = InsertMissing<K, V>(entry.owner, entry.key, entry.code, initial);
+    return IndexEntry<K, V>(next, entry.key, entry.code, Count(entry.owner.keys));
+}
+
+public int EntryPosition<K, V>(IndexEntry<K, V> entry) {
+    return entry.row;
+}
+
+public IndexedDictionary<K, V> EntryTable<K, V>(IndexEntry<K, V> entry) {
+    return entry.owner;
+}

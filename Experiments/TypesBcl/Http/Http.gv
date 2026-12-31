@@ -1,0 +1,36 @@
+namespace Give.Http;
+
+ordered http bytes SendV3(string method, string endpoint, string mediaType, bytes body, bytes headers, int maximum);
+
+public Response SendWithHeaders(HttpRequestMessage request, HttpHeaders headers) {
+    var packet = SendV3(request.method.name, request.endpoint, request.content.mediaType,
+        request.content.data, headers.data, request.maximum);
+    return ReadResponse(packet, request.maximum);
+}
+
+public Response Send(HttpRequestMessage request) {
+    return SendWithHeaders(request, NoHeaders());
+}
+
+public Response Get(string endpoint, int maximum) {
+    return Send(HttpRequestMessage(GetMethod, endpoint, NoContent(), maximum));
+}
+
+public Response Post(string endpoint, bytes body, int maximum) {
+    return Send(HttpRequestMessage(PostMethod, endpoint, BinaryContent(body), maximum));
+}
+
+public TextResponse GetText(string endpoint, int maximum) {
+    return AsText(Get(endpoint, maximum));
+}
+
+// Scalar ports for callers outside Give.
+public Response SendRequest(string method, string endpoint, string mediaType, bytes body, int maximum) {
+    var request = HttpRequestMessage(HttpMethod(method), endpoint, HttpContent(mediaType, body), maximum);
+    return Send(request);
+}
+
+public Response SendFields(string method, string endpoint, string mediaType, bytes body, bytes fields, int maximum) {
+    var request = HttpRequestMessage(HttpMethod(method), endpoint, HttpContent(mediaType, body), maximum);
+    return SendWithHeaders(request, HttpHeaders(fields));
+}

@@ -1,0 +1,53 @@
+namespace Incursa.Ids;
+import Incursa.Parsing;
+import Give.Characters;
+
+public record ParsedId {
+    bool ok;
+    long value;
+    string encoded;
+}
+
+public ParsedId TryParse(string input) {
+    var n = TryParseInt64(input);
+    if (n.ok) { return ParsedId(true, n.value, Encode(n.value)); }
+    return TryDecode(input);
+}
+
+private int Digit(char c) {
+    if (c == 'O') { return 0; }
+    if (c == 'I' || c == 'L') { return 1; }
+    var value = AsciiDigitValue(c);
+    if (value < 0 || c == 'U') { return -1; }
+    // The alphabet omits I, L, O and U.
+    if (c > 'I') { value = value - 1; }
+    if (c > 'L') { value = value - 1; }
+    if (c > 'O') { value = value - 1; }
+    if (c > 'U') { value = value - 1; }
+    return value;
+}
+
+public ParsedId TryDecode(string input) {
+    // The C# wire check uses UTF-16 units before trimming.
+    if (Length(input) > 13) { return ParsedId(false, 0, "0"); }
+    var bits = 0L;
+    var spelling = "";
+    var digits = false;
+    var ended = false;
+    for (var i = 0; i < CodePointCount(input); i++) {
+        var c = ToUpperAscii(input[i]);
+        spelling = spelling + $"{c}";
+        if (IsWhiteSpace(c)) {
+            if (digits) { ended = true; }
+            continue;
+        }
+        var digit = Digit(c);
+        if (ended || digit < 0 || (bits >>> 59) != 0) {
+            return ParsedId(false, 0, "0");
+        }
+        digits = true;
+        bits = (bits << 5) | digit;
+    }
+    if (digits) { return ParsedId(true, Shuffle(bits), spelling); }
+    return ParsedId(false, 0, "0");
+}

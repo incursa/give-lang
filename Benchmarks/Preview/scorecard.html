@@ -1,0 +1,984 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Give Developer Preview · Performance</title>
+<style>
+:root{color-scheme:light;--paper:#f8f8f5;--ink:#192e35;--muted:#52686e;--line:#d6dddb;--accent:#00695f;--mint:#b7e8d2;--better:#ddf4e6;--within:#fff1c6;--worse:#fbe3df;--missing:#eef1f2;--blue:#3f698f}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+main,header>div{max-width:1720px;margin:auto;padding:0 clamp(16px,3.2vw,58px)}header{background:#102e35;color:white}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,3vw,43px);font-weight:560;letter-spacing:-.035em;line-height:1.16}
+h2{font-size:22px;letter-spacing:-.02em;font-weight:610}h3{font-size:16px}strong{font-weight:620}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}button,input,select{border:1px solid #bac8c7;border-radius:6px;background:white;padding:8px 12px}
+button:hover{border-color:var(--accent);background:#edf7f4}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #297ea3;outline-offset:2px}
+button[aria-pressed=true]{background:#e1f3ed;color:#03554d;border-color:var(--accent);font-weight:600}
+[hidden]{display:none!important}#detail>code{display:block;margin-bottom:5px}code,.numeric{font:13px ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere}
+.small,.note,small{color:var(--muted);font-size:12.5px}.note{font-size:14px}.eyebrow,label,.eyebrow strong{font-size:11px;font-weight:680;text-transform:uppercase;letter-spacing:.09em}
+.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.split{justify-content:space-between}.brand{padding:19px 0 22px;color:var(--mint)}
+.brand b{font-weight:700;font-size:23px;letter-spacing:-.04em;color:white}.brand span{border-left:1px solid #79979d;padding-left:12px}
+.identity{color:#cae3e1;font-size:13px}.identity code{color:white}.intro{color:#bed4d7;max-width:78ch;padding:10px 0 23px;font-size:15px}
+nav{display:flex;flex-wrap:wrap;gap:0 22px}nav button{color:#c5d8dc;border:0;border-bottom:3px solid transparent;border-radius:0;padding:11px 1px;background:transparent;font-weight:520}
+nav button[aria-pressed=true],nav button:hover{color:white;background:transparent;border-color:var(--mint)}
+#summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-block:1px solid var(--line);margin:22px 0}
+#summary button{text-align:left;display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:16px 18px;border:0;border-right:1px solid var(--line);border-radius:0;background:transparent}
+#summary button:first-child{padding-left:1px}#summary button:last-child{border:0}#summary button:hover{background:#edf3f0}
+#summary b{font-size:clamp(23px,2.2vw,34px);line-height:1.25;font-weight:580;letter-spacing:-.035em}
+#summary .eyebrow{color:var(--accent)}#summary small{font-weight:400}
+.filters{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin:16px 0 12px}
+.filters>label{display:flex;flex-direction:column;gap:5px;color:var(--muted)}.filters select,.filters input{font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);text-transform:none;letter-spacing:normal;min-height:39px}
+.filters .search{flex:1;min-width:160px}.filters select{min-width:130px}
+.filters>button{height:39px}.seg{display:flex;gap:0}.seg button{border-radius:0;min-height:38px}.seg button:first-child{border-radius:6px 0 0 6px}.seg button:last-child{border-radius:0 6px 6px 0}.seg button+button{margin-left:-1px}
+.legend{gap:15px;margin:6px 0 13px}.legend span:before{content:"";display:inline-block;width:11px;height:11px;margin-right:6px;vertical-align:-1px;border:1px solid #0002;border-radius:2px;background:var(--bg)}
+.better{--bg:var(--better)}.within{--bg:var(--within)}.worse{--bg:var(--worse)}.missing{--bg:var(--missing)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,22%);gap:17px;align-items:start}
+.panel{border:1px solid var(--line);border-radius:8px;background:white;min-width:0}
+.scroll{overflow:auto;max-height:78vh;border-radius:8px}
+table{width:100%;border-spacing:0;font-size:13px;text-align:right;white-space:nowrap}
+td,th{padding:10px 9px;border-bottom:1px solid white;vertical-align:middle}th{font-weight:560}
+thead th{position:sticky;top:0;z-index:2;background:#e2e9e9;color:#30484e;font-size:12px;height:42px;box-shadow:inset 0 -1px var(--line)}
+td:first-child,th:first-child{text-align:left;padding-left:14px}th:last-child,td:last-child{padding-right:14px}
+td small,th small{display:block;font-size:11.5px;font-weight:400}td{font-variant-numeric:tabular-nums}
+tbody tr{background:var(--bg,#fff)}tbody tr:last-child>*{border-bottom:0}
+#grid tbody tr{cursor:pointer}#grid tbody tr:hover{box-shadow:inset 0 0 0 1px var(--accent);filter:brightness(.975)}
+#grid tbody tr.selected th{box-shadow:inset 4px 0 var(--accent)}
+#grid th button,.link{border:0;background:transparent;text-align:left;color:#164852;padding:0;font-weight:620;white-space:normal;max-width:240px;line-height:1.35}
+#grid th button:hover,.link:hover{text-decoration:underline}#grid td.chosen{font-weight:680;color:#0b4d46}
+.none{color:#788689}.noise{color:#794600;font-size:12px;font-weight:700}.empty{padding:22px}.count{color:var(--muted)}
+aside{position:sticky;top:14px;padding:17px;max-height:90vh;overflow:auto}aside h2{font-size:18px;line-height:1.35;margin:6px 0 4px}
+aside h3{margin-top:17px;font-size:14px}aside .note{margin:13px 0;font-size:13px}
+.caption{font-size:12px;letter-spacing:.04em;color:var(--accent);font-weight:630}
+.bar{display:grid;grid-template-columns:78px 1fr auto;align-items:center;gap:7px;margin:10px 0;font-size:12px}
+.track{height:7px;background:#eef1f1;border-radius:2px}.track i{display:block;height:100%;background:var(--accent);border-radius:2px}.track i.ref{background:#82969a}
+details{border-top:1px solid var(--line);padding:9px 0;font-size:13px}summary{cursor:pointer;font-weight:550}details p{padding-top:5px}details code{font-size:11px}
+#followup h2{margin:22px 0 4px}
+#followup .note{max-width:95ch;margin:6px 0 14px}
+#followup .scroll{max-height:none;margin-bottom:16px}
+#followup td,#followup th{border-bottom:1px solid var(--line)}
+#followup code{display:block;white-space:normal;overflow-wrap:anywhere}
+#followup label{display:flex;gap:10px;align-items:center;flex-wrap:wrap;max-width:100%}
+#period-case{max-width:100%}#period-pair>.row{margin-bottom:10px}
+#targets>p,#method>p{max-width:88ch;margin:6px 0 15px}#targets h2,#method h2{margin:20px 0 4px}
+#targets .scroll{max-height:none}#targets td,#targets th{border-bottom:1px solid #dfe6e6}
+#method .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-block:18px}#method article{padding:20px}
+article h3{margin-bottom:8px}article p+p{margin-top:12px}
+.pass{color:#086944;font-weight:600}.miss{color:#a6372a;font-weight:600}
+footer{padding:18px 0 35px;margin-top:18px;border-top:1px solid var(--line)}
+@media(max-width:1200px){.layout{grid-template-columns:1fr}aside{position:static;max-height:none}.scroll{max-height:61vh}#grid th:first-child{position:sticky;left:0;z-index:1;background:var(--bg,#e2e9e9);min-width:182px;box-shadow:2px 0 3px #19353812}#grid thead th:first-child{z-index:3}}
+@media(max-width:760px){#summary{grid-template-columns:1fr 1fr;margin:14px 0}#summary button{padding:10px}#summary button:nth-child(odd){padding-left:0}#summary button:nth-child(even){border:0}#summary button:nth-child(-n+2){border-bottom:1px solid var(--line)}#summary .eyebrow{letter-spacing:.045em}#method .grid{grid-template-columns:1fr}.filters{gap:8px}.filters label{flex:auto}.filters .search{flex:1 0 100%}.filters select{width:100%}.legend{gap:6px 12px}nav{gap:0 15px}.intro{font-size:14px}.brand{padding-bottom:14px}.identity{font-size:12px}.row{gap:8px}.seg button{font-size:13px;padding:8px}#grid th:first-child{min-width:138px;max-width:150px;white-space:normal}td,th{padding:9px 7px}}
+@media(max-width:650px){
+ #grid table,#grid tbody{display:block;width:100%;white-space:normal}#grid thead{position:absolute;clip:rect(0,0,0,0);width:1px;height:1px;overflow:hidden}
+ #grid tbody tr{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding:10px 14px;gap:5px 8px;border-bottom:2px solid white}
+ #grid tbody tr.selected{box-shadow:inset 4px 0 var(--accent)}#grid tbody tr.selected th{box-shadow:none}
+ #grid tbody tr th:first-child{grid-column:span 4;min-width:0;max-width:none;position:static;box-shadow:none;background:none}
+ #grid th button{font-size:14px}#grid tbody tr>*{display:block;padding:0;border:none}#grid td{grid-column:span 2;text-align:left;overflow-wrap:anywhere}
+ #grid td:nth-child(2){text-align:right;font-size:12px}#grid td[data-label]::before{content:attr(data-label);display:block;font-size:11px;color:var(--muted);font-weight:500}
+ #grid td.none:not(.chosen){display:none}#grid td.chosen{order:1}#grid td.reference{order:2}#grid td.result{order:3}#grid td[data-label]:not(.chosen,.reference,.result){order:4}
+ #grid td.reference small,#grid td.result small{display:none}#grid .history td[data-label]{grid-column:span 3}#grid .history td[data-label]:nth-child(n){order:1}
+}
+#emission{padding-top:18px}#emission .filters{margin-block:0}#emission .grid,#dense-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:18px 0}
+#emission article{padding:20px}#emission article p{max-width:80ch;color:var(--muted)}
+#emission .bar{grid-template-columns:122px 1fr 86px;font-size:14px;margin:17px 0;gap:10px}
+#emission .bar strong{text-align:right}#emission .track{height:13px}#emission .track .prior{background:var(--blue)}
+#emission .track .native{background:#788886}#emission details code{display:block;margin-block:7px}
+#emission .outcome{padding-block:12px;border-top:1px solid var(--line)}#emission .outcome b{font-size:17px}
+@media(max-width:900px){#emission .grid,#dense-results{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:650px){nav{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}nav button{font-size:13px;padding:8px 0;text-align:left}#emission article{padding:14px}#emission .bar{grid-template-columns:100px 1fr 76px;font-size:12px;gap:5px}#emission .filters{width:100%}}
+#survey{padding-top:17px}#survey>p{margin:6px 0 12px;max-width:92ch}
+#survey-grid table{white-space:normal}#survey-grid th:first-child{overflow-wrap:anywhere}#survey-grid td{white-space:nowrap}
+#survey-grid .link{overflow-wrap:anywhere;max-width:270px}#survey-grid tr.selected{box-shadow:inset 4px 0 var(--accent)}
+#survey-detail code{display:block;margin-block:6px;line-height:1.55}#survey-detail h2{overflow-wrap:anywhere}
+#survey-retest{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+#survey-retest article{padding:14px}#survey-retest h3{margin:5px 0 7px}#survey-retest details{margin-top:8px;padding-bottom:0}
+@media(max-width:1100px){#survey-retest{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){#survey-grid td{white-space:normal;font-size:12px}#survey-grid td small{display:none}#survey-grid th{font-size:12px}#survey-grid .link{font-size:13px}#survey-retest{grid-template-columns:minmax(0,1fr)}#survey .filters label{max-width:100%}}
+.brief{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:4vw;margin:24px 0}
+.brief .eyebrow{color:var(--accent);line-height:38px}
+.brief p{margin:8px 0 12px}.brief h3{margin-top:22px}
+.brief .scroll{max-height:none}
+.brief td,.brief th{padding:8px 10px;border-bottom:1px solid #16343812}
+.brief details{border:0}.brief summary{text-align:left;color:var(--accent);font-weight:610}
+#family-grid details{padding:0}#family-grid details[open] summary{margin-bottom:8px}
+#family-grid button{display:block;margin:6px 0;font-size:12px}#family-grid th>button{margin:2px 0;font-weight:500}
+#family-grid th{white-space:normal}#family-grid tbody th{width:40%}
+
+#distribution .legend{margin:8px 0 12px}
+#omitted p{margin:5px 0}
+@media(max-width:1080px){.brief{grid-template-columns:minmax(0,1fr);gap:20px}}
+@media(max-width:560px){
+ .brief table{font-size:12px}.brief td,.brief th{padding:8px 4px;white-space:normal}
+ .brief th:first-child{padding-left:7px}.brief td:last-child,.brief th:last-child{padding-right:7px}
+ .brief td small,.brief th small{font-size:10.5px}
+}
+@media print{header{color:black;background:white}nav,.filters,.seg,footer,aside{display:none}.layout{display:block}.scroll{max-height:none;overflow:visible}table{font-size:10px}tr{break-inside:avoid}#summary button{border:0}}
+</style>
+</head>
+<body>
+<header><div>
+<div class="row split brand"><div class="row"><b>Give</b><span class="eyebrow">Developer Preview</span></div><div class="identity" id="identity"></div></div>
+<h1>Performance scorecard</h1>
+<p class="intro" id="intro"></p>
+<nav aria-label="Report sections">
+<button aria-pressed="true" data-page="families">Overview</button>
+<button aria-pressed="false" data-page="comparison">Compare</button>
+<button aria-pressed="false" data-page="targets">Engineering targets</button>
+<button aria-pressed="false" data-page="emission" hidden>Dense follow-up</button>
+<button aria-pressed="false" data-page="survey" hidden>Historical survey</button>
+<button aria-pressed="false" data-page="followup" hidden>Period &amp; retests</button>
+<button aria-pressed="false" data-page="method">Method &amp; evidence</button>
+</nav>
+</div></header>
+<main>
+<section id="families" aria-label="Performance overview" hidden>
+  <div class="brief">
+    <div>
+      <div class="eyebrow">Matched comparisons</div>
+      <h2>North Star coverage</h2>
+      <p class="note">Each target needs five independent families and at least 80% meeting its limit. A family counts as met here when it passes in both runs.</p>
+      <div id="coverage" class="panel scroll"></div>
+      <p id="unmeasured" class="small"></p>
+      <h3>Individual milestones</h3>
+      <p id="objectives"></p>
+      <p id="latency"></p>
+      <button id="open-targets" class="link">Review every target →</button>
+    </div>
+    <div>
+      <div class="row split">
+        <div class="eyebrow">Launch to exit · includes startup</div>
+        <div class="seg" aria-label="Application deployment">
+          <button data-roll="aot">Native AOT</button><button data-roll="jit">CIL JIT</button>
+        </div>
+      </div>
+      <h2>Application performance</h2>
+      <div id="distribution" aria-live="polite"></div>
+      <div id="family-grid" class="panel scroll"></div>
+      <p id="baseline"></p>
+      <details id="denominators"></details>
+      <p class="small">Each family contributes one median of case ratios. Select a family for cases and references. A tilde flags variation. Split means the two runs landed in different bands.</p>
+      <p class="small">Reference software and host work vary. For example, DuckDB includes Python startup. The Dense follow-up, when available, has its own tab.</p>
+      <details id="omitted"></details>
+    </div>
+  </div>
+</section>
+<div id="summary"></div>
+<section id="comparison" aria-label="Measured comparisons">
+<div class="row split">
+<div class="seg" aria-label="Comparison mode">
+<button data-mode="deploy" aria-pressed="true">Across deployments</button><button data-mode="history" aria-pressed="false">Since baseline</button>
+</div>
+<div class="row"><span class="small">Measurement order</span><div class="seg" aria-label="Repeat">
+<button data-run="a" aria-pressed="true">A · baseline first</button><button data-run="b" aria-pressed="false">B · preview first</button>
+</div></div>
+</div>
+<div class="filters">
+<label>Workload view<select id="view"></select></label>
+<label>Deployment<select id="engine"></select></label>
+<label>Result<select id="filter"><option value="any">All results</option><option value="worse">Over 10% worse</option><option value="better">Over 10% better</option><option value="within">Within 10%</option><option value="noisy">Variable</option><option value="missing">No ratio</option><option value="both">Worse in both runs</option></select></label>
+<label class="search">Search<input type="search" placeholder="Family, input or metric" id="search"></label>
+<button id="reset">Reset</button><button id="export">Save CSV</button>
+</div>
+<div class="row split small"><div class="row legend"><span class="better">Over 10% better</span><span class="within">Within 10%</span><span class="worse">Over 10% worse</span><span class="missing">Unavailable or incomparable</span><b class="noise">~ variable</b></div><div class="count" id="count" role="status"></div></div>
+<div class="layout">
+<div class="panel"><div class="scroll" id="grid" tabindex="0" role="region" aria-label="Comparisons. Choose a workload for details."></div></div>
+<aside class="panel" id="detail" aria-label="Selected measurement" tabindex="-1"></aside>
+</div>
+</section>
+<section id="targets" hidden></section>
+<section id="emission" hidden aria-label="Dense compiler follow-up">
+<div class="row split">
+<div><div class="caption" id="dense-revision"></div><h2>One model, two ways to emit CIL</h2></div>
+<div class="filters">
+<label>Input pairs<select id="dense-size">
+<option value="1">1 pair</option><option value="65536">65,536 pairs</option>
+<option value="4194304" selected>4,194,304 pairs</option></select></label>
+<label>Metric<select id="dense-metric">
+<option value="ns">Launch to exit</option><option value="cpuMs">Process CPU</option>
+<option value="peakBytes">Peak RSS</option></select></label>
+</div></div>
+<div id="dense-results" aria-live="polite"></div>
+<div class="grid">
+<article class="panel">
+<h3>Why did slot 33 matter?</h3>
+<p>The model allows 256 slots. The original CIL emitter tracked reusable values in 32 bits and limited the expanded expression to 64 occurrences. Crossing either limit switched the entire method to a frame with a getter for each slot.</p>
+<p>Dense has 130 slots. Its 16 rounds reuse earlier products. Expanding every use separately would take 917,491 occurrences. The frame preserved sharing but checked up to 128 completion flags for every pair. The later emitter stores each shared result in a local.</p>
+</article>
+<article class="panel">
+<h3>What stayed the same?</h3>
+<p>The 130-slot plan, wrapping arithmetic, checked output digest and runtime stayed identical. Only the generated library changed in the JIT deployment. Native AOT relinked the same host with the new library. Both use one logical processor.</p>
+<p id="dense-bytes"></p>
+<p>Results include reading the file and exiting. Change the input length to see when startup dominates. This follow-up contributes no vote to the original targets.</p>
+</article></div>
+<div id="dense-source"></div>
+</section>
+<section id="survey" hidden aria-label="Historical survey">
+<h2>How often did a change repeat?</h2>
+<p class="note">Four separate runs of the historical protocols. A measured the starting revision first. B reversed the order. These shorter experiments contribute no target votes. Select a case to inspect all four sample series and exclusions.</p>
+<div id="survey-retest"></div>
+<div class="filters">
+<label>Family<select id="survey-family"><option value="">All families</option></select></label>
+<label>Evidence<select id="survey-filter">
+<option value="">All series</option><option value="signal">Possible regression in A or B</option>
+<option value="repeated">Increase above 10% in both</option>
+<option value="improved">Possible improvement in both</option>
+<option value="rerun">Repeat needed</option><option value="descriptive">Descriptive only</option>
+</select></label>
+<label class="search">Search series<input id="survey-search" type="search" placeholder="Case, implementation or boundary"></label>
+<button id="survey-reset">Reset</button><button id="survey-export">Save CSV</button>
+</div>
+<p id="survey-count" class="small" role="status"></p>
+<div class="layout">
+<div class="panel scroll" id="survey-grid" tabindex="0" role="region" aria-label="Historical series"></div>
+<aside class="panel" tabindex="-1" id="survey-detail" aria-label="Selected historical series"></aside>
+</div>
+</section>
+<section id="followup" hidden aria-label="Separate compiler and repeat measurements">
+  <div id="period-pair"></div>
+  <div id="long-repeat"></div>
+</section>
+<section id="method" hidden></section>
+<footer class="row split small"><span>Local observations · Two runs per revision · No network requests</span><span id="foot"></span></footer>
+</main>
+<script type="application/json" id="data"><!--OBSERVATIONS--></script>
+<script>
+"use strict"
+const doc = JSON.parse(document.getElementById("data").textContent)
+const $ = id => document.getElementById(id)
+const el = (name, text, cls) => {
+  const e = document.createElement(name)
+  if (text !== undefined) e.textContent = text
+  if (cls) e.className = cls
+  return e
+}
+const button = (title, fn) => {
+  const b = el("button", title, "link")
+  b.onclick = fn
+  return b
+}
+const fmt = n => n == null ? "—" : n.toLocaleString("en-US", {maximumFractionDigits:Math.abs(n) > 1000 ? 1 : Math.abs(n) < 1 ? 4 : 2})
+const pct = n => n == null ? "—" : (n > 0 ? "+" : "") + n.toFixed(1) + "%"
+const multiple = n => n == null ? "—" : n.toFixed(3) + "×"
+const passes = ["preview-a", "preview-b"]
+const engines = ["jit", "aot", "wasm", "proof", "checked"]
+const views = {
+  "All":"All measurements", Steady:"Steady execution", Regions:"Measured regions", Process:"Full process", Startup:"Startup",
+  Service:"Concurrent service", Attribution:"Service internals", Editor:"Compiler & editor", Demand:"Stream demand",
+  Scaling:"Parallel scaling", CPU:"CPU time", Memory:"Peak memory", Allocation:"Allocation", Storage:"Installed files", Controls:"Controls"
+}
+let mode = "deploy", pass = "a", selected = -1, visible = []
+const rows = doc.rows
+const current = () => "preview-" + pass
+const previous = () => "baseline-" + pass
+const deployment = () => $("engine").value
+const title = (r, k) => r.references[k] || r.label[k] || doc.titles[k]
+const reference = (r,k) => r.target[k]?.[0] || (k === "aot" && r.references.csAot ? "csAot" : k === "wasm" && r.references.cWasm ? "cWasm" : "ref")
+const explicit = r => title(r,deployment())
+function comparisonBand(ratio,direction) {
+  if (ratio === null) return "missing"
+  if (ratio >= .90-1e-12 && ratio <= 1.10+1e-12) return "within"
+  return (ratio < 1) === (direction === "less") ? "better" : "worse"
+}
+function compareAt(r, p) {
+  const k = deployment(), v = r.captures["preview-"+p], a = v[k]
+  const ref = reference(r,k), b = mode === "history" ? r.captures["baseline-"+p]?.[k] : v[ref]
+  const valid = a && b && b.value > 0 && r.direction !== "none" && (mode === "history" || k !== ref)
+  const ratio = valid ? a.value / b.value : null
+  const noisy = Boolean(a?.noisy || b?.noisy)
+  const band = comparisonBand(ratio,r.direction)
+  return {a,b,ref,ratio,noisy,band}
+}
+function choose(attr, value) {
+  document.querySelectorAll("[data-"+attr+"]").forEach(b => b.setAttribute("aria-pressed",String(b.dataset[attr]===value)))
+}
+function page(name) {
+  for (const id of ["families","comparison","targets","emission","survey","followup","method"]) $(id).hidden = name !== id
+  $("summary").hidden = name === "families" || name === "emission" || name === "survey" || name === "followup"
+  if(name==="emission") {
+    const pin=doc.diagnostics.denseRevisions
+    $("identity").textContent=doc.host.cpu+"   ·   "+pin.original.slice(0,7)+"  →  "+pin.revision.slice(0,7)
+    $("intro").textContent="A separate compiler experiment on the same 130-slot integer calculation. The original preview measurements remain in Compare."
+  } else {
+    overview()
+    if(name==="families") $("intro").textContent="Track engineering goals with matched workloads. Compare complete applications separately to see what users wait for."
+    if (name==="followup") {
+      $("identity").textContent=doc.host.cpu+"   ·   Independent comparisons"
+      $("intro").textContent="Each follow-up has its own revisions, controls and clock. The overview keeps the earlier measurements."
+    }
+    if (name==="survey") {
+      $("intro").textContent=doc.survey.publicSubset
+        ? "Public subset of four historical runs. Each includes 585 series across 26 families. Task Bench is excluded."
+        : "A second set of measurements on the original revisions. Each of four clean copies ran 57 commands and recorded 717 series across 27 families."
+      $("foot").textContent=doc.host.host+"  ·  Original runtime policy for each survey workload"
+    }
+  }
+  choose("page", name)
+}
+function jump(index, key) {
+  page("comparison")
+  mode = "deploy"
+  $("view").value = rows[index].view
+  $("engine").value = key
+  $("filter").value = "any"
+  $("search").value = ""
+  selected = index
+  render()
+  const row = $("grid").querySelector(".selected")
+  row?.scrollIntoView({block:"nearest"})
+  row?.querySelector("button").focus({preventScroll:true})
+}
+function metric(r,k,p=current()) { return r.captures[p][k]?.value }
+function overview() {
+  const base = doc.runs["baseline-a"].revision.slice(0,7), preview = doc.runs["preview-a"].revision.slice(0,7)
+  $("identity").textContent = doc.host.cpu + "   ·   " + base + "  →  " + preview
+  $("foot").textContent = doc.host.host + "  ·  SDK " + doc.host.sdk + "  ·  Deployed .NET " + doc.runtime
+  const pick = (view, test) => rows.findIndex(r => r.view === view && test(r))
+  const start = pick("Startup",r=>r.stat==="p95")
+  const items = [
+    ["First CSV result",start,"aot","Native AOT · p95"],
+    ["Private edit",pick("Editor",r=>r.case==="Incremental"),"proof","100,000 lines · p95"],
+    ["Search speedup",pick("Scaling",r=>r.metric==="Speedup" && r.workers===8),"jit","CIL JIT · 8 workers"],
+    ["Calendar latency",pick("Service",r=>r.metric==="Latency p95" && r.workers===4),"proof","4 workers · p95 at 1,000/s"]
+  ]
+  $("intro").textContent = "The native CLI returned its first result in " + passes.map(p=>fmt(metric(rows[start],"aot",p))).join(" and ") +
+    " ms at p95. Compare the same build across runtimes or check each deployment against its starting revision."
+  $("summary").replaceChildren()
+  for (const [name,i,k,hint] of items) {
+    const b=el("button"), r=rows[i]
+    b.append(el("span",name,"eyebrow"),el("b",fmt(metric(r,k))+(r.unit==="×"?"":" ")+r.unit),el("small",hint+" · "+pass.toUpperCase()))
+    b.onclick=()=>jump(i,k)
+    $("summary").append(b)
+  }
+}
+function valueCell(s, label, active=false) {
+  const td=el("td",fmt(s?.value),active?"chosen":s?"":"none")
+  if (s?.noisy) {
+    const n = el("span"," ~","noise")
+    n.title="Sample CV exceeds 10% or range exceeds 25% of the median"
+    td.append(n)
+  }
+  if (s && label) td.append(el("small",label))
+  return td
+}
+function openRow(id, focus) {
+  selected=id
+  $("grid").querySelector(".selected")?.classList.remove("selected")
+  $("grid").querySelector('[data-id="'+id+'"]')?.classList.add("selected")
+  detail()
+  if (focus && matchMedia("(max-width:1200px)").matches) $("detail").focus()
+}
+function tableHead(labels) {
+  const table=el("table"), head=table.createTHead(), tr=head.insertRow()
+  for(const name of labels) {
+    const th=el("th",name)
+    th.scope="col"
+    tr.append(th)
+  }
+  return table
+}
+function render() {
+  choose("mode",mode)
+  choose("run",pass)
+  for (const option of $("engine").options) {
+    option.disabled = mode === "deploy" && !engines.includes(option.value)
+  }
+  if ($("engine").selectedOptions[0].disabled) $("engine").value = "jit"
+  overview()
+  const view=$("view").value, k=deployment(), query=$("search").value.trim().toLocaleLowerCase()
+  const filter=$("filter").value
+  visible=rows.map((r,i)=>({r,i,...compareAt(r,pass)})).filter(d=>{
+    if(view!=="All" && d.r.view!==view) return false
+    if (filter==="noisy" && !d.noisy) return false
+    if (filter==="both" && !(d.band==="worse" && compareAt(d.r,pass==="a"?"b":"a").band==="worse")) return false
+    if(!["any","noisy","both"].includes(filter) && d.band!==filter)return false
+    return [d.r.family,d.r.case,d.r.metric,d.r.unit,d.r.source].join(" ").toLocaleLowerCase().includes(query)
+  })
+  if(!visible.some(d=>d.i===selected)) selected=visible[0]?.i??-1
+  $("count").textContent=visible.length+" of "+rows.length+" rows"
+  $("export").disabled=visible.length===0
+  $("grid").replaceChildren()
+  if (!visible.length) {
+    $("grid").append(el("p","No matching measurements. Clear a filter or try another deployment.","empty"))
+    detail()
+    return
+  }
+  const across=mode==="deploy"
+  const keys=engines.filter(key=>visible.some(d=>d.r.captures[current()][key]))
+  const header=across?["Reference",...keys.map(key=>key==="proof" && view==="Editor"?"Compiler":doc.titles[key]),"Ratio"]:
+                     ["Baseline","Preview","Change A","Change B"]
+  const table=tableHead(["Workload / case","Clock or count",...header]),body=table.createTBody()
+  table.classList.toggle("history", !across)
+  for(const d of visible) {
+    const {r,i,a,b,ref,ratio,band}=d, capture=r.captures[current()]
+    const tr=body.insertRow()
+    tr.dataset.id=i
+    tr.className=band+(i===selected?" selected":"")
+    const th=el("th")
+    th.scope="row"
+    const name=button(r.family+" · "+r.case,()=>openRow(i,true))
+    name.setAttribute("aria-label","Inspect "+name.textContent+" · "+r.metric+(r.workers?" · "+r.workers+" workers":""))
+    th.append(name,el("small", (r.workers?(r.workers+" worker"+(r.workers===1?"":"s")+" · "):"")+
+        (!r.captures[previous()]?"First baseline":views[r.view])))
+    const note=el("td",r.metric)
+    note.append(el("small",r.unit+(r.direction==="more"?" · higher better":"")))
+    tr.append(th,note)
+    if(across) {
+      tr.append(valueCell(b,r.references[ref]))
+      for(const key of keys) tr.append(valueCell(capture[key],null,key===k))
+      const last=el("td",multiple(ratio))
+      if(ratio!==null) last.append(el("small",explicit(r)+" / ref"))
+      tr.append(last)
+    } else {
+      tr.append(valueCell(b, b?explicit(r):null),valueCell(a,explicit(r),true))
+      for(const p of ["a","b"]) {
+        const comparison=compareAt(r,p)
+        const cell=el("td",comparison.ratio==null?"—":pct(100*(comparison.ratio-1)),p===pass?"chosen":"")
+        if(comparison.ratio!=null && comparison.noisy)cell.append(el("span"," ~","noise"))
+        tr.append(cell)
+      }
+    }
+    const cells=Array.from(tr.cells).slice(2)
+    cells.forEach((cell,n)=>cell.dataset.label=header[n])
+    if(across) {
+      const refCell=cells[0], result=cells.at(-1)
+      refCell.classList.add("reference")
+      if (r.references[ref]) refCell.dataset.label=r.references[ref]
+      result.classList.add("result")
+      if(ratio!=null)result.dataset.label=explicit(r)+" / ref"
+    }
+    tr.onclick=e=>{if(!e.target.closest("button"))openRow(i,true)}
+  }
+  $("grid").append(table)
+  $("grid").scrollTop=0
+  detail()
+}
+function detail() {
+  const root=$("detail")
+  root.replaceChildren()
+  root.scrollTop=0
+  if(selected<0) {
+    root.append(el("p","Select a row to see the work, timing boundary and samples.","note"))
+    return
+  }
+  const r=rows[selected], values=r.captures[current()], selectedArm=deployment()
+  root.append(el("div",views[r.view]+" · Run "+pass.toUpperCase(),"caption"),el("h2",r.family+" · "+r.case),
+    el("p",r.metric+" · "+r.unit+(r.workers?" · "+r.workers+" worker"+(r.workers===1?"":"s"):""),"small"))
+  const ks=Object.keys(values).sort((a,b)=>values[b].value-values[a].value)
+  const scale=Math.max(...ks.map(k=>Math.abs(values[k].value)),.00000001)
+  for(const k of ks) {
+    const row=el("div",undefined,"bar")
+    const track=el("div",undefined,"track")
+    const bar=el("i",undefined,r.references[k]?"ref":"")
+    bar.style.width=(100*Math.abs(values[k].value)/scale)+"%"
+    track.append(bar)
+    row.append(el(k===selectedArm?"strong":"span",title(r,k)),track,el("strong",fmt(values[k].value)))
+    root.append(row)
+  }
+  root.append(el("p",r.note,"note"))
+  const flag=compareAt(r,pass)
+  let why
+  if(mode==="history"&&!r.captures[previous()])why="First baseline. This path has no equivalent at the starting revision."
+  else if (!flag.a)why="This deployment was not measured for this case. Choose an available column."
+  else if (r.direction==="none")why="Context only. This quantity has no cross-deployment rank."
+  else if (flag.ratio==null)why="No comparable, nonzero denominator for this selection."
+  else {
+    const denom=mode==="history"?"its own starting revision":title(r,flag.ref)
+    why=explicit(r)+" versus "+denom+" in A and B, respectively. "+
+      ["a","b"].map(p=>multiple(compareAt(r,p).ratio)).join(" / ")+". "+
+      (r.direction==="more"?"Higher is better.":"Lower is better.")
+  }
+  root.append(el("p",why,"note"))
+  if(!r.captures[previous()]&&mode==="deploy")root.append(el("p","New workload · first release baseline","caption"))
+  root.append(el("h3","Sample details"))
+  for (const [key,group] of [[current(),values],[previous(),r.captures[previous()]]]) {
+    if(!group)continue
+    const prior=key.startsWith("baseline")
+    for (const k of ks) {
+      const v=group[k]
+      const block=el("details")
+      block.append(el("summary",(prior?"Baseline · ":"")+title(r,k)+" · n = "+fmt(v.n)))
+      block.append(el("p","Median "+fmt(v.median)+" · range "+fmt(v.lo)+" to "+fmt(v.hi),"small"))
+      if (v.n>1)block.append(el("p","CV "+(100*v.cv).toFixed(1)+"%"+(v.noisy?" · variable":""),"small"))
+      if (v.p95!=null)block.append(el("p","p95 "+fmt(v.p95)+(v.p99!=null?" · p99 "+fmt(v.p99):""),"small"))
+      if (v.samples)block.append(el("code",v.samples.map(fmt).join("  ")))
+      else block.append(el("p","Full observations are in the archived "+r.source+" data.","small"))
+      root.append(block)
+    }
+  }
+  root.append(el("h3","Evidence"))
+  for (const capture of mode==="history" && r.captures[previous()] ? [previous(),current()] : [current()]) {
+    for (const name of r.source.split(" + ")) {
+      const file=Object.keys(doc.runs[capture].files).find(k=>k.split(".")[0]===name)
+      root.append(el("code",capture+"/"+file))
+    }
+  }
+  if (window.matchMedia("(max-width:1200px)").matches) {
+    root.append(el("p"),button("Back to the selected row",()=>$("grid").querySelector(".selected button")?.focus()))
+  }
+}
+function exportRows() {
+  const lines=[["view","family","case","workers","metric","unit","stat","pass","comparison","deployment",
+    "selected","denominator","ratio","band","variable","source","revision","n","min","max","cv",
+    "denominator_label","denominator_revision","denominator_n","ratio_a","ratio_b","boundary_note"]]
+  for(const d of visible) {
+    const r=d.r
+    lines.push([r.view,r.family,r.case,r.workers,r.metric,r.unit,r.stat,pass,mode,explicit(r),
+      d.a?.value,d.b?.value,d.ratio,d.band,d.noisy,r.source,doc.runs[current()].revision,d.a?.n,d.a?.lo,d.a?.hi,d.a?.cv,
+      d.b && (mode==="history"?explicit(r):title(r,d.ref)),
+      d.b && doc.runs[mode==="history"?previous():current()].revision,d.b?.n,
+      compareAt(r,"a").ratio,compareAt(r,"b").ratio,r.note])
+  }
+  saveCSV(lines,"give-"+mode+"-"+deployment()+"-"+pass+".csv")
+}
+function saveCSV(lines,name) {
+  const text=lines.map(line=>line.map(s=>'"'+String(s??"").replaceAll('"','""')+'"').join(",")).join("\r\n")
+  const url=URL.createObjectURL(new Blob([text],{type:"text/csv;charset=utf-8"}))
+  const a=el("a")
+  a.href=url
+  a.download=name
+  a.click()
+  setTimeout(()=>URL.revokeObjectURL(url),5000)
+}
+function familyPanel() {
+  const {coverage,absolute,service,process}=doc.overview
+  const names={JIT:"CIL vs C# JIT",AOT:"AOT vs C# AOT",Native:"AOT vs native",Wasm:"Wasm vs C Wasm",RSS:"Peak memory"}
+  const table=tableHead(["Comparison","Limit","Met","Miss","Split","Coverage"])
+  const body=table.createTBody()
+  for(const c of coverage) {
+    const tr=body.insertRow(), last=el("td",c.total+(c.total===1?" family":" families"))
+    const th=el("th"),detail=el("details")
+    detail.append(el("summary",names[c.group]))
+    for(const f of doc.families.filter(f=>f.group===c.group)) {
+      detail.append(el("small",f.family+" · "+f.ratios.map(multiple).join(" / ")))
+    }
+    th.append(detail)
+    last.append(el("small",c.needed?c.needed+" more needed":c.status))
+    tr.append(th,el("td",multiple(c.limit)),el("td",c.met),el("td",c.missed),el("td",c.split),last)
+  }
+  $("coverage").append(table)
+  $("unmeasured").textContent=coverage.filter(c=>c.needed).length+" of "+coverage.length+
+    " categories need more evidence. Expand a comparison for family ratios in runs A / B. Timing limits here apply to steady execution."
+  $("objectives").textContent=absolute.met+" of "+absolute.total+
+    " editing, build, startup and scaling checks passed twice. "+absolute.missed+" missed twice and "+absolute.split+" split."
+  const misses=doc.families.filter(f=>f.group==="Service").flatMap(f=>f.cases.flatMap(c=>
+    c.ratios.flatMap((v,i)=>v>f.limit?[rows[c.index].workers+" workers in "+["A","B"][i]+" ("+multiple(v)+")"]:[])))
+  $("latency").textContent="Equal-load service p95 met the 1.20× limit twice at "+service.met+" of "+service.total+
+    " worker counts."+(misses.length?" Above the limit at "+misses.join(", ")+".":"")
+  $("open-targets").onclick=()=>{page("targets");window.scrollTo(0,0)}
+  $("omitted").append(el("summary","Excluded launch measurements ("+process.excluded.length+")"))
+  for(const {index,reason} of process.excluded) {
+    const r=rows[index],engine=engines.find(k=>r.captures[passes[0]][k])
+    const p=el("p")
+    p.append(button(r.family+" · "+r.case+" · "+r.workers+(r.workers===1?" worker":" workers"),()=>jump(index,engine))," — "+reason)
+    $("omitted").append(p)
+  }
+  for(const b of document.querySelectorAll("[data-roll]")) b.onclick=()=>applicationPanel(b.dataset.roll)
+  applicationPanel("aot")
+}
+function applicationPanel(key) {
+  choose("roll",key)
+  const m=doc.overview.process[key]
+  const labels={better:"Faster",within:"Within 10%",worse:"Slower",split:"Split"}
+  const legend=el("div",undefined,"row legend")
+  for(const [k,v] of Object.entries(labels))legend.append(el("span",m.bands[k]+" "+v.toLowerCase(),k==="split"?"missing":k))
+  const summary=el("p")
+  summary.append("Median across "+m.groups.length+" families and "+m.count+" cases. Give took ",
+    el("strong",m.ratios.map(multiple).join(" / "))," the reference time in runs A / B. Lower is better.")
+  $("distribution").replaceChildren(summary,legend)
+  const table=tableHead(["Family","Run A","Run B","Result"])
+  const body=table.createTBody()
+  for(const g of m.groups) {
+    const tr=body.insertRow(),th=el("th"),details=el("details")
+    tr.className=g.band==="split"?"missing":g.band
+    details.append(el("summary",g.family+" ("+g.cases.length+")"+(g.cases.some(c=>c.noisy)?" ~":"")))
+    for(const c of g.cases) {
+      const r=rows[c.index], label=r.case+" · "+r.workers+(r.workers===1?" worker":" workers")
+      const b=button(label,()=>jump(c.index,key))
+      b.append(el("small",title(r,c.ref)+" · "+c.ratios.map(multiple).join(" / ")+(c.noisy?" ~":"")))
+      details.append(b)
+    }
+    th.append(details)
+    if(g.family==="Dense" && doc.diagnostics) {
+      const link=button("Later emitter →",()=>{page("emission");window.scrollTo(0,0)})
+      th.append(link)
+    }
+    tr.append(th, ...g.ratios.map(v=>el("td",multiple(v))),el("td",labels[g.band]))
+  }
+  $("family-grid").replaceChildren(table)
+  const detail=$("denominators")
+  detail.replaceChildren(el("summary","How this differs from counting all "+rows.length+" rows"))
+  for(const p of ["a","b"]) {
+    const bands=rows.map(r=>{
+      const v=r.captures["preview-"+p], b=v[reference(r,key)]
+      if(!v[key] || !b?.value || r.direction==="none") return "missing"
+      const ratio=v[key].value/b.value
+      return comparisonBand(ratio,r.direction)
+    })
+    const n=label=>bands.filter(x=>x===label).length
+    detail.append(el("p","Run "+p.toUpperCase()+" · "+n("better")+" ahead, "+n("within")+" within 10%, "+
+      n("worse")+" behind and "+n("missing")+" without a comparison."))
+  }
+  detail.append(el("p","Those counts mix multiple clocks, resources and repeated workloads. Across the "+m.count+
+    " paired cases, "+m.cases.better+" beat the reference by over 10% twice, "+m.cases.within+" stayed within 10%, "+
+    m.cases.worse+" trailed by over 10% twice and "+m.cases.split+" changed bands. Each family gets one vote above."))
+  $("baseline").textContent=m.slower+" of "+m.baseline+" cases with a baseline were over 10% slower than the same deployment in both runs."
+}
+function targetPanel() {
+  const root=$("targets")
+  const wrap = table => {
+    const box=el("div",undefined,"panel scroll")
+    box.append(table)
+    root.append(box)
+    return table.createTBody()
+  }
+  const status = (tr,value,good)=>tr.append(el("td", value+" · "+(good?"met":"miss"), good?"pass":"miss"))
+  root.append(el("h2","Targets on this machine"),el("p","Each column is a separate run. Open a measurement for sample counts, variation and scope. These are engineering goals for the longer term.","note"))
+  const absolute=wrap(tableHead(["Workload","Metric","Goal","A","B"]))
+  for(const item of doc.targets) {
+    const row=rows[item.index],tr=absolute.insertRow(),th=el("th")
+    th.append(button(row.family+" · "+title(row,item.engine),()=>jump(item.index,item.engine)))
+    tr.append(th,el("td",item.name),el("td",item.sign+" "+fmt(item.limit)+" "+row.unit))
+    item.values.forEach((n,i)=>status(tr,fmt(n),item.meets[i]))
+  }
+  root.append(el("h2","Matched families"),el("p","Each family contributes one median of its predeclared case ratios per run. Portfolio targets require 80% across at least five independent families. Check service latency at each worker count below. A ratio below 1 favors Give.","note"))
+  const familyTable=wrap(tableHead(["Comparison","Family","Cases","Goal","A","B"]))
+  for(const item of doc.families) {
+    const tr=familyTable.insertRow()
+    tr.append(el("th",item.group),el("td",item.family),el("td",item.cases.length),el("td","≤ "+multiple(item.limit)))
+    item.ratios.forEach((n,i)=>status(tr,multiple(n),item.meets[i]))
+  }
+  root.append(el("h2","Case distribution"),el("p","RSS uses peak resident bytes per process. The service ratio uses p95 response time at equal load, including client delay. A tilde flags dispersion in either arm.","note"))
+  const cases=wrap(tableHead(["Case","Metric","Workers","Deployment / reference","A","B"]))
+  for(const item of doc.families)for(const c of item.cases) {
+    const r=rows[c.index],tr=cases.insertRow(),th=el("th")
+    th.append(button(r.family+" · "+r.case,()=>jump(c.index,c.engine)))
+    tr.append(th,el("td",r.metric),el("td",r.workers),el("td",title(r,c.engine)+" / "+title(r,reference(r,c.engine))))
+    for(let i=0;i<2;i++)tr.append(el("td",multiple(c.ratios[i])+(c.noise[i]?" ~":"")))
+  }
+}
+function followUpPanel(){
+  if (!doc.period && !doc.repeat) return
+  document.querySelector('[data-page="followup"]').hidden=false
+  const arms=["baseline-a","preview-a","baseline-b","preview-b"]
+  const table=(container,head)=>{
+    const box=el("div",undefined,"panel scroll"), grid=tableHead(head)
+    box.tabIndex=0
+    box.append(grid)
+    container.append(box)
+    return grid.createTBody()
+  }
+  if (doc.period) {
+    const {revisions,rows:study,families,lowering}=doc.period
+    const root=$("period-pair")
+    const old=revisions.baseline.slice(0,7), current=revisions.preview.slice(0,7)
+    root.append(el("h2","Period after checked lowering"),
+      el("p",old+" → "+current+" · The same packaged library and "+doc.period.builds.preview.slots+"-slot intersection plan. Both builds were measured again. Targets below compare the later build with controls run alongside it. This one family adds no votes to the earlier campaign.","note"))
+    const summary=table(root,["Comparison","Limit","A","B"])
+    const names={JIT:"JIT / C# JIT",AOT:"AOT / C# AOT",Native:"AOT / C",Wasm:"Wasm / C Wasm",RSS:"Peak RSS"}
+    for(const f of families) {
+      const row=summary.insertRow()
+      row.append(el("th",names[f.group]),el("td",multiple(f.limit)))
+      f.ratios.forEach((ratio,i)=>{
+        const cell=el("td",multiple(ratio),f.meets[i]?"pass":"miss")
+        cell.title=f.meets[i]?"Met the limit":"Above the limit"
+        cell.setAttribute("aria-label",multiple(ratio)+" · "+cell.title)
+        row.append(cell)
+      })
+    }
+    const choose=el("select"), label=el("label","Compare the same deployment"), bar=el("div",undefined,"row split")
+    choose.id="period-case"
+    study.forEach((r,i)=>choose.add(new Option(r.case+" · "+r.metric,i)))
+    label.append(choose)
+    const csv=button("Save Period CSV",()=>{
+      const out=[["case","metric","unit","stat","deployment","before","after","run","before_value","after_value","ratio","variable"]]
+      for(const r of study)for(const [k,changes] of Object.entries(r.changes))
+        changes.forEach((v,i)=>{
+          const p=["a","b"][i]
+          out.push([r.case,r.metric,r.unit,r.stat,title(r,k),revisions.baseline,revisions.preview,p,
+            r.captures["baseline-"+p][k].value,r.captures["preview-"+p][k].value,v.ratio,v.noisy])
+        })
+      saveCSV(out,"give-period.csv")
+    })
+    csv.id="period-export"
+    bar.append(label,csv)
+    const detail=el("div")
+    detail.id="period-detail"
+    detail.setAttribute("aria-live","polite")
+    function draw(){
+      const r=study[Number(choose.value)]
+      detail.replaceChildren(el("p",r.note+" Values in "+r.unit+". A ran the earlier build first. B reversed the order. A tilde flags variation.","note"))
+      const body=table(detail,["Deployment","A before","A after","Change","B before","B after","Change"])
+      const samples=el("details")
+      samples.append(el("summary","Measured samples"))
+      for(const [k,changes] of Object.entries(r.changes)) {
+        const tr=body.insertRow()
+        tr.append(el("th",title(r,k)))
+        changes.forEach(({ratio,band},i)=>{
+          const before=r.captures[arms[i*2]][k], after=r.captures[arms[i*2+1]][k]
+          tr.append(valueCell(before),valueCell(after,undefined,true),
+              el("td",ratio==null?"—":pct((ratio-1)*100),band==="better"?"pass":band==="worse"?"miss":""))
+        })
+        samples.append(el("h3",title(r,k)))
+        for (const arm of arms) {
+          const v=r.captures[arm][k]
+          samples.append(el("code",arm+" · n = "+v.n+" · "+v.samples.map(fmt).join(", ")))
+        }
+      }
+      detail.append(samples)
+    }
+    root.append(bar,detail)
+    choose.onchange=draw
+    draw()
+    const id=el("details")
+    id.append(el("summary","Compiler and deployment identities"))
+    for(const [name,pin] of Object.entries(revisions))id.append(el("code",name+" · "+pin))
+    id.append(el("p","Combined and later builds emitted identical DLL, Wasm and API bytes. "+
+      lowering.numeric.scratchCells+" scratch cells, "+lowering.numeric.readySlots.length+" readiness flags and "+
+      lowering.numeric.branches+" structured branches."))
+    for(const k of ["planSha256","assemblySha256","wasmSha256"]) id.append(el("code",k+" · "+lowering.api[k]))
+    id.append(el("code","Benchmarks/Preview/release-evidence/period.json.gz"))
+    root.append(id)
+  }
+  if(doc.repeat){
+    const {emptyNs,jqNs,bytes}=doc.repeat
+    const root=$("long-repeat")
+    root.append(el("h2","Did the short-run increases repeat?"),
+      el("p","Original campaign · "+doc.runs["baseline-a"].revision.slice(0,7)+" → "+doc.runs["preview-a"].revision.slice(0,7)+
+        ". Each empty sum ran in nine fresh processes per arm, with nine measured blocks of 65,536 calls each. The external jq process ran 33 times per arm against the same query and input. The short observations remain in Compare.","note"))
+    const body=table(root,["Work","A before","A after","A ratio","B before","B after","B ratio"])
+    for(const [key,v] of [...Object.entries(emptyNs),...Object.entries(jqNs)]) {
+      const process=key in jqNs
+      const name=process?(key==="wall_ns"?"jq elapsed":"jq CPU"):
+        key.replace("full-","Full · ").replace("take10-","Take(10) · ").replace("cil","CIL")
+      const row=body.insertRow()
+      row.append(el("th",name+(process?" (ms)":" (ns)")))
+      for(const [i,ratio] of v.ratios.entries()){
+        for(const arm of arms.slice(i*2,i*2+2))row.append(el("td",fmt(v.medians[arm]/(process?1e6:1))))
+        row.append(el("td",multiple(ratio)))
+      }
+    }
+    root.append(el("p","Per empty call, "+bytes.cil+" B in CIL and "+bytes.interpreter+" B under interpretation. The generated images matched across all arms.","small"),
+      el("code","Benchmarks/Preview/release-evidence/repeat.json.gz"))
+  }
+}
+function emissionPanel() {
+  if(!doc.diagnostics) return
+  document.querySelector('[data-page="emission"]').hidden=false
+  const {denseRevisions:pin,denseResources:data}=doc.diagnostics
+  const origin=pin.original.slice(0,7),revision=pin.revision.slice(0,7)
+  $("dense-revision").textContent="Separate comparison · "+origin+" to "+revision
+  $("dense-bytes").textContent="NativeRules.dll went from "+fmt(pin.assemblyBytes.old)+" to "+fmt(pin.assemblyBytes.new)+" bytes. Conditional and checked programs keep their original limits."
+  const details=el("details")
+  details.append(el("summary","Revision and artifact identities"),
+    el("code","Preview · "+pin.original),el("code","New emitter · "+pin.revision),
+    el("code","Plan SHA-256 · "+pin.plan),el("code","New CIL SHA-256 · "+pin.image),
+    el("code","New source archive SHA-256 · "+pin.archive),
+    el("p","Benchmarks/Preview/evidence/dense-preview-{a,b}.json.gz"))
+  const original=rows.findIndex(row=>row.family==="Dense" && row.view==="Process")
+  $("dense-source").append(details,button("Open the original 65,536-pair measurement",()=>jump(original,"aot")))
+  function draw(){
+    const count=$("dense-size").value,key=$("dense-metric").value
+    const factor=key==="ns"?1e6:key==="peakBytes"?1048576:1
+    const unit=key==="peakBytes"?" MiB":" ms"
+    const label=$("dense-metric").selectedOptions[0].text
+    const keyLabels={"old-jit":"JIT · original","new-jit":"JIT · later","old-aot":"AOT · original","new-aot":"AOT · later",ref:"C++"}
+    const scale=Math.max(...passes.flatMap(p=>Object.values(data[p][count]).map(arm=>arm[key].value)))
+    $("dense-results").replaceChildren()
+    for(const p of passes){
+      const box=el("article",undefined,"panel"),cases=data[p][count]
+      const heading=el("div",undefined,"row split")
+      heading.append(el("h3","Run "+p.slice(-1).toUpperCase()+" · "+label),el("small","Median of 9 launches"))
+      const samples=el("details")
+      samples.append(el("summary","Samples in "+unit.trim()+" · excluded block omitted"))
+      box.append(heading)
+      for(const [name,title] of Object.entries(keyLabels)){
+        const s=cases[name][key],row=el("div",undefined,"bar"),track=el("div",undefined,"track")
+        const bar=el("i",undefined,name==="ref"?"native":name.startsWith("old")?"prior":"")
+        bar.style.width=(s.value/scale*100)+"%"
+        track.append(bar)
+        row.append(el("span",title),track,el("strong",fmt(s.value/factor)+unit+(s.noisy?" ~":"")))
+        box.append(row)
+        samples.append(el("p",title+" · CV "+(100*s.cv).toFixed(1)+"%"),el("code",s.samples.map(v=>fmt(v/factor)).join(" · ")))
+      }
+      const changes=el("div",undefined,"row split outcome")
+      for(const engine of ["jit","aot"]){
+        const before=cases["old-"+engine][key].value,after=cases["new-"+engine][key].value
+        changes.append(el("b",engine.toUpperCase()+" "+pct(100*(after/before-1))))
+      }
+      box.append(changes,el("p","Change from the original emitter. Lower is better. A ~ marks high variation.","small"),samples)
+      if(count==="1" && doc.diagnostics.denseStartup){
+        const repeat=doc.diagnostics.denseStartup[p],before=repeat["old-aot"][key],after=repeat["new-aot"][key]
+        const show=stat=>fmt(before[stat]/factor)+" → "+fmt(after[stat]/factor)+unit
+        const more=el("div",undefined,"outcome repeat")
+        more.append(el("h3","One-pair AOT retest · 100 launches each"),
+          el("p","Median "+show("median")+" ("+pct(100*(after.median/before.median-1))+").  p95 "+show("p95")+"."),
+          el("p","Same executables and input. Alternating order, four excluded pairs. Raw observations in startup-"+p+".json.gz.","small"))
+        box.append(more)
+      }
+      $("dense-results").append(box)
+    }
+  }
+  $("dense-size").oninput=$("dense-metric").oninput=draw
+  draw()
+}
+function surveyPanel() {
+  if(!doc.survey) return
+  document.querySelector('[data-page="survey"]').hidden=false
+  const {rows,retest,repeated}=doc.survey
+  const family=$("survey-family"), filter=$("survey-filter"), search=$("survey-search"), grid=$("survey-grid")
+  const signal={possible_regression:"Higher",possible_improvement:"Lower",within_threshold:"Within 10%",
+    rerun:"Rerun",descriptive:"Descriptive",incompatible:"Changed work",added:"Added",missing:"Missing"}
+  const compact=n=>n && n<.001 ? n.toExponential(3) : fmt(n)
+  const group=r=>r.id.split("/")[0]
+  const names=[...new Set(rows.map(group))].sort()
+  for(const name of names)family.add(new Option(name,name))
+  if(retest)for(const key of ["scanMs","4096","98304","1048576"]){
+    const box=el("article",undefined,"panel"),all=el("details")
+    const scan=key==="scanMs",unit=scan?"ms":"ns/copy"
+    box.append(el("span","Retest · "+unit,"caption"),
+      el("h3",scan?"Warm frame scan":"Private copy · "+(key==="1048576"?"1 MiB":fmt(+key/1024)+" KiB")))
+    all.append(el("summary","17 processes per arm"))
+    for(const suffix of ["a","b"]){
+      const old="baseline-"+suffix, newer="preview-"+suffix
+      const before=retest[old][key].median,after=retest[newer][key].median
+      box.append(el("div",suffix.toUpperCase()+"   "+fmt(before)+" → "+fmt(after)+"  ("+pct(100*(after/before-1))+")"))
+      for(const arm of [old,newer]){
+        const series=retest[arm][key],bytes=series.bytesPerCopy
+        all.append(el("p",arm+" · "+unit),el("code",series.processes.map(fmt).join(" · ")))
+        if(bytes)all.append(el("p","Allocation per copy · "+fmt(bytes.median)+" B (range "+fmt(bytes.low)+"–"+fmt(bytes.high)+")","small"))
+      }
+    }
+    all.append(el("p",scan?"Each value is the median of 6 runs after 2 warm-ups on the same 42 pairs.":
+      "Each value is the median of 9 longer blocks after 2 warm-ups. The host is identical in every process."))
+    box.append(all)
+    $("survey-retest").append(box)
+  }
+  const filters={
+    "":()=>true,signal:r=>[r.a,r.b].some(v=>v.status==="possible_regression"),
+    repeated:r=>repeated.includes(r.id),
+    improved:r=>[r.a,r.b].every(v=>v.status==="possible_improvement"),
+    rerun:r=>[r.a,r.b].some(v=>v.status==="rerun"),
+    descriptive:r=>[r.a,r.b].every(v=>v.status==="descriptive")
+  }
+  let shown=[]
+  function detail(r,tr,focus){
+    const root=$("survey-detail")
+    root.replaceChildren()
+    grid.querySelector(".selected")?.classList.remove("selected")
+    if(!r){root.append(el("p","No matching series.","note"));return}
+    tr.classList.add("selected")
+    const [family,work,variant,workers,boundary,unit]=r.id.split("/")
+    root.append(el("div",family+" · "+boundary,"caption"),el("h2",work+" · "+variant),
+      el("p","Workers · "+workers+" · "+unit+" · Lower is better","small"))
+    for(const s of ["a","b"]){
+      const v=r[s],reason=v.reason || [...new Set(v.reasons || v.changed || [])].join(" ")
+      root.append(el("h3","Run "+s.toUpperCase()+" · "+signal[v.status]),
+        el("p",compact(v.before)+" → "+compact(v.after)+" "+unit+(v.change_percent!=null?"  ("+pct(v.change_percent)+")":"")))
+      if(reason)root.append(el("p",reason,"note"))
+      for(const name of ["baseline-"+s,"preview-"+s]){
+        const sample=r.samples[name]
+        if(sample)root.append(el("small",name+" · n = "+sample.length),el("code",sample.map(compact).join(" · ")))
+      }
+    }
+    root.append(el("p","Series in Benchmarks/Preview/evidence/survey/","note"),el("code",r.id))
+    if(focus && window.innerWidth<=1200){root.focus({preventScroll:true});root.scrollIntoView({block:"start"})}
+  }
+  function draw(){
+    const term=search.value.toLowerCase().trim()
+    shown=rows.filter(r=>(!family.value || group(r)===family.value) && filters[filter.value](r) && r.id.toLowerCase().includes(term))
+    $("survey-count").textContent=shown.length+" of "+rows.length+" series · Changes are relative to the starting median. An increase in both runs includes noisy series."
+    const table=tableHead(["Workload and boundary","Run A","Run B"]),body=table.createTBody()
+    for(const r of shown){
+      const [cat,work,variant,workers,boundary,unit]=r.id.split("/")
+      const tr=body.insertRow(),th=el("th")
+      th.scope="row"
+      th.append(button(cat+" · "+work+" · "+variant,()=>detail(r,tr,true)),
+        el("small",boundary+" · "+unit+" · workers "+workers))
+      tr.append(th)
+      for(const v of [r.a,r.b]){
+        const td=el("td",v.change_percent==null?signal[v.status]:pct(v.change_percent))
+        if(v.change_percent!=null)td.append(el("small",signal[v.status]))
+        if(v.status==="possible_regression")td.className="miss"
+        if(v.status==="possible_improvement")td.className="pass"
+        tr.append(td)
+      }
+    }
+    grid.replaceChildren(shown.length?table:el("p","No matching series. Try a different filter.","empty"))
+    grid.scrollTop=0
+    detail(shown[0],body.rows[0],false)
+  }
+  family.oninput=filter.oninput=search.oninput=draw
+  $("survey-reset").onclick=()=>{family.value=filter.value=search.value="";draw()}
+  $("survey-export").onclick=()=>{
+    const lines=[["series","run","revision_before","revision_after","median_before","median_after","change_percent","status","reason"]]
+    for(const r of shown)for(const s of ["a","b"]){
+      const v=r[s]
+      lines.push([r.id,s,doc.runs["baseline-"+s].revision,doc.runs["preview-"+s].revision,v.before,v.after,
+        v.change_percent,v.status,v.reason||v.reasons?.[0]||v.changed?.join(" ")])
+    }
+    saveCSV(lines,"give-survey.csv")
+  }
+  draw()
+}
+
+function methods() {
+  const root=$("method")
+  root.append(el("h2","Reading these results"),el("p","Four clean captures on "+doc.host.cpu+" with "+doc.host.cpus+" logical processors. The two preview captures use identical source archives, as do the two baseline captures. No CPU pinning or isolation from other host activity.","note"))
+  const grid=el("div",undefined,"grid")
+  function topic(title, ...paragraphs) {
+    const article=el("article",undefined,"panel")
+    article.append(el("h3",title))
+    for (const text of paragraphs)article.append(el("p",text,"note"))
+    grid.append(article)
+  }
+  topic("What colors mean",
+    "Across deployments divides the selected preview value by its reference. Switch deployment to select the matching C# JIT, C# AOT or C Wasm host where available. Controls with distinct providers and partitioning describe the entire workload.",
+    "Since baseline compares the selected deployment to itself at the starting revision. Columns A and B are percentage changes. Filter for regressions in both runs, then inspect the arm and its controls. A colored row alone cannot establish cause.")
+  topic("How to read the clocks",
+    "Medians unless labeled otherwise. Tails use nearest rank with at least 100 observations for p95 and 1,000 for p99. The ~ flag means sample CV over 10% or range over 25% of the median. This can reflect normal latency tails as well as changing host load.",
+    "The process clock spans launch through exit. Regions may include setup and first use. CPU and peak RSS for the original workloads come from a separate checked replay. Service CPU includes warm-up. Steady loops exclude process launch.")
+  topic("Which work qualifies",
+    "CPU pair and period cover matched warm calls. The native period comparison has a different ABI. Wasm uses one Node crossing per query with 44 logical bytes. Service latency, peak RSS and scaling have their own targets.",
+    "Search, media, jq, UTS, fclones, Dense, ripgrep, DuckDB and Ninja differ in host work, partitioning or startup. PARSEC first use counts, with matched C# RSS on the cooperative path. Interpreter and stage diagnostics have distinct boundaries. These controls contribute no steady-state votes.")
+  topic("Demand and publication",
+    "A "+fmt(doc.work.project.lines)+"-line edit retained "+doc.work.edit.sharedBodies+" bodies and refreshed "+doc.work.edit.refreshed+" summaries. Unrelated rebinds were "+doc.work.edit.unrelatedRebinds+".",
+    "In each saturated run, "+fmt(doc.work.service.Publish)+" receipts and "+fmt(doc.work.service.Cancelled)+" cancellations passed verification with "+doc.work.service.Header+" optional reads. Stream demand counts decoder calls and bytes returned by the stream. Filesystem cache traffic is outside that boundary.")
+  root.append(grid,el("h2","Run manifests"),el("p","The checksums below identify the original evidence. Rebuild with Benchmarks/Preview/report.py to verify the files and recalculate the scorecard offline.","note"))
+  for(const id of ["baseline-a","preview-a","preview-b","baseline-b"]) {
+    const meta=doc.runs[id],block=el("details"),last=Object.values(meta.phases).map(v=>v.finished).sort().pop()
+    block.append(el("summary",id+" · "+meta.revision.slice(0,7)+" · "+Object.keys(meta.files).length+" files"),
+      el("p","UTC "+meta.phases.lab.started.slice(0,19)+" to "+last.slice(0,19)),
+      el("p",meta.source+" "+meta.revision,"numeric"),el("p","Archive SHA-256 "+meta.archive,"numeric"))
+    if(meta.launches) block.append(el("p",meta.launches.count+" launches including discards · "+meta.launches.sha256,"numeric"))
+    for(const [key,hash] of Object.entries(meta.files))block.append(el("p",key+"   "+hash,"numeric"))
+    root.append(block)
+  }
+}
+for(const [id,text] of Object.entries(views))$("view").add(new Option(text,id))
+for(const k of [...engines,"ref","csAot"])$("engine").add(new Option(doc.titles[k],k))
+for(const b of document.querySelectorAll("[data-page]"))b.onclick=()=>page(b.dataset.page)
+for(const b of document.querySelectorAll("[data-mode]"))b.onclick=()=>{mode=b.dataset.mode;render()}
+for(const b of document.querySelectorAll("[data-run]"))b.onclick=()=>{pass=b.dataset.run;render()}
+for (const name of ["view","engine","filter","search"])$(name).oninput=()=>{selected=-1;render()}
+function reset() {
+  mode="deploy"
+  pass="a"
+  $("view").value="Steady"
+  $("engine").value="jit"
+  $("filter").value="any"
+  $("search").value=""
+  selected=-1
+  render()
+}
+$("reset").onclick=reset
+$("export").onclick=exportRows
+targetPanel()
+followUpPanel()
+emissionPanel()
+surveyPanel()
+methods()
+familyPanel()
+reset()
+page("families")
+</script>
+</body>
+</html>

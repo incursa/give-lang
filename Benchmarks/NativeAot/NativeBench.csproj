@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <IlcTreatWarningsAsErrors>true</IlcTreatWarningsAsErrors>
+    <TrimmerSingleWarn>false</TrimmerSingleWarn>
+    <IsAotCompatible>true</IsAotCompatible>
+    <DefineConstants Condition="'$(Adaptive)' == 'true'">$(DefineConstants);ADAPTIVE</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="Kernels" HintPath="$(LibraryDir)/Kernels.dll" />
+    <Reference Include="Shipping" HintPath="$(LibraryDir)/Shipping.dll" />
+    <Reference Include="Monad.Runtime" HintPath="$(LibraryDir)/Monad.Runtime.dll" />
+  </ItemGroup>
+</Project>

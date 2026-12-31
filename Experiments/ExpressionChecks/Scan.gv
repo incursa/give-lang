@@ -1,0 +1,17 @@
+// A scanner sends quantities. Zero skips a line, 255 ends the order,
+// and 254 signals a damaged tag. Only priced lines need the rate.
+int main(Order order) {
+    var rate = 120 / order.packSize;
+    var total = 0;
+    foreach (var quantity in order.quantities) {
+        if (quantity == 0) { continue; }
+        if (quantity == 255) { break; }
+        total = total + Require(quantity != 254, quantity * rate);
+    }
+    return total;
+}
+
+record Order {
+    bytes quantities;
+    int packSize;
+}

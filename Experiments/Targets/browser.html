@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MonadSharp · Three ways to accept a record</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f7f6f1;color:#182d31;font:16px/1.5 system-ui,sans-serif}
+main{width:min(1050px,92%);margin:5vh auto}
+header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #c6d0cc;padding-bottom:14px}
+small,header{font:600 12px/1.5 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.08em}
+h1{font-size:clamp(30px,4vw,46px);letter-spacing:-.045em;line-height:1.1;margin:32px 0 14px}
+p{margin:0 0 16px;color:#435658}
+section{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin:24px 0}
+form,article{border:1px solid #d6ddd8;border-radius:16px;padding:clamp(16px,3vw,28px);min-width:0;background:#fff}
+label{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:15px 0;border-bottom:1px solid #dde5e0}
+label small{display:block;color:#466966}
+select,input,button{font:inherit;color:inherit;background:white;border:1px solid #a6b8b7;padding:8px 10px;border-radius:7px;max-width:100%;min-width:0}
+select,button{cursor:pointer}
+input{width:155px;font-variant-numeric:tabular-nums}
+button:hover,select:hover{background:#f2f8f7}
+article{background:#102e35;color:#effdf9;border:none}
+article p{color:#bdcecf;font-size:14px}
+pre,code{font-family:ui-monospace,monospace;font-size:14px;line-height:1.75}
+pre{overflow:auto;margin:14px 0}
+article pre{color:#9af2c9}
+output{display:block;font-weight:650;font-size:34px;letter-spacing:-.04em;margin:8px 0 12px}
+output.error{color:#ffc99d;font:500 16px/1.6 system-ui;white-space:pre-wrap;letter-spacing:0}
+details{margin:12px 0;border-top:1px solid #c6d0cc;padding-top:12px}
+summary{cursor:pointer;font-weight:620}
+@media(max-width:740px){section{grid-template-columns:1fr;gap:15px}label{flex-wrap:wrap}pre{font-size:12px}}
+</style>
+<main>
+<header>MonadSharp Research <button type="reset" form="choices">Reset</button></header>
+<h1>Which calls will compile?</h1>
+<p>Both records have an Email field. Only Customer declares IVerified. Try passing Employee to each function.</p>
+<section>
+<form id="choices">
+<small>Choose an argument for each call</small>
+<label><span><small>Shape</small>Send(Contact)</span>
+<select aria-label="Shape"><option>Customer</option><option selected>Employee</option></select></label>
+<label><span><small>Interface</small>SendVerified(IVerified)</span>
+<select aria-label="Interface"><option>Customer</option><option>Employee</option></select></label>
+<label><span><small>Concrete record</small>SendCustomer(Customer)</span>
+<select aria-label="Record"><option>Customer</option><option>Employee</option></select></label>
+<label><span><small>Runtime input</small>Email ID</span>
+<input type="number" id="raw" step="1" min="-2147483648" max="2147483647" value="7" required></label>
+</form>
+<article>
+<small id="status">WebAssembly</small>
+<pre id="calls"></pre>
+<output id="result" aria-live="polite"></output>
+<p id="info"></p>
+</article>
+</section>
+<p>The .NET compiler checked all eight combinations ahead of time. This page runs the accepted WebAssembly modules locally. The ID replaces the initial value of raw. Addition wraps at 32 bits.</p>
+<details open><summary>MonadSharp source</summary><pre id="source"></pre></details>
+<details><summary>LLVM IR before optimization</summary><pre id="ir"></pre></details>
+</main>
+<script>
+const programs = /*PROGRAMS*/;
+const $ = id => document.getElementById(id);
+function refresh() {
+    const index = [...document.querySelectorAll('select')].reduce((n,el,i)=>n | (el.selectedIndex << i),0);
+    const program = programs[index];
+    $('source').textContent = program.text;
+    $('calls').textContent = program.text.split('\n').filter(s => s.includes('= Send')).map(s=>s.trim()).join('\n');
+    $('ir').textContent = program.llvm ?? 'Binding failed before emission.';
+    const show = (status,result,detail,error=true) => {
+        $('status').textContent = status;
+        $('result').textContent = result;
+        $('result').classList.toggle('error',error);
+        $('info').textContent = detail;
+    };
+    if (!program.wasm) return show('Compiler diagnostics',program.errors.join('\n\n'),'Choose Customer for the rejected calls to run the program.');
+    if (!$('raw').validity.valid) return show('Check the input','Enter a signed 32-bit integer.','Allowed range from −2147483648 through 2147483647.');
+    try {
+        const bytes = Uint8Array.from(atob(program.wasm), c=>c.charCodeAt(0));
+        const fn = new WebAssembly.Instance(new WebAssembly.Module(bytes)).exports.evaluate;
+        if (fn(7) !== program.expected) throw Error('Reference mismatch at 7.');
+        const x = $('raw').valueAsNumber;
+        show('WebAssembly result',String(fn(x)),'Each call returns ' + x + '. The program sums the three results.',false);
+    } catch (e) { show('WebAssembly error',e.message,'Try a browser with WebAssembly enabled.'); }
+}
+$('choices').oninput = refresh;
+$('choices').onreset = () => setTimeout(refresh, 0);
+$('choices').onsubmit = e => e.preventDefault();
+refresh();
+</script>
+</html>

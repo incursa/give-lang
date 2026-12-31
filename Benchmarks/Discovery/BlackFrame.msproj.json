@@ -1,0 +1,6 @@
+{
+  "assembly": "BlackFrame",
+  "type": "Discovery.BlackFrame",
+  "sources": ["BlackFrame.gv"],
+  "exports": ["Count8", "Detect"]
+}

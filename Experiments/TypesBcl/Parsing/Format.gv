@@ -1,0 +1,16 @@
+namespace Incursa.Parsing;
+
+// Each integer has one invariant decimal spelling accepted by TryParse*Strict.
+public string FormatInt8(sbyte value) { return $"{value}"; }
+public string FormatUInt8(byte value) { return $"{value}"; }
+public string FormatInt16(short value) { return $"{value}"; }
+public string FormatUInt16(ushort value) { return $"{value}"; }
+public string FormatInt32(int value) { return $"{value}"; }
+public string FormatUInt32(uint value) { return $"{value}"; }
+public string FormatInt64(long value) { return $"{value}"; }
+public string FormatUInt64(ulong value) { return $"{value}"; }
+
+public string FormatBit(bit value) { return $"{value}"; }
+public string FormatBool(bool value) { return $"{value}"; }
+public string FormatChar(char value) { return $"{value}"; }
+public string FormatHex(bytes value) { return Hex(value); }

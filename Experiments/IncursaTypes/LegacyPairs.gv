@@ -1,0 +1,46 @@
+// Give port of the two-endpoint Incursa.Period constructor and its queries.
+// Inputs are normalized UTC ticks. A tick is 100 nanoseconds.
+shape Interval {
+    long start;
+    long end;
+    requires Ordered;
+    operation Contains;
+    operation Overlaps;
+    operation EndInclusive;
+}
+
+record Period extends Interval { }
+
+// The current wire format requires a flat input.
+record Query { long start; long end; long tick; long otherStart; long otherEnd; long thirdStart; long thirdEnd; }
+record Observation { int contains; int overlaps; int overlapsThird; int otherPair; long endInclusive; }
+
+long AfterLastTick() { return Widen(3652059) * 86400 * 10000000; }
+
+int IsInstant(long tick) {
+    return if (tick < 0) { 0 } else { if (tick < AfterLastTick()) { 1 } else { 0 } };
+}
+
+int Ordered(long start, long end) {
+    return if (end < start) { 0 } else { IsInstant(start) * IsInstant(end) };
+}
+
+int Contains(Interval window, long tick) {
+    return if (tick < window.start) { 0 } else { if (tick < window.end) { 1 } else { 0 } };
+}
+
+// Preserve Incursa's predicate even for a zero-width window inside another.
+int Overlaps(Interval a, Interval b) {
+    return if (a.start < b.end) { if (b.start < a.end) { 1 } else { 0 } } else { 0 };
+}
+
+long EndInclusive(Interval window) {
+    return if (window.start < window.end) { window.end - 1 } else { window.end };
+}
+
+Observation main(Query q) requires (IsInstant(q.tick)) {
+    var a = Period(q.start, q.end);
+    var b = Period(q.otherStart, q.otherEnd);
+    var c = Period(q.thirdStart, q.thirdEnd);
+    return Observation(a.Contains(q.tick), a.Overlaps(b), a.Overlaps(c), b.Overlaps(c), a.EndInclusive());
+}

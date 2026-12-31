@@ -1,0 +1,24 @@
+namespace Picking;
+import Collections;
+
+// Each batch has one key. Preserve matches from earlier batches.
+private Series<T> AppendMatchingBatch<T>(Series<T> prior, Series<T> batch, int key, int requested) {
+    var kept = prior;
+    foreach (T item in batch.values) {
+        if (key == requested) {
+            kept = Push<T>(kept, item);
+        }
+    }
+    return kept;
+}
+
+// Return the first limit matches. The source is still visited in full.
+private Series<T> FirstItems<T>(Series<T> source, int limit) {
+    var kept = Start<T>();
+    foreach (T item in source.values) {
+        if (Count(kept.values) < limit) {
+            kept = Push<T>(kept, item);
+        }
+    }
+    return kept;
+}

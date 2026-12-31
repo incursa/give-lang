@@ -1,0 +1,61 @@
+namespace Generation;
+
+// Both successful schemas and every refusal enter the same typed generator.
+private Shape[] Extra(Shape[] shapes, Slot slot) {
+    var name = shapes[0];
+    return ReplaceAt(shapes, 0, Shape(name.name, name.family, Append(name.slots, slot)));
+}
+
+private Shape[] BadReference(Shape[] input, int variation) {
+    if (variation == 2) { return Append(input, input[0]); }
+    if (variation == 3) { return Extra(input, Edge("identifier")); }
+    if (variation == 4) { return Extra(input, Slot("bad", "Undeclared", "one", "", "")); }
+    if (variation == 5) { return Extra(input, Leaf("bad", "+/")); }
+    return Extra(input, Slot("bad", "Expression", "many", "", ""));
+}
+
+private Shape[] BadSpelling(Shape[] input, int variation) {
+    if (variation == 7) { return Extra(input, Slot("bad", "Expression", "separated", "", ";")); }
+    if (variation == 8) { return Extra(input, Leaf("bad", "++")); }
+    if (variation == 9) { return Extra(input, Leaf("bad", "")); }
+    return Extra(input, Edge("x;"));
+}
+
+private Shape[] BadShape(Shape[] input, int variation) {
+    if (variation == 11) { return Shape[](); }
+    if (variation == 12) { return Append(input, Shape("Empty", "Expression", Slot[]())); }
+    if (variation == 13) { return Append(input, Shape("", "Expression", input[0].slots)); }
+    if (variation == 14) { return Extra(input, Slot("bad", "Token", "optional", "Number", "")); }
+    if (variation == 15) { return Extra(input, Slot("bad", "Expression", "one", "+", "")); }
+    return Extra(input, Slot("bad", "Expression", "one", "", ","));
+}
+
+private Shape[] BadPolicy(Shape[] input, int variation) {
+    if (variation == 17) { return Append(input, Shape("Token", "Expression", input[0].slots)); }
+    if (variation == 18) { return ReplaceAt(input, 3, Shape("Other", "Expression", input[3].slots)); }
+    if (variation == 19) { return ReplaceAt(input, 3, Shape("Group", "Expression", input[0].slots)); }
+    if (variation == 20) { return Append(input, Shape("Bad\"Name", "Expression", input[0].slots)); }
+    var optional = Slot("child", "Expression", "optional", "", "");
+    return Append(input, Shape("Empty", "Expression", Append(Slot[](), optional)));
+}
+
+private Shape[] Description(int variation) requires (variation >= 0 && variation <= 25) {
+    var input = Documents(variation == 1);
+    if (variation < 2) { return input; }
+    if (variation < 7) { return BadReference(input, variation); }
+    if (variation < 11) { return BadSpelling(input, variation); }
+    if (variation < 17) { return BadShape(input, variation); }
+    if (variation <= 21) { return BadPolicy(input, variation); }
+    if (variation == 22) { return Append(input, Shape("Bad", "Bad\"Family", input[0].slots)); }
+    if (variation == 23) { return Append(input, Shape("Bad", "Token", input[0].slots)); }
+    if (variation == 24) { return Extra(input, Slot("bad", "Statement", "sequence", "", ",")); }
+    return ReplaceAt(input, 3, Shape("Group", "Statement", input[3].slots));
+}
+
+public string Source(int variation) {
+    return Generate(Description(variation)).source;
+}
+
+public string Diagnostic(int variation) {
+    return Generate(Description(variation)).problem;
+}

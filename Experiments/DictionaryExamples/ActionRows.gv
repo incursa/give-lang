@@ -1,0 +1,48 @@
+namespace ActionRows;
+import Give.ArrayEdits;
+import IdSets;
+
+// A parser state has a sparse row of token IDs. Only the present actions
+// need storage. Each action keeps the reductions in their original order.
+public record Transition { int destination; int[] reductions; }
+public record Edit { int token; bool remove; Transition action; }
+public record Request { Edit[] original; Edit[] changes; int[] queries; }
+public record View { int[] tokens; Transition[] actions; int[] slots; }
+public record Revision { View before; View after; }
+private record Row { int accepted; Transition[] actions; }
+
+private Row ApplyEdits(Row row, Edit[] edits) {
+    var result = row;
+    foreach (var edit in edits) {
+        var ids = result.accepted;
+        var actions = result.actions;
+        var at = FindId(ids, edit.token);
+        if (edit.remove) {
+            result = Row(RemoveId(ids, edit.token), RemoveItem(actions, at));
+        } else if (at >= 0) {
+            result = Row(ids, ReplaceAt(actions, at, edit.action));
+        } else {
+            var slot = CountBefore(ids, edit.token);
+            result = Row(AddId(ids, edit.token), InsertItem(actions, slot, edit.action));
+        }
+    }
+    return result;
+}
+
+private View Inspect(Row row, int[] queries) {
+    var tokens = int[]();
+    var slots = int[]();
+    for (var i = 0; i < Count(row.actions); i++) {
+        tokens = Append(tokens, IdAtOr(row.accepted, i, -1));
+    }
+    foreach (var token in queries) {
+        slots = Append(slots, FindId(row.accepted, token));
+    }
+    return Require(IdCount(row.accepted) == Count(row.actions), View(tokens, row.actions, slots));
+}
+
+public Revision Revise(Request input) {
+    var original = ApplyEdits(Row(0, Transition[]()), input.original);
+    var revised = ApplyEdits(original, input.changes);
+    return Revision(Inspect(original, input.queries), Inspect(revised, input.queries));
+}

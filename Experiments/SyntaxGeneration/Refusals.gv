@@ -1,0 +1,98 @@
+namespace Pilot;
+
+private Stored[] InvalidShape(int example) {
+    var tree = Build(Stored[](), Name("f"));
+    if (example == 0) { return Incomplete(); }
+    if (example == 1) { return Build(tree, Invoke(0, Path(0, 0), Append(Token[](), Plain(";")))); }
+    if (example == 2) { return Build(tree, Invoke(0, Path(0, 0), Token[]())); }
+    if (example == 3) { return Build(tree, Invoke(0, int[](), Append(Token[](), Plain(",")))); }
+    if (example == 4) { return Build(tree, Binary(0, "/", 0)); }
+    if (example == 5) { return Build(tree, Name("x y")); }
+    if (example == 6) { return Build(tree, Name("return")); }
+    if (example == 7) { return Build(tree, Integer("1a")); }
+    if (example == 8) { return Build(tree, Node("Name", Append(Child[](), NodeChild("identifier", 0)))); }
+    return Build(tree, Node("Unknown", Child[]()));
+}
+
+private Stored[] InvalidToken(int example) {
+    var tree = Build(Stored[](), Name("f"));
+    if (example == 10) { return Build(tree, MakeName(NameSyntax(Token("/*", "", "x", "", false, "")))); }
+    if (example == 11) { return Build(tree, MakeName(NameSyntax(Token("", "", "x", ";", false, "")))); }
+    return Build(tree, MakeName(NameSyntax(Token("", "@", "x", "", false, "skipped"))));
+}
+
+private Stored[] InvalidEdit(int example) {
+    var tree = Build(Stored[](), Name("f"));
+    if (example == 13) { return Rewrite(Pair(false), 2, Append(int[](), 4), TokenChild("", Plain("x"))); }
+    if (example == 14) { return Rewrite(Pair(false), 2, Append(int[](), 3), NodeChild("", 1)); }
+    if (example == 15) { return Rewrite(Pair(false), 2, Append(int[](), 3), TokenChild("", Plain("+"))); }
+    if (example == 16) { return Build(tree, Invoke(0, Append(int[](), -1), Token[]())); }
+    if (example == 17) { return Build(tree, Invoke(0, Append(int[](), 1), Token[]())); }
+    return Rewrite(Pair(false), 2, Append(int[](), 6), NodeChild("", 1));
+}
+
+private Stored[] InvalidPublication(int example) {
+    if (example == 19) { return MissingComma(); }
+    if (example == 20) { return MissingArgument(); }
+    if (example == 21) {
+        var bad = Token("", "", "f", " // hides open", false, "");
+        var tree = Build(Stored[](), MakeName(NameSyntax(bad)));
+        return Build(tree, Invoke(0, int[](), Token[]()));
+    }
+    if (example == 22) { return RewriteText(Pair(false), 2, Path(4, 0), "a;b"); }
+    if (example == 23) { return RewriteText(Pair(false), 2, Append(int[](), 4), "y"); }
+    // Raw storage is for editing. A caller that bypasses construction
+    // must not be able to print a sum as a product without its group.
+    var tree = Build(Stored[](), Integer("2"));
+    tree = Build(tree, Integer("3"));
+    tree = Build(tree, Binary(0, "+", 1));
+    tree = Build(tree, Integer("4"));
+    return Store(tree, Binary(2, "*", 3));
+}
+
+private Stored[] InvalidStatement(int example) {
+    if (example == 25) { return Blocks(23); }
+    var tree = Build(Stored[](), Name("x"));
+    if (example == 26) {
+        return Build(tree, MakeBlock(BlockSyntax(Plain("{"), Append(int[](), 0), Plain("}"))));
+    }
+    if (example == 27) {
+        tree = Build(tree, MakeReturn(ReturnSyntax(Plain("return"), 0, Plain(";"))));
+        return Build(tree, MakeReturn(ReturnSyntax(Plain("return"), 1, Plain(";"))));
+    }
+    return Build(tree, MakeReturn(ReturnSyntax(Plain("returns"), 0, Plain(";"))));
+}
+
+private Stored[] InvalidList(int example) {
+    if (example == 29 || example == 30) { return Receiver(example - 4, true); }
+    if (example == 31) { return FinalComma(30); }
+    if (example == 32) {
+        var part = Build(Stored[](), MakePart(PartSyntax(Plain("T"))));
+        var close = Token("\n", "", ">", "", false, "");
+        return Build(part, MakeTypeParameters(TypeParametersSyntax(Plain("<"), Append(int[](), 0),
+            Append(Token[](), Plain(",")), close)));
+    }
+    // Breaks outside the parentheses cannot license the comma.
+    var tree = Build(Stored[](), Name("f"));
+    tree = Build(tree, Name("x"));
+    var open = Token("\n", "", "(", "", false, "");
+    var close = Token("", "", ")", "\n", false, "");
+    return Build(tree, MakeCall(CallSyntax(0, open, Append(int[](), 1), Append(Token[](), Plain(",")), close)));
+}
+
+public string Refuse(int example) {
+    if (example >= 29) {
+        var refused = InvalidList(example);
+        return Print(Visit(refused, Count(refused) - 1, true));
+    }
+    if (example >= 25) {
+        var rejected = InvalidStatement(example);
+        return Print(Visit(rejected, Count(rejected) - 1, true));
+    }
+    var invalid = if (example < 10) { InvalidShape(example) } else {
+        if (example < 13) { InvalidToken(example) } else {
+            if (example < 19) { InvalidEdit(example) } else { InvalidPublication(example) }
+        }
+    };
+    return Print(Visit(invalid, Count(invalid) - 1, true));
+}

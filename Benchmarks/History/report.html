@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Give • Benchmark history</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:1280px;padding:clamp(14px,3vw,40px);background:#f7f9f7;color:#142f32;font:15px/1.5 system-ui,sans-serif}
+header{display:flex;justify-content:space-between;flex-wrap:wrap;gap:1em;align-items:center;border-bottom:1px solid #cad8d3;padding-bottom:18px}
+header b{color:#066b56;letter-spacing:.09em;font-size:13px}h1{margin:.35em 0 0;font-size:clamp(28px,4vw,40px);letter-spacing:-.04em}
+p{margin:.4em 0 1.3em;color:#466061;max-width:90ch}form{display:flex;gap:12px;flex-wrap:wrap}
+label{font-weight:600;font-size:13px;flex:1;min-width:150px}input,select{display:block;width:100%;margin-top:4px;border:1px solid #bccac6;background:white;color:inherit;border-radius:6px;padding:9px;font:14px system-ui}
+output{display:block;margin:1.3em 0 .6em;font-weight:600}section{overflow:auto;max-height:62vh;border:1px solid #d1dedb;border-radius:8px;background:white}table{width:100%;border-collapse:separate;border-spacing:0;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:11px;border-bottom:1px solid #e0e9e6;white-space:nowrap}th{position:sticky;top:0;background:#163c40;color:white;font-size:13px}
+td:nth-child(n+4):nth-child(-n+7){text-align:right}td:nth-child(7){font-weight:700}
+button{padding:0;border:none;background:none;font:inherit;color:#006352;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+tr:hover{background:#f0f6f3}pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0}td[colspan]{white-space:normal;background:#ecf4f1;padding:16px}small{color:#53696b}td[data-status=Eligible]{color:#046449}td[data-status=Rerun]{color:#974503}
+</style>
+<header><b>GIVE &nbsp; / &nbsp; PERFORMANCE LAB</b><span id="host"></span></header>
+<h1>Benchmark baseline</h1>
+<p>Compare the same case, variant, worker budget, unit and timing boundary across revisions. Eligible rows can flag changes on matching hosts and inputs. Rerun noisy samples. Descriptive rows stay outside regression checks.</p>
+<form onsubmit="return false">
+<label>Workload<input type="search" placeholder="Search cases and variants" id="query"></label>
+<label>Family<select id="family"><option value="">All families</option></select></label>
+<label>Measurement<select id="boundary"><option value="">All boundaries</option></select></label>
+<label>History status<select id="status"><option value="">All statuses</option><option>Eligible</option><option>Rerun</option><option>Descriptive</option></select></label>
+</form>
+<output id="count" aria-live="polite"></output>
+<section tabindex="0" aria-label="Benchmark measurements">
+<table><thead><tr><th>Family</th><th>Case</th><th>Variant</th><th>Workers</th><th>Boundary</th><th>Samples</th><th>Median</th><th>Min – max</th><th>Status</th></tr></thead><tbody></tbody></table>
+</section>
+<p><small>Choose a case to inspect its samples, work and evidence. Worker counts are configured budgets. A dash means unknown or inapplicable. Process measurements include launch and exit. ROI wall measures the timed region only. CPU sums time across threads.</small></p>
+<script type="application/json" id="series">__SERIES__</script>
+<script>
+const get = id => document.getElementById(id);
+const {metrics, source_revision, host} = JSON.parse(get('series').textContent);
+get('host').textContent = [host.cpu,host.os+' '+host.version,'.NET SDK '+host.sdk,source_revision.slice(0,10)].join('  ·  ');
+for (const id of ['family','boundary'])
+    for(const name of [...new Set(metrics.map(m=>m[id]))].sort()) get(id).add(new Option(name));
+const fmt = n => n.toLocaleString('en-US',{maximumSignificantDigits:6});
+function render() {
+    const rows = document.querySelector('tbody');
+    rows.replaceChildren();
+    let total = 0;
+    const filters = get('query').value.toLowerCase().trim().split(/\s+/);
+    for(const m of metrics) {
+        const status = !m.comparable ? 'Descriptive' : m.variable ? 'Rerun' : 'Eligible';
+        if (['family','boundary'].some(k=>get(k).value && get(k).value!==m[k]) ||
+            (get('status').value && get('status').value!==status) ||
+            !filters.every(s=>m.id.toLowerCase().includes(s))) continue;
+        total++;
+        const tr = rows.insertRow();
+        const cell = value => {const td=tr.insertCell();td.textContent=value;return td;};
+        cell(m.family);
+        const button=document.createElement('button');
+        button.type='button';button.textContent=m.case;button.setAttribute('aria-expanded','false');
+        cell('').append(button);
+        cell(m.variant);cell(m.workers||'–');cell(m.boundary);cell(m.n);
+        cell(fmt(m.median)+' '+m.unit);cell(fmt(m.min)+' – '+fmt(m.max));cell(status).dataset.status=status;
+        let details;
+        button.onclick=()=>{
+            if(details){details.remove();details=null;}
+            else {
+                details=rows.insertRow(tr.sectionRowIndex+1);
+                const td=details.insertCell();td.colSpan=9;
+                const pre=document.createElement('pre');
+                pre.textContent=JSON.stringify(m,null,2);
+                td.append(pre);
+            }
+            button.setAttribute('aria-expanded',String(!!details));
+        };
+    }
+    get('count').textContent=total+' of '+metrics.length+' measurements';
+}
+document.querySelector('form').addEventListener('input',render);
+render();
+</script>
+</html>

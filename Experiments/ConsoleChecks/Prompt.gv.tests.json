@@ -1,0 +1,11 @@
+{
+  "schema": "give.tests.v1",
+  "cases": [
+    {"input":"Zoë🙂\r\n255\n","stdout":"Name? Count? Zoë🙂: 255","exit":0},
+    {"input":"\r0","stdout":"Name? Count? : 0","exit":0},
+    {"input":"","stdout":"Name? ","failure":"InvalidValue"},
+    {"input":"name\n","stdout":"Name? Count? ","failure":"InvalidValue"},
+    {"input":"name\n01","stdout":"Name? Count? ","failure":"InvalidValue"},
+    {"input":"name\n256","stdout":"Name? Count? ","failure":"Overflow"}
+  ]
+}

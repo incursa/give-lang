@@ -1,0 +1,250 @@
+{
+  "aligned": [
+    {
+      "workers": 1,
+      "elapsedNs": 42872875,
+      "cpuNs": 43190000
+    },
+    {
+      "workers": 1,
+      "elapsedNs": 42725916,
+      "cpuNs": 43013000
+    },
+    {
+      "workers": 1,
+      "elapsedNs": 44472583,
+      "cpuNs": 44831000
+    },
+    {
+      "workers": 2,
+      "elapsedNs": 39067541,
+      "cpuNs": 49291000
+    },
+    {
+      "workers": 2,
+      "elapsedNs": 38646084,
+      "cpuNs": 48912000
+    },
+    {
+      "workers": 2,
+      "elapsedNs": 38811375,
+      "cpuNs": 48966000
+    },
+    {
+      "workers": 4,
+      "elapsedNs": 35998375,
+      "cpuNs": 53198000
+    },
+    {
+      "workers": 4,
+      "elapsedNs": 35383917,
+      "cpuNs": 52331000
+    },
+    {
+      "workers": 4,
+      "elapsedNs": 36880542,
+      "cpuNs": 55675000
+    },
+    {
+      "workers": 8,
+      "elapsedNs": 35563208,
+      "cpuNs": 60621000
+    },
+    {
+      "workers": 8,
+      "elapsedNs": 36172958,
+      "cpuNs": 63630000
+    },
+    {
+      "workers": 8,
+      "elapsedNs": 35980291,
+      "cpuNs": 63267000
+    }
+  ],
+  "simdev": [
+    {
+      "workers": 1,
+      "elapsedNs": 32378750,
+      "cpuNs": 32515000
+    },
+    {
+      "workers": 1,
+      "elapsedNs": 32171958,
+      "cpuNs": 32297000
+    },
+    {
+      "workers": 1,
+      "elapsedNs": 32257458,
+      "cpuNs": 32400000
+    },
+    {
+      "workers": 2,
+      "elapsedNs": 24910417,
+      "cpuNs": 35892000
+    },
+    {
+      "workers": 2,
+      "elapsedNs": 24845875,
+      "cpuNs": 35849000
+    },
+    {
+      "workers": 2,
+      "elapsedNs": 24968208,
+      "cpuNs": 35990000
+    },
+    {
+      "workers": 4,
+      "elapsedNs": 20888334,
+      "cpuNs": 38442000
+    },
+    {
+      "workers": 4,
+      "elapsedNs": 20351041,
+      "cpuNs": 37994000
+    },
+    {
+      "workers": 4,
+      "elapsedNs": 20640125,
+      "cpuNs": 38164000
+    },
+    {
+      "workers": 8,
+      "elapsedNs": 19585708,
+      "cpuNs": 44475000
+    },
+    {
+      "workers": 8,
+      "elapsedNs": 19643708,
+      "cpuNs": 43791000
+    },
+    {
+      "workers": 8,
+      "elapsedNs": 19423542,
+      "cpuNs": 43125000
+    }
+  ],
+  "unique": [
+    {
+      "workers": 1,
+      "elapsedNs": 120343041,
+      "cpuNs": 120683000
+    },
+    {
+      "workers": 1,
+      "elapsedNs": 121003292,
+      "cpuNs": 121316000
+    },
+    {
+      "workers": 1,
+      "elapsedNs": 129737584,
+      "cpuNs": 129380000
+    },
+    {
+      "workers": 2,
+      "elapsedNs": 82040583,
+      "cpuNs": 130450000
+    },
+    {
+      "workers": 2,
+      "elapsedNs": 79181917,
+      "cpuNs": 128869000
+    },
+    {
+      "workers": 2,
+      "elapsedNs": 79922000,
+      "cpuNs": 129698000
+    },
+    {
+      "workers": 4,
+      "elapsedNs": 58280833,
+      "cpuNs": 136496000
+    },
+    {
+      "workers": 4,
+      "elapsedNs": 58317917,
+      "cpuNs": 136968000
+    },
+    {
+      "workers": 4,
+      "elapsedNs": 58186292,
+      "cpuNs": 136325000
+    },
+    {
+      "workers": 8,
+      "elapsedNs": 51552542,
+      "cpuNs": 155483000
+    },
+    {
+      "workers": 8,
+      "elapsedNs": 51920958,
+      "cpuNs": 160135000
+    },
+    {
+      "workers": 8,
+      "elapsedNs": 51125541,
+      "cpuNs": 156303000
+    }
+  ],
+  "zeros": [
+    {
+      "workers": 1,
+      "elapsedNs": 10122541,
+      "cpuNs": 10244000
+    },
+    {
+      "workers": 1,
+      "elapsedNs": 10212208,
+      "cpuNs": 10329000
+    },
+    {
+      "workers": 1,
+      "elapsedNs": 10399750,
+      "cpuNs": 10530000
+    },
+    {
+      "workers": 2,
+      "elapsedNs": 10166458,
+      "cpuNs": 10286000
+    },
+    {
+      "workers": 2,
+      "elapsedNs": 10357750,
+      "cpuNs": 10484000
+    },
+    {
+      "workers": 2,
+      "elapsedNs": 10263916,
+      "cpuNs": 10390000
+    },
+    {
+      "workers": 4,
+      "elapsedNs": 10285500,
+      "cpuNs": 10409000
+    },
+    {
+      "workers": 4,
+      "elapsedNs": 10087709,
+      "cpuNs": 10216000
+    },
+    {
+      "workers": 4,
+      "elapsedNs": 10971208,
+      "cpuNs": 11111000
+    },
+    {
+      "workers": 8,
+      "elapsedNs": 10426042,
+      "cpuNs": 10557000
+    },
+    {
+      "workers": 8,
+      "elapsedNs": 10638667,
+      "cpuNs": 10765000
+    },
+    {
+      "workers": 8,
+      "elapsedNs": 10691916,
+      "cpuNs": 10828000
+    }
+  ]
+}

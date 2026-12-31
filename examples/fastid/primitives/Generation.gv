@@ -1,0 +1,33 @@
+namespace Incursa.Ids;
+
+// Inputs are whole seconds since 2025-01-01 UTC and bits supplied by the host.
+private const long MaxSeconds = (1L << 34) - 1;
+private const uint RandomMask = 0x3FFF_FFFFU;
+
+public long Compose(long seconds, long entropy) requires (seconds >= 0 && seconds <= MaxSeconds) {
+    return (seconds << 30) | (entropy & RandomMask);
+}
+
+public long Timestamp(long id) { return id >>> 30; }
+
+private long ReadLittleEndian(bytes data, int offset) {
+    var result = 0L;
+    for (var i = 0; i < 8; i++) {
+        result = result | ((long)data[offset + i] << (8 * i));
+    }
+    return result;
+}
+
+private long Constrain(long hash, long limit) requires (limit >= 0 && limit <= MaxSeconds) {
+    return Compose(Timestamp(hash) % (limit + 1), hash);
+}
+
+// Accept the bytes produced by Guid.ToByteArray(), including its field order.
+public long FromGuid(bytes guid, long limit) requires (ByteCount(guid) == 16) {
+    return Constrain(ReadLittleEndian(guid, 0) ^ ReadLittleEndian(guid, 8), limit);
+}
+
+// The adapter hashes nonempty UTF-8 input and supplies all 32 SHA-256 bytes.
+public long FromDigest(bytes digest, long limit) requires (ByteCount(digest) == 32) {
+    return Constrain(ReadLittleEndian(digest, 0), limit);
+}

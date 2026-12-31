@@ -1,0 +1,13 @@
+fn main() {
+    par copies {
+        let first = call fetch();
+        let second = call fetch();
+    }
+    let double = add(first.item, first.item);
+    return { shared = double, repeated = second.item };
+}
+
+fn fetch() {
+    let load = read(db);
+    return { item = load };
+}

@@ -1,0 +1,80 @@
+name: Architecture and conformance
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  roadmap:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Check Give guides, decisions and requirements
+        run: python3 -IB Experiments/DeveloperPreview/links.py
+      - name: Check out the roadmap and design standard
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: incursa/public-workflows
+          ref: d8a21d3b744a1d52c75d32fa52bc3c360bab4201
+          path: public-workflows
+          persist-credentials: false
+      - name: Validate roadmap and design
+        run: python3 -IB public-workflows/scripts/validate_roadmap_design.py --strict
+
+  plan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      suites: ${{ steps.list.outputs.suites }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: List the local conformance suites
+        id: list
+        run: |
+          suites=$(sh Experiments/Architecture/check.sh --list)
+          echo "suites=$suites" >> "$GITHUB_OUTPUT"
+
+  conformance:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: ${{ fromJSON(needs.plan.outputs.suites) }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with:
+          dotnet-version: '10.0.x'
+      - name: Run the selected suite
+        env:
+          SUITE: ${{ matrix.suite }}
+        run: sh Experiments/Architecture/check.sh "$SUITE"
+
+  # Keep the original check name and fail if the matrix could not start.
+  boundaries:
+    if: always()
+    needs: [plan, conformance]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require every suite to pass
+        env:
+          PLAN: ${{ needs.plan.result }}
+          CONFORMANCE: ${{ needs.conformance.result }}
+        run: |
+          test "$PLAN" = success
+          test "$CONFORMANCE" = success

@@ -1,0 +1,121 @@
+namespace Give.Forests;
+
+// Rows are in postorder. Each node owns a contiguous range in children.
+// Only the first count entries of roots are still awaiting a parent.
+public record Forest<T> {
+    private T[] nodes;
+    private int[] firsts;
+    private int[] ends;
+    private int[] children;
+    private int[] roots;
+    private int count;
+}
+
+public Forest<T> NewForest<T>() {
+    return Forest<T>(T[](), int[](), int[](), int[](), int[](), 0);
+}
+
+public int NodeCount<T>(Forest<T> forest) {
+    return Count(forest.nodes);
+}
+
+public int RootCount<T>(Forest<T> forest) {
+    return forest.count;
+}
+
+public T NodeAt<T>(Forest<T> forest, int node) {
+    return forest.nodes[node];
+}
+
+public T[] NodeValues<T>(Forest<T> forest) {
+    return forest.nodes;
+}
+
+public int RootAt<T>(Forest<T> forest, int index) {
+    return forest.roots[if (index < forest.count) { index } else { -1 }];
+}
+
+private int OnlyRoot(int count) {
+    return Require(count == 1, 0);
+}
+
+public int SingleRoot<T>(Forest<T> forest) {
+    return forest.roots[OnlyRoot(forest.count)];
+}
+
+private bool CheckArity(int count, int arity) {
+    return Require(arity >= 0 && arity <= count, true);
+}
+
+// Reduce the last arity roots in their original order. No caller can
+// supply a forward edge or attach a child to a second parent.
+public Forest<T> AppendNode<T>(Forest<T> forest, T value, int arity) {
+    if (CheckArity(forest.count, arity)) {
+        var first = forest.count - arity;
+        var edges = forest.children;
+        for (var i = 0; i < arity; i++) {
+            edges = Append(edges, forest.roots[first + i]);
+        }
+        var id = Count(forest.nodes);
+        var start = if (arity == 0) { id } else { forest.firsts[forest.roots[first]] };
+        var roots = if (first == Count(forest.roots)) {
+            Append(forest.roots, id)
+        } else { ReplaceAt(forest.roots, first, id) };
+        return Forest<T>(Append(forest.nodes, value), Append(forest.firsts, start), Append(forest.ends, Count(edges)),
+            edges, roots, first + 1);
+    }
+    return forest;
+}
+
+private int EdgeStart<T>(Forest<T> forest, int node) {
+    return if (node > 0) { forest.ends[node - 1] } else { 0 };
+}
+
+public int ChildCount<T>(Forest<T> forest, int node) {
+    return forest.ends[node] - EdgeStart<T>(forest, node);
+}
+
+public int ChildAt<T>(Forest<T> forest, int node, int position) {
+    var width = ChildCount<T>(forest, node);
+    return forest.children[if (position >= 0 && position < width) {
+        EdgeStart<T>(forest, node) + position
+    } else { -1 }];
+}
+
+public Forest<T> SetNode<T>(Forest<T> forest, int node, T value) {
+    return Forest<T>(ReplaceAt(forest.nodes, node, value), forest.firsts, forest.ends, forest.children,
+        forest.roots, forest.count);
+}
+
+// A subtree occupies the inclusive postorder interval [first, node].
+public int SubtreeStart<T>(Forest<T> forest, int node) {
+    return forest.firsts[node];
+}
+
+public int SubtreeSize<T>(Forest<T> forest, int node) {
+    return node - SubtreeStart<T>(forest, node) + 1;
+}
+
+private Forest<T> AppendRows<T>(Forest<T> target, Forest<T> source, int first, int length) {
+    var next = target;
+    for (var i = 0; i < length; i++) {
+        var id = first + i;
+        next = AppendNode<T>(next, source.nodes[id], ChildCount<T>(source, id));
+    }
+    return next;
+}
+
+// Read from the original snapshot even when both arguments name the same forest.
+public Forest<T> AppendSubtree<T>(Forest<T> target, Forest<T> source, int node) {
+    return AppendRows<T>(target, source, SubtreeStart<T>(source, node), SubtreeSize<T>(source, node));
+}
+
+// Each complete subtree contributes one root. Replaying the suffix therefore
+// preserves the parent arities while rebuilding the affected positions.
+public Forest<T> ReplaceSubtree<T>(Forest<T> target, int node, Forest<T> source, int replacement) {
+    var first = SubtreeStart<T>(target, node);
+    var after = first + SubtreeSize<T>(target, node);
+    var before = AppendRows<T>(NewForest<T>(), target, 0, first);
+    var edited = AppendSubtree<T>(before, source, replacement);
+    return AppendRows<T>(edited, target, after, NodeCount<T>(target) - after);
+}

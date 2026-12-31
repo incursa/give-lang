@@ -1,0 +1,18 @@
+{
+  "artifact_id": "VER-MSH-CHOICE-0005",
+  "artifact_type": "verification",
+  "title": "Guarded attempts",
+  "domain": "monadsharp",
+  "status": "planned",
+  "owner": "Incursa",
+  "verifies": [
+    "REQ-MSH-CHOICE-0005"
+  ],
+  "scope": "Cases.csx rule 5",
+  "verification_method": "Offline CLI oracle",
+  "procedure": [
+    "Run bash Experiments/SpecAttest/Choice/run.sh with an absolute path to Monad.dll.",
+    "Inspect the case observations for this requirement."
+  ],
+  "expected_result": "Fault the dormant write under negative and zero guards. Check failed condition and outer deselection."
+}

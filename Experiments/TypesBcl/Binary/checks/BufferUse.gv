@@ -1,0 +1,66 @@
+namespace BufferUse;
+import Give.Binary;
+import Give.Characters;
+
+public record Codes { bool scalar; bool high; bool low; }
+public record Classes {
+    bool control; bool wide; bool asciiLetter; bool asciiDigit; bool hex;
+    bool letter; bool mark; bool digit; int value;
+}
+public record Patch { bytes before; bytes after; }
+
+public Codes Inspect(int value) {
+    return Codes(IsUnicodeScalar(value), IsHighSurrogate(value), IsLowSurrogate(value));
+}
+
+public Classes Classify(char value) {
+    return Classes(IsControl(value), IsSupplementary(value), IsAsciiLetter(value),
+                   IsAsciiDigit(value), IsAsciiHexDigit(value), IsLetter(value),
+                   IsMark(value), IsDecimalDigit(value), DecimalDigitValue(value));
+}
+
+public char Read(bytes data, int offset) {
+    return ReadUtf8Scalar(data, offset);
+}
+
+public string FromUnits(bytes data, bool little) {
+    return if (little) { DecodeUtf16LE(data) } else { DecodeUtf16BE(data) };
+}
+
+public bytes ToUnits(string text, bool little) {
+    return if (little) { EncodeUtf16LE(text) } else { EncodeUtf16BE(text) };
+}
+
+public bytes Window(bytes data, int offset, int count) {
+    return ByteSlice(data, offset, count);
+}
+
+public bytes Inner(bytes data, int start, int size, int offset, int count) {
+    return ByteSlice(ByteSlice(data, start, size), offset, count);
+}
+
+public bytes Grow(bytes data, bytes tail, int maximum) {
+    return AppendBytes(data, tail, maximum);
+}
+
+public bytes Build(bytes chunk, int count, int maximum) requires (count >= 0 && maximum >= 0) {
+    var result = Utf8("");
+    for (var i = 0; i < count; i++) {
+        result = AppendBytes(result, chunk, maximum);
+    }
+    return result;
+}
+
+public Patch Change(bytes data, int offset, bytes value) {
+    var changed = WriteBytesAt(data, offset, value);
+    return Patch(data, changed);
+}
+
+public long ReadWordAt(bytes data, int offset, bool little) {
+    return if (little) { Read64LE(data, offset) } else { Read64BE(data, offset) };
+}
+
+public bytes ReplaceWord(bytes data, int offset, long value, bool little) {
+    var word = if (little) { Write64LE(value) } else { Write64BE(value) };
+    return WriteBytesAt(data, offset, word);
+}

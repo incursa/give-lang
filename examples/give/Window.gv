@@ -1,0 +1,15 @@
+record Window { int previous; long current; }
+
+Window Next(Window old, int index) {
+    return Window(Narrow(old.current), old.previous + old.current);
+}
+
+LongResult Compute(int steps) {
+    var pair = Fold(steps, Window(0, 1), Next);
+    return Attempt(pair.current);
+}
+
+long main(int steps) {
+    var answer = Compute(steps);
+    return if (answer.ok) { answer.value } else { 0 - answer.error };
+}

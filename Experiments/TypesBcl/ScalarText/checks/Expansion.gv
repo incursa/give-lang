@@ -1,0 +1,12 @@
+namespace Find;
+import Give.Text;
+
+public record Query { string text; string needle; int start; }
+public record Matches { int firstFromStart; bool present; int last; }
+
+// The offset restricts firstFromStart. The other fields cover the full text.
+public Matches main(Query query) {
+    return Matches(IndexOfFrom(query.text, query.needle, query.start),
+                   ContainsText(query.text, query.needle),
+                   LastIndexOf(query.text, query.needle));
+}

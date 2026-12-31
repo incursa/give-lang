@@ -1,0 +1,7 @@
+namespace Desk;
+
+import Stock;
+
+public int Lookup(int slot) {
+    return Cut(slot);
+}

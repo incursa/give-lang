@@ -1,0 +1,10 @@
+PASS both rare ok|2048|2048|128|128|128|2048|5800874070092498201
+PASS both dense ok|2048|2048|1920|1920|1920|2048|10120652228113527785
+PASS both gate gate|3|3|2|2|2|2|14597558906018613669
+PASS both read read|3|3|3|2|2|2|579753298193903074
+PASS both zero division by zero|3|3|3|2|2|2|11575846996217773072
+PASS both publish publish|3|3|3|3|2|2|1472816056819882897
+PASS both cancel cancelled|1|0|0|0|0|0|14695981039346656037
+PASS both denied ok|5|5|4|4|4|5|11966189801436795083
+PASS both suspended ok|5|5|5|5|5|5|1496298156382305865
+PASS results, read and parse counts, overlap, serial ordering and failure

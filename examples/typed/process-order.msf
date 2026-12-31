@@ -1,0 +1,38 @@
+type OrderId(int);
+
+int main()
+{
+    var raw = 42;
+    var order = OrderId(raw);
+    var receipt = ProcessOrder(order);
+    return receipt;
+}
+
+serial int ProcessOrder(OrderId order)
+{
+    var validation = ValidatePayment(order);
+    var shipment = ShipOrder(order);
+    var notice = SendConfirmation(order);
+    return notice;
+}
+
+int ValidatePayment(OrderId order)
+{
+    var id = value(order);
+    var paid = write(payment, id);
+    return paid;
+}
+
+int ShipOrder(OrderId order)
+{
+    var id = value(order);
+    var sent = write(shipping, id);
+    return sent;
+}
+
+int SendConfirmation(OrderId order)
+{
+    var id = value(order);
+    var email = write(confirmation, id);
+    return email;
+}

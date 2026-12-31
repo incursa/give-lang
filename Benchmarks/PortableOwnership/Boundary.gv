@@ -1,0 +1,5 @@
+namespace Boundary;
+
+public char EchoChar(char value) { return value; }
+public bit EchoBit(bit value) { return value; }
+public int EchoInt(int value) { return value; }

@@ -1,0 +1,28 @@
+bytes main(Request request) {
+    var source = request.source;
+    var size = ByteCount(source);
+    var start = request.start.Offset(size);
+    var end = request.end.Offset(size);
+    return Retain(Slice(source, start, end - start));
+}
+
+record Request {
+    bytes source;
+    Endpoint start;
+    Endpoint end;
+}
+
+record Endpoint {
+    int distance;
+    bool fromEnd;
+
+    operation int Offset(int size) {
+        // Reject impossible distances before subtracting. Slice treats -1
+        // as out of bounds, even when the other endpoint is invalid too.
+        if (self.distance < 0 || self.distance > size) {
+            return -1;
+        } else {
+            return if (self.fromEnd) { size - self.distance } else { self.distance };
+        }
+    }
+}

@@ -1,0 +1,9 @@
+record Query { long units; long free; long capacity; long reserved; }
+
+long main(Query q) {
+    var valid = q.units >= 0 && q.free >= 0 && q.capacity >= 0 && q.reserved >= 0;
+    var extra = if (q.units <= q.free) { Widen(0) } else {
+        (q.units - q.free - 1) / q.capacity + 1
+    };
+    return Require(valid, q.reserved + extra);
+}

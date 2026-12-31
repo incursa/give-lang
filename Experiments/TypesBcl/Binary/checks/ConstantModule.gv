@@ -1,0 +1,32 @@
+namespace ConstantModule;
+import Give.Binary;
+
+// A no-argument function with a single signed constant and a named export.
+// Both the function body and its enclosing section are length prefixed.
+private bytes Emit(string name, int kind, int opcode, bytes immediate, bool reserve, int maximum) {
+    var header = Unhex("0061736D01000000");
+    var signature = ConcatBytes(Unhex("01600001"), Byte(kind));
+    var module = PutTaggedFrame(ByteWriter(header, maximum), 1, signature);
+    module = PutTaggedFrame(module, 3, Unhex("0100"));
+    var exports = PutFrame(PutByte(BeginBytes(maximum), 1), Utf8(name));
+    module = PutTaggedFrame(module, 7, PutBytes(exports, Unhex("0000")).data);
+    var body = PutByte(PutByte(BeginBytes(maximum), 0), opcode);
+    body = PutByte(PutBytes(body, immediate), 11);
+    var code = PutFrame(PutByte(BeginBytes(maximum), 1), body.data);
+    if (reserve) {
+        var start = PutByte(module, 10);
+        var offset = ByteCount(start.data);
+        var withCode = PutBytes(FillBytes(start, 5, 0), code.data);
+        var size = WriteUnsignedLeb32Width((uint)ByteCount(code.data), 5);
+        return PatchBytes(withCode, offset, size).data;
+    }
+    return PutTaggedFrame(module, 10, code.data).data;
+}
+
+public bytes Int32(string name, int value, bool reserve, int maximum) {
+    return Emit(name, 127, 65, WriteSignedLeb32(value), reserve, maximum);
+}
+
+public bytes Int64(string name, long value, bool reserve, int maximum) {
+    return Emit(name, 126, 66, WriteSignedLeb64(value), reserve, maximum);
+}

@@ -1,0 +1,30 @@
+namespace Delivery;
+import FrameFacts;
+
+// Already decoded facts. Owned bytes stand in for packet data in this lab.
+// The transport's borrowed frame and its lifetime require separate support.
+record Frame {
+    public bytes Data { get; init; }
+    public int PrefixLength { get; init; }
+    public int StreamDataLength { get; init; }
+    public bool IsFin { get; init; }
+    public long StreamId { get; init; }
+
+    requires PrefixLength > 0 && StreamDataLength >= 0 && StreamId >= 0;
+    public int ConsumedLength { get { return this.PrefixLength + this.StreamDataLength; } }
+}
+
+record Notice = Snapshot<Frame>;
+
+Notice Capture(int size, bytes data) {
+    return Notice.From(Frame(data, 3, size, true, Widen(9)));
+}
+
+public int Advance(int size, bytes data) {
+    return Capture(size, data).ConsumedLength;
+}
+
+public long FinishedStream(int size, bytes data) {
+    var notice = Capture(size, data);
+    return if (notice.IsFin) { notice.StreamId } else { Widen(0) };
+}

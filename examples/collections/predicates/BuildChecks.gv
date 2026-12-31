@@ -1,0 +1,21 @@
+namespace Shipping.Build;
+import Give.Predicates;
+
+private const int[] Fees = Append(Append(Append(int[](), 0), 2), 4);
+private const int[] Revised = ReplaceAt(Fees, 1, 8);
+
+private bool Doubles(int[] values) {
+    return ForAll<int>(values, (int i) => values[i] == i + i);
+}
+
+private bool CheckUntil(int first, int divisor) {
+    return ForAll<int>(Fees, (int i) => i != first && 42 / divisor > i);
+}
+
+private const bool Original = Doubles(Fees);
+private const bool Changed = Doubles(Revised);
+private const bool Stopped = CheckUntil(0, 0);
+
+public bool Verify() {
+    return Original && !Changed && !Stopped;
+}

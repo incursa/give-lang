@@ -1,0 +1,10 @@
+{
+  "title": "Shared lookup",
+  "description": "For a small order the quote appears immediately. A second consumer decides after 400 ms whether to record the rate. Change review from 1 to 0 to release the last consumer. Bulk orders always need the rate.",
+  "inputs": [
+    { "name": "units", "label": "Units ordered", "value": 4 },
+    { "name": "remote", "label": "Supplier rate per unit ($)", "value": 8, "delayMs": 1600, "cancelable": true },
+    { "name": "review", "label": "Record rate for review (1 yes, 0 no)", "value": 1, "delayMs": 400 }
+  ],
+  "outputs": { "total": "Quote total ($)", "recorded": "Recorded rate with handling ($)" }
+}

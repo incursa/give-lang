@@ -1,0 +1,10 @@
+{
+  "assembly": "DispatchRules",
+  "type": "Dispatch.Rules",
+  "sources": ["Delivery.msf", "Pickup.msf"],
+  "exports": ["Offer", "Collect"],
+  "clrImports": [
+    { "name": "LookupRate", "input": "text", "secondInput": "int", "output": "int", "effect": "read" },
+    { "name": "Resolve", "input": "int", "output": "int", "effect": "pure" }
+  ]
+}

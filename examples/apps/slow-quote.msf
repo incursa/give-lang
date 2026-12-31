@@ -1,0 +1,26 @@
+int main() {
+    var units = OrderSize();
+    var rate = SupplierRate();
+    var bulk = units * rate;
+    var price = Quote(units, bulk);
+    var shown = write(output.total, price);
+    return shown;
+}
+
+int OrderSize() {
+    var count = read(input.number);
+    return count;
+}
+
+int SupplierRate() {
+    var base = read(input.remote);
+    return base + 1;
+}
+
+int Quote(int units, int bulk) {
+    if (units < 10) {
+        return units * 12;
+    } else {
+        return bulk;
+    }
+}

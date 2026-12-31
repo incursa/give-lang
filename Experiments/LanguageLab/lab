@@ -1,0 +1,6 @@
+#!/bin/sh
+# Separate driver for the source experiment. No installed extension or SDK changes.
+set -eu
+here=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
+dotnet build "$here" -c Release -m:2 -nr:false -v:q -clp:NoSummary -p:NuGetAudit=false >&2
+exec dotnet "$here/bin/Release/net10.0/LanguageLab.dll" "$@"

@@ -1,0 +1,7 @@
+namespace Notice;
+import Give.Console;
+
+public int main() {
+    Console.WriteLine("Dispatch ready");
+    return 0;
+}

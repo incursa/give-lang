@@ -1,0 +1,87 @@
+namespace Generation;
+
+private string Fields(Slot slot) {
+    if (slot.cardinality == "sequence") {
+        return "    int[] part_" + slot.name + ";\n";
+    }
+    if (slot.cardinality == "separated" || slot.cardinality == "nonempty") {
+        return "    int[] part_" + slot.name + ";\n    Token[] separators_" + slot.name + ";\n";
+    }
+    var typeName = if (slot.family == "Token") { "Token" } else { "int" };
+    return "    " + typeName + " part_" + slot.name + ";\n";
+}
+
+private string Construct(Slot slot) {
+    var field = "value.part_" + slot.name;
+    var label = "\"" + slot.name + "\"";
+    if (slot.family == "Token") {
+        return "    items = Append(items, TokenChild(" + label + ", " + field + "));\n";
+    }
+    if (slot.cardinality == "separated" || slot.cardinality == "nonempty") {
+        return "    items = AddSeparated(items, " + label + ", " + field + ", value.separators_" + slot.name + ");\n";
+    }
+    if (slot.cardinality == "sequence") {
+        return "    foreach (var child in " + field + ") {\n        items = Append(items, NodeChild(" + label + ", child));\n    }\n";
+    }
+    var step = "items = Append(items, NodeChild(" + label + ", " + field + "));";
+    if (slot.cardinality == "optional") {
+        return "    if (" + field + " != -1) { " + step + " }\n";
+    }
+    return "    " + step + "\n";
+}
+
+private string Check(Slot slot) {
+    var label = "\"" + slot.name + "\"";
+    if (slot.family == "Token") {
+        return "    if (!TokenAt(items, at, " + label + ", \"" + slot.choices + "\", complete)) { return false; }\n    at = at + 1;\n";
+    }
+    var edge = label + ", \"" + slot.family + "\"";
+    var test = "NodeAt(tree, items, at, " + edge + ")";
+    if (slot.cardinality == "separated" || slot.cardinality == "nonempty") {
+        var first = if (slot.cardinality == "nonempty") { "    if (!" + test + ") { return false; }\n" } else { "" };
+        return first + "    at = SeparatedEnd(tree, items, at, " + edge + ", \"" + slot.separator + "\", complete);\n    if (at < 0) { return false; }\n";
+    }
+    if (slot.cardinality == "sequence") {
+        return "    for (var i = 0; i < Count(items); i++) {\n        if (!" + test + ") { break; }\n        at = at + 1;\n    }\n";
+    }
+    if (slot.cardinality == "optional") {
+        return "    if (" + test + ") { at = at + 1; }\n";
+    }
+    return "    if (!" + test + ") { return false; }\n    at = at + 1;\n";
+}
+
+private string Definition(Shape shape) {
+    var name = shape.name;
+    var fields = "private record " + name + "Syntax {\n";
+    var factory = "private Node Make" + name + "(" + name + "Syntax value) {\n    var items = Child[]();\n";
+    var check = "private bool Valid" + name + "(Stored[] tree, Child[] items, bool complete) {\n    var at = 0;\n";
+    foreach (var slot in shape.slots) {
+        fields = fields + Fields(slot);
+        factory = factory + Construct(slot);
+        check = check + Check(slot);
+    }
+    return fields + "}\n\n" + factory + "    return Node(\"" + name + "\", items);\n}\n\n" +
+        check + "    return at == Count(items);\n}\n\n";
+}
+
+private record Emission {
+    string problem;
+    string source;
+}
+
+private Emission Generate(Shape[] shapes) {
+    var problem = Validate(shapes);
+    if (problem != "") { return Emission(problem, ""); }
+    var definitions = "namespace Pilot;\nimport Give.Stacks;\n\n" + Storage() + "\n\n";
+    var families = "private string Family(string kind) {\n";
+    var dispatch = "private bool Valid(Stored[] tree, Node node, bool complete) {\n";
+    foreach (var shape in shapes) {
+        definitions = definitions + Definition(shape);
+        families = families + "    if (kind == \"" + shape.name + "\") { return \"" + shape.family + "\"; }\n";
+        dispatch = dispatch + "    if (node.kind == \"" + shape.name + "\") { return Valid" +
+            shape.name + "(tree, node.items, complete); }\n";
+    }
+    definitions = definitions + families + "    return \"\";\n}\n\n";
+    var output = definitions + dispatch + "    return false;\n}\n\n";
+    return Emission("", output + Traversal() + "\n\n" + Rewriting() + "\n");
+}

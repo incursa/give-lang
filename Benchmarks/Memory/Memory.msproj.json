@@ -1,0 +1,12 @@
+{
+  "assembly": "MemoryRules",
+  "type": "MemoryBench.Rules",
+  "sources": ["Memory.msf"],
+  "exports": ["Sum", "Pair", "PairRead", "Shared", "ReadSize", "ReadScalar", "Echo", "Digest", "DigestAt"],
+  "clrImports": [
+    {"name":"Work", "input":"int", "output":"int", "effect":"pure"},
+    {"name":"Fetch", "input":"int", "output":"int", "effect":"read"},
+    {"name":"Transform", "input":"bytes", "output":"bytes", "effect":"pure"},
+    {"name":"HashBlock", "input":"int", "output":"bytes", "effect":"pure"}
+  ]
+}

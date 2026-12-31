@@ -1,0 +1,22 @@
+namespace Price;
+import Loads;
+
+private int Charge(Parcel[] cargo) {
+    var total = 0;
+    foreach (var item in cargo) { total = total + item.units; }
+    return total;
+}
+
+public int Cost(Route route) {
+    var amount = 0;
+    foreach (var point in route.stops) {
+        var charge = point switch {
+            PickUp(goods) => Charge(goods) * 2,
+            Drop(stop) => Charge(stop.freight) + stop.fee,
+            Closed() => 0,
+            Adjust(fees) => fees[0]
+        };
+        amount = amount + charge;
+    }
+    return amount;
+}

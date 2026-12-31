@@ -1,0 +1,33 @@
+{
+  "schema": "give.tests.v1",
+  "cases": [
+    {
+      "input": "{\"type\":\"Order\",\"fields\":{\"quantities\":\"\",\"packSize\":\"0\"}}",
+      "value": "0"
+    },
+    {
+      "input": "{\"type\":\"Order\",\"fields\":{\"quantities\":\"AAA=\",\"packSize\":\"0\"}}",
+      "value": "0"
+    },
+    {
+      "input": "{\"type\":\"Order\",\"fields\":{\"quantities\":\"AP/+\",\"packSize\":\"0\"}}",
+      "value": "0"
+    },
+    {
+      "input": "{\"type\":\"Order\",\"fields\":{\"quantities\":\"AAIAA//+\",\"packSize\":\"4\"}}",
+      "value": "150"
+    },
+    {
+      "input": "{\"type\":\"Order\",\"fields\":{\"quantities\":\"AQ==\",\"packSize\":\"0\"}}",
+      "failure": "DivisionByZero"
+    },
+    {
+      "input": "{\"type\":\"Order\",\"fields\":{\"quantities\":\"/g==\",\"packSize\":\"0\"}}",
+      "failure": "Contract"
+    },
+    {
+      "input": "{\"type\":\"Order\",\"fields\":{\"quantities\":\"Af4=\",\"packSize\":\"4\"}}",
+      "failure": "Contract"
+    }
+  ]
+}

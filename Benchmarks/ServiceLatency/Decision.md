@@ -1,0 +1,13 @@
+# Slot 06 · Untraced sequence providers
+
+Predeclared before collecting this slot. Use the exact existing Slot 04 candidate artifact as baseline. Both arms start from signed b100aebbecf4087dd3efb3c330590678d808e6d5 plus seq.patch SHA-256 4386eb4cecfb2908f6214570977e1c2d1c3deba2b0b0f70c8158eb6046f432c3. The candidate adds only seq3.patch SHA-256 772a816a1d33ce6b04812b2ef1990ca55e7fee6abdf440341ecd8e52e53d941f. These are unsigned overlays. The earlier manual alternative is excluded.
+
+**Decision.** Does the smaller unary provider boundary reduce the held request's managed bytes, or improve the completed path, without a material slowdown? Report both outcomes separately. Trace recording stays disabled in the measured arms. Binary-provider and tracing coverage are correctness controls only. No live layout inspection.
+
+## Fixed subset and decision rules
+
+Keep the [original protocol](README.md), drivers, reference, environment, callback checks, batch sizes and seed. Filter the original schedule after permutation and reversal, retaining only quote-skip, quote-ready and quote-held. This yields three cases × JIT and AOT × two builds × two arms × 12 blocks, or 288 serial fresh launches. Each odd block runs baseline Give, baseline C#, candidate Give, candidate C# per cell. Each even block exactly reverses the preceding block. All seven cases must pass their independent oracle before timing. The held lookup must actually be pending and publication absent until the caller releases it. Both skipped and held paths retain all work counters.
+
+Use the median of 12 within-block ratios of per-process median batch means, with sorted positions 3 and 10 as the exploratory interval. Flag changes of at least 5% when the interval excludes 1. Report both order groups, control drift and all changes regardless of flag. Treat a direction reversal between order groups or a control change of at least 5% as a reason for caution. If the upper endpoint reaches 1.05, the data cannot exclude a material slowdown. This is a screening threshold for this experiment only. It does not imply a portfolio target or adjust for testing multiple cases.
+
+Compare process-wide managed bytes divided by 131,072 timed requests within block. Report all paired differences with no subtraction of background overhead. Record CPU ns and first traversal separately. Do not rank individual response samples because of clock quantization. Keep every launched process, errors, clock and CPU counters, host snapshots before and after each block and all hashes. No early stop based on results, adaptive repeat or prior-sample pooling. Require a fresh exclusive grant under the shared host lock.

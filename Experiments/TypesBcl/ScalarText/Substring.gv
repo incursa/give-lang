@@ -1,0 +1,119 @@
+namespace Give.Text;
+import Give.Characters;
+
+public int IndexOfFrom(string text, string needle, int start)
+    requires (start >= 0 && start <= CodePointCount(text)) {
+    if (needle == "") { return start; }
+    if (CodePointCount(needle) == 1) {
+        var suffix = if (start == 0) { text } else { text[start..] };
+        var index = IndexOf(suffix, needle[0]);
+        return if (index < 0) { -1 } else { start + index };
+    }
+    return FindScalars(text, needle, start, false);
+}
+
+public bool ContainsText(string text, string needle) {
+    if (needle == "") { return true; }
+    if (CodePointCount(needle) == 1) { return Contains(text, needle[0]); }
+    return FindScalars(text, needle, 0, false) >= 0;
+}
+
+public int LastIndexOf(string text, string needle) {
+    if (needle == "") { return CodePointCount(text); }
+    // A valid text can exceed the byte limit when encoded as UTF-8.
+    // Track the last scalar match directly without building a byte array.
+    if (CodePointCount(needle) == 1) {
+        var symbol = needle[0];
+        var found = -1;
+        var index = 0;
+        foreach (var c in text) {
+            if (c == symbol) { found = index; }
+            index++;
+        }
+        return found;
+    }
+    return FindScalars(text, needle, 0, true);
+}
+
+// Find the least period of a matched prefix if it repeats at least three
+// times. For a short period p the greatest suffix starts before p, and
+// the same rotation occurs again p places later. A strict mismatch rules
+// out every start through the equal run on the losing side.
+private int ShortPeriod(string pattern, int size) {
+    var left = 0;
+    var right = 1;
+    var same = 0;
+    // Each comparison increases left + right + same, which is below 2*size.
+    for (var pass = 0; pass < size + size; pass++) {
+        if (right + same >= size) { break; }
+        var a = pattern[left + same];
+        var b = pattern[right + same];
+        if (a == b) {
+            same++;
+            continue;
+        }
+        if (a < b) {
+            var next = left + same + 1;
+            left = if (next > right) { next } else { right };
+            right = left + 1;
+        } else {
+            right = right + same + 1;
+        }
+        same = 0;
+    }
+    // The suffixes agree to the end. Check the part before the rotation.
+    var period = right - left;
+    if (period > size / 3) { return 0; }
+    for (var i = 0; i < left; i++) {
+        if (pattern[i] != pattern[i + period]) { return 0; }
+    }
+    return period;
+}
+
+// Any overlapping start is a period of the prefix already matched. Reuse
+// that overlap while the same period holds. Otherwise a new period scan
+// either follows a long extension or excludes a long run of candidates.
+private int FindScalars(string text, string pattern, int offset, bool last) {
+    var width = CodePointCount(pattern);
+    var limit = CodePointCount(text) - width;
+    if (offset > limit) { return -1; }
+    var start = offset;
+    var found = -1;
+    var known = 0;
+    var period = 0;
+    for (var pass = 0; pass < limit - offset + 1; pass++) {
+        if (start > limit) { break; }
+        if (known == 0) {
+            if (text[start] != pattern[0]) {
+                start++;
+                continue;
+            }
+            known = 1;
+        }
+        var matched = known;
+        for (var i = 0; i < width - known; i++) {
+            var index = known + i;
+            var c = pattern[index];
+            if (text[start + index] != c) { break; }
+            if (period > 0 && pattern[index - period] != c) { period = 0; }
+            matched++;
+        }
+        if (matched == width) {
+            if (!last) { return start; }
+            found = start;
+        }
+        if (start == limit) { break; }
+        if (period == 0 && matched >= 3) { period = ShortPeriod(pattern, matched); }
+        // Keep at least two complete periods. A shorter period would also
+        // repeat the original block, contradicting the least period above.
+        if (period > 0 && period <= matched / 3) {
+            start += period;
+            known = matched - period;
+        } else {
+            start += matched / 3 + 1;
+            known = 0;
+            period = 0;
+        }
+    }
+    return found;
+}

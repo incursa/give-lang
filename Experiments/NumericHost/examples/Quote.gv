@@ -1,0 +1,17 @@
+// Numeric transport probe. Use the checked quote's fee and denial convention.
+record Quote {
+    bool approved;
+    int amount;
+    long divisor;
+    int shift;
+}
+
+long main(Quote q) {
+    var price = q.amount + 5;
+    var share = Widen(price) / q.divisor;
+    return if (q.approved) {
+        Require(q.amount >= 0, share >> q.shift)
+    } else {
+        Widen(-1)
+    };
+}

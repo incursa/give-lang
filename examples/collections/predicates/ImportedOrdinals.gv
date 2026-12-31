@@ -1,0 +1,8 @@
+namespace Give.Indices;
+import Give.Predicates;
+
+public theorem OrdinalRead(int[] c, int i) proves c[i] == i {
+    requires ForAll<int>(c, (int j) => c[j] == j);
+    requires InBounds<int>(c, i);
+    rewrite forward;
+}

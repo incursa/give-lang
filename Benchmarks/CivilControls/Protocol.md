@@ -1,0 +1,5 @@
+# Calendar caller comparison
+
+Follow up the mixed calendar result over twice native time in [the paired study](../MatchedDelta/README.md). Reuse the exact candidate executable from that study. Keep the original [caller controls](../Matched/Bridge/Protocol.md) and work checks, replacing only Give AOT by b43f9c7. Verify the archive hashes and run every boundary, valid and mixed label first. No changes to either earlier score.
+
+Use four fresh shuffled blocks, reversing each for a second order. One visible processor. Serialize on the shared timing lock. For each of valid and mixed inputs, run the seven existing arms in fresh processes. Per process exclude the original three warmups and retain nine timed batches of 1,024 passes over 2,048 inputs. Use time per query, with identical result, fault and allocation checks. Report the median of within-block ratios after pairing opposite orders. Show all four repeats and the count of processes with a sample range over 25% of median or CV over 10%. Include code size and instruction counts as descriptive evidence only. No inference that gaps from separately timed hosts add up.

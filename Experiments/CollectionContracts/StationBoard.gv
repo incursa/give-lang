@@ -1,0 +1,28 @@
+namespace Board;
+import Readings;
+
+public string Temperature(int station, int correction, int degrees, bool empty) {
+    var log = Start<int>();
+    if (!empty) {
+        log = Log<int>(log, 4, -3);
+        log = Log<int>(log, 0, 0);
+        log = Log<int>(log, 4, 9);
+        log = CorrectAt<int>(log, correction, degrees);
+    }
+    var result = Latest<int>(log, station, 0);
+    return if (Found<int>(result)) { $"#{result.sequence} {result.value} C" } else { "missing" };
+}
+
+public string Advisory(int station, int changed, string text) {
+    var log = Log<string>(Start<string>(), 4, "wind");
+    log = Log<string>(log, -1, "");
+    log = Log<string>(log, changed, text);
+    var result = Latest<string>(log, station, "");
+    return if (Found<string>(result)) { $"#{result.sequence} [{result.value}]" } else { "missing" };
+}
+
+public record Query { int station; int correction; int degrees; bool empty; }
+
+public string main(Query query) {
+    return Temperature(query.station, query.correction, query.degrees, query.empty);
+}

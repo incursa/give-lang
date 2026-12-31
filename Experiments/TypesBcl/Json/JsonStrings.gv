@@ -1,0 +1,94 @@
+namespace Give.Json;
+import Give.Radix;
+
+public record EscapeRead { bool ok; char symbol; int width; }
+public record ParsedString { bool ok; string value; int error; }
+
+private EscapeRead Invalid() { return EscapeRead(false, (char)0, 0); }
+
+// Start points at the backslash. One JSON escape represents one scalar,
+// including the two escapes required for a UTF-16 surrogate pair.
+public EscapeRead ReadEscape(string source, int start) {
+    var end = CodePointCount(source);
+    if (start < 0 || start > end - 2 || source[start] != '\\') { return Invalid(); }
+    var c = source[start + 1];
+    if (c == '"' || c == '\\' || c == '/') { return EscapeRead(true, c, 2); }
+    if (c == 'b') { return EscapeRead(true, (char)8, 2); }
+    if (c == 'f') { return EscapeRead(true, (char)12, 2); }
+    if (c == 'n') { return EscapeRead(true, '\n', 2); }
+    if (c == 'r') { return EscapeRead(true, '\r', 2); }
+    if (c == 't') { return EscapeRead(true, '\t', 2); }
+    if (c != 'u') { return Invalid(); }
+
+    var first = ReadHexWord(source, start + 2, 4);
+    if (!first.ok) { return Invalid(); }
+    var high = (int)first.value;
+    if (high < 0xD800 || high > 0xDFFF) { return EscapeRead(true, (char)high, 6); }
+    if (high >= 0xDC00 || start > end - 12) { return Invalid(); }
+    if (source[start + 6] != '\\' || source[start + 7] != 'u') { return Invalid(); }
+    var second = ReadHexWord(source, start + 8, 4);
+    if (!second.ok) { return Invalid(); }
+    var low = (int)second.value;
+    if (low < 0xDC00 || low > 0xDFFF) { return Invalid(); }
+    var scalar = 0x10000 + (high - 0xD800) * 1024 + (low - 0xDC00);
+    return EscapeRead(true, (char)scalar, 12);
+}
+
+private string Control(char c) {
+    if (c == '"') { return "\\\""; }
+    if (c == '\\') { return "\\\\"; }
+    if ((int)c == 8) { return "\\b"; }
+    if ((int)c == 12) { return "\\f"; }
+    if (c == '\n') { return "\\n"; }
+    if (c == '\r') { return "\\r"; }
+    if (c == '\t') { return "\\t"; }
+    return "\\u" + FormatHexUInt64((ulong)(int)c, 4);
+}
+
+// Keep ordinary runs intact, including supplementary characters.
+public string Escape(string text) {
+    var prefix = "";
+    var first = 0;
+    var i = 0;
+    foreach (var c in text) {
+        if (c == '"' || c == '\\' || (int)c < 32) {
+            prefix = prefix + text[first..i] + Control(c);
+            first = i + 1;
+        }
+        i++;
+    }
+    return prefix + text[first..i];
+}
+
+public string Quote(string text) {
+    return "\"" + Escape(text) + "\"";
+}
+
+// Read one complete string token. On failure, report a scalar position
+// relative to the opening quote, never the successfully decoded prefix.
+public ParsedString TryParseString(string source) {
+    var end = CodePointCount(source);
+    if (end == 0 || source[0] != '"') { return ParsedString(false, "", 0); }
+    var i = 1;
+    var first = i;
+    var prefix = "";
+    while (i < end) {
+        var c = source[i];
+        if (c == '"') {
+            if (i + 1 != end) { return ParsedString(false, "", i + 1); }
+            return ParsedString(true, prefix + source[first..i], -1);
+        }
+        if ((int)c < 32) { return ParsedString(false, "", i); }
+        if (c == '\\') {
+            var part = ReadEscape(source, i);
+            var width = part.width;
+            if (width <= 0) { return ParsedString(false, "", i); }
+            prefix = prefix + source[first..i] + part.symbol;
+            i += width;
+            first = i;
+        } else {
+            i++;
+        }
+    }
+    return ParsedString(false, "", end);
+}

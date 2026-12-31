@@ -1,0 +1,8 @@
+namespace Playground.Leb;
+
+// One step of signed LEB128. Bit 7 tells the caller whether to continue.
+public int SignedDigit(int n) {
+    var digit = n & 127;
+    if (n >= -64 && n < 64) { return digit; }
+    return 128 | digit;
+}

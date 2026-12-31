@@ -1,0 +1,13 @@
+{
+  "title": "Shipping dashboard (serial)",
+  "description": "Standard parcels cost $5 each and express parcels cost $8 each. The express count starts loading after the standard subtotal appears. Compare with the parallel dashboard.",
+  "inputs": [
+    { "name": "standard", "label": "Standard parcels", "value": 12, "delayMs": 900 },
+    { "name": "express", "label": "Express parcels", "value": 3, "delayMs": 1200 }
+  ],
+  "outputs": {
+    "standardamount": "Standard shipping ($)",
+    "expressamount": "Express shipping ($)",
+    "total": "Total shipping ($)"
+  }
+}

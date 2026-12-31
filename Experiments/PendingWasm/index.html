@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Give | Pending operations</title>
+<style>
+*{box-sizing:border-box}
+body{max-width:720px;margin:5vh auto;padding:24px;background:#f5f3eb;color:#173734;font:17px/1.5 system-ui,sans-serif}
+header{border-bottom:1px solid #adbdb2;padding-bottom:12px;display:flex;justify-content:space-between;font-size:15px}
+h1{font-size:clamp(32px,5vw,44px);letter-spacing:-.045em;line-height:1.1;margin:36px 0 14px}
+section{padding:22px;background:#123c38;color:#f5fff9;border-radius:10px}
+form{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+input,button{font:inherit;border:0;border-radius:6px;padding:9px 12px}
+input{width:100px;flex:1}button{background:#c6f49c;color:#12332f;cursor:pointer;font-weight:600}
+button:disabled{opacity:.6}
+dl{display:flex;gap:24px;margin-bottom:0;flex-wrap:wrap}
+dt{color:#bcd1c4;font-size:14px}dd{margin:0;font:21px/1.7 ui-monospace,monospace}
+pre{font:14px/1.65 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+h2{font-size:17px;margin-top:26px}
+</style>
+<header><b>Give</b><span>Console + HTTP · WebAssembly</span></header>
+<h1>Waiting for a quantity</h1>
+<p>Leave the input blank for a moment. The module can already use the HTTP price to calculate a 25-cent discount. Enter a quantity to finish.</p>
+<section>
+<form id="form">
+<label id="prompt" for="quantity">Quantity</label>
+<input id="quantity" required autocomplete="off" inputmode="numeric" disabled>
+<button id="submit" disabled>Calculate</button>
+</form>
+<dl><div><dt>Discounted unit price</dt><dd id="preview">Waiting</dd></div>
+<div><dt>Total</dt><dd id="total">Waiting</dd></div></dl>
+</section>
+<h2>Host events</h2>
+<pre id="trace" aria-live="polite"></pre>
+<script type="module">
+const test = location.search === "?test";
+if (test) {
+    Object.defineProperties(WebAssembly, {Suspending: {value: undefined}, promising: {value: undefined}});
+    Object.defineProperties(globalThis, {Worker: {value: undefined}, SharedWorker: {value: undefined}});
+    const barrier = document.createElement("img");
+    barrier.hidden = true;
+    barrier.src = "/test-wait";
+    document.body.append(barrier);
+}
+const $ = id => document.getElementById(id);
+const field = $("quantity");
+const log = text => $("trace").append(text + "\n");
+try {
+    const {run, get} = await import("./host.mjs");
+    const response = await fetch("/Calculator.wasm");
+    if (!response.ok) throw Error("Cannot load module");
+    const total = await run(await response.arrayBuffer(), {
+        readLine() {
+            return new Promise(resolve => {
+                field.disabled = $("submit").disabled = false;
+                field.focus();
+                if (test) {
+                    field.value = "41";
+                    field.setSelectionRange(1, 2);
+                }
+                $("form").onsubmit = event => {
+                    event.preventDefault();
+                    field.disabled = $("submit").disabled = true;
+                    resolve(field.value);
+                };
+            });
+        },
+        http: new Map([["price", get("/price")]]),
+        writeLine(line, numeric) {
+            $("trace").append(line);
+            if (!numeric) {
+                $("prompt").textContent = line.slice(0, -1);
+                return;
+            }
+            if ($("preview").textContent !== "Waiting") return;
+            $("preview").textContent = line.trimEnd() + " cents";
+            // Leave an edit in progress while the price arrives. Only
+            // submitting the form on a later turn can release ReadLine.
+            if (test) setTimeout(() => {
+                if (field.value !== "41" || field.selectionStart !== 1 || field.selectionEnd !== 2)
+                    log("Price output disrupted the pending edit");
+                field.value = "4";
+                $("form").requestSubmit();
+            }, 0);
+        },
+        log
+    });
+    $("total").textContent = total + " cents";
+    document.querySelector("h1").textContent = "Calculation complete";
+} catch (error) {
+    log("error " + error.message);
+    $("total").textContent = "Failed";
+    document.querySelector("h1").textContent = "Calculation failed";
+} finally {
+    if (test) await fetch("/test-done");
+}
+</script>
+</html>

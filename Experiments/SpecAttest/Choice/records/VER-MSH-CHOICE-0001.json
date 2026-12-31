@@ -1,0 +1,18 @@
+{
+  "artifact_id": "VER-MSH-CHOICE-0001",
+  "artifact_type": "verification",
+  "title": "Signed threshold",
+  "domain": "monadsharp",
+  "status": "planned",
+  "owner": "Incursa",
+  "verifies": [
+    "REQ-MSH-CHOICE-0001"
+  ],
+  "scope": "Cases.csx rule 1",
+  "verification_method": "Offline CLI oracle",
+  "procedure": [
+    "Run bash Experiments/SpecAttest/Choice/run.sh with an absolute path to Monad.dll.",
+    "Inspect the case observations for this requirement."
+  ],
+  "expected_result": "Check 1, 9, 10 and 11 against 10 plus equality and both orders of the signed limits."
+}

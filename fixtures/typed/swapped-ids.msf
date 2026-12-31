@@ -1,0 +1,19 @@
+type CustomerId(int);
+type OrderId(int);
+
+int main()
+{
+    var first = 42;
+    var second = 17;
+    var customer = CustomerId(first);
+    var order = OrderId(second);
+    var receipt = SendReceipt(order, customer);
+    return receipt;
+}
+
+int SendReceipt(CustomerId customer, OrderId order)
+{
+    var key = value(order);
+    var sent = write(confirmation, key);
+    return sent;
+}

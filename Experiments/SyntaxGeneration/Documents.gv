@@ -1,0 +1,134 @@
+namespace Pilot;
+
+private int[] OnlyIndex(int value) {
+    return Append(int[](), value);
+}
+
+private Token Before(string trivia, string text) {
+    return Token(trivia, "", text, "", false, "");
+}
+
+private Node TypeToken(string leading, string name) {
+    return MakeTypeName(TypeNameSyntax(Before(leading, name)));
+}
+
+private Node AccessToken(string leading, string text) {
+    return MakeVisibility(VisibilitySyntax(Before(leading, text)));
+}
+
+private Stored[] StartUnit(string name) {
+    var tree = Build(Stored[](), MakePart(PartSyntax(Before(" ", name))));
+    return Build(tree, MakeNamespace(NamespaceSyntax(Plain("namespace"), OnlyIndex(0), Token[](), Plain(";"))));
+}
+
+private Stored[] FinishUnit(Stored[] tree, int[] imports, int[] declarations, string ending) {
+    return Build(tree, MakeUnit(UnitSyntax(1, imports, declarations, Before(ending, ""))));
+}
+
+private Stored[] ReturnBlock(Stored[] tree, int value, string leading, string closing) {
+    var next = Build(tree, MakeReturn(ReturnSyntax(Before(leading, "return"), value, Plain(";"))));
+    return Build(next, MakeBlock(BlockSyntax(Before(" ", "{"), OnlyIndex(Count(next) - 1), Before(closing, "}"))));
+}
+
+private Node MemberAccess(int receiver, string name) {
+    return MakeMember(MemberSyntax(receiver, Plain("."), Plain(name)));
+}
+
+private Node ApplyOne(int callee, int argument) {
+    return Invoke(callee, OnlyIndex(argument), Token[]());
+}
+
+// Construct the frontend example entirely by node and token. The same
+// immutable type appears in multiple signature positions.
+private Stored[] FooRecord(Stored[] input) {
+    var tree = Build(input, TypeToken("\n    ", "int"));
+    tree = Build(tree, MakeField(FieldSyntax(Count(tree) - 1, Plain("value"), Plain(";"))));
+    var field = Count(tree) - 1;
+    tree = Build(tree, Name("self"));
+    tree = Build(tree, MemberAccess(Count(tree) - 1, "value"));
+    tree = Build(tree, Integer("1"));
+    tree = Build(tree, Binary(Count(tree) - 2, "+", Count(tree) - 1));
+    tree = ReturnBlock(tree, Count(tree) - 1, " ", " ");
+    var body = Count(tree) - 1;
+    tree = Build(tree, TypeToken("", "int"));
+    var operation = OperationSyntax(-1, Before("\n    ", "operation"), Count(tree) - 1, Plain("Get"),
+        Plain("("), int[](), Token[](), Plain(")"), body);
+    tree = Build(tree, MakeOperation(operation));
+    var members = Path(field, Count(tree) - 1);
+    return Build(tree, MakeRecord(RecordSyntax(-1, Before("\r\n/*🎸*/ ", "record"), Plain("Foo"),
+        -1, Before(" ", "{"), members, Before("\n", "}"))));
+}
+
+private Stored[] Identity(Stored[] input) {
+    var tree = Build(input, AccessToken("\n\n", "private"));
+    var access = Count(tree) - 1;
+    tree = Build(tree, TypeToken("", "T"));
+    var type = Count(tree) - 1;
+    tree = Build(tree, MakePart(PartSyntax(Plain("T"))));
+    tree = Build(tree, MakeTypeParameters(TypeParametersSyntax(Plain("<"), OnlyIndex(Count(tree) - 1),
+        Token[](), Plain(">"))));
+    var generic = Count(tree) - 1;
+    tree = Build(tree, MakeParameter(ParameterSyntax(type, Plain("x"))));
+    var parameter = Count(tree) - 1;
+    tree = Build(tree, Name("x"));
+    tree = ReturnBlock(tree, Count(tree) - 1, " ", " ");
+    return Build(tree, MakeFunction(FunctionSyntax(access, type, Plain("Id"), generic,
+        Plain("("), OnlyIndex(parameter), Token[](), Plain(")"), Count(tree) - 1)));
+}
+
+private Stored[] Demo(bool useField) {
+    var tree = FooRecord(StartUnit("Demo"));
+    var foo = Count(tree) - 1;
+    tree = Identity(tree);
+    var identity = Count(tree) - 1;
+    tree = Build(tree, AccessToken("\r\n\r\n", "public"));
+    var access = Count(tree) - 1;
+    tree = Build(tree, TypeToken("", "int"));
+    var type = Count(tree) - 1;
+    tree = Build(tree, MakeParameter(ParameterSyntax(type, Plain("n"))));
+    var parameter = Count(tree) - 1;
+    tree = Build(tree, Name("Id"));
+    var callee = Count(tree) - 1;
+    tree = Build(tree, Name("Foo"));
+    tree = Build(tree, Name("n"));
+    tree = Build(tree, ApplyOne(Count(tree) - 2, Count(tree) - 1));
+    if (useField) {
+        tree = Build(tree, MemberAccess(Count(tree) - 1, "value"));
+    } else {
+        tree = Build(tree, MemberAccess(Count(tree) - 1, "Get"));
+        tree = Build(tree, Invoke(Count(tree) - 1, int[](), Token[]()));
+    }
+    tree = Build(tree, ApplyOne(callee, Count(tree) - 1));
+    tree = ReturnBlock(tree, Count(tree) - 1, "\n    ", "\r\n");
+    tree = Build(tree, MakeFunction(FunctionSyntax(access, type, Plain("main"), -1,
+        Plain("("), OnlyIndex(parameter), Token[](), Plain(")"), Count(tree) - 1)));
+    return FinishUnit(tree, int[](), Append(Path(foo, identity), Count(tree) - 1), "\r\n// end");
+}
+
+private int[] LiteralPath() {
+    // Unit, record, operation, block, return, binary, literal.
+    var path = Append(Path(1, 4), 5);
+    path = Append(Append(path, 1), 1);
+    return Append(Append(path, 2), 0);
+}
+
+private int[] MemberPath() {
+    // Unit, main, block, return, outer call, inner call, member.
+    var path = Append(Path(3, 6), 1);
+    path = Append(Append(path, 1), 2);
+    return Append(Append(path, 0), 2);
+}
+
+public string DemoTree(int example) {
+    var tree = Demo(example == 2);
+    var root = Count(tree) - 1;
+    if (example == 1 || example == 3) {
+        tree = RewriteText(tree, root, LiteralPath(), "2");
+        if (example == 1) { root = Count(tree) - 1; }
+    }
+    if (example == 4) {
+        tree = RewriteText(tree, root, MemberPath(), "Missing");
+        root = Count(tree) - 1;
+    }
+    return Observe(Visit(tree, root, true));
+}

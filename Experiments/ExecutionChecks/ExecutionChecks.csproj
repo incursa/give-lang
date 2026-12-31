@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Library/Library.csproj" />
+    <None Include="../OfflineKit/Split/Rates.gv" Link="Rates.gv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../NumericHost/Program.cs" Link="Host/Program.cs" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../NumericHost/NumericHost.csproj" Link="Host/NumericHost.csproj" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="*.gv;*.cjs;*.smt2" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

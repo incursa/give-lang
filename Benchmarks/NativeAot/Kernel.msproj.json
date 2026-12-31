@@ -1,0 +1,9 @@
+{
+  "assembly": "Kernels",
+  "type": "Bench.Kernels",
+  "sources": ["Kernel.msf"],
+  "exports": ["Pair", "Shared", "Choose"],
+  "clrImports": [
+    { "name": "Spin", "input": "int", "secondInput": "int", "output": "int", "effect": "pure" }
+  ]
+}

@@ -1,0 +1,45 @@
+int IsZero(int value)
+{
+    if (value) { return 0; }
+    else { return 1; }
+}
+
+int Diagonal(int delta, int distance)
+{
+    var rising = delta - distance;
+    if (rising)
+    {
+        var falling = delta + distance;
+        return IsZero(falling);
+    }
+    else { return 1; }
+}
+
+// Rows are ordered. A zero difference means the columns coincide.
+int Attacks(int left, int right, int distance)
+{
+    var delta = left - right;
+    if (delta) { return Diagonal(delta, distance); }
+    else { return 1; }
+}
+
+int Schedule(int placed, int cutoff)
+{
+    var boundary = cutoff - placed;
+    if (boundary) { return 3; }
+    else { return 2; }
+}
+
+int Accept(int placed, int size, int cutoff)
+{
+    var remaining = size - placed;
+    if (remaining) { return Schedule(placed, cutoff); }
+    else { return 1; }
+}
+
+// 0 reject, 1 count a complete board, 2 queue a prefix, 3 continue here.
+int Decide(int conflict, int placed, int size, int cutoff)
+{
+    if (conflict) { return 0; }
+    else { return Accept(placed, size, cutoff); }
+}

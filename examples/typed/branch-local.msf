@@ -1,0 +1,21 @@
+// This time the read belongs to the alternate branch. Try 1 and 10.
+int main()
+{
+    var number = 1;
+    var answer = Decide(number);
+    return answer;
+}
+
+int Decide(int number)
+{
+    if (number < 10)
+    {
+        return 1;
+    }
+    else
+    {
+        var second = read(remote);
+        var validated = check(second);
+        return validated;
+    }
+}

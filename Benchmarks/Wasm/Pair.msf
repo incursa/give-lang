@@ -1,0 +1,28 @@
+// The host supplies the loop. This export declares two independent calls
+// and a signed, wrapping i32 join emitted by PlanWasm.
+int Pair(int left, int right, int rounds)
+{
+    var a = Spin(left, rounds);
+    var b = Spin(right, rounds);
+    return a + b;
+}
+
+// A complete synthetic request includes text validation, demand and rendering.
+text Request(text left, text right, text count, int both)
+{
+    var n = ParseInt(count);
+    var a = ParseInt(left);
+    if (both)
+    {
+        var b = ParseInt(right);
+        var sum = Pair(a, b, n);
+        var output = FormatInt(sum);
+        return output;
+    }
+    else
+    {
+        var single = Spin(a, n);
+        var one = FormatInt(single);
+        return one;
+    }
+}

@@ -1,0 +1,108 @@
+// Network-order bytes. These predicates establish layout only.
+interface Uuid { bytes canonical; requires Sixteen; }
+interface RfcUuid extends Uuid { requires Variant; }
+interface SupportedUuid extends RfcUuid { requires Version; }
+record Identifier implements SupportedUuid { bytes canonical; }
+
+// A structural consumer can read the same layout from a parsed Identifier
+// or any record that exposes canonical bytes. Validate before indexing.
+shape UuidLayout { bytes canonical; requires Sixteen; requires Variant; }
+shape UuidV4 extends UuidLayout { requires IsV4; }
+shape UuidV7 extends UuidLayout { requires IsV7; }
+
+int Sixteen(bytes data) { return if (ByteCount(data) - 16) { 0 } else { 1 }; }
+int Variant(bytes data) { return if ((ByteAt(data, 8) >>> 6) - 2) { 0 } else { 1 }; }
+
+int Version(bytes data) {
+    var version = ByteAt(data, 6) >>> 4;
+    return if (version - 4) { if (version - 7) { 0 } else { 1 } } else { 1 };
+}
+
+bytes Canonical(SupportedUuid id) { return id.canonical; }
+
+bytes Part(bytes data, int offset, int size) {
+    return Retain(Slice(data, offset, size));
+}
+
+bytes Strip(bytes accumulated, int octet) {
+    return if (octet - 45) { ConcatBytes(accumulated, Byte(octet)) } else { accumulated };
+}
+
+int Dash(bytes data, int at) {
+    return if (ByteAt(data, at) - 45) { 0 } else { 1 };
+}
+
+Identifier ParseUuid(text input) {
+    var data = Utf8(input);
+    var sized = Require(if (ByteCount(data) - 36) { 0 } else { 1 }, data);
+    var separators = Dash(sized, 8) * Dash(sized, 13) * Dash(sized, 18) * Dash(sized, 23);
+    var digits = FoldBytes(Require(separators, sized), Part(data, 0, 0), Strip);
+    var decoded = Unhex(DecodeUtf8(digits));
+    return Identifier(Canonical(Identifier(decoded)));
+}
+
+bytes Hyphen(bytes head, bytes tail) {
+    return ConcatBytes(head, ConcatBytes(Byte(45), tail));
+}
+
+text FormatUuid(SupportedUuid id) {
+    var data = Utf8(Hex(id.canonical));
+    var end = Hyphen(Part(data, 16, 4), Part(data, 20, 12));
+    var mid = Hyphen(Part(data, 12, 4), end);
+    var rest = Hyphen(Part(data, 8, 4), mid);
+    return DecodeUtf8(Hyphen(Part(data, 0, 8), rest));
+}
+
+int IsV4(bytes data) { return if ((ByteAt(data, 6) >>> 4) - 4) { 0 } else { 1 }; }
+int IsV7(bytes data) { return if ((ByteAt(data, 6) >>> 4) - 7) { 0 } else { 1 }; }
+
+int UuidVersion(UuidLayout id) { return ByteAt(id.canonical, 6) >>> 4; }
+
+bytes V4Bytes(UuidV4 id) { return id.canonical; }
+bytes V7Bytes(UuidV7 id) { return id.canonical; }
+
+// Preserve the low four and low six bits of the two affected octets.
+// The caller supplies the entropy. These functions perform no I/O.
+bytes LayoutTail(bytes tail, int version) {
+    var a = Byte((ByteAt(tail, 0) & 15) | (version << 4));
+    var b = Byte((ByteAt(tail, 2) & 63) | 128);
+    var head = ConcatBytes(a, Byte(ByteAt(tail, 1)));
+    return ConcatBytes(head, ConcatBytes(b, Part(tail, 3, 7)));
+}
+
+Identifier CreateV4(bytes entropy) {
+    var data = Require(Sixteen(entropy), entropy);
+    var tail = LayoutTail(Part(data, 6, 10), 4);
+    return Identifier(ConcatBytes(Part(data, 0, 6), tail));
+}
+
+int FitsUnixMillis(long ms) {
+    return if (ms < 0) { 0 } else { if (ms < 281474976710656) { 1 } else { 0 } };
+}
+
+bytes Octet(long value, int shift) {
+    return Byte(Narrow((value >>> shift) & 255));
+}
+
+bytes TimestampBytes(long ms) {
+    var t = Require(FitsUnixMillis(ms), ms);
+    var high = ConcatBytes(Octet(t, 40), Octet(t, 32));
+    var middle = ConcatBytes(Octet(t, 24), Octet(t, 16));
+    var low = ConcatBytes(Octet(t, 8), Octet(t, 0));
+    return ConcatBytes(high, ConcatBytes(middle, low));
+}
+
+Identifier CreateV7(long unixMillis, bytes entropy) {
+    var tail = Require(if (ByteCount(entropy) - 10) { 0 } else { 1 }, entropy);
+    return Identifier(ConcatBytes(TimestampBytes(unixMillis), LayoutTail(tail, 7)));
+}
+
+long ReadPair(bytes data, int position) {
+    return ByteAt(data, position) * 256 + ByteAt(data, position + 1);
+}
+
+long UnixMillis(UuidV7 id) {
+    var data = id.canonical;
+    var top = ReadPair(data, 0) * 65536 + ReadPair(data, 2);
+    return top * 65536 + ReadPair(data, 4);
+}

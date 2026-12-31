@@ -1,0 +1,4 @@
+{
+  "scopeName": "source.give-pinned",
+  "patterns": [{"include": "source.monadsharp"}]
+}

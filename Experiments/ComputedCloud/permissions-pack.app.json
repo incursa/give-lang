@@ -1,0 +1,16 @@
+{
+  "title": "Permission bits to Unix mode",
+  "description": "Use 1 to grant each permission or 0 to leave it off. Read, write and execute count for 4, 2 and 1 in each digit. Pad the result to three digits.",
+  "inputs": [
+    { "name": "ownerRead", "label": "Owner read", "value": 1 },
+    { "name": "ownerWrite", "label": "Owner write", "value": 1 },
+    { "name": "ownerExecute", "label": "Owner execute", "value": 0 },
+    { "name": "groupRead", "label": "Group read", "value": 1 },
+    { "name": "groupWrite", "label": "Group write", "value": 0 },
+    { "name": "groupExecute", "label": "Group execute", "value": 0 },
+    { "name": "otherRead", "label": "Other read", "value": 1 },
+    { "name": "otherWrite", "label": "Other write", "value": 0 },
+    { "name": "otherExecute", "label": "Other execute", "value": 0 }
+  ],
+  "outputs": { "mode": "Unix mode (three octal digits)" }
+}

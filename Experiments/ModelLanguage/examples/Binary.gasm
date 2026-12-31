@@ -1,0 +1,6 @@
+give.model.0 checked.bytes.1
+
+export Binary.Test() -> bytes
+  %1: bytes = bytes "00ff41"
+  result %1
+end

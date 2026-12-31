@@ -1,0 +1,3 @@
+Decimal main(text input) {
+    return ParseDecimal(input);
+}

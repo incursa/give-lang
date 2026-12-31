@@ -1,0 +1,122 @@
+namespace Frontend.Binding;
+import Give.Stacks;
+
+// A compound operand owns its full extent, including grouping. Diagnose
+// the failing operand before replacing the pair with its result.
+private record Pair {
+    Operand left;
+    Operand right;
+    Stack<Operand> rest;
+}
+
+private Pair Operands(Evaluation state) {
+    var left = Pop(state.values);
+    return Pair(Peek(left),Peek(state.values),Pop(left));
+}
+
+private bool ScalarKind(ValueType type, string name) {
+    return !type.array && type.owner == "" && Canonical(type.name) == name;
+}
+
+private Evaluation PairValue(Evaluation state, Pair pair, ValueType type) {
+    var site = Extend(pair.left.site,pair.right.site);
+    var value = if (pair.left.failed || pair.right.failed) { FailedValue(site) } else { Known(type,site) };
+    return Evaluation(Push(pair.rest,value),state.locals,state.calls,state.names,state.status);
+}
+
+// The standalone binder can report both errors. The package path stops
+// at the first source failure. Keep the order and preserve earlier issues.
+private Evaluation BadOperands(Evaluation state, Pair pair, bool left, bool right, bool standalone) {
+    var site = if (left) { pair.left.site } else { pair.right.site };
+    if (!standalone) { return Stop(state,IssueCode.MS5108(),site); }
+    var errors = Append(state.names.issues,BindingIssue(IssueCode.MS5108(),site));
+    if (left && right) { errors = Append(errors,BindingIssue(IssueCode.MS5108(),pair.right.site)); }
+    var names = Names(state.names.pending,errors);
+    var value = FailedValue(Extend(pair.left.site,pair.right.site));
+    return Evaluation(Push(pair.rest,value),state.locals,state.calls,names,state.status);
+}
+
+private bool IntegerWord(ValueType type) {
+    return !type.array && type.owner == "" && WordWidth(type.name) != 0;
+}
+
+private Evaluation NumberPair(Evaluation state, Pair pair, Step step, bool compare, bool standalone) {
+    if (pair.left.failed || pair.right.failed) { return PairValue(state,pair,Scalar("")); }
+    var left = pair.left.type;
+    var right = pair.right.type;
+    var op = step.word.text;
+    if (op == "<<" || op == ">>" || op == ">>>") {
+        if (!IntegerWord(left)) { return Stop(state,IssueCode.MS5108(),pair.left.site); }
+        if (!Receives(Scalar("int"),pair.right)) { return Stop(state,IssueCode.MS5108(),pair.right.site); }
+        return PairValue(state,pair,left);
+    }
+    var common = Common(pair.left,pair.right);
+    var bitwise = op == "&" || op == "|" || op == "^";
+    if (common.valid && (IntegerWord(common.type) || (compare && ScalarKind(common.type,"char")) ||
+        ((compare || bitwise) && ScalarKind(common.type,"bit")))) {
+        return PairValue(state,pair,if (compare) { Scalar("bool") } else { common.type });
+    }
+    var a = !IntegerWord(left);
+    var b = !IntegerWord(right);
+    if (a || b) { return BadOperands(state,pair,a,b,standalone); }
+    return Stop(state,IssueCode.MS5108(),step.word.site);
+}
+
+private Evaluation AddValues(Evaluation state, Step step, bool standalone) {
+    var pair = Operands(state);
+    if (pair.left.failed || pair.right.failed) { return PairValue(state,pair,Scalar("")); }
+    var left = pair.left.type;
+    var right = pair.right.type;
+    var text = ScalarKind(left,"text");
+    if (text || ScalarKind(right,"text")) {
+        var a = text || ScalarKind(left,"char");
+        var b = ScalarKind(right,"text") || ScalarKind(right,"char") || (text && ScalarKind(right,"int"));
+        if (!a || !b) { return BadOperands(state,pair,!a,!b,standalone); }
+        return PairValue(state,pair,Scalar("string"));
+    }
+    return NumberPair(state,pair,step,false,standalone);
+}
+
+private Evaluation EqualValues(Scope scope, Evaluation state, Step step, bool standalone) {
+    var pair = Operands(state);
+    if (pair.left.failed || pair.right.failed) { return PairValue(state,pair,Scalar("bool")); }
+    var a = pair.left.type;
+    var b = pair.right.type;
+    if (!a.array && EqualityScalar(a.name) && SameType(a,b)) {
+        return PairValue(state,pair,Scalar("bool"));
+    }
+    var left = NominalIndex(scope,a);
+    var right = NominalIndex(scope,b);
+    if (left >= 0 || right >= 0) {
+        var nominal = if (left >= 0) { left } else { right };
+        if (!DeclaredKey(scope,nominal,false)) { return BadOperands(state,pair,left >= 0,right >= 0,standalone); }
+        if (!SameType(a,b)) {
+            var site = if (left < 0) { pair.left.site } else { pair.right.site };
+            return Stop(state,IssueCode.Semantic(SemanticCode.MS3058()),site);
+        }
+        return PairValue(state,pair,Scalar("bool"));
+    }
+    return NumberPair(state,pair,step,true,standalone);
+}
+
+private Evaluation Flags(Evaluation state, bool standalone) {
+    var pair = Operands(state);
+    var a = !pair.left.failed && !ScalarKind(pair.left.type,"bool");
+    var b = !pair.right.failed && !ScalarKind(pair.right.type,"bool");
+    if (a || b) { return BadOperands(state,pair,a,b,standalone); }
+    return PairValue(state,pair,Scalar("bool"));
+}
+
+private Evaluation UnaryValue(Evaluation state, Step step, bool logical) {
+    var value = Peek(state.values);
+    if (value.failed) { return state; }
+    var type = value.type;
+    if (logical) {
+        if (!ScalarKind(type,"bool")) { return Stop(state,IssueCode.MS5108(),value.site); }
+    } else {
+        if (ScalarKind(type,"bool")) { return Stop(state,IssueCode.MS5108(),value.site); }
+        if (!ScalarKind(type,"int")) { return Stop(state,IssueCode.Unsupported(),value.site); }
+    }
+    var result = Known(type,Extend(step.site,value.site));
+    return Evaluation(Push(Pop(state.values),result),state.locals,state.calls,state.names,state.status);
+}

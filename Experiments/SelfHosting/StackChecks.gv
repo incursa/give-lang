@@ -1,0 +1,31 @@
+namespace FrameChecks;
+import Give.Stacks;
+import Give.Text;
+
+private record Frame {
+    int opening;
+    int width;
+}
+
+public int Probe(int choice) {
+    var empty = Empty<Frame>();
+    var first = Push(empty, Frame(100003, 2));
+    var second = Push(first, Frame(7, 5));
+    var popped = Pop(second);
+    var reused = Push(popped, Frame(9, 8));
+    if (choice == 0) { return Depth(Pop(empty)); }
+    if (choice == 1) { return Peek(popped).opening; }
+    if (choice == 2) { return Peek(second).width; }
+    if (choice == 3) { return Peek(reused).width; }
+    if (choice == 4) { return Depth(reused); }
+    if (choice == 5) { return Peek(Pop(reused)).opening; }
+    return Peek(Pop(first)).width;
+}
+
+public int Position(int start) {
+    var text = "x🎸éx";
+    var at = IndexOfCharFrom(text, 'x', start);
+    var width = if (at < 0) { 0 } else { Utf16Width(text[start]) };
+    var matches = StartsWithAt(text, "🎸e", start);
+    return Require(StartsWithAt(text, "", start), at + 10 * width + (if (matches) { 100 } else { 0 }));
+}

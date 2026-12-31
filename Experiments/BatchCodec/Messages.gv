@@ -1,0 +1,47 @@
+namespace Messages;
+import Give.Binary;
+
+private bytes Pack(bytes rows, int p) {
+    var value = ReadUInt64BE(rows, p + 1);
+    var n = rows[p + 9];
+    var textBytes = Retain(Slice(rows, p + 10, Require(n <= 7, n)));
+    var head = ConcatBytes(Byte(rows[p]), WriteVarUInt64(value));
+    var body = ConcatBytes(WriteVarUInt64((ulong)n), textBytes);
+    return ConcatBytes(head, body);
+}
+
+private ulong Inspect(bytes data) {
+    var pos = 0;
+    var tag = data[pos];
+    var counter = ReadVarUInt64(data, pos + 1);
+    var width = ReadVarUInt64(data, counter.next);
+    var n = (int)Require(width.value <= (ulong)(ByteCount(data) - width.next), width.value);
+    var last = width.next + n;
+    var sample = if (n > 0) { data[last - 1] } else { tag };
+    return Require(last == ByteCount(data), counter.value ^ (ulong)sample);
+}
+
+private ulong Update(ulong state, ulong entry) {
+    return (state >>> 1) ^ entry;
+}
+
+private ulong Accumulate(ulong state, ulong[] values) {
+    var total = state;
+    for (var i = 0; i < Count(values); i++) {
+        total = Update(total, values[i]);
+    }
+    return total;
+}
+
+public ulong main(bytes rows) requires (ByteCount(rows) % 17 == 0) {
+    var size = 0;
+    var values = ulong[]();
+    for (var i = 0; i < ByteCount(rows) / 17; i++) {
+        var recordBytes = Pack(rows, i * 17);
+        size = size + ByteCount(recordBytes);
+        values = Append(values, Inspect(recordBytes));
+    }
+    var initial = Update(17UL, (ulong)size);
+    var folded = Accumulate(initial, values);
+    return Update(folded, (ulong)size);
+}

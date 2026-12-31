@@ -1,0 +1,67 @@
+{
+  "artifact_id": "SPEC-MSH-VIEWS",
+  "artifact_type": "specification",
+  "title": "Provisional record and view cases",
+  "domain": "monadsharp",
+  "capability": "View parameters",
+  "status": "draft",
+  "owner": "Incursa",
+  "purpose": "Exercise one proposed scalar-field profile offline.",
+  "requirements": [
+    {
+      "id": "REQ-MSH-VIEWS-0001",
+      "revision": 1,
+      "title": "Shape projection",
+      "statement": "A shape parameter MUST accept a record exactly when all required field names and scalar types match, regardless of field order or additional fields.",
+      "trace": {
+        "verified_by": [
+          "VER-MSH-VIEWS-0001"
+        ]
+      }
+    },
+    {
+      "id": "REQ-MSH-VIEWS-0002",
+      "revision": 1,
+      "title": "Explicit interface",
+      "statement": "An interface argument MUST provide an explicit implementation with every required field.",
+      "trace": {
+        "verified_by": [
+          "VER-MSH-VIEWS-0002"
+        ]
+      }
+    },
+    {
+      "id": "REQ-MSH-VIEWS-0003",
+      "revision": 1,
+      "title": "Record identity",
+      "statement": "A record parameter MUST accept only instances of the named record type.",
+      "trace": {
+        "verified_by": [
+          "VER-MSH-VIEWS-0003"
+        ]
+      }
+    },
+    {
+      "id": "REQ-MSH-VIEWS-0004",
+      "revision": 1,
+      "title": "Nominal field type",
+      "statement": "Matching a scalar field MUST preserve the declared nominal identity even when the underlying representation is int.",
+      "trace": {
+        "verified_by": [
+          "VER-MSH-VIEWS-0004"
+        ]
+      }
+    },
+    {
+      "id": "REQ-MSH-VIEWS-0005",
+      "revision": 1,
+      "title": "Scalar return",
+      "statement": "A function MUST NOT return an entire record in this provisional profile.",
+      "trace": {
+        "verified_by": [
+          "VER-MSH-VIEWS-0005"
+        ]
+      }
+    }
+  ]
+}

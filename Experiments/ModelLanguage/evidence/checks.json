@@ -1,0 +1,156 @@
+{
+  "comparisons": 29909,
+  "modes": [
+    "checked",
+    "proof-guided"
+  ],
+  "controls": {
+    "rejected": 61,
+    "truncated": 747,
+    "invalid": 5562,
+    "valid": 414,
+    "callbacks": 0
+  },
+  "facts": [
+    {
+      "route": "Api.Fixed",
+      "useHeader": false,
+      "slots": [
+        1,
+        2,
+        4,
+        5,
+        6,
+        7
+      ],
+      "roots": [
+        7,
+        5
+      ],
+      "requiredArguments": [
+        0
+      ],
+      "add": {
+        "function": "main",
+        "slot": 4,
+        "operation": "Add",
+        "proven": true,
+        "result": {
+          "min": 105,
+          "max": 105
+        }
+      },
+      "headerPossible": false,
+      "guard": [
+        2
+      ],
+      "publicationPrevious": 2
+    },
+    {
+      "route": "Api.Live",
+      "useHeader": false,
+      "slots": [
+        1,
+        2,
+        4,
+        5,
+        6,
+        7
+      ],
+      "roots": [
+        7,
+        5
+      ],
+      "requiredArguments": [
+        0
+      ],
+      "add": {
+        "function": "main",
+        "slot": 4,
+        "operation": "Add",
+        "proven": false,
+        "result": {
+          "min": -2147483648,
+          "max": 2147483647
+        }
+      },
+      "headerPossible": false,
+      "guard": [
+        2
+      ],
+      "publicationPrevious": 2
+    },
+    {
+      "route": "Api.Fixed",
+      "useHeader": true,
+      "slots": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "roots": [
+        7,
+        5
+      ],
+      "requiredArguments": [
+        0,
+        1
+      ],
+      "add": {
+        "function": "main",
+        "slot": 4,
+        "operation": "Add",
+        "proven": false,
+        "result": {
+          "min": -2147483648,
+          "max": 2147483647
+        }
+      },
+      "headerPossible": true,
+      "guard": [
+        2
+      ],
+      "publicationPrevious": 2
+    },
+    {
+      "route": "Api.Live",
+      "useHeader": true,
+      "slots": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "roots": [
+        7,
+        5
+      ],
+      "requiredArguments": [
+        0,
+        1
+      ],
+      "add": {
+        "function": "main",
+        "slot": 4,
+        "operation": "Add",
+        "proven": false,
+        "result": {
+          "min": -2147483648,
+          "max": 2147483647
+        }
+      },
+      "headerPossible": true,
+      "guard": [
+        2
+      ],
+      "publicationPrevious": 2
+    }
+  ]
+}

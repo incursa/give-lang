@@ -1,0 +1,19 @@
+namespace FirstField;
+import Give.Text;
+
+// Return the UTF-16 length of the first field as written. A doubled
+// separator belongs to the field. Leave the remaining columns alone.
+public int main(string line) {
+    var start = StartCursor(line);
+    var position = 0;
+    while (position < Length(line) && !AtEnd(TextCursor(line, position))) {
+        if (line[position] == '|') {
+            var next = TextCursor(line, position + 1);
+            if (AtEnd(next) || PeekChar(next) != '|') { break; }
+            position += 2;
+            continue;
+        }
+        position++;
+    }
+    return Utf16Length(SpanTo(start, position));
+}

@@ -1,0 +1,38 @@
+namespace Calendar.Api;
+import Reminders;
+import Incursa.Time;
+
+ordered calendar bool Admit();
+read long Header();
+ordered calendar long Publish(long ticks);
+
+private bool Ready(Delay delay) {
+    return delay.supplied && delay.error == 0 && delay.ticks >= 0;
+}
+
+private string Status(Delay delay) {
+    if (delay.supplied) {
+        if (delay.error != 0) { return "error " + FormatInt(delay.error); }
+        else { return if (delay.ticks < 0) { "past" } else { "ready" }; }
+    } else { return "off"; }
+}
+
+private long Due(long start, Delay delay) {
+    return FromTicks(start, start + delay.ticks).end.ticks;
+}
+
+public string Preview(string raw) {
+    return Status(ReadDelay(raw));
+}
+
+public string Schedule(string raw) {
+    if (Admit()) {
+        var delay = ReadDelay(raw);
+        if (Ready(delay)) {
+            var start = Header();
+            var due = Due(start, delay);
+            var acknowledgement = Publish(due);
+            return "scheduled";
+        } else { return Status(delay); }
+    } else { return "denied"; }
+}

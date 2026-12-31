@@ -1,0 +1,6 @@
+text main(text source)
+{
+    var data = Unhex(source);
+    var output = DecodeUtf8(data);
+    return output;
+}

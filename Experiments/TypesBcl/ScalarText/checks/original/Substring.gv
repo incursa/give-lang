@@ -1,0 +1,123 @@
+namespace Give.Text;
+import Give.Characters;
+
+// Two-way search on UTF-8. A nonempty valid needle can only begin at a
+// scalar boundary. The byte positions below never cross the public API.
+private record Factor { int cut; int period; }
+
+// Find the maximal suffix in one of the two alphabet orders. Each pass
+// either discards one candidate or advances past the equal prefix.
+private Factor MaxSuffix(bytes pattern, bool reverse) {
+    var size = ByteCount(pattern);
+    var best = 0;
+    var next = 1;
+    var period = 1;
+    for (var pass = 0; pass < size; pass++) {
+        if (next >= size) { break; }
+        var span = period;
+        var advance = span;
+        for (var j = 0; j < span; j++) {
+            if (j >= size - next) { return Factor(best, period); }
+            var a = pattern[best + j];
+            var b = pattern[next + j];
+            if (a != b) {
+                if ((a < b) != reverse) {
+                    best = next;
+                    advance = 1;
+                    period = 1;
+                } else {
+                    advance = j + 1;
+                    period = next - best + advance;
+                }
+                break;
+            }
+        }
+        next = next + advance;
+    }
+    return Factor(best, period);
+}
+
+private bool Repeats(bytes pattern, int cut, int period) {
+    if (period > ByteCount(pattern) - cut) { return false; }
+    for (var i = 0; i < cut; i++) {
+        if (pattern[i] != pattern[i + period]) { return false; }
+    }
+    return true;
+}
+
+// Compare the right factor first. A mismatch rules out all starts
+// through the compared distance. After a complete right factor, shift
+// by the period and reuse the overlap only for a periodic pattern.
+private int FindBytes(bytes data, bytes pattern, bool last) {
+    var width = ByteCount(pattern);
+    var limit = ByteCount(data) - width;
+    if (limit < 0) { return -1; }
+    var forward = MaxSuffix(pattern, false);
+    var backward = MaxSuffix(pattern, true);
+    var factor = if (forward.cut >= backward.cut) { forward } else { backward };
+    var cut = factor.cut;
+    var periodic = Repeats(pattern, cut, factor.period);
+    var skip = if (cut > width - cut) { cut } else { width - cut + 1 };
+    var shift = if (periodic) { factor.period } else { skip };
+    var overlap = if (periodic) { width - shift } else { 0 };
+    var known = 0;
+    var start = 0;
+    var found = -1;
+    for (var pass = 0; pass < limit + 1; pass++) {
+        if (start > limit) { break; }
+        var from = if (cut > known) { cut } else { known };
+        var step = 0;
+        for (var i = 0; i < width - from; i++) {
+            var index = from + i;
+            if (pattern[index] != data[start + index]) {
+                step = index - cut + 1;
+                break;
+            }
+        }
+        if (step > 0) {
+            start = start + step;
+            known = 0;
+            continue;
+        }
+        var match = true;
+        for (var j = 0; j < cut; j++) {
+            var index = cut - j - 1;
+            if (index < known) { break; }
+            if (pattern[index] != data[start + index]) { match = false; break; }
+        }
+        if (match) {
+            if (!last) { return start; }
+            found = start;
+        }
+        start = start + shift;
+        known = overlap;
+    }
+    return found;
+}
+
+private int Position(string text, string needle, bool last) {
+    if (needle == "") { return if (last) { CodePointCount(text) } else { 0 }; }
+    if (!last && CodePointCount(needle) == 1) { return IndexOf(text, needle[0]); }
+    var data = Utf8(text);
+    var index = FindBytes(data, Utf8(needle), last);
+    if (index < 0) { return -1; }
+    return CodePointCount(DecodeUtf8(Retain(data[..index])));
+}
+
+public int IndexOfFrom(string text, string needle, int start)
+    requires (start >= 0 && start <= CodePointCount(text)) {
+    if (needle == "") { return start; }
+    var suffix = if (start == 0) { text } else { text[start..] };
+    var index = Position(suffix, needle, false);
+    return if (index < 0) { -1 } else { start + index };
+}
+
+public bool ContainsText(string text, string needle) {
+    if (needle == "") { return true; }
+    if (CodePointCount(needle) == 1) { return Contains(text, needle[0]); }
+    return FindBytes(Utf8(text), Utf8(needle), false) >= 0;
+}
+
+public int LastIndexOf(string text, string needle) {
+    return Position(text, needle, true);
+}

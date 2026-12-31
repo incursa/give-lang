@@ -1,0 +1,16 @@
+/// Return one if a cached observation is still usable, zero to perform the check.
+int Current(int present, int status, int elapsed, int healthy, int degraded, int unhealthy)
+{
+    var limit = Duration(status, healthy, degraded, unhealthy);
+    if (present)
+    {
+        var fresh = Fresh(elapsed, limit); return fresh;
+    }
+    else { return 0; }
+}
+
+int Fresh(int elapsed, int limit)
+{
+    if (elapsed < limit) { return 1; }
+    else { return 0; }
+}

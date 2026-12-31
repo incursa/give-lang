@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../Compiler/Monad.Compiler.csproj" />
+    <!-- Both experiment types are internal. Compile the same analysis files in place. -->
+    <Compile Include="../RetainedEffects/Advisory.cs" Link="Advisory.cs" />
+    <Compile Include="../ScopedEffects/Domain.cs" Link="Domain.cs" />
+  </ItemGroup>
+</Project>

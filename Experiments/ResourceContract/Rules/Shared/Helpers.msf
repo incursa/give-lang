@@ -1,0 +1,10 @@
+// The root manifest owns the callback contracts, including this guarded call.
+int Maybe(int key)
+{
+    if (key)
+    {
+        var ignored = Both(key);
+        return key;
+    }
+    else { return key; }
+}

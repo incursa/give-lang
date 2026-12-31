@@ -1,0 +1,34 @@
+namespace DeltaLog;
+import Give.Binary;
+import Give.Text;
+
+public record Reading { long change; string log; int lines; }
+
+// One signed change followed by the UTF-8 bytes of each physical line.
+// Empty lines have a zero length. A final terminator ends the last line.
+public bytes WriteLog(long change, string text, int maximum) {
+    var data = PutBytes(BeginBytes(maximum), WriteSignedLeb64(change)).data;
+    var position = 0;
+    for (var i = 0; i < Length(text); i++) {
+        if (AtEnd(TextCursor(text, position))) { break; }
+        var row = ReadLine(TextCursor(text, position));
+        data = PutFrame(ByteWriter(data, maximum), Utf8(SpanText(row.content))).data;
+        position = row.next.position;
+    }
+    return data;
+}
+
+public Reading ReadLog(bytes data, int lineMaximum) requires (lineMaximum >= 0) {
+    var change = ReadSignedLeb64(data, 0);
+    var next = change.next;
+    var log = "";
+    var lines = 0;
+    for (var i = 0; i < ByteCount(data); i++) {
+        if (next == ByteCount(data)) { break; }
+        var frame = ReadVarFrame(data, next, lineMaximum);
+        log = log + DecodeUtf8(frame.payload) + '\n';
+        lines++;
+        next = frame.next;
+    }
+    return Reading(change.value, log, lines);
+}

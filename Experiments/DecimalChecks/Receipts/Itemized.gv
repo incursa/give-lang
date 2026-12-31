@@ -1,0 +1,6 @@
+record Itemized { long feeCents; text printed; }
+
+Itemized main(Decimal price) {
+    var fee = price.MultiplyTo(Decimal(75, 3), 2);
+    return Itemized(fee.coefficient, FormatDecimal(price.Add(fee)));
+}

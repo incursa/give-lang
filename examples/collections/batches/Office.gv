@@ -1,0 +1,10 @@
+namespace Office;
+import Station;
+import Review;
+
+public int main(int n) {
+    var original = Sample(n);
+    if (n == 0) { return Size(original) + Warnings(original); }
+    var corrected = Correct(original);
+    return First(original) + First(corrected) + Duration(original);
+}

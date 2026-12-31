@@ -1,0 +1,9 @@
+namespace Viewer;
+import Incursa.Ids;
+
+public string main(long value) {
+    var code = Encode(value);
+    var parsed = TryParse(code);
+    var decoded = TryDecode(code);
+    return $"ID {value}, encoded {code}, TryParse {parsed.value}, TryDecode {decoded.value}";
+}

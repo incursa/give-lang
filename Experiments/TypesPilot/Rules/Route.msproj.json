@@ -1,0 +1,10 @@
+{
+  "assembly": "RouteLabels",
+  "type": "Preview.RouteLabels",
+  "sources": ["Route.msf"],
+  "exports": ["Render"],
+  "clrImports": [
+    {"name":"CountryCodes","input":"lines","output":"lines","effect":"pure"},
+    {"name":"Charge","input":"text","secondInput":"int","output":"text","effect":"pure"}
+  ]
+}

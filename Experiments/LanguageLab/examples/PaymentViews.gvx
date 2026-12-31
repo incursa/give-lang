@@ -1,0 +1,25 @@
+namespace PaymentViews;
+import Projections;
+import Payments;
+
+record Payment {
+    public PaymentResult Outcome { get; init; }
+    public string StaffNote { get; init; }
+}
+
+record CustomerCopy = Pick<Payment, Outcome>;
+
+public string Message(bool approved) {
+    var result = if (approved) {
+        PaymentResult.Accepted("A17")
+    } else {
+        PaymentResult.Declined("A17")
+    };
+    var payment = Payment(result, "for staff only");
+    var copy = CustomerCopy.From(payment);
+    return copy.Outcome switch {
+        Accepted(confirmation) => "Receipt " + confirmation,
+        Declined(reason) => "Declined: " + reason,
+        Pending(seconds) => "Retry in " + FormatInt(Narrow(seconds)) + "s"
+    };
+}

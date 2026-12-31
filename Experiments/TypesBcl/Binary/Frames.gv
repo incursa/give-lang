@@ -1,0 +1,20 @@
+namespace Give.Binary;
+
+// An owned payload and an absolute cursor into the original buffer.
+public record ByteFrame { bytes payload; int next; }
+
+public ByteFrame ReadVarFrame(bytes data, int offset, int maximum) requires (maximum >= 0) {
+    var header = ReadVarUInt32(data, offset);
+    var available = ByteCount(data) - header.next;
+    var fits = header.value <= (uint)maximum && header.value <= (uint)available;
+    var size = (int)Require(fits, header.value);
+    var payload = Retain(Slice(data, header.next, size));
+    return ByteFrame(payload, header.next + size);
+}
+
+public bytes WriteVarFrame(bytes payload, int maximum)
+    requires (maximum >= 0 && ByteCount(payload) <= maximum) {
+    var header = WriteVarUInt32((uint)ByteCount(payload));
+    var fits = ByteCount(payload) <= 1048576 - ByteCount(header);
+    return ConcatBytes(Require(fits, header), payload);
+}

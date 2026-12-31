@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <PathMap>$(Controls)=/_/cold,$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)/../..'))=/_/src</PathMap>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../ServiceBalance/Checks.cs;../ServiceBalance/Matched.cs" />
+    <Compile Include="$(Controls)/ControlTrace.cs;$(Controls)/Direct.cs" />
+    <Reference Include="MatchedFlows" HintPath="$(Rules)/MatchedFlows.dll" />
+    <Reference Include="Monad.Runtime" HintPath="$(Rules)/Monad.Runtime.dll" />
+  </ItemGroup>
+</Project>

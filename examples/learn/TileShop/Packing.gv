@@ -1,0 +1,13 @@
+namespace TileShop.Packing;
+
+private int TilesPerBox() {
+    return 12;
+}
+
+// One partial box still counts as a full box.
+public int BoxesFor(int tiles)
+    requires (tiles >= 0)
+{
+    var size = TilesPerBox();
+    return (int)((Widen(tiles) + size - 1) / size);
+}

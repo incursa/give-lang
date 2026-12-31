@@ -1,0 +1,19 @@
+namespace Learn;
+import Give.Console;
+
+public int main() {
+    Console.WriteLine("Hello, " + Make("Give").Greeting());
+    return 0;
+}
+
+Label Make(string name) {
+    return Label(name);
+}
+
+record Label {
+    operation string Greeting() {
+        return self.name + "!";
+    }
+
+    string name;
+}

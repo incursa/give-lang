@@ -1,0 +1,8 @@
+{
+  "schema": "give.tests.v1",
+  "cases": [
+    {"input":"-1","stdout":"\n","exit":1},
+    {"input":"0","stdout":"A💡e\u0301\u0000\n","exit":6},
+    {"input":"1","stdout":"A💡e\u0301\u0000\n","exit":5}
+  ]
+}

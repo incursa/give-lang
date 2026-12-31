@@ -1,0 +1,33 @@
+namespace Give.Radix;
+
+// Count scalar positions, accept either case, and keep any leading zeroes.
+public record ParsedHexWord { bool ok; ulong value; }
+
+public int HexValue(char symbol) {
+    if (symbol >= '0' && symbol <= '9') { return (int)symbol - (int)'0'; }
+    if (symbol >= 'A' && symbol <= 'F') { return (int)symbol - (int)'A' + 10; }
+    if (symbol >= 'a' && symbol <= 'f') { return (int)symbol - (int)'a' + 10; }
+    return -1;
+}
+
+public ParsedHexWord ReadHexWord(string text, int start, int width)
+    requires(width >= 1 && width <= 16) {
+    if (start < 0 || start > CodePointCount(text) - width) {
+        return ParsedHexWord(false, 0UL);
+    }
+    var word = 0UL;
+    for (var i = 0; i < width; i++) {
+        var digit = HexValue(text[start + i]);
+        if (digit < 0) { return ParsedHexWord(false, 0UL); }
+        word = word * 16UL + (ulong)digit;
+    }
+    return ParsedHexWord(true, word);
+}
+
+// Minimum width never removes a high digit. Zero always has one digit.
+public string FormatHexUInt64(ulong word, int minimum)
+    requires(minimum >= 0 && minimum <= 16) {
+    var digits = FormatRadixUInt64(word, 16);
+    if (Length(digits) >= minimum) { return digits; }
+    return "0000000000000000"[..(minimum - Length(digits))] + digits;
+}

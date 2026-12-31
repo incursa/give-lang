@@ -1,0 +1,40 @@
+namespace League;
+import PairCollections;
+
+private record Team { int id; equality(id); }
+private record Score { int home; int away; }
+
+private PairDictionary<Team, Score> Season() {
+    var first = AddPair(EmptyPairs<Team, Score>(), Team(1), Team(2), Score(0, 0));
+    var second = AddPair(first, Team(2), Team(1), Score(3, 1));
+    return AddPair(second, Team(1), Team(3), Score(1, 2));
+}
+
+public int Margin(int home, int away, int fallback) {
+    var score = GetPairOr(Season(), Team(home), Team(away), Score(Require(fallback >= 0, fallback), 0));
+    return score.home - score.away;
+}
+
+public int Schedule(int home, int away) {
+    return PairCount(AddPair(Season(), Team(home), Team(away), Score(1, 0)));
+}
+
+public int Correct(int home, int away) {
+    var before = Season();
+    var after = ReplacePair(before, Team(home), Team(away), Score(4, 1));
+    var old = GetPairOr(before, Team(home), Team(away), Score(0, 0));
+    var revised = GetPairOr(after, Team(home), Team(away), Score(0, 0));
+    return revised.home - old.home;
+}
+
+public int Position(int home, int away) {
+    return FindPair(Season(), Team(home), Team(away));
+}
+
+// A seat uses the same pair operations with integer section and row numbers.
+public int SeatPrice(int section, int row) {
+    var seats = AddPair(EmptyPairs<int, int>(), 1, 1, 20);
+    var more = AddPair(seats, 1, 2, 15);
+    var updated = ReplacePair(more, 1, 1, 25);
+    return GetPairOr(updated, section, row, -1);
+}

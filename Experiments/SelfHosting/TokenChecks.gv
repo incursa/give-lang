@@ -1,0 +1,67 @@
+namespace TokenChecks;
+import Frontend.Lexer;
+import Frontend.Assemble;
+import Frontend.Parser;
+import Frontend;
+
+private bool IsLet(Keyword word) {
+    return word switch {
+        Let() => true, Fn() => false, Call() => false, Serial() => false,
+        Par() => false, If() => false, Else() => false, Return() => false
+    };
+}
+
+private bool ExpectedRow(Token row) {
+    return row.kind switch {
+        Keyword(word) => IsLet(word) && row.text == "let" && row.start == 7 && row.width == 3 &&
+            Count(row.leading) == 2 && Comment(row.leading[0]) && Newline(row.leading[1]),
+        Identifier() => row.text == "x" && row.start == 11 && row.width == 1 && Space(row.leading,10),
+        EndOfFile() => row.text == "" && row.start == 13 && row.width == 0 && Space(row.leading,12),
+        Bad() => false, Character() => false, QuotedText() => false, Number() => false,
+        Operator(op) => false, Punctuation(mark) => false, HoleStart() => false,
+        HoleEnd() => false, TemplateStart() => false, TemplateText() => false, TemplateEnd() => false
+    };
+}
+
+private bool Comment(Trivia item) {
+    var comment = item.kind switch {
+        LineComment() => true, BlockComment() => false, Whitespace() => false, LineBreak() => false
+    };
+    return comment && item.start == 0 && item.width == 5 && item.text == "// 🎸";
+}
+
+private bool Newline(Trivia item) {
+    var newline = item.kind switch {
+        LineComment() => false, BlockComment() => false, Whitespace() => false, LineBreak() => true
+    };
+    return newline && item.start == 5 && item.width == 2 && item.text == "\r\n";
+}
+
+private bool Space(Trivia[] leading, int start) {
+    if (Count(leading) != 1) { return false; }
+    var item = leading[0];
+    var space = item.kind switch {
+        LineComment() => false, BlockComment() => false, Whitespace() => true, LineBreak() => false
+    };
+    return space && item.start == start && item.width == 1 && item.text == " ";
+}
+
+// Inspect trivia, original spelling and EOF across the actual module boundary.
+public bool Spans(string source) {
+    var stream = Tokens(source);
+    var rows = stream.tokens;
+    return Count(stream.diagnostics) == 0 && Count(rows) == 3 &&
+        rows[0].start == 7 && rows[1].start == 11 && rows[2].start == 13 &&
+        ExpectedRow(rows[0]) && ExpectedRow(rows[1]) && ExpectedRow(rows[2]);
+}
+
+// Keep the spelling of the old number so a parser that re-lexes the text
+// cannot pass. The supplied kind and position must govern the diagnostic.
+public string Replace(bool edited) {
+    var original = Tokens("int main(){return 1 + 2;}");
+    var old = original.tokens[8];
+    var replacement = Token(Kind.Punctuation(Punctuation.Semicolon()),old.text,70003,1,old.leading,old.fragment);
+    var updated = Stream(ReplaceAt(original.tokens,8,replacement),original.diagnostics);
+    if (edited) { return Render(Parse(updated)); }
+    return Render(Parse(original));
+}

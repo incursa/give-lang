@@ -1,0 +1,13 @@
+namespace Bookshop.Shelf;
+
+read int OnHand(int shelf);
+
+public int Restock(int shelf)
+    requires (shelf > 0)
+{
+    var target = 12;
+    var count = if (shelf == 1) { 8 } else { OnHand(shelf) };
+    var available = Require(count >= 0, count);
+    if (available >= target) { return 0; }
+    return target - available;
+}

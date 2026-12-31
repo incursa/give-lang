@@ -1,0 +1,10 @@
+{"functions":[{"name":"main","parameters":[],"body":[
+  {"id":"v","op":"const","value":7},
+  {"id":"steps","op":"serial","body":[
+    {"id":"auth","op":"write","resource":"auth","args":["v"]},
+    {"id":"publish","op":"write","resource":"public","args":["v"]}
+  ]},
+  {"id":"snapshot","op":"read","resource":"public"},
+  {"id":"notify","op":"opaque","args":["snapshot"]},
+  {"id":"audit","op":"read","resource":"auth"}
+],"returns":{"seen":"snapshot","authorization":"audit"}}]}

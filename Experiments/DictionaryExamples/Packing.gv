@@ -1,0 +1,38 @@
+namespace Packing;
+import Give.Forests;
+import Give.NameTables;
+
+public record Rate { string item; int cents; }
+public record Line { string item; int quantity; int children; }
+public record Shipment { Rate[] standard; Rate[] offers; Line[] lines; }
+public record Quote { int regular; int special; }
+
+// A package costs its own material plus the complete contents, per copy.
+private int Total(Forest<Line> packages, NameTable<string, int> rates) {
+    var totals = int[]();
+    for (var i = 0; i < NodeCount(packages); i++) {
+        var line = NodeAt(packages, i);
+        var unit = Lookup(rates, line.item);
+        for (var j = 0; j < ChildCount(packages, i); j++) {
+            unit = unit + totals[ChildAt(packages, i, j)];
+        }
+        totals = Append(totals, Require(line.quantity > 0, line.quantity) * unit);
+    }
+    return totals[SingleRoot(packages)];
+}
+
+public Quote Price(Shipment shipment) {
+    var rates = NewNames<string, int>();
+    foreach (var rate in shipment.standard) {
+        rates = DefineName(rates, rate.item, Require(rate.cents >= 0, rate.cents));
+    }
+    var sale = EnterScope(rates);
+    foreach (var offer in shipment.offers) {
+        sale = DefineName(sale, offer.item, Require(offer.cents >= 0, offer.cents));
+    }
+    var packages = NewForest<Line>();
+    foreach (var line in shipment.lines) {
+        packages = AppendNode(packages, line, line.children);
+    }
+    return Quote(Total(packages, LeaveScope(sale)), Total(packages, sale));
+}

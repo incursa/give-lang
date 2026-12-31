@@ -1,0 +1,8 @@
+{"id":"one-second","entry":"Calendar.Api.BookFor","args":["10","PT1S","20","12000000"],"policy":"allow"}
+{"id":"millisecond","entry":"Calendar.Api.BookFor","args":["0","PT0.001S","0","10000"],"policy":"allow"}
+{"id":"bad-month","entry":"Calendar.Api.BookFor","args":["0","P1M","0","10"],"policy":"allow"}
+{"id":"denied","entry":"Calendar.Api.BookFor","args":["0","P1M","0","10"],"policy":"deny"}
+{"id":"valid","entry":"Calendar.Api.Validate","args":["P1DT2H3M4.5S"]}
+{"id":"syntax","entry":"Calendar.Api.Validate","args":["PT."]}
+{"id":"too-large","entry":"Calendar.Api.Validate","args":["P999999999W"]}
+{"id":"month","entry":"Calendar.Api.BillingMonth","args":["2026-4"]}

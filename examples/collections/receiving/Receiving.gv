@@ -1,0 +1,22 @@
+namespace Receiving;
+import Indexes;
+
+public record Arrival { string dock; ulong tag; }
+public record Shipment { string dock; ulong[] tags; }
+private record Load { ulong[] tags; }
+
+public Shipment[] GroupByDock(Arrival[] arrivals) {
+    var index = EmptyIndex<string,Load>();
+    foreach (var item in arrivals) {
+        var found = OpenName(index, item.dock);
+        var earlier = EntryOr(found, Load(ulong[]()));
+        index = SetEntry(found, Load(Append(earlier.tags, item.tag)));
+    }
+    var shipments = Shipment[]();
+    for (var i = 0; i < IndexSize(index); i++) {
+        var dock = IndexedKeyAt(index, i);
+        var group = IndexedValueAt(index, i);
+        shipments = Append(shipments, Shipment(dock, group.tags));
+    }
+    return shipments;
+}

@@ -1,0 +1,36 @@
+namespace Flags;
+import Give.Binary;
+
+// The session returns an observation. The helpers exchange a validated Bit.
+public int Read8(int word, int index) { return BitAt8(word, index).digit; }
+public int Read16(int word, int index) { return BitAt16(word, index).digit; }
+public int Read32(int word, int index) { return BitAt32(word, index).digit; }
+public int Read64(long word, int index) { return BitAt64(word, index).digit; }
+
+public int Set8(int word, int index, int digit) { return WithBit8(word, index, Bit(digit)); }
+public int Set16(int word, int index, int digit) { return WithBit16(word, index, Bit(digit)); }
+public int Set32(int word, int index, int digit) { return WithBit32(word, index, Bit(digit)); }
+public long Set64(long word, int index, int digit) { return WithBit64(word, index, Bit(digit)); }
+
+public long Toggle(long word, int index) {
+    return WithBit64(word, index, BitAt64(word, index).Flipped());
+}
+
+public bool WasSet(long original, int index, bool edit) {
+    var word = original;
+    var old = () => BitAt64(word, index);
+    if (edit) {
+        word = Toggle(word, index);
+        return Require(old().digit != BitAt64(word, index).digit, old().IsSet());
+    }
+    return false;
+}
+
+// Exact FastId bit permutation using the public helpers.
+public long Transpose(long value) {
+    var result = Widen(0);
+    for (var i = 0; i < 64; i++) {
+        result = WithBit64(result, (i % 8) * 8 + i / 8, BitAt64(value, i));
+    }
+    return result;
+}

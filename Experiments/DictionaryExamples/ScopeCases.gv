@@ -1,0 +1,68 @@
+namespace ScopeCases;
+import Give.NameTables;
+
+// A local tariff can override a shared rate for one customer.
+public int Price(int mode, string name) {
+    var baseRates = DefineName(NewNames<string, int>(), "Aa", 0);
+    var shared = DefineName(baseRates, "BB", 12);
+    var local = DefineName(EnterScope(shared), "Aa", 7);
+    var customer = DefineName(local, "extra", 8);
+    var nested = EnterScope(customer);
+    var restored = LeaveScope(customer);
+    var sibling = EnterScope(restored);
+    if (mode == 0) { return Lookup(shared, name); }
+    if (mode == 1) { return Lookup(nested, name); }
+    if (mode == 2) { return LookupOr(sibling, name, -1); }
+    if (mode == 3) { return NameLevel(nested, name); }
+    if (mode == 4) { return LocalCount(customer); }
+    if (mode == 5) { return LocalCount(sibling); }
+    if (mode == 6) { return LookupOr(customer, name, Require(false, 1)); }
+    if (mode == 7) { return LocalCount(DefineName(customer, name, 33)); }
+    if (mode == 8) { return ScopeDepth(LeaveScope(shared)); }
+    if (mode == 9) { return ScopeDepth(nested); }
+    if (mode == 10) { return ScopeDepth(DefineName(customer, name, 33)); }
+    return Lookup(restored, name);
+}
+
+public string Local(int position) {
+    var outer = DefineName(NewNames<string, int>(), "outside", 2);
+    var inner = DefineName(EnterScope(outer), "BB", 0);
+    return LocalNameAt(DefineName(inner, "Aa", 1), position);
+}
+
+public int Grow(int width, int depth, string name) {
+    var table = NewNames<string, int>();
+    for (var i = 0; i < width; i++) {
+        table = DefineName(table, FormatInt(i), i);
+    }
+    for (var j = 0; j < depth; j++) {
+        table = DefineName(EnterScope(table), "inner", j);
+    }
+    return LookupOr(table, name, -1);
+}
+
+private record Product { int code; equality(code); }
+private record Rate { int cents; }
+
+// Restore the catalog after a promotion, then build an unrelated promotion
+// at the same depth. Old, retained and trimmed snapshots are all read.
+public int Promotion(int action, int code, int position) {
+    var catalog = DefineName(NewNames<Product, Rate>(), Product(1), Rate(20));
+    var sale = DefineName(EnterScope(catalog), Product(1), Rate(15));
+    var offered = DefineName(sale, Product(2), Rate(11));
+    var first = ReplaceLocal(offered, Product(1), Rate(10));
+    var left = LeaveScope(first);
+    var next = DefineName(EnterScope(left), Product(3), Rate(30));
+    if (action == 0) { return Lookup(next, Product(code)).cents; }
+    if (action == 1) { return Lookup(first, Product(code)).cents; }
+    if (action == 2) { return Lookup(offered, Product(code)).cents; }
+    if (action == 3) { return LocalNameAt(next, position).code; }
+    if (action == 4) { return LocalValueAt(next, position).cents; }
+    if (action == 5) { return LocalValueAt(first, position).cents; }
+    if (action == 6) { return LocalCount(ReplaceLocal(next, Product(code), Rate(9))); }
+    if (action == 7) { return LocalValueAt(TrimNames(next), position).cents; }
+    if (action == 8) { return Lookup(LeaveScope(TrimNames(next)), Product(code)).cents; }
+    if (action == 9) { return Lookup(TrimNames(first), Product(code)).cents; }
+    var reopened = DefineName(EnterScope(TrimNames(left)), Product(2), Rate(99));
+    return Lookup(reopened, Product(code)).cents;
+}

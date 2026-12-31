@@ -1,0 +1,32 @@
+namespace Stock;
+
+import Collections;
+import Length;
+
+private Series<Inches> Load() {
+    var cuts = Start<Inches>();
+    cuts = Push(cuts, Inches(12));
+    cuts = Push(cuts, Inches(0));
+    cuts = Push(cuts, Inches(10));
+    cuts = Push(cuts, Inches(8454660));
+    cuts = Push(cuts, Inches(8454661));
+    cuts = Push(cuts, Inches(3));
+    cuts = Push(cuts, Inches(7));
+    return Push(cuts, Inches(18));
+}
+
+private const Series<Inches> Saved = Load();
+
+private Series<Inches> Extended() {
+    return Push(Saved, Inches(13));
+}
+
+public int Size(int version)
+    requires(version == 0 || version == 1)
+{
+    return if (version == 0) { Count(Saved.values) } else { Count(Extended().values) };
+}
+
+public int main(int slot) {
+    return ToTenths(Read(Extended(), slot, Inches(-1)));
+}

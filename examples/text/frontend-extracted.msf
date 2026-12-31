@@ -1,0 +1,13 @@
+fn main() {
+    let seed = 3;
+    let delay = read(db);
+    let pair = call compute(seed, delay);
+    let publish = write(preview, pair.early);
+    return { early = pair.early, late = pair.late };
+}
+
+fn compute(x, y) {
+    let twice = add(x, x);
+    let total = add(twice, y);
+    return { early = twice, late = total };
+}

@@ -1,0 +1,31 @@
+namespace Pilot;
+
+// Test transport only. Lengths are in UTF-16 units so line endings,
+// punctuation and supplementary characters pass through unchanged.
+private string Field(string value) {
+    return FormatInt(Length(value)) + ":" + value;
+}
+
+private string Describe(Occurrence item) {
+    var token = item.token;
+    var numbers = $"{item.parent}:{item.ordinal}:{item.fullStart}:{item.start}:{item.end}:{item.fullEnd}:";
+    var missing = if (token.missing) { "1:" } else { "0:" };
+    return numbers + missing + Field(item.slot) + Field(item.kind) + Field(token.leading) +
+        Field(token.skipped) + Field(token.text) + Field(token.trailing) + Field(token.diagnostic);
+}
+
+private string Observe(Occurrence[] events) {
+    var result = Field(Print(events));
+    foreach (var item in events) {
+        result = result + Describe(item);
+    }
+    return result;
+}
+
+private Token Spaced(string text) {
+    return Token(" ", "", text, " ", false, "");
+}
+
+private int[] Path(int a, int b) {
+    return Append(Append(int[](), a), b);
+}

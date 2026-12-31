@@ -1,0 +1,75 @@
+int Quotient(int left, int right) { return left / right; }
+int Remainder(int left, int right) { return left % right; }
+int Mix(int left, int right) { return (left - right) * right + left; }
+int Constant() { return -2147483648; }
+
+int Deferred(int flag, text raw)
+{
+    var number = ParseInt(raw);
+    var result = Pick(flag, number);
+    return result;
+}
+
+serial int Strict(int flag, text raw)
+{
+    var number = ParseInt(raw);
+    var result = Pick(flag, number);
+    return result;
+}
+
+int Required(int flag, text raw)
+{
+    if (flag)
+    {
+        var ignored = Wrapper(raw);
+        return 42;
+    }
+    else { return 17; }
+}
+
+text Render(text raw)
+{
+    var number = ParseInt(raw);
+    var result = FormatInt(number);
+    return result;
+}
+
+int Size(text message, bytes payload, lines rows, int offset)
+{
+    var a = Length(message);
+    var b = ByteCount(payload);
+    var c = Count(rows);
+    return offset + a * 10000 + b * 100 + c;
+}
+
+bytes Buffer(bytes data) { return data; }
+lines Entries(lines rows) { return rows; }
+
+bytes SelectBuffer(int flag, bytes data, text encoded)
+{
+    if (flag) { return data; }
+    else { var decoded = Unhex(encoded); return decoded; }
+}
+
+lines Order(lines rows)
+{
+    var a = TrimLines(rows);
+    var b = NonEmpty(a);
+    var c = Distinct(b);
+    var result = Sort(c);
+    return result;
+}
+
+text Decode(int flag, bytes payload, text fallback)
+{
+    if (flag) { var message = DecodeUtf8(payload); return message; }
+    else { return fallback; }
+}
+
+int Unused(text message, bytes payload, lines rows) { return 19; }
+
+lines SelectRows(int limit, lines incoming, text raw)
+{
+    if (limit < 0) { return incoming; }
+    else { var split = SplitLines(raw); return split; }
+}

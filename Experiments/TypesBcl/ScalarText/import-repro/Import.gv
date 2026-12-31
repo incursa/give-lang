@@ -1,0 +1,8 @@
+namespace Give.Text;
+import Give.Characters;
+
+public string Before(string text, char separator) {
+    var index = IndexOf(text, separator);
+    if (index < 0) { return text; }
+    return text[..index];
+}

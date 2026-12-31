@@ -1,0 +1,119 @@
+{
+  "base": "b100aebbecf4087dd3efb3c330590678d808e6d5",
+  "tree": "c2fd5996cc3e7299f7673f49da9a2d3fad5e4605",
+  "sha256": {
+    "seq": "4386eb4cecfb2908f6214570977e1c2d1c3deba2b0b0f70c8158eb6046f432c3",
+    "seq2fixed": "56851df8bde32e27e44019a94e066687c5f993c14ee3ac5d5c1519c75b02d024",
+    "seq3": "772a816a1d33ce6b04812b2ef1990ca55e7fee6abdf440341ecd8e52e53d941f",
+    "activation": "3e1e98db4d3e360abfe5326cab72205bd63bf5519fe565a06873b4d5d05271a6",
+    "trace07": "6253eccca4c95e51523fe96ae5bf065e05078d96f2f77dd4c55dc0b9b257eda0",
+    "guard11": "d70a279725629ec999c858f9af0e44b9547760e4bd814059c6ec9677bb150e3d",
+    "traceact": "83fa874f5819cead627f8a6fe709b9f262345af1ba9d7cf79cec0ee1917b8a6d",
+    "closedproviders": "3638dc32ec2f2daa2724ce839f06c0799d7b5bf29d2d5a3e2dd1720f2e342ecf",
+    "closedseq": "ccc5351cec71fbe6108b96585fa77d7ee1659d4cc701a693174624201ea47b5b",
+    "shared09": "22d755087051a6773a0fd25b6da300b8cebfc23e1b2e673f87f072b8ab01e52f",
+    "lean01": "032d496c1b61d9333238fa51435d26752cea4800e11bfa5e5ae2020ca01cbc5c",
+    "direct17": "734785cdeeb710d12eced57ec3c34795293352806e796d58f413bad10cd3ac92",
+    "pairFive": "2d5519bbd752b2ee74c9a167181230de8370759f52fb058dc178e81d79be5b4e",
+    "pairVTprod": "4180b80f3a95c11f8c7a717646bf712cd7edf80fb6fb7c8e56b2afb85a727041",
+    "desc18": "e413c1470a80b01fd2abb293cd21df3d3b90c5f4eb252f1e96b9e5cd2bb3214e",
+    "tier20": "a7bf3da31ae478c184e121bbfd7bbaae21cb7c99b410e50856e77c8abba2d1aa",
+    "core21": "e4b75a9ca6e8ff79fceafcef0cbb2a200ef1ef045d4589d15a04b4a854aa89c9",
+    "join22prod": "2f84716f961aa0779d3f2d4612a85ab5d338b4cda9fedc385e848cd07c51ecd2"
+  },
+  "variants": {
+    "base": [],
+    "seq": [
+      "seq"
+    ],
+    "settlement": [
+      "seq",
+      "seq2fixed"
+    ],
+    "untraced": [
+      "seq",
+      "seq3"
+    ],
+    "trace": [
+      "seq",
+      "trace07"
+    ],
+    "activation": [
+      "seq",
+      "activation"
+    ],
+    "shared": [
+      "seq",
+      "trace07",
+      "shared09"
+    ],
+    "traceActivation": [
+      "seq",
+      "trace07",
+      "traceact"
+    ],
+    "pair": [
+      "seq",
+      "pairFive"
+    ],
+    "guard": [
+      "seq",
+      "trace07",
+      "guard11"
+    ],
+    "guardActivation": [
+      "seq",
+      "trace07",
+      "guard11",
+      "traceact"
+    ],
+    "lean": [
+      "seq",
+      "trace07",
+      "lean01"
+    ],
+    "pairValue": [
+      "seq",
+      "pairFive",
+      "pairVTprod"
+    ],
+    "closed": [
+      "seq",
+      "trace07",
+      "closedproviders",
+      "closedseq"
+    ],
+    "direct": [
+      "seq",
+      "trace07",
+      "guard11",
+      "direct17"
+    ],
+    "pairDescriptor": [
+      "seq",
+      "pairFive",
+      "desc18"
+    ],
+    "adaptive": [
+      "seq",
+      "trace07",
+      "guard11",
+      "tier20"
+    ],
+    "privateRead": [
+      "seq",
+      "trace07",
+      "guard11",
+      "tier20",
+      "closedproviders",
+      "closedseq",
+      "core21"
+    ],
+    "pairJoin": [
+      "seq",
+      "pairFive",
+      "desc18",
+      "join22prod"
+    ]
+  }
+}

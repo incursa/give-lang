@@ -1,0 +1,41 @@
+namespace PairCollections;
+
+// Both components use K's declared equality. Positions follow insertion order.
+public record PairDictionary<K, V> {
+    private K[] first;
+    private K[] second;
+    private V[] values;
+}
+
+public PairDictionary<K, V> EmptyPairs<K, V>() {
+    return PairDictionary<K, V>(K[](), K[](), V[]());
+}
+
+public int PairCount<K, V>(PairDictionary<K, V> d) {
+    return Count(d.values);
+}
+
+public int FindPair<K, V>(PairDictionary<K, V> d, K first, K second) {
+    for (var i = 0; i < Count(d.values); i++) {
+        if (d.first[i] == first && d.second[i] == second) { return i; }
+    }
+    return -1;
+}
+
+public V GetPairOr<K, V>(PairDictionary<K, V> d, K first, K second, V fallback) {
+    var row = FindPair<K, V>(d, first, second);
+    return if (row < 0) { fallback } else { d.values[row] };
+}
+
+public PairDictionary<K, V> AddPair<K, V>(PairDictionary<K, V> d, K first, K second, V item) {
+    return if (Require(FindPair<K, V>(d, first, second) < 0, true)) {
+        PairDictionary<K, V>(Append(d.first, first), Append(d.second, second), Append(d.values, item))
+    } else { d };
+}
+
+public PairDictionary<K, V> ReplacePair<K, V>(PairDictionary<K, V> d, K first, K second, V item) {
+    var row = FindPair<K, V>(d, first, second);
+    return if (Require(row >= 0, true)) {
+        PairDictionary<K, V>(d.first, d.second, ReplaceAt(d.values, row, item))
+    } else { d };
+}

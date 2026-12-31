@@ -1,0 +1,57 @@
+namespace Receipts;
+
+public record Branch {
+    int region;
+    int code;
+    requires Known;
+}
+
+private bool Known(int region, int code) {
+    return region > 0;
+}
+
+public record Price {
+    int code;
+    int cents;
+}
+
+public record Sale {
+    Branch branch;
+    int quantity;
+    Price price;
+}
+
+public record Volume {
+    int sales;
+    int items;
+}
+
+public record Charges {
+    int cents;
+    int largest;
+}
+
+public record Summary {
+    Volume volume;
+    Charges charges;
+}
+
+private Summary Include(Summary prior, Sale row) {
+    var items = row.quantity;
+    var cost = items * row.price.cents;
+    var peak = if (cost > prior.charges.largest) { cost } else { prior.charges.largest };
+    return Summary(Volume(prior.volume.sales + 1, prior.volume.items + items),
+        Charges(prior.charges.cents + cost, peak));
+}
+
+public Summary[] Group(Sale[] sales) {
+    var totals = Summary[]();
+    for (var i = 0; i < 16; i++) {
+        totals = Append(totals, Summary(Volume(0, 0), Charges(0, 0)));
+    }
+    foreach (var row in sales) {
+        var key = row.branch.code;
+        totals = ReplaceAt(totals, key, Include(totals[key], row));
+    }
+    return totals;
+}

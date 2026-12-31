@@ -1,0 +1,63 @@
+namespace Transfers;
+import Receipts;
+
+private record Amount {
+    int cents;
+    int stamp;
+    requires Allowed;
+}
+
+private bool Allowed(int cents, int stamp) {
+    return stamp > 0;
+}
+
+// The original alias stays valid. Skip index zero. Stop after charging cut.
+public string Prefix(int n, int cut) {
+    var r = Receipt("", 0);
+    var original = r;
+    for (var i = 0; i < n; i++) {
+        if (i == 0) { continue; }
+        r = Charge(r.lines, r.total, "A", i);
+        if (i == cut) { break; }
+    }
+    return $"{original.total}/{r.total}/{r.lines}";
+}
+
+// Return across two loops before the next inner charge would divide by zero.
+public int Nested(int rows, int stop) {
+    var r = Receipt("", 0);
+    for (var i = 0; i < rows; i++) {
+        for (var j = 0; j < 3; j++) {
+            if (i == 0 && j == 2) { continue; }
+            r = Charge(r.lines, r.total, "N", 2 / (2 - j));
+            if (i > 0 && j == stop) { return r.total; }
+        }
+    }
+    return r.total;
+}
+
+public int Guarded(int n, int allowed) {
+    var r = Receipt("", 0);
+    for (var i = 0; i < n; i++) {
+        r = Charge(r.lines, r.total, "G", Amount(i + 1, allowed - i).cents);
+    }
+    return r.total;
+}
+
+// Projection of the total must leave a fault in the final text dormant.
+public int Project(int n, bool text) {
+    var r = Receipt("", 0);
+    for (var i = 0; i < n; i++) {
+        r = Receipt(FormatInt(1 / (n - i - 1)), r.total + 1);
+    }
+    return if (text) { Length(r.lines) } else { r.total };
+}
+
+// An unobserved seed field can be overwritten without forcing its fault.
+public int Overwrite(int n) {
+    var r = Receipt("", 1 / 0);
+    for (var i = 0; i < n; i++) {
+        r = Receipt("done", i + 1);
+    }
+    return r.total;
+}

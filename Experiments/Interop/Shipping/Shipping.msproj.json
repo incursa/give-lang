@@ -1,0 +1,6 @@
+{
+  "assembly": "Shipping",
+  "type": "Acme.Shipping",
+  "sources": ["Quote.msf", "Rates.msf", "Manifest.msf"],
+  "exports": ["Price", "Cartons", "Destinations", "Manifest", "ReadManifest"]
+}

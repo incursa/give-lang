@@ -1,0 +1,12 @@
+{
+  "schema": "give.tests.v1",
+  "cases": [
+    {"input": "[cat]", "value": "cat"},
+    {"input": "[]", "value": ""},
+    {"input": "[café 📦]", "value": "café 📦"},
+    {"input": "[[x]]", "value": "[x]"},
+    {"input": "x", "failure": "Contract"},
+    {"input": "[", "failure": "Contract"},
+    {"input": "", "failure": "Bounds"}
+  ]
+}

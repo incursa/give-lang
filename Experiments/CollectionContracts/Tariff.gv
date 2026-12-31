@@ -1,0 +1,19 @@
+namespace Shipping;
+import Collections;
+
+private record Tariff<K, V> { Dictionary<K, V> charges; }
+
+private Tariff<K, V> WithRate<K, V>(Tariff<K, V> table, K method, V rate) {
+    return Tariff<K, V>(Add<K, V>(table.charges, method, rate));
+}
+
+// Cents per shipment. Free pickup is distinct from an unknown method.
+public int Quote(string method) {
+    var pickup = Tariff<string, int>(Add(Empty<string, int>(), "pickup", 0));
+    var local = WithRate(pickup, "local", 475);
+    var table = WithRate(local, "overnight", 1295);
+    var rates = table.charges;
+    var index = Find(rates, method);
+    if (index < 0) { return -1; }
+    return ValueAt(rates, index);
+}

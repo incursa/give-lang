@@ -1,0 +1,4 @@
+int Handling(int parcels)
+{
+    return parcels * 35;
+}

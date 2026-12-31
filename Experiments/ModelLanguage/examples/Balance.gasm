@@ -1,0 +1,8 @@
+give.model.0 checked.format.1
+
+export Ledger.Balance(%1: i64) -> text
+  %2: text = text "Balance: "
+  %3: text = i64.format(%1)
+  %4: text = concat(%2, %3)
+  result %4
+end

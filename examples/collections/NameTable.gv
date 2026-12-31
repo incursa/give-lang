@@ -1,0 +1,115 @@
+namespace Give.NameTables;
+
+// A scope begins at starts[depth]. Only rows below count are visible.
+// Leaving rewinds the live prefix. A sibling reuses the vacated slots.
+public record NameTable<K, V> {
+    private K[] names;
+    private V[] values;
+    private int[] starts;
+    private int depth;
+    private int count;
+}
+
+public NameTable<K, V> NewNames<K, V>() {
+    return NameTable<K, V>(K[](), V[](), Append(int[](), 0), 0, 0);
+}
+
+public int ScopeDepth<K, V>(NameTable<K, V> table) {
+    return table.depth;
+}
+
+public int LocalCount<K, V>(NameTable<K, V> table) {
+    return table.count - table.starts[table.depth];
+}
+
+private int LocalRow<K, V>(NameTable<K, V> table, int position) {
+    return if (position >= 0 && position < LocalCount<K, V>(table)) {
+        table.starts[table.depth] + position
+    } else { -1 };
+}
+
+public K LocalNameAt<K, V>(NameTable<K, V> table, int position) {
+    return table.names[LocalRow<K, V>(table, position)];
+}
+
+public V LocalValueAt<K, V>(NameTable<K, V> table, int position) {
+    return table.values[LocalRow<K, V>(table, position)];
+}
+
+public NameTable<K, V> EnterScope<K, V>(NameTable<K, V> table) {
+    var next = table.depth + 1;
+    var starts = if (next == Count(table.starts)) {
+        Append(table.starts, table.count)
+    } else { ReplaceAt(table.starts, next, table.count) };
+    return NameTable<K, V>(table.names, table.values, starts, next, table.count);
+}
+
+public NameTable<K, V> LeaveScope<K, V>(NameTable<K, V> table) {
+    return if (Require(table.depth > 0, true)) {
+        NameTable<K, V>(table.names, table.values, table.starts, table.depth - 1, table.starts[table.depth])
+    } else { table };
+}
+
+private int FindSince<K, V>(NameTable<K, V> table, K name, int first) {
+    for (var i = 0; i < table.count - first; i++) {
+        var row = table.count - 1 - i;
+        if (table.names[row] == name) { return row; }
+    }
+    return -1;
+}
+
+public NameTable<K, V> DefineName<K, V>(NameTable<K, V> table, K name, V value) {
+    if (Require(FindSince<K, V>(table, name, table.starts[table.depth]) < 0, true)) {
+        if (table.count == Count(table.names)) {
+            return NameTable<K, V>(Append(table.names, name), Append(table.values, value),
+                table.starts, table.depth, table.count + 1);
+        }
+        return NameTable<K, V>(ReplaceAt(table.names, table.count, name), ReplaceAt(table.values, table.count, value),
+            table.starts, table.depth, table.count + 1);
+    }
+    return table;
+}
+
+// Complete an earlier declaration without changing an inherited one.
+public NameTable<K, V> ReplaceLocal<K, V>(NameTable<K, V> table, K name, V value) {
+    var row = FindSince<K, V>(table, name, table.starts[table.depth]);
+    return if (Require(row >= 0, true)) {
+        NameTable<K, V>(table.names, ReplaceAt(table.values, row, value), table.starts, table.depth, table.count)
+    } else { table };
+}
+
+public int NameLevel<K, V>(NameTable<K, V> table, K name) {
+    var row = FindSince<K, V>(table, name, 0);
+    if (row < 0) { return -1; }
+    for (var i = 0; i < table.depth; i++) {
+        var level = table.depth - i;
+        if (table.starts[level] <= row) { return level; }
+    }
+    return 0;
+}
+
+public V LookupOr<K, V>(NameTable<K, V> table, K name, V fallback) {
+    var row = FindSince<K, V>(table, name, 0);
+    return if (row < 0) { fallback } else { table.values[row] };
+}
+
+public V Lookup<K, V>(NameTable<K, V> table, K name) {
+    var row = FindSince<K, V>(table, name, 0);
+    return table.values[Require(row >= 0, row)];
+}
+
+// Release hidden slots when a small outer table will outlive a large scope.
+public NameTable<K, V> TrimNames<K, V>(NameTable<K, V> table) {
+    if (table.count == Count(table.names) && table.depth + 1 == Count(table.starts)) { return table; }
+    var names = K[]();
+    var values = V[]();
+    for (var i = 0; i < table.count; i++) {
+        names = Append(names, table.names[i]);
+        values = Append(values, table.values[i]);
+    }
+    var starts = int[]();
+    for (var j = 0; j < table.depth + 1; j++) {
+        starts = Append(starts, table.starts[j]);
+    }
+    return NameTable<K, V>(names, values, starts, table.depth, table.count);
+}

@@ -1,0 +1,28 @@
+namespace Incursa.Parsing;
+
+public record ParsedBit { bool ok; bit value; }
+public record ParsedBool { bool ok; bool value; }
+public record ParsedChar { bool ok; char value; }
+public record ParsedHex { bool ok; bytes value; }
+
+public ParsedBit TryParseBit(string input) {
+    if (Length(input) != 1) { return ParsedBit(false, 0); }
+    var c = input[0];
+    if (c == '1') { return ParsedBit(true, 1); }
+    return ParsedBit(c == '0', 0);
+}
+
+public ParsedBool TryParseBool(string input) {
+    if (input == "true") { return ParsedBool(true, true); }
+    return ParsedBool(input == "false", false);
+}
+
+public ParsedChar TryParseChar(string input) {
+    if (Length(input) > 2 || CodePointCount(input) != 1) { return ParsedChar(false, '\0'); }
+    return ParsedChar(true, input[0]);
+}
+
+public ParsedHex TryParseHex(string input) {
+    var decoded = Attempt(Unhex(input));
+    return ParsedHex(decoded.ok != 0, decoded.value);
+}

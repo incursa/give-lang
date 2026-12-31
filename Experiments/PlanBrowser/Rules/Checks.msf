@@ -1,0 +1,55 @@
+// The guard itself has an observable provider. A failed first write must
+// stop even that guard, including when the answer would have been false.
+int Maybe(int flag, int value)
+{
+    var enabled = Probe(flag);
+    if (enabled)
+    {
+        var input = Probe(value);
+        var middle = Put(input);
+        return middle;
+    }
+    else { return value; }
+}
+
+int Branch(int flag)
+{
+    var a = 1;
+    var b = 2;
+    var c = 3;
+    var first = Put(a);
+    var ignored = Maybe(flag, b);
+    var last = Put(c);
+    return flag;
+}
+
+int Split(int key)
+{
+    var first = Put(key);
+    var other = Audit(key);
+    var value = Probe(key);
+    return value;
+}
+
+int Shared(int key)
+{
+    var value = Probe(key);
+    return value + value;
+}
+
+bytes Buffers(bytes data, int key)
+{
+    var edited = Edit(data, key);
+    var combined = ConcatBytes(data, edited);
+    return combined;
+}
+
+int Divide(int a, int b) { return a / b; }
+int Remainder(int a, int b) { return a % b; }
+
+int Pick(int flag, text raw)
+{
+    var parsed = ParseInt(raw);
+    if (flag) { return parsed; }
+    else { return 7; }
+}

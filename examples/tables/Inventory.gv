@@ -1,0 +1,30 @@
+namespace Inventory;
+
+// One byte per bin. Each warehouse has 2048 identical two-bin shelves.
+private const FrozenArray Pages = FreezeArray(1024, StockPage);
+
+private bytes Shelf(int warehouse)
+{
+    var regular = warehouse % 256;
+    var reserve = 1 + warehouse / 256;
+    return ConcatBytes(Byte(regular), Byte(reserve));
+}
+
+private bytes StockPage(int warehouse)
+{
+    var page = Shelf(warehouse);
+    for (var i = 0; i < 11; i++)
+    {
+        page = ConcatBytes(page, page);
+    }
+    return page;
+}
+
+// Use warehouse -1 for the warehouse count or bin -1 for a page's size.
+public int main(int warehouse, int bin)
+{
+    if (warehouse == -1) { return Count(Pages); }
+    var page = Pages[warehouse];
+    if (bin == -1) { return ByteCount(page); }
+    return ByteAt(page, bin);
+}

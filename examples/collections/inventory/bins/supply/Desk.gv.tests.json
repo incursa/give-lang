@@ -1,0 +1,12 @@
+{"schema":"give.tests.v1","cases":[
+  {"input":"1","value":"0"},
+  {"input":"2","value":"1270"},
+  {"input":"12","failure":"Overflow"},
+  {"input":"0","failure":"Contract"},
+  {"input":"4","failure":"Contract"},
+  {"input":"6","value":"2147483640"},
+  {"input":"8","value":"0"},
+  {"input":"999","failure":"Overflow"},
+  {"input":"1000","failure":"Contract"},
+  {"input":"7","value":"3302"}
+]}

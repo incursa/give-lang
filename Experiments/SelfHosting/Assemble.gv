@@ -1,0 +1,342 @@
+namespace Frontend.Assemble;
+import Give.Stacks;
+import Frontend.Lexer;
+
+private union Decoded {
+    Text(string value);
+    Error(Diagnostic issue);
+}
+
+private Decoded ErrorAt(Problem problem, string s, int offset, int i, int end) {
+    return Decoded.Error(Diagnostic(problem,offset + Length(s[0..i]),Length(s[i..end])));
+}
+
+private Decoded Raw(string s, int offset, string margin, bool starts, bool hole) {
+    var n = CodePointCount(s);
+    var width = Length(margin);
+    if (width == 0) { return Decoded.Text(s); }
+    var i = 0;
+    var line = starts;
+    var result = "";
+    for (var k = 0; k < n + 1; k++) {
+        if (line) {
+            var prefix = 0;
+            for (var j = 0; j < width; j++) {
+                if (i == n || s[i] != margin[j]) { break; }
+                i = i + 1;
+                prefix = prefix + 1;
+            }
+            if (prefix < width) {
+                if (i == n && hole) { return Decoded.Error(Diagnostic(Problem.Indentation(),offset + Length(s),1)); }
+                if (i < n && s[i] != '\r' && s[i] != '\n') { return ErrorAt(Problem.Indentation(),s,offset,i,i + 1); }
+            }
+        }
+        if (i == n) { break; }
+        var c = s[i];
+        line = c == '\r' || c == '\n';
+        var start = i;
+        i = i + 1;
+        if (c == '\r' && i < n && s[i] == '\n') { i = i + 1; }
+        result = result + s[start..i];
+    }
+    return Decoded.Text(result);
+}
+
+private int HexValue(char c) {
+    if (c >= '0' && c <= '9') { return (int)c - 48; }
+    if (c >= 'a' && c <= 'f') { return (int)c - 87; }
+    if (c >= 'A' && c <= 'F') { return (int)c - 55; }
+    return -1;
+}
+
+private int Unit(string s, int i, int n) {
+    var value = 0;
+    for (var k = 0; k < 4; k++) {
+        if (i + k >= n) { return -1 - k; }
+        var digit = HexValue(s[i + k]);
+        if (digit < 0) { return -1 - k; }
+        value = value * 16 + digit;
+    }
+    return value;
+}
+
+private int Simple(char c) {
+    if (c == '"' || c == '\\' || c == '/') { return (int)c; }
+    if (c == 'b') { return 8; }
+    if (c == 'f') { return 12; }
+    if (c == 'n') { return 10; }
+    if (c == 'r') { return 13; }
+    if (c == 't') { return 9; }
+    return -1;
+}
+
+private bool Boundary(string s, int i, int n) {
+    if (i + 1 >= n) { return false; }
+    var c = s[i];
+    var d = s[i + 1];
+    return (c == '\\' && (d == 'u' || Simple(d) >= 0)) || ((c == '{' || c == '}') && c == d);
+}
+
+private Decoded Escaped(string s, int offset) {
+    var n = CodePointCount(s);
+    var result = "";
+    var p = 0;
+    for (var k = 0; k < n; k++) {
+        if (p == n) { break; }
+        var i = p;
+        var c = s[i];
+        p = i + 1;
+        if (c < ' ') { return ErrorAt(Problem.InvalidEscape(),s,offset,i,p); }
+        if (c != '\\') {
+            if ((c == '{' || c == '}') && p < n && s[p] == c) { p = p + 1; }
+            result = result + c;
+            continue;
+        }
+        if (p == n) { return ErrorAt(Problem.InvalidEscape(),s,offset,i,p); }
+        var d = s[p];
+        p = p + 1;
+        var value = Simple(d);
+        if (d == 'u') {
+            value = Unit(s,p,n);
+            if (value < 0) {
+                p = p - 1 - value;
+                if (p < n && !Boundary(s,p,n)) { p = p + 1; }
+                return ErrorAt(Problem.InvalidEscape(),s,offset,i,p);
+            }
+            p = p + 4;
+            if (value >= 55296 && value <= 57343) {
+                if (value >= 56320 || p + 2 > n || s[p..(p + 2)] != "\\u") {
+                    return ErrorAt(Problem.InvalidEscape(),s,offset,i,p);
+                }
+                var low = Unit(s,p + 2,n);
+                if (low < 56320 || low > 57343) { return ErrorAt(Problem.InvalidEscape(),s,offset,i,p); }
+                value = 65536 + (value - 55296) * 1024 + low - 56320;
+                p = p + 6;
+            }
+        }
+        if (value < 0) { return ErrorAt(Problem.InvalidEscape(),s,offset,i,p); }
+        var decoded = (char)value;
+        result = result + decoded;
+    }
+    return Decoded.Text(result);
+}
+
+// A template's closing delimiter supplies the margin for earlier fragments.
+// Keep recovery events distinct from a real close with a usable margin.
+private union Role {
+    Ordinary();
+    Open();
+    Content();
+    StartHole();
+    Close();
+    Discard();
+}
+
+private Role TokenRole(Kind kind) {
+    return kind switch {
+        TemplateStart() => Role.Open(), TemplateText() => Role.Content(),
+        HoleStart() => Role.StartHole(), TemplateEnd() => Role.Close(),
+        HoleEnd() => Role.Ordinary(), Bad() => Role.Ordinary(), EndOfFile() => Role.Ordinary(),
+        Identifier() => Role.Ordinary(), Number() => Role.Ordinary(), Character() => Role.Ordinary(),
+        QuotedText() => Role.Ordinary(), Keyword(word) => Role.Ordinary(),
+        Punctuation(mark) => Role.Ordinary(), Operator(op) => Role.Ordinary()
+    };
+}
+
+private Role EventRole(Event item) {
+    return item switch {
+        Token(kind) => TokenRole(kind), Trivia(kind) => Role.Ordinary(),
+        Report(issue) => Role.Ordinary(), Abort() => Role.Discard(), BrokenEnd() => Role.Discard()
+    };
+}
+
+private bool OpensHole(Event item) {
+    return EventRole(item) switch {
+        StartHole() => true, Ordinary() => false, Open() => false,
+        Content() => false, Close() => false, Discard() => false
+    };
+}
+
+private record Closing { int start; int width; }
+
+private Closing FindClose(Lexeme[] events, int next, int body) {
+    var scalar = body;
+    var depth = 0;
+    for (var i = next; i < Count(events); i++) {
+        var e = events[i];
+        var role = EventRole(e.item);
+        depth = depth + (role switch {
+            Open() => 1, Close() => -1, Discard() => -1,
+            Ordinary() => 0, Content() => 0, StartHole() => 0
+        });
+        if (depth < 0) {
+            return role switch {
+                Close() => Closing(scalar,e.width), Discard() => Closing(-1,0),
+                Open() => Closing(-1,0), Ordinary() => Closing(-1,0),
+                Content() => Closing(-1,0), StartHole() => Closing(-1,0)
+            };
+        }
+        scalar = scalar + e.width;
+    }
+    return Closing(-1,0);
+}
+
+private record TemplateFrame {
+    int body;
+    int begin;
+    int end;
+    int pending;
+    bool raw;
+    bool multi;
+}
+
+private TemplateFrame OpenTemplate(Lexeme[] events, int next, string source, int body, string opener, int pending) {
+    var close = FindClose(events,next,body);
+    var begin = close.start;
+    var end = begin + close.width;
+    if (begin >= 0) {
+        for (var k = 0; k < close.width; k++) {
+            if (source[begin] != '\r' && source[begin] != '\n') { break; }
+            begin = begin + 1;
+        }
+        for (var j = 0; j < close.width; j++) {
+            if (source[end - 1] != '"') { break; }
+            end = end - 1;
+        }
+    }
+    var quotes = 0;
+    var multi = false;
+    foreach (var c in opener) {
+        if (c == '"') { quotes = quotes + 1; }
+        if (c == '\r' || c == '\n') { multi = true; }
+    }
+    return TemplateFrame(body,begin,end,pending,quotes >= 3,multi);
+}
+
+private record Assembly {
+    Token[] tokens;
+    Trivia[] leading;
+    Diagnostic[] diagnostics;
+    Stack<TemplateFrame> templates;
+    Diagnostic[] pending;
+    Hint[] feedback;
+}
+
+private record SourcePart {
+    int start;
+    int end;
+    int offset;
+    string text;
+}
+
+private Assembly AddTrivia(Assembly a, SourcePart part, TriviaKind kind) {
+    var row = Trivia(kind,part.text,part.offset,Length(part.text));
+    return Assembly(a.tokens,Append(a.leading,row),a.diagnostics,a.templates,a.pending,a.feedback);
+}
+
+private Assembly Report(Assembly a, Diagnostic issue) {
+    return Assembly(a.tokens,a.leading,Append(a.diagnostics,issue),a.templates,a.pending,a.feedback);
+}
+
+private Assembly AddToken(Assembly a, SourcePart part, Kind kind, Fragment fragment) {
+    var row = Token(kind,part.text,part.offset,Length(part.text),a.leading,fragment);
+    return Assembly(Append(a.tokens,row),Trivia[](),a.diagnostics,a.templates,a.pending,a.feedback);
+}
+
+private Assembly Begin(Assembly a, SourcePart part, string source, Lexeme[] events, int next) {
+    var frame = OpenTemplate(events,next,source,part.end,part.text,Count(a.pending));
+    var stack = Push(a.templates,frame);
+    var opened = Assembly(a.tokens,a.leading,a.diagnostics,stack,a.pending,a.feedback);
+    return AddToken(opened,part,Kind.TemplateStart(),Fragment.Absent());
+}
+
+// A real close commits only this frame's deferred diagnostics. A damaged
+// template drops them. Either way, restore its parent's pending sequence.
+private Assembly Finish(Assembly a, int end, bool closed) {
+    var errors = a.diagnostics;
+    var hints = a.feedback;
+    var cut = Peek(a.templates).pending;
+    var pending = a.pending;
+    if (Count(a.pending) > cut) {
+        if (closed) {
+            for (var i = cut; i < Count(a.pending); i++) { errors = Append(errors,a.pending[i]); }
+            hints = Append(hints,Hint(end));
+        }
+        pending = Diagnostic[]();
+        for (var i = 0; i < cut; i++) { pending = Append(pending,a.pending[i]); }
+    }
+    return Assembly(a.tokens,a.leading,errors,Pop(a.templates),pending,hints);
+}
+
+private Assembly DecodePart(Assembly a, SourcePart part, string source, bool text, bool hole) {
+    var frame = Peek(a.templates);
+    var kind = if (text) { Kind.TemplateText() } else { Kind.HoleStart() };
+    var fragment = Fragment.Absent();
+    var pending = a.pending;
+    if (frame.begin >= 0 && (text || part.start == frame.body)) {
+        var value = if (text) { part.text } else { "" };
+        var starts = frame.multi && part.start == frame.body;
+        var decoded = if (frame.raw) {
+            Raw(value,part.offset,source[frame.begin..frame.end],starts,hole)
+        } else { Escaped(value,part.offset) };
+        pending = decoded switch {
+            Text(content) => pending,
+            Error(issue) => Append(pending,issue)
+        };
+        if (text) {
+            fragment = decoded switch {
+                Text(content) => Fragment.Value(content,frame.raw,frame.end - frame.begin,starts),
+                Error(issue) => Fragment.Absent()
+            };
+        }
+    }
+    var updated = Assembly(a.tokens,a.leading,a.diagnostics,a.templates,pending,a.feedback);
+    return AddToken(updated,part,kind,fragment);
+}
+
+private Assembly Accept(Assembly a, SourcePart part, Kind kind, string source, Lexeme[] events, int next) {
+    return TokenRole(kind) switch {
+        Ordinary() => AddToken(a,part,kind,Fragment.Absent()),
+        Open() => Begin(a,part,source,events,next),
+        Content() => DecodePart(a,part,source,true,OpensHole(events[next].item)),
+        StartHole() => DecodePart(a,part,source,false,true),
+        Close() => AddToken(Finish(a,part.end,true),part,kind,Fragment.Absent()),
+        Discard() => Finish(a,part.end,false)
+    };
+}
+
+private Assembly Visit(Assembly a, SourcePart part, string source, Lexeme[] events, int index) {
+    return events[index].item switch {
+        Token(kind) => Accept(a,part,kind,source,events,index + 1),
+        Trivia(kind) => AddTrivia(a,part,kind),
+        Report(issue) => Report(a,issue),
+        Abort() => Finish(a,part.end,false),
+        BrokenEnd() => AddToken(Finish(a,part.end,false),part,Kind.TemplateEnd(),Fragment.Absent())
+    };
+}
+
+private record Lexed {
+    Stream stream;
+    Hint[] feedback;
+}
+
+private Lexed Assemble(string source, Lexeme[] events) {
+    var a = Assembly(Token[](),Trivia[](),Diagnostic[](),Empty<TemplateFrame>(),Diagnostic[](),Hint[]());
+    var scalar = 0;
+    var offset = 0;
+    for (var i = 0; i < Count(events); i++) {
+        var end = scalar + events[i].width;
+        var text = source[scalar..end];
+        a = Visit(a,SourcePart(scalar,end,offset,text),source,events,i);
+        scalar = end;
+        offset = offset + Length(text);
+    }
+    return Require(scalar == CodePointCount(source) && offset == Length(source) && Count(a.leading) == 0,
+        Lexed(Stream(a.tokens,a.diagnostics),a.feedback));
+}
+
+public Stream Tokens(string source) {
+    var first = Assemble(source,Scan(source,Hint[]()));
+    if (Count(first.feedback) == 0) { return first.stream; }
+    return Assemble(source,Scan(source,first.feedback)).stream;
+}

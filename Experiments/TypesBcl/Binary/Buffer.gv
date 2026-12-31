@@ -1,0 +1,36 @@
+namespace Give.Binary;
+
+// Validate the complete range before any read or write. An empty window
+// may start just past the last byte.
+public bytes ByteSlice(bytes data, int offset, int count)
+    requires (offset >= 0 && count >= 0 && offset <= ByteCount(data) - count) {
+    return Retain(Slice(data, offset, count));
+}
+
+public bytes AppendBytes(bytes prefix, bytes suffix, int maximum)
+    requires (maximum >= 0 && ByteCount(prefix) <= maximum - ByteCount(suffix)
+        && ByteCount(prefix) <= 1048576 - ByteCount(suffix)) {
+    return ConcatBytes(prefix, suffix);
+}
+
+// Patch an existing field, retaining the original buffer and its length.
+public bytes WriteBytesAt(bytes data, int offset, bytes value)
+    requires (offset >= 0 && offset <= ByteCount(data) - ByteCount(value)) {
+    var size = ByteCount(value);
+    if (size == 0) { return data; }
+    if (size == ByteCount(data)) { return value; }
+    // For a bulk write, copying both untouched ends costs no more bytes
+    // than visiting each byte in the replacement. Keep small edits local.
+    if (size >= ByteCount(data) - size) {
+        var before = Retain(data[..offset]);
+        var after = Retain(data[offset + size..]);
+        return ConcatBytes(ConcatBytes(before, value), after);
+    }
+    var result = data;
+    var position = offset;
+    foreach (var octet in value) {
+        result = ReplaceByte(result, position, octet);
+        position++;
+    }
+    return result;
+}

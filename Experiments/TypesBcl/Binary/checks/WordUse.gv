@@ -1,0 +1,49 @@
+namespace WordUse;
+import Give.Binary;
+
+// Project imported words into application-owned records.
+public record Signed { long value; int next; }
+public record Unsigned { ulong value; int next; }
+
+public Signed Signed32(bytes data, int offset) {
+    var word = ReadSignedLeb32(data, offset);
+    return Signed(word.value, word.next);
+}
+
+public Signed Signed64(bytes data, int offset) {
+    var word = ReadSignedLeb64(data, offset);
+    return Signed(word.value, word.next);
+}
+
+public Unsigned Unsigned32(bytes data, int offset) {
+    var word = ReadUnsignedLeb32(data, offset);
+    return Unsigned(word.value, word.next);
+}
+
+public Unsigned Unsigned64(bytes data, int offset) {
+    var word = ReadUnsignedLeb64(data, offset);
+    return Unsigned(word.value, word.next);
+}
+
+public bytes EmitSigned32(int value, bool padded, int width) {
+    if (padded) { return WriteSignedLeb32Width(value, width); }
+    return WriteSignedLeb32(value);
+}
+
+public bytes EmitSigned64(long value, bool padded, int width) {
+    if (padded) { return WriteSignedLeb64Width(value, width); }
+    return WriteSignedLeb64(value);
+}
+
+public bytes EmitUnsigned32(uint value, bool padded, int width) {
+    if (padded) { return WriteUnsignedLeb32Width(value, width); }
+    return WriteVarUInt32(value);
+}
+
+public bytes EmitUnsigned64(ulong value, bool padded, int width) {
+    if (padded) { return WriteUnsignedLeb64Width(value, width); }
+    return WriteVarUInt64(value);
+}
+
+public uint Canonical(bytes data) { return ReadVarUInt32(data, 0).value; }
+public int ZigZag(bytes data) { return ReadVarInt32(data, 0).value; }

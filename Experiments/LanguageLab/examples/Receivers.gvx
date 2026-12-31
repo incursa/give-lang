@@ -1,0 +1,47 @@
+namespace Review;
+
+record Pair {
+    public int First { get; init; }
+    public int Spare { get; init; }
+    requires First > 0;
+
+    public int Head { get { return this.First; } }
+    public int Tag { get { return 7; } }
+}
+
+extension (Pair item) {
+    private int Double { get { return item.First + item.First; } }
+}
+
+int Read(Pair item) { return item.First; }
+
+public int Helper(int n) { return Read(Pair(n, 1 / 0)); }
+public int Guarded(int n) { return if (n == 0) { 9 } else { Pair(n, 1 / 0).Head }; }
+public int Stored(int n) { return Pair(n, 1 / 0).First; }
+public int Getter(int n) { return Pair(n, 1 / 0).Head; }
+public int Constant(int n) { return Pair(n, 1 / 0).Tag; }
+public int Twice(int n) { return Pair(n, 1 / 0).Double; }
+public int Fault(int n) { return Pair(n, 1 / 0).Spare; }
+
+public int Change(int n, int next) {
+    var original = Pair(n, 1 / 0);
+    var revised = original with { First = next };
+    return original.Head + revised.Head;
+}
+
+public int Replace(int n) {
+    var original = Pair(n, 1 / 0);
+    return (original with { First = 8, Spare = 0 }).Tag;
+}
+
+record Window {
+    public int Start { get; init; }
+    public int End { get; init; }
+    requires Start >= 0 && Start <= End;
+}
+
+public int Move(int start, int end, int next) {
+    var old = Window(start, end);
+    var moved = old with { Start = next, End = next + (old.End - old.Start) };
+    return moved.End;
+}

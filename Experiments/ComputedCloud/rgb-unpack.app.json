@@ -1,0 +1,8 @@
+{
+  "title": "Packed color to RGB",
+  "description": "Enter a decimal color from 0 to 16777215. Try 255 for blue or 16711680 for red. The three channels are independent outputs.",
+  "inputs": [
+    { "name": "packed", "label": "Packed color (decimal)", "value": 959977 }
+  ],
+  "outputs": { "red": "Red", "green": "Green", "blue": "Blue" }
+}

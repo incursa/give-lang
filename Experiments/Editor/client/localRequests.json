@@ -1,0 +1,79 @@
+[
+  {
+    "host": "Give.Fulfillment.Local",
+    "entry": "Fulfillment.Api.Submit",
+    "sources": [
+      "Api.gv",
+      "Gateway.gv"
+    ],
+    "recordEntries": [
+      "Fulfillment.Gateway.InspectOrder"
+    ],
+    "operations": [
+      "host.Fulfillment.Api.Available",
+      "host.Fulfillment.Api.UnitPrice",
+      "host.Fulfillment.Api.Publish"
+    ],
+    "canPublish": true,
+    "fixedId": "17",
+    "scenarios": {
+      "submit": "Hold two lookups for SKU 7, 3 units. Publishing needs separate approval."
+    },
+    "files": {
+      "Api.gv": "e4bc081e3f276e62ceb38372c0a71e0edfb325ed7631ae31b1007da78e9c7838",
+      "Api.gv.json": "9d3ec960632d746002d13caf514fff6e469a740d455bdbd14398302963486d08",
+      "Gateway.gv": "60e508b9575fb2c6baa28f57f421f7b095b7cc175dd8cb2424ec4846ac2b85ab",
+      "Gateway.gv.json": "d8995eb8915e5ff8269c85113011940d9a11cc4b5f8b0afec1ab5206846ad57f"
+    },
+    "versions": [
+      {
+        "pins": {
+          "binary.json": "23f34ba9ebad76226f4bbcead7c4a7b0cd73a4d1172e83dc7cbfa18c45425dea",
+          "orders.json": "5a71b0dde17fd70f6dcd70904cb2705a1e61da0e2a332e987d232f6007ed0591"
+        },
+        "package": "9ee6e4d1bc3446a75277f19f72aa3a580c6e20fc93630928ed414d534f75e5e9"
+      }
+    ]
+  },
+  {
+    "host": "Give.Counter.Local",
+    "entry": "Counter.Quote",
+    "sources": [
+      "Counter.gv"
+    ],
+    "recordEntries": [
+      "Counter.Quote"
+    ],
+    "operations": [
+      "host.Counter.Rate"
+    ],
+    "canPublish": false,
+    "fixedId": null,
+    "scenarios": {
+      "standard": "Quote 501 g in zone 17 at 17 cents per unit",
+      "available": "Check availability only for 30 kg in zone 18",
+      "overflow": "Calculate the overflowing price for 30 kg in zone 18",
+      "local": "Quote 501 g locally without a lookup",
+      "missing": "Quote 501 g in an unserved zone",
+      "free": "Quote 501 g at a zero rate"
+    },
+    "files": {
+      "Counter.gv": "a597ad0fc59da2804134280cce197b95d44b05bfc1f2040c1bf070989fb148dd",
+      "Counter.gv.json": "b58ac44c68787bc6bf8e2b9171896f273c1515f863345e1f65e870a1f8d004f8"
+    },
+    "versions": [
+      {
+        "pins": {
+          "weight.json": "565303b38469223a3c93ea1bcdc722d04fe405d90cec769ad9e6f6a3198adc1f"
+        },
+        "package": "21ed35016fc6ebb4d639b39385d113bbb7973b8bf7255b6dd9ecf8d0cad93e7c"
+      },
+      {
+        "pins": {
+          "weight.json": "0d183cd2930454b23bec8bf06c803c0ef86c5cbe4a9be5412ecf7b16261d55d5"
+        },
+        "package": "e877293986a325a7393d2e7b2425764b6d1715331f7d10ed0dad9ba6b7b857e0"
+      }
+    ]
+  }
+]

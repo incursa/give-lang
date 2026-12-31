@@ -1,0 +1,10 @@
+namespace Savings;
+
+// A separate test package supplies the balance after a proven prefix.
+public int Tail(int balance, int weeks) {
+    var dollars = balance;
+    for (var week = 0; week < weeks; week++) {
+        dollars = dollars + 5;
+    }
+    return dollars;
+}

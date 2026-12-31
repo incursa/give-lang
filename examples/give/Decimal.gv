@@ -1,0 +1,299 @@
+// The mathematical value is coefficient / 10^scale. Scale is preserved.
+shape DecimalLayout {
+    long coefficient;
+    int scale;
+    requires ValidDecimal;
+    operation Rescale;
+    operation Compare;
+}
+
+// A matching layout allows observation. Arithmetic requires opt-in.
+interface AdditiveDecimal {
+    long coefficient;
+    int scale;
+    requires ValidDecimal;
+    operation Add;
+    operation Subtract;
+    operation Negate;
+}
+
+interface DecimalArithmetic extends AdditiveDecimal {
+    operation MultiplyTo;
+    operation DivideTo;
+}
+
+record Decimal extends DecimalLayout implements DecimalArithmetic { }
+
+record Scanner { long negative; int sign; int digits; int point; int scale; }
+record Printer { long rest; int scale; bytes output; }
+
+record ProductDigits {
+    long high;
+    long middle;
+    long low;
+    long place;
+    int keep;
+    long retained;
+    int guard;
+    int sticky;
+}
+
+record Division {
+    long denominator;
+    long quotient;
+    long remainder;
+    long accumulator;
+    int digit;
+}
+
+int ValidScale(int scale) {
+    return if (scale < 0) { 0 } else { if (scale < 19) { 1 } else { 0 } };
+}
+
+int ValidDecimal(long coefficient, int scale) { return ValidScale(scale); }
+
+int EqualInt(int a, int b) { return if (a ^ b) { 0 } else { 1 }; }
+
+int Scale(int scale) requires (ValidScale(scale)) { return scale; }
+
+long TimesTen(long value, int index) { return value * 10; }
+
+long PowerOfTen(int exponent) { return Fold(Scale(exponent), 1, TimesTen); }
+
+// Negative magnitude represents even the most negative signed coefficient.
+long NegativeMagnitude(long n) { return if (n < 0) { n } else { 0 - n }; }
+
+long SignedMagnitude(long negative, long a, long b) {
+    return if ((a ^ b) < 0) { negative } else { 0 - negative };
+}
+
+// Compare the remainder to its complement. Doubling it could overflow.
+// sticky means there are additional nonzero digits beyond the remainder.
+int RoundUp(long quotient, long remainder, long complement, int sticky) {
+    if (remainder < complement) { return 1; }
+    else { return if (complement < remainder) { 0 } else { sticky | Narrow(quotient & 1) }; }
+}
+
+long RoundEven(long value, long divisor) requires (0 < divisor) {
+    var quotient = value / divisor;
+    var remainder = NegativeMagnitude(value % divisor);
+    var up = RoundUp(quotient, remainder, 0 - divisor - remainder, 0);
+    return if (value < 0) { quotient - up } else { quotient + up };
+}
+
+Decimal Rescale(DecimalLayout value, int scale)
+    requires (ValidScale(scale))
+    ensures (EqualInt(result.scale, scale))
+{
+    var delta = scale - value.scale;
+    var coefficient = if (delta < 0) {
+        RoundEven(value.coefficient, PowerOfTen(0 - delta))
+    } else {
+        Fold(delta, value.coefficient, TimesTen)
+    };
+    return Decimal(coefficient, scale);
+}
+
+Decimal AddSameScale(Decimal a, Decimal b)
+    requires (EqualInt(a.scale, b.scale))
+    ensures (EqualInt(result.scale, a.scale))
+{
+    return Decimal(a.coefficient + b.coefficient, a.scale);
+}
+
+Decimal Negate(AdditiveDecimal value) ensures (EqualInt(result.scale, value.scale)) {
+    return Decimal(0 - value.coefficient, value.scale);
+}
+
+int Larger(int a, int b) { return if (a < b) { b } else { a }; }
+
+// Split only the finer operand. A carry of the opposite sign must be
+// reconciled before multiplication so a representable answer never overflows.
+long JoinParts(long whole, long fraction, long unit) {
+    var borrow = if (whole < 0) {
+        if (0 < fraction) { 1 } else { 0 }
+    } else {
+        if (0 < whole) { if (fraction < 0) { -1 } else { 0 } } else { 0 }
+    };
+    return (whole + borrow) * unit + (fraction - borrow * unit);
+}
+
+Decimal Combine(AdditiveDecimal a, AdditiveDecimal b, int subtract)
+    ensures (EqualInt(result.scale, Larger(a.scale, b.scale)))
+{
+    var delta = a.scale - b.scale;
+    var unit = PowerOfTen(if (delta < 0) { 0 - delta } else { delta });
+    var left = if (0 < delta) { unit } else { 1 };
+    var right = if (delta < 0) { unit } else { 1 };
+    var x = a.coefficient / left;
+    var y = b.coefficient / right;
+    var f = a.coefficient % left;
+    var g = b.coefficient % right;
+    var whole = if (subtract) { x - y } else { x + y };
+    var fraction = if (subtract) { f - g } else { f + g };
+    return Decimal(JoinParts(whole, fraction, unit), Larger(a.scale, b.scale));
+}
+
+Decimal Add(AdditiveDecimal a, AdditiveDecimal b) { return Combine(a, b, 0); }
+
+Decimal Subtract(AdditiveDecimal a, AdditiveDecimal b) { return Combine(a, b, 1); }
+
+int Order(long a, long b) {
+    return if (a < b) { -1 } else { if (b < a) { 1 } else { 0 } };
+}
+
+int Compare(DecimalLayout a, DecimalLayout b) {
+    var delta = a.scale - b.scale;
+    var unit = PowerOfTen(if (delta < 0) { 0 - delta } else { delta });
+    var left = if (0 < delta) { unit } else { 1 };
+    var right = if (delta < 0) { unit } else { 1 };
+    var whole = Order(a.coefficient / left, b.coefficient / right);
+    return if (whole) { whole } else { Order(a.coefficient % left, b.coefficient % right) };
+}
+
+// Form an exact product in base 10^9. Each partial sum fits a signed long.
+// Pack the result as 2 + 18 + 18 decimal digits.
+ProductDigits Product(long a, long b, int keep) {
+    var unit = Widen(1000000000);
+    var x = NegativeMagnitude(a);
+    var y = NegativeMagnitude(b);
+    var x0 = x % unit;
+    var x1 = x / unit % unit;
+    var x2 = x / unit / unit;
+    var y0 = y % unit;
+    var y1 = y / unit % unit;
+    var y2 = y / unit / unit;
+    var p0 = x0 * y0;
+    var p1 = x1 * y0 + x0 * y1 + p0 / unit;
+    var p2 = x2 * y0 + x1 * y1 + x0 * y2 + p1 / unit;
+    var p3 = x2 * y1 + x1 * y2 + p2 / unit;
+    var p4 = x2 * y2 + p3 / unit;
+    var middle = p3 % unit * unit + p2 % unit;
+    var low = p1 % unit * unit + p0 % unit;
+    return ProductDigits(p4, middle, low, 10, keep, 0, 0, 0);
+}
+
+ProductDigits KeepDigit(ProductDigits p, int index) {
+    var chunk = if (index < 2) { p.high } else { if (index < 20) { p.middle } else { p.low } };
+    var digit = Narrow(chunk / p.place % 10);
+    var next = if (p.place - 1) { p.place / 10 } else { 100000000000000000 };
+    var retained = if (index < p.keep) { p.retained * 10 - digit } else { p.retained };
+    var guard = if (index - p.keep) { p.guard } else { digit };
+    var sticky = if (p.keep < index) { if (digit) { 1 } else { p.sticky } } else { p.sticky };
+    return ProductDigits(p.high, p.middle, p.low, next, p.keep, retained, guard, sticky);
+}
+
+// Pack the inputs in the first two slots of the seed. The first step
+// replaces them with product digits before consuming the leading digit.
+ProductDigits MultiplyStep(ProductDigits state, int index) {
+    var digits = if (index) { state } else { Product(state.high, state.middle, state.keep) };
+    return KeepDigit(digits, index);
+}
+
+Decimal MultiplyTo(DecimalArithmetic a, DecimalArithmetic b, int scale)
+    requires (ValidScale(scale))
+    ensures (EqualInt(result.scale, scale))
+{
+    var drop = a.scale + b.scale - scale;
+    var product = ProductDigits(a.coefficient, b.coefficient, 0, 0, 38 - drop, 0, 0, 0);
+    var p = Fold(38, product, MultiplyStep);
+    var up = RoundUp(p.retained, 0 - p.guard, p.guard - 10, p.sticky);
+    var negative = if (drop < 0) { Fold(0 - drop, p.retained, TimesTen) } else { p.retained - up };
+    return Decimal(SignedMagnitude(negative, a.coefficient, b.coefficient), scale);
+}
+
+// Accumulate ten copies of the remainder to emit one decimal digit.
+// Reduce before adding so no intermediate needs more than 64 bits.
+Division DivideStep(Division s, int index) {
+    var gap = s.denominator - s.remainder;
+    var carry = if (gap < s.accumulator) { 0 } else { 1 };
+    var next = if (carry) { s.accumulator - gap } else { s.accumulator + s.remainder };
+    var digit = s.digit + carry;
+    if ((index + 1) % 10) {
+        return Division(s.denominator, s.quotient, s.remainder, next, digit);
+    } else {
+        return Division(s.denominator, s.quotient * 10 - digit, next, 0, 0);
+    }
+}
+
+long DivideMagnitude(long x, long y, int shift) {
+    var a = NegativeMagnitude(x);
+    var b = NegativeMagnitude(y);
+    var q = if (b + 1) { 0 - a / b } else { a };
+    var r = a % b;
+    if (shift < 0) {
+        var divisor = PowerOfTen(0 - shift);
+        var part = q / divisor;
+        var tail = q % divisor;
+        var sticky = if (r) { 1 } else { 0 };
+        return part - RoundUp(part, tail, 0 - divisor - tail, sticky);
+    } else {
+        var d = Fold(shift * 10, Division(b, q, r, 0, 0), DivideStep);
+        return d.quotient - RoundUp(d.quotient, d.remainder, b - d.remainder, 0);
+    }
+}
+
+Decimal DivideTo(DecimalArithmetic a, DecimalArithmetic b, int scale)
+    requires (ValidScale(scale))
+    ensures (EqualInt(result.scale, scale))
+{
+    var shift = scale + b.scale - a.scale;
+    var negative = DivideMagnitude(a.coefficient, b.coefficient, shift);
+    return Decimal(SignedMagnitude(negative, a.coefficient, b.coefficient), scale);
+}
+
+// ASCII grammar: [+-]?[0-9]+([.][0-9]{1,18})?
+// Accumulate below zero to admit -9223372036854775808.
+Scanner ScanDigit(Scanner s, int octet) {
+    var start = EqualInt(s.digits | s.sign, 0);
+    var plus = EqualInt(octet, 43);
+    var minus = EqualInt(octet, 45);
+    var sign = start & (plus | minus);
+    var point = EqualInt(octet, 46) & EqualInt(s.point, 0) & s.digits;
+    var digit = octet - 48;
+    var numeric = if (digit < 0) { 0 } else { if (digit < 10) { 1 } else { 0 } };
+    var valid = sign | point | numeric;
+    var scale = s.scale + (numeric & s.point);
+    var magnitude = if (numeric) { s.negative * 10 - digit } else { s.negative };
+    var polarity = if (sign) { if (minus) { -1 } else { 1 } } else { s.sign };
+    return Scanner(Require(valid & ValidScale(scale), magnitude), polarity,
+        s.digits | numeric, s.point | point, scale);
+}
+
+int Complete(Scanner s) {
+    return if (s.point) { s.scale } else { s.digits };
+}
+
+// Publish both fields together. Even a caller asking only for scale
+// must observe overflow when converting a positive magnitude of 2^63.
+Decimal FinishDecimal(Scanner s)
+    requires (Complete(s))
+    ensures (EqualInt(result.scale, s.scale))
+{
+    var value = if (s.sign < 0) { s.negative } else { 0 - s.negative };
+    return Decimal(value, s.scale);
+}
+
+Decimal ParseDecimalBytes(bytes raw) {
+    var s = FoldBytes(raw, Scanner(0, 0, 0, 0, 0), ScanDigit);
+    return FinishDecimal(s);
+}
+
+Decimal ParseDecimal(text input) { return ParseDecimalBytes(Utf8(input)); }
+
+Printer PrintDigit(Printer s, int index) {
+    var visible = if (s.rest) { 1 } else { if (s.scale < index) { 0 } else { 1 } };
+    var octet = Byte(48 - Narrow(s.rest % 10));
+    var more = ConcatBytes(octet, s.output);
+    var prefix = if (s.scale - index - 1) { more } else { ConcatBytes(Byte(46), more) };
+    return Printer(s.rest / 10, s.scale, if (visible) { prefix } else { s.output });
+}
+
+bytes FormatDecimalBytes(DecimalLayout value) {
+    var empty = Retain(Slice(Byte(0), 0, 0));
+    var seed = Printer(NegativeMagnitude(value.coefficient), value.scale, empty);
+    var printed = Fold(19, seed, PrintDigit);
+    return if (value.coefficient < 0) { ConcatBytes(Byte(45), printed.output) } else { printed.output };
+}
+
+text FormatDecimal(DecimalLayout value) { return DecodeUtf8(FormatDecimalBytes(value)); }

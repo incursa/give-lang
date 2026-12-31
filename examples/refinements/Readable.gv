@@ -1,0 +1,42 @@
+// A Readable always denotes a particular immutable snapshot.
+// The inherited validator protects even direct access to Cursor fields.
+shape Readable {
+    bytes data;
+    int remaining;
+    requires Consistent;
+    operation Read;
+    operation Advance;
+}
+
+record Cursor extends Readable { }
+record External { int remaining; bytes data; }
+
+int Consistent(bytes data, int remaining) {
+    if (remaining < 0) { return 0; }
+    else { return if (ByteCount(data) < remaining) { 0 } else { 1 }; }
+}
+
+int Read(Readable src, int index)
+    requires (InRange(index, src.remaining))
+    ensures (result < 256)
+{
+    return ByteAt(src.data, ByteCount(src.data) - src.remaining + index);
+}
+
+int InRange(int index, int remaining) {
+    if (index < 0) { return 0; }
+    else { return if (index < remaining) { 1 } else { 0 }; }
+}
+
+Cursor Advance(Readable src)
+    requires (0 < src.remaining)
+    ensures (result.remaining < src.remaining)
+{
+    return Cursor(src.data, src.remaining - 1);
+}
+
+int main(bytes raw) {
+    var initial = External(ByteCount(raw), raw);
+    var next = initial.Advance();
+    return initial.Read(0) * 256 + next.Read(0);
+}

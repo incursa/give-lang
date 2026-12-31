@@ -1,0 +1,32 @@
+namespace Sales;
+
+public record Line {
+    int store;
+    int receipt;
+    int quantity;
+    int cents;
+}
+
+public record Daily {
+    int lines;
+    int units;
+    int amount;
+    int largest;
+}
+
+private Daily Post(Daily day, Line line) {
+    var cost = line.quantity * line.cents;
+    var largest = if (cost > day.largest) { cost } else { day.largest };
+    return Daily(day.lines + 1, day.units + line.quantity, day.amount + cost, largest);
+}
+
+public Daily[] Close(Line[] sales) {
+    var days = Daily[]();
+    for (var i = 0; i < 16; i++) {
+        days = Append(days, Daily(0, 0, 0, 0));
+    }
+    foreach (var sale in sales) {
+        days = ReplaceAt(days, sale.store, Post(days[sale.store], sale));
+    }
+    return days;
+}

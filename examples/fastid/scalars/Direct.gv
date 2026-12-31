@@ -1,0 +1,15 @@
+namespace Incursa.Ids;
+import Give.Characters;
+
+private int Digit(char c) {
+    if (c == 'O') { return 0; }
+    if (c == 'I' || c == 'L') { return 1; }
+    var value = AsciiDigitValue(c);
+    if (value < 0 || c == 'U') { return -1; }
+    // The alphabet omits I, L, O and U.
+    if (c > 'I') { value = value - 1; }
+    if (c > 'L') { value = value - 1; }
+    if (c > 'O') { value = value - 1; }
+    if (c > 'U') { value = value - 1; }
+    return value;
+}

@@ -1,0 +1,6 @@
+{
+  "assembly": "Handling",
+  "type": "Internal.Handling",
+  "sources": ["Handling fee.msf"],
+  "exports": []
+}

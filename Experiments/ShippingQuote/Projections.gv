@@ -1,0 +1,29 @@
+namespace Counter;
+import Shipping;
+
+read int Rate(int zone);
+
+public record Estimate {
+    long ticket;
+    bool available;
+    int cents;
+}
+
+public Estimate Quote(long ticket, int zone, int grams)
+    requires (ticket > 0 && zone > 0 && grams > 0 && grams <= 30000)
+{
+    var raw = if (zone == 1) { 0 } else { Rate(zone) };
+    var rate = Require(raw >= -1, raw);
+    var cents = if (rate < 0) { 0 } else { Fee(grams, rate) };
+    return Estimate(ticket, rate >= 0, cents);
+}
+
+public long Label(long ticket, int zone, int grams)
+{
+    return Quote(ticket, zone, grams).ticket;
+}
+
+public bool Offered(long ticket, int zone, int grams)
+{
+    return Quote(ticket, zone, grams).available;
+}

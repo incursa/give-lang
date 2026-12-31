@@ -1,0 +1,24 @@
+namespace Give.Text;
+import Give.Characters;
+
+public record Split { bool found; string before; string after; }
+
+public Split SplitFirst(string text, char separator) {
+    var index = IndexOf(text, separator);
+    if (index < 0) { return Split(false, text, ""); }
+    return Split(true, text[..index], text[index + 1..]);
+}
+
+public string TrimWhiteSpace(string text) {
+    var first = 0;
+    var limit = 0;
+    var index = 0;
+    foreach (var c in text) {
+        if (!IsWhiteSpace(c)) {
+            if (limit == 0) { first = index; }
+            limit = index + 1;
+        }
+        index = index + 1;
+    }
+    return text[first..limit];
+}

@@ -1,0 +1,10 @@
+serial int main()
+{
+    var units = read(input.units);
+    var amount = units * 7;
+    var approved = check(units);
+    var saved = write(output.receipt, amount);
+    // Independent data. Only serial permission ties this calculation to the write.
+    var answer = amount + 1;
+    return answer;
+}

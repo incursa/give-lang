@@ -1,0 +1,37 @@
+namespace Orders;
+import Payments;
+import Pricing;
+
+union Adjustment {
+    Empty();
+    Changed(int original, int difference);
+}
+
+public int Original(int n) {
+    var adjustment = if (n < 0) { Adjustment.Empty() } else { Adjustment.Changed(n, 1 / n) };
+    return adjustment switch {
+        Changed(amount, delta) => amount,
+        Empty() => 5
+    };
+}
+
+public int Total(int n) {
+    var maybe = if (n < 0) { Option<Line>.None() } else { Option.Some(Line(n, 125)) };
+    return maybe switch {
+        Some(line) => line.Total,
+        None() => 0
+    };
+}
+
+public int Nested(int n) {
+    var maybe = if (n == 0) { Option<Option<int>>.None() } else {
+        Option.Some(if (n < 0) { Option<int>.None() } else { Option.Some(n) })
+    };
+    return maybe switch {
+        Some(inner) => inner switch {
+            Some(value) => value,
+            None() => -1
+        },
+        None() => -2
+    };
+}

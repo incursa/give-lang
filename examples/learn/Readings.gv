@@ -1,0 +1,19 @@
+namespace Readings;
+
+private record Batch {
+    int average;
+    int samples;
+    requires Valid;
+}
+
+private bool Valid(int average, int samples) {
+    return samples >= 0;
+}
+
+// An empty batch has no average. Its sample count is still available.
+public int main(int samples) {
+    var batches = Append(Batch[](), Batch(120 / samples, samples));
+    var latest = batches[^1];
+    if (latest.samples == 0) { return -1; }
+    return latest.average;
+}

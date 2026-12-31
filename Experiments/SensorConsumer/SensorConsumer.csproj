@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="GiveRecords" HintPath="$(KernelDir)/GiveRecords.dll" />
+  </ItemGroup>
+  <Target Name="CheckKernel" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="'$(KernelDir)' == '' Or !Exists('$(KernelDir)/GiveRecords.dll')"
+           Text="Set -p:KernelDir to the output of give build-record for Sensor.gv." />
+  </Target>
+</Project>

@@ -1,0 +1,7 @@
+{
+  "name": "give-browser-compiler-verification",
+  "private": true,
+  "devDependencies": {
+    "playwright-core": "1.65.2"
+  }
+}

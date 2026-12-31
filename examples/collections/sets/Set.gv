@@ -1,0 +1,45 @@
+namespace Give.Sets;
+
+// Positions follow the order in which distinct values first appeared.
+public record Set<T> {
+    private T[] items;
+}
+
+public Set<T> EmptySet<T>() {
+    return Set<T>(T[]());
+}
+
+public bool ArrayContains<T>(T[] items, T sought) {
+    for (var i = 0; i < Count(items); i++) {
+        if (items[i] == sought) { return true; }
+    }
+    return false;
+}
+
+public bool Contains<T>(Set<T> values, T item) {
+    return ArrayContains<T>(values.items, item);
+}
+
+public Set<T> Insert<T>(Set<T> values, T item) {
+    return if (Contains<T>(values, item)) {
+        values
+    } else {
+        Set<T>(Append(values.items, item))
+    };
+}
+
+public Set<T> ToSet<T>(T[] items) {
+    var distinct = EmptySet<T>();
+    foreach (var item in items) {
+        distinct = Insert<T>(distinct, item);
+    }
+    return distinct;
+}
+
+public int SetSize<T>(Set<T> values) {
+    return Count(values.items);
+}
+
+public T MemberAt<T>(Set<T> values, int index) {
+    return values.items[index];
+}

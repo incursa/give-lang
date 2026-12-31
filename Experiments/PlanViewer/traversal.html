@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'">
+<title>MonadSharp · Traversal</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f7fb;color:#192344;font:16px/1.5 system-ui,sans-serif}
+header{background:#17224a;color:white;padding:14px 5%;font-weight:650}main{width:min(1120px,92%);margin:30px auto}
+h1{font-size:clamp(24px,4vw,34px);letter-spacing:-.04em;margin:0}p{color:#50607e}
+.card{background:white;border:1px solid #dce3f0;border-radius:12px;margin:20px 0;padding:16px}
+.lane{display:flex;gap:8px;margin:8px 0;align-items:center;font-size:13px}.lane span{width:74px}
+.bar{position:relative;height:22px;flex:1;background:#eef2f9}
+.bar button{position:absolute;height:100%;border:0;background:#3a5bce;padding:0;min-width:1px;cursor:pointer}
+.bar .lease{background:#17816b}.bar .stream{background:#ac6004}.bar button:focus,.bar .selected{z-index:2;background:#d54a2d;outline:2px solid #761a0d}
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.controls button,select,td button{background:white;border:1px solid #c9d4e6;padding:6px 10px;font:inherit;color:#1b3995;border-radius:6px;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}.scroll{overflow:auto}table{width:100%;text-align:left;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:14px}td,th{padding:8px;border-bottom:1px solid #e6edf7}
+tr.active{background:#e9efff}#detail{margin-top:16px;font-weight:600}#status{color:#ad3c18}
+</style>
+<header>MonadSharp &nbsp; / &nbsp; Measured execution</header>
+<main><h1></h1><div id="status"></div><p id="summary"></p>
+<div class="card"><div id="timeline"></div><div id="detail" aria-live="polite"></div></div>
+<p id="note"></p>
+<div class="controls"><select aria-label="Filter events"></select>
+<button id="back">Previous</button><span id="page"></span><button id="next">Next</button></div>
+<div class="scroll"><table><thead></thead><tbody></tbody></table></div>
+<p>Times are elapsed intervals from this capture. Overlap alone cannot establish CPU utilization. Only completed intervals are shown.</p></main>
+<script>
+const trace={{capture}};
+const events=trace.Events.sort((a,b)=>a.StartNs-b.StartNs);
+const search=events.some(e=>e.Kind==='subtree'), work=events.filter(e=>e.Kind!=='lease');
+const end=events.reduce((v,e)=>Math.max(v,e.EndNs),1);
+const get=s=>document.querySelector(s),ms=n=>(n/1e6).toFixed(3);
+const add=(el,tag,text='')=>{const a=document.createElement(tag);a.textContent=text;el.append(a);return a};
+get('h1').textContent=search?'Recursive search':'Input ranges';
+get('#status').textContent=trace.Truncated?'Truncated capture · counts include recorded events only':'';
+get('#summary').textContent=work.length+' work intervals · '+work.reduce((n,e)=>n+BigInt(e.Count),0n).toLocaleString()+(search?' candidates':' records')+' · last observation at '+ms(end)+' ms';
+get('#note').textContent=search?'Select a parent to follow a handed-off subtree. Counts exclude work transferred to children. Depth is the prefix length on entry.':'Green spans show index reservations through release, including consumer time. Blue marks indexing. Amber marks unindexed iteration, including consumer time.';
+const lanes=new Map(),buttons=new Map(),byId=new Map();
+for(const e of events){
+ const name=e.Kind==='lease'?'Index life':'Thread '+e.Thread;
+ if(!lanes.has(name)){const row=add(get('#timeline'),'div');row.className='lane';add(row,'span',name);const bar=add(row,'div');bar.className='bar';lanes.set(name,bar)}
+ const b=add(lanes.get(name),'button');buttons.set(e,b);b.className=e.Kind;b.title=e.Kind+' #'+e.Ordinal+' · '+ms(e.EndNs-e.StartNs)+' ms';
+ b.style.left=Math.min(99.8,100*e.StartNs/end)+'%';b.style.width=100*(e.EndNs-e.StartNs)/end+'%';b.onclick=()=>choose(e);b.tabIndex=-1;
+ if(search)byId.set(e.Ordinal,e);
+}
+let selected=null,subset=events,page=0;
+function choose(e){
+ if(!subset.includes(e)){get('select').value='All';subset=events}
+ buttons.get(selected)?.classList.remove('selected');selected=e;buttons.get(e).classList.add('selected');
+ get('#detail').textContent=buttons.get(e).title+' · thread '+e.Thread+' · '+e.Count.toLocaleString()+' '+(e.Kind==='lease'?'regions':search?'candidates':'records')+' · '+e.Bytes.toLocaleString()+' B';
+ page=Math.floor(subset.indexOf(e)/24);render()
+}
+for(const label of ['All',...new Set(events.map(e=>e.Kind))])add(get('select'),'option',label);
+get('select').onchange=e=>{subset=events.filter(v=>e.target.value==='All'||v.Kind===e.target.value);page=0;render()};
+get('#back').onclick=()=>{page--;render()};get('#next').onclick=()=>{page++;render()};
+const heading=add(get('thead'),'tr');
+for(const label of ['Operation','Thread',search?'Parent':'Offset',search?'Depth':'Length','Count','Bytes','Start ms','Duration ms'])add(heading,'th',label);
+function render(){
+ get('tbody').replaceChildren();get('#page').textContent=(page+1)+' / '+Math.max(1,Math.ceil(subset.length/24));
+ get('#back').disabled=!page;get('#next').disabled=(page+1)*24>=subset.length;
+ for(const e of subset.slice(page*24,page*24+24)){
+  const row=add(get('tbody'),'tr');if(e===selected)row.className='active';
+  add(add(row,'td'),'button',e.Kind+' #'+e.Ordinal).onclick=()=>choose(e);add(row,'td',e.Thread);
+  const parent=add(row,'td');if(search&&byId.has(e.Offset))add(parent,'button','#'+e.Offset).onclick=()=>choose(byId.get(e.Offset));else parent.textContent=e.Offset<0?'—':e.Offset;
+  for(const value of [e.Length,e.Count,e.Bytes,ms(e.StartNs),ms(e.EndNs-e.StartNs)])add(row,'td',value)
+ }
+}
+events.length?choose(events[0]):render();
+</script></html>

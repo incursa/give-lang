@@ -1,0 +1,7 @@
+namespace Shop;
+import Prices;
+
+// The public quote works even when Prices is a separately pinned library.
+public int main(int cents) {
+    return Quote(cents);
+}

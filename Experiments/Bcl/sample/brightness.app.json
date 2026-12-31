@@ -1,0 +1,9 @@
+{
+  "title": "RGB brightness",
+  "description": "Enter a packed RGB color in decimal and a signed channel offset. The default 3368601 is #336699. Each adjusted channel stays between 0 and 255.",
+  "inputs": [
+    { "name": "color", "label": "Packed RGB (decimal)", "value": 3368601 },
+    { "name": "offset", "label": "Brightness offset", "value": 24 }
+  ],
+  "outputs": { "colorcode": "Adjusted RGB (decimal)" }
+}

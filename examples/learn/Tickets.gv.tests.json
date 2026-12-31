@@ -1,0 +1,13 @@
+{
+  "schema": "give.tests.v1",
+  "cases": [
+    {"input": "-1", "value": "0"},
+    {"input": "0", "value": "0"},
+    {"input": "1", "value": "12"},
+    {"input": "2", "value": "24"},
+    {"input": "3", "value": "39"},
+    {"input": "4", "value": "54"},
+    {"input": "143165576", "value": "2147483634"},
+    {"input": "143165577", "failure": "Overflow"}
+  ]
+}

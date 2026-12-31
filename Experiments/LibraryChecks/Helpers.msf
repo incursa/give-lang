@@ -1,0 +1,11 @@
+int Pick(int flag, int number)
+{
+    if (flag) { return number; }
+    else { return 17; }
+}
+
+text Wrapper(text raw)
+{
+    var ignored = ValidateNumber(raw);
+    return raw;
+}

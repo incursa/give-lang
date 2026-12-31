@@ -1,0 +1,43 @@
+Give
+Copyright (c) Samuel McAravey
+
+The original Give code is licensed under the Apache License, Version 2.0.
+See LICENSE for the terms and docs/third-party.md for the scope of the
+notices below.
+
+Incursa.Types
+
+The Give implementations of FastId, VirtualPath, calendar and duration
+operations, Money, Percentage and Period adapt parts of the C# library.
+The Give versions change the source language, types and supported operations.
+
+Attribution from the Incursa.Types notice at revision
+d6ce1c8392aa76149374b08d9cdb97c66d5f2084
+
+Incursa
+https://incursa.com
+
+Copyright (c) Samuel McAravey. All rights reserved.
+
+Licensed under the Apache License, Version 2.0 (the "License").
+You may not use this file except in compliance with the License.
+You may obtain a copy of the License at:
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Maintainers:
+  Samuel McAravey
+
+This product may include software developed by other open source
+projects. See LICENSE and individual source files for details.
+
+Additional notices
+
+Unicode data and generated tables
+    Experiments/ConsolePortable/Unicode-LICENSE.txt
+
+Anomaly BVR-41 bitset example
+    examples/bitset/LICENSE-Anomaly.txt
+
+fclones duplicate grouping benchmark
+    Benchmarks/Fclones/LICENSE.fclones

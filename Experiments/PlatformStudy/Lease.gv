@@ -1,0 +1,54 @@
+// One pure transition for Incursa.Platform.InMemory's system lease factory.
+// The provider owns the clock sample, owner comparison and atomic state change.
+record Request {
+    int operation;
+    int present;
+    int sameOwner;
+    long expires;
+    long fence;
+    long now;
+    long duration;
+}
+record Decision { int accepted; int present; long expires; long fence; }
+
+Decision Keep(Request r) { return Decision(0, r.present, r.expires, r.fence); }
+Decision Remove(int accepted) { return Decision(accepted, 0, 0, 0); }
+
+Decision Grant(Request r) {
+    var next = if (r.present) { r.fence + 1 } else { Widen(1) };
+    return Decision(1, 1, r.now + r.duration, next);
+}
+
+Decision Acquire(Request r) {
+    return if (r.present) {
+        if (r.now < r.expires) { Keep(r) } else { Grant(r) }
+    } else { Grant(r) };
+}
+
+Decision Renew(Request r) {
+    return if (r.present * r.sameOwner) {
+        if (r.now < r.expires) { Grant(r) } else { Remove(0) }
+    } else { Keep(r) };
+}
+
+Decision Release(Request r) {
+    return if (r.present * r.sameOwner) { Remove(1) } else { Keep(r) };
+}
+
+int Flag(int value) {
+    return if (value < 0) { 0 } else { if (value < 2) { 1 } else { 0 } };
+}
+
+int Valid(Request r) {
+    var op = if (r.operation < 0) { 0 } else { if (r.operation < 3) { 1 } else { 0 } };
+    var time = if (r.now < 0) { 0 } else { 1 };
+    var duration = if (r.operation < 2) { if (0 < r.duration) { 1 } else { 0 } } else { 1 };
+    return op * Flag(r.present) * Flag(r.sameOwner) * time * duration;
+}
+
+// 0 Acquire, 1 Renew, 2 Release. accepted on release means a record was removed.
+Decision main(Request r) requires (Valid(r)) {
+    return if (r.operation) {
+        if (r.operation - 1) { Release(r) } else { Renew(r) }
+    } else { Acquire(r) };
+}

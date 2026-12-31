@@ -1,0 +1,98 @@
+namespace Frontend.Binding;
+
+// The emitter accepts text. Keep diagnostics and totals in a small
+// independent result so the same immutable source can cross both entries.
+private union Decision {
+    Accepted();
+    Refusal(BindingIssue first);
+    Incomplete(Site site);
+}
+
+private Decision Decide(BoundFile file) {
+    var facts = file.analysis;
+    if (Count(facts.diagnostics) > 0) {
+        var first = facts.diagnostics[0].problem;
+        if (!IsDiagnostic(first,false)) { return Decision.Incomplete(first.site); }
+        return Decision.Refusal(first);
+    }
+    if (Count(facts.unsupportedBodies) > 0) {
+        var id = facts.unsupportedBodies[0];
+        return Decision.Incomplete(file.syntax.declarations[id.index].name.site);
+    }
+    return Decision.Accepted();
+}
+
+public int BindingOffset(string source) {
+    return Decide(AnalyzeSource(source)) switch {
+        Accepted() => -1, Refusal(first) => first.site.start, Incomplete(site) => site.start
+    };
+}
+
+// These are display labels at the final bytes boundary. The parser and
+// binder retain the discriminated diagnostic and its unmodified site.
+private string SourceLabel(SourceCode code) {
+    return code switch {
+        MS1001() => "MS1001", MS1002() => "MS1002", MS1003() => "MS1003",
+        GV2070() => "GV2070", GV2020() => "GV2020", GV2027() => "GV2027",
+        GV2025() => "GV2025", GV2026() => "GV2026", MS2001() => "MS2001",
+        MS2002() => "MS2002", MS2004() => "MS2004", MS2005() => "MS2005",
+        MS2011() => "MS2011", GV2030() => "GV2030", GV2033() => "GV2033"
+    };
+}
+
+private string SemanticLabel(SemanticCode code) {
+    return code switch {
+        GV2013() => "GV2013", GV2072() => "GV2072", GV2082() => "GV2082", GV2083() => "GV2083",
+        GV2084() => "GV2084", GV2085() => "GV2085", GV2089() => "GV2089",
+        GV2090() => "GV2090", GV2091() => "GV2091", GV2131() => "GV2131",
+        GV2132() => "GV2132", GV4013() => "GV4013", MS3058() => "MS3058"
+    };
+}
+
+private string IssueLabel(IssueCode code) {
+    return code switch {
+        Clean() => "", Unsupported() => "",
+        Source(detail) => SourceLabel(detail), Semantic(detail) => SemanticLabel(detail),
+        GV2011() => "GV2011", GV2031() => "GV2031", GV2032() => "GV2032",
+        GV2034() => "GV2034", GV2035() => "GV2035", GV2042() => "GV2042",
+        GV2043() => "GV2043", GV2071() => "GV2071", MS5100() => "MS5100",
+        MS5103() => "MS5103", MS5104() => "MS5104", MS5105() => "MS5105",
+        MS5106() => "MS5106", MS5107() => "MS5107", MS5108() => "MS5108",
+        MS5109() => "MS5109", MS5116() => "MS5116", MS5299() => "MS5299",
+        GV2004() => "GV2004", GV2029() => "GV2029", GV2135() => "GV2135",
+        GV2136() => "GV2136", GV2137() => "GV2137", GV4001() => "GV4001",
+        GV4002() => "GV4002", GV4004() => "GV4004", GV4011() => "GV4011",
+        GV4014() => "GV4014"
+    };
+}
+
+private bytes WordBytes(int n) {
+    var low = ConcatBytes(Byte(n & 255),Byte((n >> 8) & 255));
+    var high = ConcatBytes(Byte((n >> 16) & 255),Byte((n >> 24) & 255));
+    return ConcatBytes(low,high);
+}
+
+private bytes HeaderBytes(int kind, Site site) {
+    var header = ConcatBytes(Unhex("475601"),Byte(kind));
+    return ConcatBytes(header,ConcatBytes(WordBytes(site.start),WordBytes(site.width)));
+}
+
+private bytes Counts(Analysis facts) {
+    var definitions = ConcatBytes(WordBytes(Count(facts.symbols)),WordBytes(Count(facts.types)));
+    var resolved = ConcatBytes(definitions,WordBytes(Count(facts.calls)));
+    var coverage = ConcatBytes(WordBytes(Count(facts.unsupportedBodies)),WordBytes(Count(facts.diagnostics)));
+    return ConcatBytes(resolved,coverage);
+}
+
+private bytes Display(Decision decision, bytes totals) {
+    return decision switch {
+        Accepted() => ConcatBytes(HeaderBytes(0,Site(0,0)),totals),
+        Refusal(first) => ConcatBytes(ConcatBytes(HeaderBytes(1,first.site),totals),Utf8(IssueLabel(first.code))),
+        Incomplete(site) => ConcatBytes(HeaderBytes(2,site),totals)
+    };
+}
+
+public bytes BindingReport(string source) {
+    var file = AnalyzeSource(source);
+    return Display(Decide(file),Counts(file.analysis));
+}

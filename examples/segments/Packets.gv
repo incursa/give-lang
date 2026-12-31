@@ -1,0 +1,12 @@
+indexed main(bytes input)
+{
+    var header = 1;
+    var payloads = Packets(input, Capacity(8));
+    var pairs = Slice(payloads, header, 1 + 1);
+    return Indexed(Widen(Take(SumBytes(pairs), Capacity(header))));
+}
+
+int Capacity(int value)
+{
+    return value * 2;
+}

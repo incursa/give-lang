@@ -1,0 +1,7 @@
+namespace Recovery;
+import Delivery;
+
+// A recovery caller already has the output from the original request.
+public long Resend(string job, string request, long version, long attempt, string output) {
+    return Finish(job, request, version, attempt, output);
+}

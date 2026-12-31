@@ -1,0 +1,20 @@
+// A folded sheet has four page faces. Quote a dozen copies.
+record Job {
+    int pages;
+    int copies;
+    requires Printable;
+}
+
+bool Printable(int pages, int copies) {
+    return pages > 0 && copies > 0;
+}
+
+int SheetsPerCopy(int pages) {
+    var padding = if (pages % 4 == 0) { 0 } else { 1 };
+    return pages / 4 + padding;
+}
+
+int main(int pages) {
+    var job = Job(pages, 12);
+    return SheetsPerCopy(job.pages) * job.copies;
+}

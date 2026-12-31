@@ -1,0 +1,27 @@
+{
+  "schema": "give.tests.v1",
+  "cases": [
+    {
+      "input": {"type":"Tokens.LexResult","fields":{"tokens":[]}},
+      "value": "0"
+    },
+    {
+      "input": {"type":"Tokens.LexResult","fields":{"tokens":[
+        {"type":"Tokens.Token","fields":{"text":"x","leading":[]}},
+        {"type":"Tokens.Token","fields":{"text":"+","leading":[
+          {"type":"Tokens.Trivia","fields":{"start":"1","text":" "}},
+          {"type":"Tokens.Trivia","fields":{"start":"2","text":"/*📐*/"}}
+        ]}}
+      ]}},
+      "value": "7"
+    },
+    {
+      "input": {"type":"Tokens.LexResult","fields":{"tokens":[
+        {"type":"Tokens.Token","fields":{"text":"y","leading":[
+          {"type":"Tokens.Trivia","fields":{"start":"-1","text":""}}
+        ]}}
+      ]}},
+      "failure": "Contract"
+    }
+  ]
+}

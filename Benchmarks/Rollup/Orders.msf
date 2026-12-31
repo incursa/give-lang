@@ -1,0 +1,13 @@
+// Only active orders contribute. A valid order has a positive price and quantity.
+int Revenue(int status, int quantity, int cents)
+{
+    var excluded = status - 1;
+    if (excluded) { return 0; }
+    else { return quantity * cents; }
+}
+
+// Four partitions of at most 16384 orders each, at most 8000 cents per order.
+int Merge(int total, int partial)
+{
+    return total + partial;
+}

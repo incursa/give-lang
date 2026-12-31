@@ -1,0 +1,7 @@
+namespace Key;
+import Give.Text;
+
+public string main(string line) {
+    var fields = SplitFirst(line, '=');
+    return TrimWhiteSpace(fields.before);
+}

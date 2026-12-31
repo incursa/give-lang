@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="Dual/**/*.cs" />
+    <Reference Include="Quoting" HintPath="$(RuleDir)/Quoting.dll" />
+    <Reference Include="Monad.Runtime" HintPath="$(RuleDir)/Monad.Runtime.dll" />
+    <None Include="$(RuleDir)/api.json" Link="api.json" CopyToOutputDirectory="Always" />
+  </ItemGroup>
+</Project>

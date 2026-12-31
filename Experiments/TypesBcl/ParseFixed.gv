@@ -1,0 +1,3 @@
+FixedDuration main(text input) {
+    return ParseFixed(input);
+}

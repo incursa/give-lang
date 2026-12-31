@@ -1,0 +1,25 @@
+namespace Depot;
+import Labels;
+
+// Apply a label and stock correction together, then print a pick line.
+public string Pick(int bin, int revised, string name, int units, bool complete) {
+    var numbers = Append(Append(Append(int[](), 4), 7), revised);
+    var names = Append(Append(Append(string[](), "rye"), ""), name);
+    var quantities = Append(Append(int[](), 8), 0);
+    if (complete) { quantities = Append(quantities, units); }
+
+    var labels = FromColumns(numbers, names);
+    var keys = Keys(labels);
+    var stock = FromColumns(keys, quantities);
+    if (!Valid(stock)) { return "incomplete"; }
+    var label = Latest(labels, bin, "");
+    if (!label.found) { return "missing"; }
+    var amount = Latest(stock, bin, 0);
+    return $"{bin} [{label.value}] x{amount.value}";
+}
+
+public record Query { int bin; int revised; string name; int units; bool complete; }
+
+public string main(Query query) {
+    return Pick(query.bin, query.revised, query.name, query.units, query.complete);
+}

@@ -1,0 +1,15 @@
+namespace Learn;
+import Give.Console;
+
+public int main(int n) {
+    var box = Box(n);
+    Console.WriteLine(Concat("Pencils: ", FormatInt(box.Total())));
+    return 0;
+}
+static class Math {
+    int TimesSix(int n) { return n * 6; }
+}
+record Box {
+    int count;
+    operation int Total() { return Math.TimesSix(self.count); }
+}

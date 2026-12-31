@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../Compiler/Monad.Compiler.csproj" />
+    <ProjectReference Include="../Computation/Monad.Computation.csproj" />
+    <ProjectReference Include="../MapExecution/Monad.MapExecution.csproj" />
+    <None Include="../TypesBcl/ScalarText/Positions.gv" Link="Positions.gv" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Locations.gv;SourceOrder.gv" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <PropertyGroup Condition="'$(BrowserBackend)' != ''">
+    <DefineConstants>$(DefineConstants);BROWSER_WASM</DefineConstants>
+    <HasStandalone Condition="Exists('$(BrowserBackend)/BrowserWasm.Standalone.cs')">true</HasStandalone>
+    <DefineConstants Condition="'$(HasStandalone)' == 'true'">$(DefineConstants);STANDALONE_WASM</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(BrowserBackend)' != ''">
+    <Compile Include="$(BrowserBackend)/BrowserWasm*.cs;$(BrowserBackend)/WasmEncoding.cs" />
+    <None Include="$(BrowserBackend)/BrowserWasm.mjs" Link="BrowserWasm.mjs" CopyToOutputDirectory="Always" />
+    <None Include="$(BrowserBackend)/BrowserWasm.Standalone.mjs" Link="BrowserWasm.Standalone.mjs"
+          Condition="'$(HasStandalone)' == 'true'" CopyToOutputDirectory="Always" />
+    <None Update="check.mjs;verify.mjs" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

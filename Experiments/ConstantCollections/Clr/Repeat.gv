@@ -1,0 +1,8 @@
+namespace Review;
+private bytes BuildTable() {
+    var t = Utf8("");
+    for (var i = 0; i < 8; i++) { t = ConcatBytes(t, Byte(255 - 31 * i)); }
+    return t;
+}
+private const bytes Table = BuildTable();
+public int main(int n) { return Table[n] * 256 + ByteAt(Table, 7 - n); }

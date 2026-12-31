@@ -1,0 +1,11 @@
+namespace HexDigit;
+
+// Reject values outside 0..255 before using either half as an index.
+private const bytes Digits = Utf8("0123456789abcdef");
+
+public string main(int value) {
+    var octet = (int)(byte)value;
+    var high = (char)Digits[octet >> 4];
+    var low = (char)Digits[octet & 15];
+    return "0x" + high + low;
+}

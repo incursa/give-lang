@@ -1,0 +1,12 @@
+int main(int parts) {
+    var portion = Optional(if (0 < parts) { 1 } else { 0 }, 100 / parts);
+    return Resolve(portion, Accepted, Missing);
+}
+
+int Accepted(int units) {
+    return units;
+}
+
+int Missing() {
+    return -1;
+}

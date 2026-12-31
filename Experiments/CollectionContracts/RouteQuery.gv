@@ -1,0 +1,12 @@
+namespace Routes;
+import Dispatch;
+
+public record Query { string key; bool empty; }
+
+public string Read(string key, bool empty) {
+    return Manifest(key, empty);
+}
+
+public string main(Query request) {
+    return Read(request.key, request.empty);
+}

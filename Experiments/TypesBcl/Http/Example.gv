@@ -1,0 +1,51 @@
+namespace Example;
+import Give.Http;
+
+public string Greeting() {
+    var reply = GetText("greeting", 4096);
+    if (!reply.success) { return "Unavailable"; }
+    return reply.body;
+}
+
+public int Copy(bool enabled) {
+    if (!enabled) { return 0; }
+    var source = Get("source", 65536);
+    if (!source.success) { return source.status; }
+    return Post("inbox", source.body, 1024).status;
+}
+
+public int Update(string json) {
+    var request = HttpRequestMessage(PatchMethod, "settings", JsonContent(json), 4096);
+    return Send(request).status;
+}
+
+public int ReadTwice() {
+    var first = Get("source", 128);
+    var second = Get("greeting", 128);
+    return first.status * 1000 + second.status;
+}
+
+public int InspectOnce() {
+    var reply = Get("source", 128);
+    if (!reply.success) { return reply.status; }
+    return reply.status + ByteCount(reply.body);
+}
+
+public int Discover() {
+    var request = HttpRequestMessage(HttpMethod("PROPFIND"), "directory", NoContent(), 4096);
+    return Send(request).status;
+}
+
+// A caller may use the pure content helpers without any transport grants.
+public int UploadSize(string text) {
+    return ByteCount(JsonContent(text).data);
+}
+
+public string Tag(string url) {
+    var request = HttpRequestMessage(GetMethod, url, NoContent(), 65536);
+    var headers = Header("Accept", "application/json");
+    var reply = SendWithHeaders(request, AddHeader(headers, "X-Client", "Give"));
+    var tag = FindHeader(reply.headers, "ETag");
+    if (!tag.found) { return ""; }
+    return tag.value;
+}

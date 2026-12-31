@@ -1,0 +1,29 @@
+namespace Incursa.FastDigits;
+import Collections;
+
+// Store positions by character code. Leave gaps, including U, at -1.
+private Series<int> Build(string keys) {
+    var table = Start<int>();
+    var width = (int)'Z' - (int)'0' + 1;
+    for (var i = 0; i < width; i++) {
+        table = Push<int>(table, -1);
+    }
+    var position = 0;
+    foreach (var key in Require(Length(keys) == 32, keys)) {
+        var digit = key >= '0' && key <= '9';
+        var letter = key >= 'A' && key <= 'Z' && key != 'I' && key != 'L' && key != 'O' && key != 'U';
+        var index = (int)key - (int)'0';
+        var slot = Require((digit || letter) && Read<int>(table, index, -1) == -1, index);
+        table = Change<int>(table, slot, position);
+        position = position + 1;
+    }
+    return table;
+}
+
+private const string Alphabet = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+private const Series<int> Positions = Build(Alphabet);
+
+public int Digit(char c) {
+    var key = if (c == 'O') { '0' } else { if (c == 'I' || c == 'L') { '1' } else { c } };
+    return Read<int>(Positions, (int)key - (int)'0', -1);
+}

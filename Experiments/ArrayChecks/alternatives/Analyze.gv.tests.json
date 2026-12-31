@@ -1,0 +1,10 @@
+{"schema":"give.tests.v1","cases":[
+  {"input":"26","value":"19"},
+  {"input":"0","value":"-7"},
+  {"input":"7","value":"0"},
+  {"input":"-1","value":"-8"},
+  {"input":"2147483646","value":"2147483639"},
+  {"input":"2147483647","failure":"Overflow"},
+  {"input":"-2147483641","value":"-2147483648"},
+  {"input":"-2147483642","failure":"Overflow"}
+]}

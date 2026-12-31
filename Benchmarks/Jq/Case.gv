@@ -1,0 +1,31 @@
+long main(lines input)
+{
+    var values = Decode(input, Numbers.Int32);
+    var kept = Filter(values, Nonnegative);
+    var shifted = Map(kept, Shift);
+    var bounded = Filter(shifted, BelowLimit);
+    var scores = Map(bounded, Score);
+    return Sum(scores);
+}
+
+int Nonnegative(int value)
+{
+    if (value < 0) { return 0; }
+    else { return 1; }
+}
+
+int Shift(int value)
+{
+    return value * 3 - 7;
+}
+
+int BelowLimit(int value)
+{
+    if (value < 1000000) { return 1; }
+    else { return 0; }
+}
+
+int Score(int value)
+{
+    return value * 2 + 1;
+}

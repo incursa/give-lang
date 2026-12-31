@@ -1,0 +1,6 @@
+namespace Display;
+import Readings;
+
+public int main(int incoming) {
+    return Latest(incoming);
+}

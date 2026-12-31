@@ -1,0 +1,38 @@
+namespace Tariffs;
+import Collections;
+
+private record Rate {
+    int cents;
+    int days;
+    requires Valid;
+}
+
+private bool Valid(int cents, int days) {
+    return cents >= 0 && days > 0;
+}
+
+private const Series<string> Routes = Push<string>(
+    Push<string>(Push<string>(Push<string>(Start<string>(), "pickup"), "dock\nA"), "dock\r\nA"),
+    "dock\nA");
+private const Series<Rate> Rates = Push<Rate>(
+    Push<Rate>(Push<Rate>(Push<Rate>(Start<Rate>(), Rate(0, 1)), Rate(120, 3)), Rate(140, 2)),
+    Rate(175, 2));
+
+// Later rates supersede earlier rates for the same exact key.
+public int Quote(string key) {
+    var count = Count(Routes.values);
+    for (var i = 0; i < count; i++) {
+        var pos = count - 1 - i;
+        if (Read<string>(Routes, pos, "") == key) {
+            return Read<Rate>(Rates, pos, Rate(0, 1)).cents;
+        }
+    }
+    return -1;
+}
+
+public int Difference(int cents) {
+    var before = Rates;
+    var after = Change<Rate>(before, 3, Rate(cents, 2));
+    return Require(Count(before.values) == Count(after.values),
+        after.values[^1].cents - before.values[^1].cents);
+}

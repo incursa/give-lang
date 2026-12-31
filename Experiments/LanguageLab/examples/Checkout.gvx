@@ -1,0 +1,23 @@
+namespace Checkout;
+import Payments;
+
+public string Receipt(int status) {
+    return Decide(status) switch {
+        Accepted(id) => "Receipt " + id,
+        Declined(reason) => "Declined: " + reason,
+        Pending(seconds) => "Retry in " + FormatInt(Narrow(seconds)) + "s"
+    };
+}
+
+public int Quantity(int n) {
+    var selection = if (n < 0) { Option<int>.None() } else { Option.Some(n) };
+    return Or(selection, 12 / n);
+}
+
+// Ask for presence without requesting the payload.
+public bool HasValue(int divisor) {
+    return Option.Some(1 / divisor) switch {
+        Some(value) => true,
+        None() => false
+    };
+}

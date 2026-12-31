@@ -1,0 +1,48 @@
+namespace Stock;
+
+import FrozenCollections;
+import Length;
+import Locations;
+
+private FrozenDictionary<BinId, Inches> Load() {
+    var cuts = StartFrozen<BinId, Inches>();
+    cuts = AddFrozen(cuts, BinId(1), Inches(0));
+    cuts = AddFrozen(cuts, BinId(7), Inches(13));
+    cuts = AddFrozen(cuts, BinId(12), Inches(8454661));
+    cuts = AddFrozen(cuts, BinId(10), Inches(4));
+    cuts = AddFrozen(cuts, BinId(3), Inches(9));
+    cuts = AddFrozen(cuts, BinId(6), Inches(8454660));
+    return AddFrozen(cuts, BinId(9), Inches(12));
+}
+
+private const FrozenDictionary<BinId, Inches> Saved = Freeze(Load());
+
+private int Lookup(FrozenDictionary<BinId, Inches> cuts, BinId bin)
+    requires(bin.number <= 999)
+{
+    return ToTenths(FrozenGetOr(cuts, bin, Inches(2)));
+}
+
+public int Cut(int number) {
+    return Lookup(Saved, BinId(number));
+}
+
+public int Corrected(int number) {
+    var fixedCuts = ReplaceFrozen(Saved, BinId(12), Inches(12));
+    return Lookup(fixedCuts, BinId(number));
+}
+
+public int WithDelivery(int number, bool arrived, int spare)
+    requires(BinId(number).number <= 999)
+{
+    var cuts = if (arrived) {
+        AddFrozen(Saved, BinId(2), Inches(0))
+    } else { Saved };
+    return ToTenths(FrozenGetOr(cuts, BinId(number), Inches(spare)));
+}
+
+public int Position(int number) {
+    var bin = BinId(number);
+    var index = FrozenFind(Saved, bin);
+    return if (index < 0) { -1 } else { Require(FrozenKeyAt(Saved, index) == bin, index) };
+}

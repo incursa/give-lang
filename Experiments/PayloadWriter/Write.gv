@@ -1,0 +1,8 @@
+namespace Transport;
+import Samples;
+
+public record Envelope { ulong id; bytes payload; }
+
+public bytes main(Envelope m) {
+    return EncodeMessage(m.id, m.payload);
+}

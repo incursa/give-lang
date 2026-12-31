@@ -1,0 +1,7 @@
+namespace Learn;
+import Give.Console;
+
+public int main() {
+    Console.WriteLine("Hello, Give!");
+    return 0;
+}

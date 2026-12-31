@@ -1,0 +1,57 @@
+dedup sh Benchmarks/Dedup/run.sh check
+aotbuild python3 Benchmarks/DedupAot/build.py --library-dir tmp/dedup/bin
+aotcheck python3 Benchmarks/DedupAot/check.py
+matched sh Benchmarks/Survey/matched.sh
+matchedaudit python3 Benchmarks/RoiAudit/audit.py tmp/survey/matched.out --artifacts-root . --controls
+roiview python3 Benchmarks/RoiAudit/view.py tmp/survey/matched.out -o tmp/roi.html
+queens python3 Benchmarks/Queens/compare.py --repeat 7
+jq python3 Benchmarks/Jq/run.py --check --repeat 7
+stagebuild dotnet build Benchmarks/StageProbe -c Release -m:2 --artifacts-path tmp/probe-build
+discovery python3 Benchmarks/Discovery/run.py --check
+segments python3 Benchmarks/Discovery/segments.py
+stage sh -c 'DOTNET_PROCESSOR_COUNT=1 dotnet tmp/probe-build/bin/StageProbe/release/StageProbe.dll "$(head -1 tmp/survey/jq.out)"'
+stagecheck sh -c 'DOTNET_PROCESSOR_COUNT=1 python3 Benchmarks/StageProbe/check.py tmp/probe-build/bin/StageProbe/release/StageProbe.dll "$(head -1 tmp/survey/jq.out)" tmp/survey/stage.out'
+qprof python3 Benchmarks/QueensProfile/run.py --workers 1 --rounds 3 --batches 1
+qdiag python3 Benchmarks/QueensDiagnosis/run.py
+ninja python3 Benchmarks/Ninja/run.py --ninja tmp/ninja-tool/bin/ninja --repeat 5
+multi python3 Benchmarks/Ninja/multi.py --ninja tmp/ninja-tool/bin/ninja --repeat 5
+cpucompile dotnet build Benchmarks/Cpu -c Release -m:1 --artifacts-path tmp/cpubuild
+cpu python3 Benchmarks/Survey/controls.py cpu
+cpuchkbuild dotnet build Benchmarks/CpuChecks -c Release -m:1 --artifacts-path tmp/cpubuild
+cpuchecks dotnet tmp/cpubuild/bin/CpuChecks/release/CpuChecks.dll
+wasm sh Benchmarks/Survey/wasm.sh
+wasmfresh sh Benchmarks/Wasm/harness.sh {revision}
+schedcompile dotnet build Benchmarks/Scheduler -c Release -m:2 --artifacts-path tmp/sched
+scheduler dotnet tmp/sched/bin/Scheduler/release/Monad.Scheduler.dll --bench
+schedchecks dotnet tmp/sched/bin/Scheduler/release/Monad.Scheduler.dll --check
+dynamic python3 Benchmarks/Dynamic/run.py
+access sh Benchmarks/Access/run.sh
+memory sh Benchmarks/Memory/run.sh
+logbuild dotnet build Benchmarks/LogScan -c Release -m:2 --artifacts-path tmp/logbuild
+logs env DOTNET_PROCESSOR_COUNT=4 python3 Benchmarks/Survey/controls.py log
+cooperative sh Benchmarks/CooperativeChecks/run.sh
+streambuild sh Benchmarks/Streaming/run.sh build
+streaming python3 Benchmarks/Streaming/measure.py
+partition sh -c 'unset DOTNET_PROCESSOR_COUNT; export DOTNET_ROOT="$PWD/tmp/runtime-10.0.16"; export PATH="$DOTNET_ROOT:$PATH"; python3 Benchmarks/DedupReference/compare_roi.py --cases simdev mixed aligned --repeat 5 --cuts pthreads --variants native cil-window cil-indexed cil-partitioned cs-partitioned aot-indexed aot-partitioned'
+partitionaudit python3 Benchmarks/RoiAudit/audit.py tmp/survey/partition.out --artifacts-root . --controls
+native python3 Benchmarks/Native/run.py --source {revision} --samples 5 --harness Benchmarks/Harness/run.py
+nativeaot python3 Benchmarks/NativeAot/run.py --repeat 5 --source {revision}
+optbuild dotnet build Benchmarks/Optimizer -c Release -m:2 --artifacts-path tmp/opt
+opttest dotnet tmp/opt/bin/Optimizer/release/Optimizer.dll test
+optimizer env DOTNET_TieredCompilation=0 dotnet tmp/opt/bin/Optimizer/release/Optimizer.dll measure
+uts sh Benchmarks/UTS/run.sh --repeat 5
+async sh Experiments/AsyncBench/run.sh
+clr sh Experiments/ClrBench/run.sh
+appcheck python3 Benchmarks/AppChecks/check.py --build --target all
+alternating python3 Benchmarks/AppChecks/alternating.py --scale small --repeat 5
+fclones python3 Benchmarks/Fclones/measure.py --scale small --profile ssd --repeat 5
+taskbuild dotnet build Benchmarks/TaskBench -c Release -m:2 --artifacts-path tmp/taskbench/artifacts -p:WithScheduler=true
+tasks python3 Benchmarks/Survey/controls.py taskbench
+index python3 Benchmarks/Survey/shape_index.py
+shapes python3 Benchmarks/Optimizer/check_shapes.py tmp/opt/bin/Optimizer/release/Optimizer.dll tmp/taskbench
+scheduling sh Benchmarks/SchedulerChecks/run.sh --taskbench
+bots python3 Benchmarks/BOTS/run.py --threads 1 2 --repeat 5
+botchecks python3 Benchmarks/BOTS/run.py --check --threads 1 2
+utsref python3 Benchmarks/UTS/reference.py
+compilerbuild dotnet build -c Release -m:2 --artifacts-path tmp/compiler Experiments/CompilerBench
+compiler dotnet tmp/compiler/bin/CompilerBench/release/CompilerBench.dll

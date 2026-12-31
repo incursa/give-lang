@@ -1,0 +1,9 @@
+{
+  "assembly": "UtsRules",
+  "type": "Uts.Branches",
+  "sources": ["Tree.msf"],
+  "exports": ["Fixed", "Binomial"],
+  "clrImports": [
+    { "name": "InverseCdf", "input": "int", "output": "int", "effect": "pure" }
+  ]
+}

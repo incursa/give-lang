@@ -1,0 +1,21 @@
+int Encode(bytes chunk) {
+    var digest = ShaOne(chunk);
+    var tag = Classify(digest);
+    var payload = Payload(chunk, digest, tag);
+    var receipt = Append(tag, payload);
+    return receipt;
+}
+
+int Classify(bytes digest) {
+    var prior = Remember(digest);
+    if (prior) { return 0; } else { return 1; }
+}
+
+bytes Payload(bytes chunk, bytes digest, int tag) {
+    if (tag) {
+        var packed = Deflate(chunk);
+        return packed;
+    } else {
+        return digest;
+    }
+}

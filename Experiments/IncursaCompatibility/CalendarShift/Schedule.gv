@@ -1,0 +1,35 @@
+namespace Schedule;
+import Incursa.Gregorian;
+import Incursa.Units;
+
+// Duration.Calculate applies each whole part before its positive remainder.
+public long Apply(long start, int years, int months, int weeks, int days,
+                  int hours, int minutes, int seconds) {
+    var year = Shift(start, (int)Whole(years) * 12);
+    var afterYear = Advance(year, Fraction(years, 365), 864000000000L);
+    var month = Shift(afterYear, (int)Whole(months));
+    var afterMonth = Advance(month, Fraction(months, 30), 864000000000L);
+    var afterWeeks = FixedStep(afterMonth, weeks * 7L, 864000000000L, 24);
+    var afterDays = FixedStep(afterWeeks, days, 864000000000L, 24);
+    var afterHours = FixedStep(afterDays, hours, 36000000000L, 60);
+    var afterMinutes = FixedStep(afterHours, minutes, 600000000L, 60);
+    return FixedStep(afterMinutes, seconds, 10000000L, 1000);
+}
+
+private const long Anniversary = Apply(637185312000000000L, 1024, 0, 0, 0, 0, 0, 0);
+public long Built() { return Anniversary; }
+
+public long Choose(bool active, long start, int months) {
+    return if (active) { Apply(start, 0, months, 0, 0, 0, 0, 0) } else { Anniversary };
+}
+
+public record Dates { long first; long repeated; long combined; }
+public Dates Window(long start, int months) {
+    var previous = start;
+    var current = start;
+    for (var i = 0; i < 2; i++) {
+        previous = current;
+        current = Apply(current, 0, months, 0, 0, 0, 0, 0);
+    }
+    return Dates(previous, current, Apply(start, 0, months * 2, 0, 0, 0, 0, 0));
+}

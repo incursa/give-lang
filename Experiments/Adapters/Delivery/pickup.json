@@ -1,0 +1,25 @@
+{
+  "schema": "monadsharp.adapter.v1",
+  "assembly": "DispatchRules",
+  "type": "Dispatch.Rules",
+  "export": "Collect",
+  "namespace": "Pickup.Domain",
+  "facade": "Locker",
+  "request": "Booking",
+  "inputs": [
+    { "name": "LockerNumber", "parameter": "locker", "kind": "int", "min": 1 },
+    { "name": "Depot", "parameter": "depot", "kind": "text" }
+  ],
+  "callbacks": [
+    { "name": "Resolve", "input": "int", "output": "int", "effect": "pure", "min": 0, "max": 99 }
+  ],
+  "version": 2,
+  "response": "Assignment",
+  "outputs": [
+    { "name": "Slot", "kind": "int" },
+    { "name": "Location", "kind": "text" }
+  ],
+  "rejections": [
+    { "code": 8, "reason": "Unavailable" }
+  ]
+}

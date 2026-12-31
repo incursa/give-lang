@@ -1,0 +1,17 @@
+namespace Frontend.Binding;
+
+// Source positions and resolved identities refer to the same syntax snapshot.
+public record BoundFile {
+    FileSyntax syntax;
+    Analysis analysis;
+}
+
+public BoundFile AnalyzeSource(string source) {
+    var syntax = ParseFile(source);
+    var files = Append(Document[](),Document(syntax,false));
+    return BoundFile(syntax,Bind(files));
+}
+
+public Analysis BindSource(string source) {
+    return AnalyzeSource(source).analysis;
+}

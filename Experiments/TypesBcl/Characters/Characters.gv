@@ -1,0 +1,30 @@
+namespace Give.Characters;
+
+// ASCII casing only. Other scalars pass through without changing length.
+public char ToUpperAscii(char c) {
+    return if (c >= 'a' && c <= 'z') { (char)((int)c - (int)'a' + (int)'A') } else { c };
+}
+
+public char ToLowerAscii(char c) {
+    return if (c >= 'A' && c <= 'Z') { (char)((int)c - (int)'A' + (int)'a') } else { c };
+}
+
+public bool IsAsciiWhiteSpace(char c) {
+    return c == ' ' || (c >= '\t' && c <= '\r');
+}
+
+// White_Space includes nonbreaking spaces. U+FEFF and U+200B stay ordinary data.
+public bool IsWhiteSpace(char c) {
+    return IsAsciiWhiteSpace(c) || c == '\u0085' || c == '\u00A0' || c == '\u1680' ||
+        (c >= '\u2000' && c <= '\u200A') || c == '\u2028' || c == '\u2029' ||
+        c == '\u202F' || c == '\u205F' || c == '\u3000';
+}
+
+// Positional digit in the conventional radix-36 alphabet. A caller choosing
+// a smaller radix tests the returned value against that radix.
+public int AsciiDigitValue(char c) {
+    if (c >= '0' && c <= '9') { return (int)c - (int)'0'; }
+    var upper = ToUpperAscii(c);
+    if (upper >= 'A' && upper <= 'Z') { return (int)upper - (int)'A' + 10; }
+    return -1;
+}

@@ -1,0 +1,29 @@
+namespace Fulfillment.Orders;
+import Give.Binary;
+
+public record Order { long id; int sku; int units; }
+
+private Order CheckedOrder(long id, int sku, int units)
+    requires (id > 0 && sku > 0 && units > 0) {
+    return Order(id, sku, units);
+}
+
+// Exactly one big-endian frame. The operation id belongs to the caller.
+public Order ReadOrder(bytes frame) requires (ByteCount(frame) == 12) {
+    return CheckedOrder(Read64BE(frame, 0), Read16BE(frame, 8), Read16BE(frame, 10));
+}
+
+// Both supplier values must be known before deciding whether either is invalid.
+private int Minimum(int a, int b) {
+    if (a < b) { return a; }
+    return b;
+}
+
+private int Subtotal(int units, int price) { return units * price; }
+
+// Prices and charges are cents. A shortage never demands the multiplication.
+public int Charge(int units, int stock, int price)
+    requires (units > 0 && Minimum(stock, price) >= 0) {
+    if (stock < units) { return -1; }
+    return Subtotal(units, price);
+}

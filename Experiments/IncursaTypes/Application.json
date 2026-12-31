@@ -1,0 +1,13 @@
+{
+  "schema": "give.application.v1",
+  "parts": [
+    {"name": "Pricing.Normalize", "source": "Money.gv", "library": "../../examples/give/Decimal.gv"},
+    {"name": "Pricing.Apply", "source": "Charge.gv", "library": "../../examples/give/Decimal.gv"},
+    {"name": "Intervals.Query", "source": "Period.gv"}
+  ],
+  "entries": [
+    {"name": "Api.Price", "calls": ["Pricing.Normalize", "Pricing.Apply"]},
+    {"name": "Api.Normalize", "calls": ["Pricing.Normalize"]},
+    {"name": "Api.Query", "calls": ["Intervals.Query"]}
+  ]
+}

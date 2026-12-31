@@ -1,0 +1,18 @@
+// The two suppliers may answer in either order. An invalid rate must only
+// produce a parse failure when the selected calculation needs it.
+text main(text source)
+{
+    var rate = ReadText(input.rate);
+    var parsed = ParseInt(rate);
+    var flag = ReadText(input.test);
+    var n = ParseInt(flag);
+    if (n < 10)
+    {
+        return source;
+    }
+    else
+    {
+        var answer = FormatInt(parsed);
+        return answer;
+    }
+}

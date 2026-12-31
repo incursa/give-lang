@@ -1,0 +1,22 @@
+namespace Calculator;
+import Give.Console;
+import Give.Http;
+
+string Ask(string question) {
+    serial prompt {
+        Console.WriteLine(question);
+        var answer = Console.ReadLine();
+    }
+    return answer;
+}
+
+public int main() {
+    var quantity = ParseInt(Ask("Quantity?"));
+    var response = GetText("price", 16);
+    var price = ParseInt(Require(response.success, response.body));
+    var discounted = price - 25;
+    Console.WriteLine(discounted);
+    var total = quantity * discounted;
+    Console.WriteLine(total);
+    return total;
+}

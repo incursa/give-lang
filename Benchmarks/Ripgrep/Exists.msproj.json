@@ -1,0 +1,10 @@
+{
+  "assembly": "ExistsRules",
+  "type": "Ripgrep.Rules",
+  "sources": ["Exists.msf"],
+  "exports": ["Exists"],
+  "clrImports": [
+    {"name": "Find", "input": "int", "secondInput": "int", "output": "int",
+     "effect": "ordered", "resource": "cursor"}
+  ]
+}

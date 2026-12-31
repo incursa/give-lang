@@ -1,0 +1,10 @@
+namespace Invitations;
+
+public string main(string raw) {
+    var guests = Clean(SplitLines(raw));
+    return JoinLines(Sort(Distinct(guests)));
+}
+
+lines Clean(lines names) {
+    return NonEmpty(TrimLines(names));
+}

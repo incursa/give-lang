@@ -1,0 +1,18 @@
+namespace Picking;
+
+import Give.Sets;
+import Locations;
+
+private Set<BinId> MorningPicks() {
+    var picks = Append(BinId[](), BinId(7));
+    picks = Append(picks, BinId(12));
+    picks = Append(picks, BinId(7));
+    return ToSet(Append(picks, BinId(1)));
+}
+
+private const Set<BinId> Morning = MorningPicks();
+
+public int main(int next) {
+    var route = Insert(Morning, BinId(next));
+    return SetSize(route);
+}

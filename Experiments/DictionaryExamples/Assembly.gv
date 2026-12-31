@@ -1,0 +1,35 @@
+namespace Assembly;
+import Give.Dependencies;
+
+public record Job { int part; int[] prerequisites; }
+public record Batch { Job[] jobs; }
+public record Dispatch { int[] parts; int[] slots; int[] waiting; int last; }
+
+// Part numbers can repeat. Each prerequisite names a job in this batch,
+// including jobs later on the line. Dispatch only complete batches.
+public Dispatch Plan(Batch batch) {
+    var graph = NewDependencies<Job>();
+    foreach (var job in batch.jobs) {
+        graph = AddTask(graph, job);
+    }
+    var size = TaskCount(graph);
+    for (var i = 0; i < size; i++) {
+        var requirements = TaskAt(graph, i).prerequisites;
+        foreach (var prerequisite in requirements) {
+            graph = Needs(graph, i, prerequisite);
+        }
+    }
+    var order = OrderTasks(graph);
+    var parts = int[]();
+    var slots = int[]();
+    var waiting = int[]();
+    for (var j = 0; j < size; j++) {
+        if (BlockedCount(order) == 0) {
+            parts = Append(parts, ScheduledTask(order, j).part);
+            slots = Append(slots, TaskPosition(order, j));
+        } else if (IsBlocked(order, j)) {
+            waiting = Append(waiting, j);
+        }
+    }
+    return Dispatch(parts, slots, waiting, LastBlocked(order));
+}

@@ -1,0 +1,9 @@
+namespace Warehouse;
+
+private const int[] Starting = Append(Append(Append(int[](), 8), 0), 13);
+
+// A positive adjustment receives stock. A negative one ships it.
+private int[] Change(int[] current, int index, int units) {
+    var revised = current[index] + units;
+    return ReplaceAt(current, index, Require(revised >= 0, revised));
+}

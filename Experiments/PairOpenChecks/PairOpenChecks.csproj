@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../Compiler/Monad.Compiler.csproj" />
+    <None Include="../../examples/collections/FrozenDictionary.gv" Link="FrozenDictionary.gv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../examples/collections/Dictionary.gv" Link="Dictionary.gv" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

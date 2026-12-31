@@ -1,0 +1,156 @@
+namespace Generation;
+
+// A token accepts one lexical class or a set of single-character spellings.
+// A shape belongs to a named family. An edge names the family of nodes
+// it can hold, including every element of a sequence or separated list.
+private record Slot {
+    string name;
+    string family;
+    string cardinality;
+    string choices;
+    string separator;
+}
+
+private record Shape {
+    string name;
+    string family;
+    Slot[] slots;
+}
+
+private Slot Leaf(string name, string choices) {
+    return Slot(name, "Token", "one", choices, "");
+}
+
+private Slot Edge(string name) {
+    return Slot(name, "Expression", "one", "", "");
+}
+
+private Shape[] Expressions(bool withPrefix) {
+    var names = Slot[]();
+    if (withPrefix) {
+        names = Append(names, Slot("prefix", "Expression", "optional", "", ""));
+    }
+    names = Append(names, Leaf("identifier", "Identifier"));
+    var integers = Append(Slot[](), Leaf("literal", "Number"));
+    var binary = Append(Slot[](), Edge("left"));
+    binary = Append(binary, Leaf("operatorToken", "+-*"));
+    binary = Append(binary, Edge("right"));
+    var group = Append(Slot[](), Leaf("open", "("));
+    group = Append(group, Edge("value"));
+    group = Append(group, Leaf("close", ")"));
+    var invoke = Append(Slot[](), Edge("callee"));
+    invoke = Append(invoke, Leaf("open", "("));
+    invoke = Append(invoke, Slot("arguments", "Expression", "separated", "", ","));
+    invoke = Append(invoke, Leaf("close", ")"));
+
+    var result = Append(Shape[](), Shape("Name", "Expression", names));
+    result = Append(result, Shape("Integer", "Expression", integers));
+    result = Append(result, Shape("Binary", "Expression", binary));
+    result = Append(result, Shape("Group", "Expression", group));
+    return WithStatements(Append(result, Shape("Call", "Expression", invoke)));
+}
+
+private Shape[] WithStatements(Shape[] shapes) {
+    var statement = Append(Slot[](), Leaf("keyword", "ReturnKeyword"));
+    statement = Append(statement, Edge("value"));
+    statement = Append(statement, Leaf("semicolon", ";"));
+    var body = Append(Slot[](), Leaf("open", "{"));
+    body = Append(body, Slot("statements", "Statement", "sequence", "", ""));
+    body = Append(body, Leaf("close", "}"));
+    return Append(Append(shapes, Shape("Return", "Statement", statement)), Shape("Block", "Block", body));
+}
+
+private bool SafeName(string name) {
+    if (name == "") { return false; }
+    var first = true;
+    foreach (var c in name) {
+        var letter = (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z');
+        if (!letter && (first || c < '0' || c > '9')) { return false; }
+        first = false;
+    }
+    return true;
+}
+
+private bool TokenChoices(string choices) {
+    if (choices == "Access" || choices == "EndOfFile" || choices == "NamespaceKeyword" ||
+        choices == "ImportKeyword" || choices == "RecordKeyword" || choices == "OperationKeyword") { return true; }
+    if (choices == "." || choices == "[" || choices == "]" || choices == "=" ||
+        choices == "<" || choices == ">") { return true; }
+    if (choices == "IfKeyword" || choices == "Ordering") { return true; }
+    if (choices == "ReturnKeyword" || choices == ";" || choices == "{" || choices == "}") { return true; }
+    if (choices == "Identifier" || choices == "Number" || choices == "(" || choices == ")") { return true; }
+    if (choices == "") { return false; }
+    for (var i = 0; i < CodePointCount(choices); i++) {
+        var c = choices[i];
+        if (c != '+' && c != '-' && c != '*') { return false; }
+        for (var j = 0; j < i; j++) {
+            if (choices[j] == c) { return false; }
+        }
+    }
+    return true;
+}
+
+private bool Defined(Shape[] shapes, string family) {
+    foreach (var shape in shapes) {
+        if (shape.family == family) { return true; }
+    }
+    return false;
+}
+
+private string CheckSlot(Shape[] shapes, Slot slot) {
+    if (!SafeName(slot.name)) { return "invalid slot name"; }
+    if (slot.family == "Token") {
+        if (slot.cardinality != "one") { return "token cardinality"; }
+        if (!TokenChoices(slot.choices)) { return "token choices"; }
+    } else {
+        if (!Defined(shapes, slot.family)) { return "unknown family"; }
+        if (slot.choices != "") { return "choices on node"; }
+        if (slot.cardinality == "separated" || slot.cardinality == "nonempty") {
+            if (slot.separator != "," && slot.separator != ".") { return "separator"; }
+            return "";
+        }
+        if (slot.cardinality != "one" && slot.cardinality != "optional" &&
+            slot.cardinality != "sequence") { return "node cardinality"; }
+    }
+    if (slot.separator != "") { return "unexpected separator"; }
+    return "";
+}
+
+// Construction calls the generated group factory with two parentheses
+// surrounding one expression. Reject an unusable signature at the source.
+private bool GroupFactory(Slot[] slots) {
+    return Count(slots) == 3 && slots[0].choices == "(" && slots[2].choices == ")" &&
+        slots[1].family == "Expression" && slots[1].cardinality == "one";
+}
+
+private string Validate(Shape[] shapes) {
+    if (Count(shapes) == 0) { return "empty family"; }
+    var grouping = false;
+    for (var i = 0; i < Count(shapes); i++) {
+        var shape = shapes[i];
+        if (!SafeName(shape.name)) { return "invalid kind name"; }
+        if (shape.name == "Token") { return "reserved kind"; }
+        if (!SafeName(shape.family) || shape.family == "Token") { return "invalid family"; }
+        for (var j = 0; j < i; j++) {
+            if (shapes[j].name == shape.name) { return "duplicate kind"; }
+        }
+        var slots = shape.slots;
+        if (Count(slots) == 0) { return "empty kind"; }
+        var required = false;
+        for (var k = 0; k < Count(slots); k++) {
+            var issue = CheckSlot(shapes, slots[k]);
+            if (issue != "") { return issue; }
+            if (slots[k].cardinality == "one" || slots[k].cardinality == "nonempty") { required = true; }
+            for (var p = 0; p < k; p++) {
+                if (slots[k].name == slots[p].name) { return "duplicate slot"; }
+            }
+        }
+        if (!required) { return "no required child"; }
+        if (shape.name == "Group") {
+            if (shape.family != "Expression" || !GroupFactory(slots)) { return "group signature"; }
+            grouping = true;
+        }
+    }
+    if (!grouping) { return "missing group"; }
+    return "";
+}

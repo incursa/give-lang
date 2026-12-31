@@ -1,0 +1,24 @@
+namespace Pilot;
+
+// The private variation gives Name an optional expression before its token.
+// Adjacent names exercise token boundaries. This is not a source extension.
+private Stored[] OptionalName(bool present) {
+    var prefix = if (present) { 0 } else { -1 };
+    var nodes = Build(Stored[](), MakeName(NameSyntax(-1, Plain("old"))));
+    return Build(nodes, MakeName(NameSyntax(prefix, Plain("x"))));
+}
+
+public string PrefixCase(bool present, bool edit) {
+    var original = OptionalName(present);
+    if (!edit) { return Observe(Visit(original, 1, true)); }
+    var path = if (present) { Path(0, 0) } else { Append(int[](), 0) };
+    var changed = Rewrite(original, 1, path, TokenChild("", Plain("newName")));
+    return Observe(Visit(changed, Count(changed) - 1, true));
+}
+
+// Leave the printed text intact but silently omit the prefix subtree.
+// The independent sequence check must notice even when printing agrees.
+public string Omitted() {
+    var events = Visit(OptionalName(true), 1, true);
+    return Field(Print(events)) + Describe(events[0]) + Describe(events[3]);
+}

@@ -1,0 +1,34 @@
+namespace Tokens;
+
+public record Trivia {
+    int start;
+    string text;
+    requires Located;
+}
+
+private bool Located(int start, string text) {
+    return start >= 0;
+}
+
+public record Token {
+    string text;
+    Trivia[] leading;
+}
+
+public record LexResult {
+    Token[] tokens;
+}
+
+public LexResult Sample(int n)
+    requires(n >= 0)
+{
+    var prefix = Trivia[]();
+    for (var i = 0; i < n; i++) {
+        prefix = Append(prefix, Trivia(i + 1, " "));
+    }
+    var tokens = Token[]();
+    tokens = Append(tokens, Token("x", Trivia[]()));
+    tokens = Append(tokens, Token("+", prefix));
+    tokens = Append(tokens, Token("y", Append(Trivia[](), Trivia(n + 2, "/*note*/"))));
+    return LexResult(tokens);
+}

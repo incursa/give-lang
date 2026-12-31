@@ -1,0 +1,12 @@
+namespace SetOps;
+public int main(bytes input) {
+   var values = int[]();
+   for (var i = 0; i < ByteCount(input); i++) {
+       values = Append(values, input[i] * 2);
+   }
+   var total = 0;
+   for (var i = 0; i < Count(values); i++) {
+       total = total + values[i];
+   }
+   return total;
+}

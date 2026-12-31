@@ -1,0 +1,31 @@
+// Decimal is provided by examples/give/Decimal.gv.
+record Quote { long amount; int amountScale; long rate; int rateScale; }
+record Money { long cents; }
+record Percentage { long tenThousandths; }
+record Terms { Money amount; Percentage rate; }
+record Normalized { long cents; long tenThousandths; }
+
+Money Normalize(Decimal value) {
+    var rounded = value.Rescale(2);
+    return Money(rounded.coefficient);
+}
+
+Percentage Ratio(Decimal value) {
+    // Truncate the fraction toward zero before applying it.
+    return Percentage(if (value.scale > 4) {
+        value.coefficient / PowerOfTen(value.scale - 4)
+    } else {
+        value.coefficient * PowerOfTen(4 - value.scale)
+    });
+}
+
+Terms Price(Quote q) {
+    var amount = Normalize(Decimal(q.amount, q.amountScale));
+    var rate = Ratio(Decimal(q.rate, q.rateScale));
+    return Terms(amount, rate);
+}
+
+Normalized main(Quote q) {
+    var terms = Price(q);
+    return Normalized(terms.amount.cents, terms.rate.tenThousandths);
+}

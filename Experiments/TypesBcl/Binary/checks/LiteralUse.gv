@@ -1,0 +1,15 @@
+namespace Browser;
+import Give.Binary;
+import Playground.Wasm;
+
+// The consumer chooses its two counts and the table prefix. Preserve the
+// real compiler's layout verbatim, including for supplementary scalars.
+public bytes main(string source) {
+    var prefix = Unhex("11002233");
+    var table = AddBytePart(BeginByteSequence(1048576), prefix);
+    table = AddInt32LE(table, Length(source));
+    table = AddInt32LE(table, CodePointCount(source));
+    var encoded = FinishBytes(AddUtf32LE(table, source));
+    var original = AddLiteral(prefix, source);
+    return Require(ByteCount(original) == ByteCount(encoded), ConcatBytes(original, encoded));
+}

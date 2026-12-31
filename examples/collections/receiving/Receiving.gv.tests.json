@@ -1,0 +1,22 @@
+{"schema":"give.tests.v1","cases":[
+  {"input":[],
+   "value":[]},
+  {"input":[{"type":"Receiving.Arrival","fields":{"dock":"west","tag":"0"}}],
+   "value":[{"type":"Receiving.Shipment","fields":{"dock":"west","tags":["0"]}}]},
+  {"input":[{"type":"Receiving.Arrival","fields":{"dock":"west","tag":"5"}},{"type":"Receiving.Arrival","fields":{"dock":"north","tag":"7"}}],
+   "value":[{"type":"Receiving.Shipment","fields":{"dock":"west","tags":["5"]}},{"type":"Receiving.Shipment","fields":{"dock":"north","tags":["7"]}}]},
+  {"input":[{"type":"Receiving.Arrival","fields":{"dock":"Z","tag":"2"}},{"type":"Receiving.Arrival","fields":{"dock":"A","tag":"4"}},{"type":"Receiving.Arrival","fields":{"dock":"A","tag":"8"}},{"type":"Receiving.Arrival","fields":{"dock":"Z","tag":"7"}}],
+   "value":[{"type":"Receiving.Shipment","fields":{"dock":"Z","tags":["2","7"]}},{"type":"Receiving.Shipment","fields":{"dock":"A","tags":["4","8"]}}]},
+  {"input":[{"type":"Receiving.Arrival","fields":{"dock":"Aa","tag":"12"}},{"type":"Receiving.Arrival","fields":{"dock":"BB","tag":"0"}},{"type":"Receiving.Arrival","fields":{"dock":"Aa","tag":"13"}},{"type":"Receiving.Arrival","fields":{"dock":"BB","tag":"14"}},{"type":"Receiving.Arrival","fields":{"dock":"Aa","tag":"15"}}],
+   "value":[{"type":"Receiving.Shipment","fields":{"dock":"Aa","tags":["12","13","15"]}},{"type":"Receiving.Shipment","fields":{"dock":"BB","tags":["0","14"]}}]},
+  {"input":[{"type":"Receiving.Arrival","fields":{"dock":"east","tag":"1"}},{"type":"Receiving.Arrival","fields":{"dock":"south","tag":"1"}},{"type":"Receiving.Arrival","fields":{"dock":"south","tag":"2"}},{"type":"Receiving.Arrival","fields":{"dock":"south","tag":"3"}}],
+   "value":[{"type":"Receiving.Shipment","fields":{"dock":"east","tags":["1"]}},{"type":"Receiving.Shipment","fields":{"dock":"south","tags":["1","2","3"]}}]},
+  {"input":[{"type":"Receiving.Arrival","fields":{"dock":"a","tag":"1"}},{"type":"Receiving.Arrival","fields":{"dock":"A","tag":"2"}},{"type":"Receiving.Arrival","fields":{"dock":"a","tag":"0"}}],
+   "value":[{"type":"Receiving.Shipment","fields":{"dock":"a","tags":["1","0"]}},{"type":"Receiving.Shipment","fields":{"dock":"A","tags":["2"]}}]},
+  {"input":[{"type":"Receiving.Arrival","fields":{"dock":"","tag":"10"}},{"type":"Receiving.Arrival","fields":{"dock":"01","tag":"9223372036854775808"}},{"type":"Receiving.Arrival","fields":{"dock":"01","tag":"18446744073709551615"}}],
+   "value":[{"type":"Receiving.Shipment","fields":{"dock":"","tags":["10"]}},{"type":"Receiving.Shipment","fields":{"dock":"01","tags":["9223372036854775808","18446744073709551615"]}}]},
+  {"input":[{"type":"Receiving.Arrival","fields":{"dock":"𐐷","tag":"9007199254740992"}},{"type":"Receiving.Arrival","fields":{"dock":"V","tag":"12"}},{"type":"Receiving.Arrival","fields":{"dock":"𐐷","tag":"9007199254740993"}}],
+   "value":[{"type":"Receiving.Shipment","fields":{"dock":"𐐷","tags":["9007199254740992","9007199254740993"]}},{"type":"Receiving.Shipment","fields":{"dock":"V","tags":["12"]}}]},
+  {"input":[{"type":"Receiving.Arrival","fields":{"dock":"q","tag":"10"}},{"type":"Receiving.Arrival","fields":{"dock":"r","tag":"8"}},{"type":"Receiving.Arrival","fields":{"dock":"t","tag":"7"}},{"type":"Receiving.Arrival","fields":{"dock":"b","tag":"4"}},{"type":"Receiving.Arrival","fields":{"dock":"a","tag":"3"}},{"type":"Receiving.Arrival","fields":{"dock":"w","tag":"2"}},{"type":"Receiving.Arrival","fields":{"dock":"z","tag":"1"}},{"type":"Receiving.Arrival","fields":{"dock":"j","tag":"0"}},{"type":"Receiving.Arrival","fields":{"dock":"q","tag":"9"}},{"type":"Receiving.Arrival","fields":{"dock":"j","tag":"12"}}],
+   "value":[{"type":"Receiving.Shipment","fields":{"dock":"q","tags":["10","9"]}},{"type":"Receiving.Shipment","fields":{"dock":"r","tags":["8"]}},{"type":"Receiving.Shipment","fields":{"dock":"t","tags":["7"]}},{"type":"Receiving.Shipment","fields":{"dock":"b","tags":["4"]}},{"type":"Receiving.Shipment","fields":{"dock":"a","tags":["3"]}},{"type":"Receiving.Shipment","fields":{"dock":"w","tags":["2"]}},{"type":"Receiving.Shipment","fields":{"dock":"z","tags":["1"]}},{"type":"Receiving.Shipment","fields":{"dock":"j","tags":["0","12"]}}]}
+]}

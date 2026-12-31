@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>GiveApp</AssemblyName>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <IlcTreatWarningsAsErrors>true</IlcTreatWarningsAsErrors>
+    <ILLinkTreatWarningsAsErrors>true</ILLinkTreatWarningsAsErrors>
+    <TrimmerSingleWarn>false</TrimmerSingleWarn>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <DefineConstants Condition="'$(KernelDir)' != ''">$(DefineConstants);COMPILED</DefineConstants>
+  </PropertyGroup>
+  <!-- Select the two host inputs explicitly. A new checked helper or test
+       beside Program.cs must never become part of a compiled application. -->
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(KernelDir)' != ''">
+    <!-- Drop unused SDK library edges on macOS. Dependencies actually called remain linked. -->
+    <LinkerArg Include="-Wl,-dead_strip_dylibs" Condition="'$(RuntimeIdentifier)' == 'osx-arm64' Or '$(RuntimeIdentifier)' == 'osx-x64'" />
+    <Reference Include="GiveNumeric" HintPath="$(KernelDir)/GiveNumeric.dll" />
+    <Compile Include="$(KernelDir)/PublishedCells.g.cs" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(KernelDir)' == ''">
+    <Compile Include="Checked.cs" />
+    <ProjectReference Include="../MapExecution/Monad.MapExecution.csproj" />
+  </ItemGroup>
+  <Target Name="ValidateCompiledKernel" BeforeTargets="PrepareForBuild" Condition="'$(KernelDir)' != ''">
+    <Error Condition="!Exists('$(KernelDir)/GiveNumeric.dll')"
+           Text="The compiled numeric host requires GiveNumeric.dll in KernelDir." />
+    <Error Condition="!Exists('$(KernelDir)/PublishedCells.g.cs')"
+           Text="The compiled numeric host requires PublishedCells.g.cs for the selected input and result types." />
+  </Target>
+</Project>

@@ -1,0 +1,80 @@
+// The middle call has a guard in another file. No returned value forces any effect.
+int Branch(int flag, int first, int middle, int last) {
+    var initial = Give(first);
+    var choice = Maybe(flag, middle);
+    var final = Give(last);
+    return first;
+}
+
+// The final ordered occurrence can be skipped. Its predecessor still matters.
+int Tail(int flag, int key) {
+    var first = Give(key);
+    var choice = Maybe(flag, key);
+    return key;
+}
+
+int Trigger(int key) {
+    var flag = Fetch(key);
+    var choice = Maybe(flag, key);
+    var final = Give(key);
+    return key;
+}
+
+// Two independent ordered resources plus an unrelated result.
+int Split(int key) {
+    var first = Give(key);
+    var record = Audit(key);
+    var second = Ask(key);
+    var result = Fetch(key);
+    return result;
+}
+
+serial int Serial(int key) {
+    var first = Give(key);
+    var record = Audit(key);
+    var second = Ask(key);
+    var result = Fetch(key);
+    return result;
+}
+
+int Shared(int key) {
+    var value = Ask(key);
+    var ignored = Merge(value, value);
+    return value + value;
+}
+
+int Arguments(int x, int y) {
+    var left = Fetch(x);
+    var right = Fetch(y);
+    var combined = Merge(left, right);
+    var final = Ask(y);
+    return x;
+}
+
+int Discard(int key) {
+    var dead = Fetch(key);
+    var required = Give(key);
+    return key;
+}
+
+int Forward(int flag, int key) {
+    var deferred = Fetch(key);
+    if (flag) {
+        var actual = Give(deferred);
+        return actual;
+    }
+    else { return key; }
+}
+
+int Sole(int key) {
+    var actual = Give(key);
+    return actual;
+}
+
+int Burst(int key) {
+    var a = Sixteen(key);
+    var b = Sixteen(key);
+    var c = Sixteen(key);
+    var d = Sixteen(key);
+    return key;
+}

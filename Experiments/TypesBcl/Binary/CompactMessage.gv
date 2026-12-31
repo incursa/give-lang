@@ -1,0 +1,17 @@
+namespace Samples;
+import Give.Binary;
+
+public record Message { ulong id; bytes body; }
+
+// One canonical identifier and one payload of at most 64 KiB.
+// This consumer requires the whole buffer to contain exactly one message.
+public Message DecodeMessage(bytes data) {
+    var id = ReadVarUInt64(data, 0);
+    var frame = ReadVarFrame(data, id.next, 65536);
+    var complete = frame.next == ByteCount(data);
+    return Message(Require(complete, id.value), Require(complete, frame.payload));
+}
+
+public bytes EncodeMessage(ulong id, bytes body) {
+    return ConcatBytes(WriteVarUInt64(id), WriteVarFrame(body, 65536));
+}

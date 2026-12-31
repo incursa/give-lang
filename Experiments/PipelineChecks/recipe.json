@@ -1,0 +1,9 @@
+{
+  "schema": "monad.recipe.v1",
+  "range": {"schema":"monad.ranges.v1","order":"input","reset":"Bytes.Block","cut":"Bytes.One","minimum":1},
+  "decode": "Bytes.Value",
+  "filter": "Keep",
+  "map": "Project",
+  "reduction": "sum",
+  "bins": 1
+}

@@ -1,0 +1,23 @@
+namespace Marks;
+import Collections;
+
+private char Mark(int i) {
+    return if (i % 2 == 0) { '🚆' } else { '𐐷' };
+}
+
+private Series<char> Build(int n) {
+    var items = Start<char>();
+    for (var i = 0; i < n; i++) {
+        items = Push<char>(items, Mark(i));
+    }
+    return items;
+}
+
+public char Latest(int n) {
+    var items = Build(n);
+    return Read<char>(items, Count(items.values) - 1, '!');
+}
+
+public char Pick(int n, int i) {
+    return Read<char>(Build(n), i, '!');
+}

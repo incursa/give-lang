@@ -1,0 +1,26 @@
+namespace Counter;
+import Pricing;
+import Offers;
+
+public string Receipt(int quantity) {
+    var order = Box<Box<Line>>(Box(Line(quantity, 125)));
+    return Describe(Open(order).Current);
+}
+
+public string Shipping(int amount) {
+    return Describe<Fee>(Fee(amount));
+}
+
+public int Tentative(int amount) {
+    return Preview(Estimate(amount));
+}
+
+public bool Complimentary(int quantity) {
+    return Line(quantity, 125).IsFree;
+}
+
+public int Reprice(int quantity, int oldPrice, int newPrice) {
+    var line = Line(quantity, oldPrice);
+    var revised = line with { UnitPrice = newPrice };
+    return revised.Total - line.Total;
+}

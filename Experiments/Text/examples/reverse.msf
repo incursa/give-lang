@@ -1,0 +1,7 @@
+text main(text source)
+{
+    var rows = SplitLines(source);
+    var reversed = Reverse(rows);
+    var output = JoinLines(reversed);
+    return output;
+}

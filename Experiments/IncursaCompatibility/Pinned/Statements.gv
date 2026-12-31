@@ -1,0 +1,8 @@
+namespace Billing.Statements;
+import Billing.Cycles;
+
+// Include three complete grace days after the last covered tick.
+public long GraceEnd(long opened) {
+    var end = LastCoveredTick(opened) + 2592000000000L;
+    return Require(end <= 3155378975999999999L, end);
+}

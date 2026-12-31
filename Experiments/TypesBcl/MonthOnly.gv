@@ -1,0 +1,8 @@
+record MonthQuery { int year; int month; int offset; }
+record MonthInfo { int monthNumber; int year; int month; int days; long startTicks; }
+
+MonthInfo main(MonthQuery input) {
+    var shifted = FromParts(input.year, input.month).AddMonths(input.offset);
+    return MonthInfo(shifted.monthNumber, YearOf(shifted), MonthOf(shifted),
+        shifted.DaysInMonth(), MonthStartTicks(shifted));
+}

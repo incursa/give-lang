@@ -1,0 +1,31 @@
+/// Trims labels, drops blanks and keeps each destination in order of first appearance.
+lines Destinations(lines labels)
+{
+    var trimmed = TrimLines(labels);
+    var stops = NonEmpty(trimmed);
+    var route = Distinct(stops);
+    return route;
+}
+
+/// Copies the saved bytes when reuse is nonzero, otherwise encodes the destination list as UTF-8 with LF separators.
+bytes Manifest(int reuse, bytes saved, lines labels)
+{
+    if (reuse)
+    {
+        return saved;
+    }
+    else
+    {
+        var route = Destinations(labels);
+        var contents = JoinLines(route);
+        var payload = Utf8(contents);
+        return payload;
+    }
+}
+
+/// Decodes a UTF-8 manifest and rejects malformed byte sequences.
+text ReadManifest(bytes payload)
+{
+    var contents = DecodeUtf8(payload);
+    return contents;
+}

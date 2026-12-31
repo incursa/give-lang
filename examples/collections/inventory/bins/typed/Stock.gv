@@ -1,0 +1,35 @@
+namespace Stock;
+
+import Collections;
+import Length;
+import Locations;
+
+private Dictionary<BinId, Inches> Load() {
+    var cuts = Empty<BinId, Inches>();
+    cuts = Add(cuts, BinId(1), Inches(0));
+    cuts = Add(cuts, BinId(7), Inches(13));
+    return Add(cuts, BinId(12), Inches(8454661));
+}
+
+private const Dictionary<BinId, Inches> Saved = Load();
+
+private int Lookup(Dictionary<BinId, Inches> cuts, BinId bin)
+    requires(bin.number <= 999)
+{
+    return ToTenths(GetOr(cuts, bin, Inches(2)));
+}
+
+public int Cut(int number) {
+    return Lookup(Saved, BinId(number));
+}
+
+public int Corrected(int number) {
+    var fixedCuts = Replace(Saved, BinId(12), Inches(12));
+    return Lookup(fixedCuts, BinId(number));
+}
+
+public int Position(int number) {
+    var bin = BinId(number);
+    var index = Find(Saved, bin);
+    return if (index < 0) { -1 } else { Require(KeyAt(Saved, index) == bin, index) };
+}

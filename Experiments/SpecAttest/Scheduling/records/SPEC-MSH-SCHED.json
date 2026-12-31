@@ -1,0 +1,67 @@
+{
+  "artifact_id": "SPEC-MSH-SCHED",
+  "artifact_type": "specification",
+  "title": "Provisional delayed read admission",
+  "domain": "monadsharp",
+  "capability": "Console scheduling controls",
+  "status": "draft",
+  "owner": "Incursa",
+  "purpose": "Exercise observable scheduling and cancellation behavior in the sample CLI.",
+  "requirements": [
+    {
+      "id": "REQ-MSH-SCHED-0001",
+      "revision": 1,
+      "title": "Delayed read capacity",
+      "statement": "The sample runtime MUST admit eligible independent delayed reads up to the selected limit while allowing immediate work to proceed.",
+      "trace": {
+        "verified_by": [
+          "VER-MSH-SCHED-0001"
+        ]
+      }
+    },
+    {
+      "id": "REQ-MSH-SCHED-0002",
+      "revision": 1,
+      "title": "Permission and failure",
+      "statement": "The trip scheduler MUST preserve serial success prerequisites and independent ordinary reads across capacity changes and injected flight failure.",
+      "trace": {
+        "verified_by": [
+          "VER-MSH-SCHED-0002"
+        ]
+      }
+    },
+    {
+      "id": "REQ-MSH-SCHED-0003",
+      "revision": 1,
+      "title": "Queued and active demand",
+      "statement": "The quote scheduler MUST release an unneeded queued timer without admission, request cancellation of an unneeded active timer and retain the supplier for bulk orders.",
+      "trace": {
+        "verified_by": [
+          "VER-MSH-SCHED-0003"
+        ]
+      }
+    },
+    {
+      "id": "REQ-MSH-SCHED-0004",
+      "revision": 1,
+      "title": "Resolved provider policy",
+      "statement": "The sample compiler MUST opt delayed timers into cancellation by default while preserving explicit false and the ordinary external default.",
+      "trace": {
+        "verified_by": [
+          "VER-MSH-SCHED-0004"
+        ]
+      }
+    },
+    {
+      "id": "REQ-MSH-SCHED-0005",
+      "revision": 1,
+      "title": "Invalid read limits",
+      "statement": "The console host MUST reject invalid, missing and repeated read limits before executing the trip.",
+      "trace": {
+        "verified_by": [
+          "VER-MSH-SCHED-0005"
+        ]
+      }
+    }
+  ]
+}

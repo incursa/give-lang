@@ -1,0 +1,11 @@
+namespace Messages;
+
+public Size main(string message) {
+    return Size(Length(message), CodePointCount(message), ByteCount(Utf8(message)));
+}
+
+public record Size {
+    int utf16Units;
+    int scalars;
+    int utf8Bytes;
+}

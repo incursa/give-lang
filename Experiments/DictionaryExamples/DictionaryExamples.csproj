@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <CheckForOverflowUnderflow>true</CheckForOverflowUnderflow>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Update="*.gv" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="BrowserCalls.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="BrowserLocals.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../examples/collections/PairDictionary.gv" Link="PairDictionary.gv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../examples/collections/Dependencies.gv" Link="Dependencies.gv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../examples/collections/IdSets.gv" Link="IdSets.gv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../examples/collections/ArrayEdits.gv" Link="ArrayEdits.gv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../examples/collections/SlotMap.gv" Link="SlotMap.gv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../examples/collections/Queue.gv" Link="Queue.gv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../examples/collections/Reachability.gv" Link="Reachability.gv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../examples/collections/NameTable.gv;../../examples/collections/Forest.gv;../../examples/collections/Stack.gv" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../TypesBcl/ScalarText/Positions.gv;../SelfHosting/Lexer.gv;../SelfHosting/Assemble.gv;../SelfHosting/Parser.gv;../SelfHosting/Frontend.gv" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../examples/collections/Dictionary.gv" Link="Dictionary.gv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../examples/collections/FrozenDictionary.gv" Link="FrozenDictionary.gv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../examples/collections/IndexedDictionary.gv" Link="IndexedDictionary.gv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../examples/collections/inventory/movements/*.gv" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../examples/collections/words/*.gv" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../examples/collections/receiving/*.gv" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../examples/collections/ids/*.gv" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <ProjectReference Include="../../Compiler/Monad.Compiler.csproj" />
+  </ItemGroup>
+</Project>

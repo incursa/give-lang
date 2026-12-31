@@ -1,0 +1,18 @@
+{
+  "artifact_id": "VER-MSH-APPS-0006",
+  "artifact_type": "verification",
+  "title": "Overlapping dashboard",
+  "domain": "monadsharp",
+  "status": "planned",
+  "owner": "Incursa",
+  "verifies": [
+    "REQ-MSH-APPS-0006"
+  ],
+  "scope": "Apps CLI probe group 6",
+  "verification_method": "Offline CLI oracle",
+  "procedure": [
+    "Run bash Experiments/SpecAttest/Apps/run.sh with an absolute path to Apps.dll.",
+    "Require exit zero and inspect this group in the JSON snapshot."
+  ],
+  "expected_result": "The amounts are 60 and 24 with total 84, or only 24 survives standard failure."
+}

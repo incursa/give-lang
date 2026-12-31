@@ -1,0 +1,19 @@
+namespace Migration;
+import Incursa.Ids;
+
+// A retained service exports scalar results. Keep the parsed record inside.
+public string Lookup(string input) {
+    var id = TryParse(input);
+    if (!id.ok) { return "invalid"; }
+    return $"{id.value}:{id.encoded}";
+}
+
+public string Migrate(bytes guid, long limit) {
+    return Encode(FromGuid(guid, limit));
+}
+
+public string DecodeId(string input) {
+    var id = TryDecode(input);
+    if (!id.ok) { return "invalid"; }
+    return $"{id.value}:{id.encoded}";
+}

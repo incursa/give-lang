@@ -1,0 +1,10 @@
+namespace Messages;
+
+public string main(string message) {
+    var count = CodePointCount(message);
+    if (count == 0) {
+        return "";
+    } else {
+        return CodePoint(CodePointAt(message, count - 1));
+    }
+}

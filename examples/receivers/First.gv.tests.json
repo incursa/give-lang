@@ -1,0 +1,9 @@
+{
+  "schema": "give.tests.v1",
+  "cases": [
+    {"input":"1", "value":"1"},
+    {"input":"17", "value":"17"},
+    {"input":"0", "failure":"Contract"},
+    {"input":"-1", "failure":"Contract"}
+  ]
+}

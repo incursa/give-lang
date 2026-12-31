@@ -1,0 +1,6 @@
+record PriceAndFee { long coefficient; int scale; long feeCents; }
+
+Decimal main(PriceAndFee pair) {
+    var price = Decimal(pair.coefficient, pair.scale);
+    return price.Add(Decimal(pair.feeCents, 2));
+}

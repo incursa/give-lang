@@ -1,0 +1,17 @@
+counts main(lines input)
+{
+    var status = Decode(input, Http.Status);
+    return Histogram(Map(status, Category), 3);
+}
+
+int Category(int code)
+{
+    if (code < 400) { return 0; }
+    else { return ErrorKind(code); }
+}
+
+int ErrorKind(int code)
+{
+    if (code < 500) { return 1; }
+    else { return 2; }
+}

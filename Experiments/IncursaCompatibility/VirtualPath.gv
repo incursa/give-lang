@@ -1,0 +1,113 @@
+namespace Incursa.Paths;
+import Give.Characters;
+
+// Default '/' grammar. A separator alone is a valid spelling of the root.
+public record VirtualPath {
+    string canonical;
+    int count;
+    string leaf;
+    bool accepted;
+}
+
+private string[] SplitSegments(string input) {
+    var parts = string[]();
+    var segment = "";
+    var pending = "";
+    foreach (var c in input) {
+        if (c == '/') {
+            if (segment != "") { parts = Append(parts, segment); }
+            segment = "";
+            pending = "";
+        } else if (IsWhiteSpace(c)) {
+            if (segment != "") { pending = pending + c; }
+        } else {
+            segment = segment + pending + c;
+            pending = "";
+        }
+    }
+    if (segment != "") { parts = Append(parts, segment); }
+    return parts;
+}
+
+public VirtualPath Parse(string input) {
+    var parts = SplitSegments(input);
+    var joined = "";
+    for (var i = 0; i < Count(parts); i++) {
+        if (i > 0) { joined = joined + '/'; }
+        joined = joined + parts[i];
+    }
+    var leaf = if (Count(parts) == 0) { "" } else { parts[^1] };
+    return VirtualPath(joined, Count(parts), leaf, Count(parts) > 0 || Contains(input, '/'));
+}
+
+public string Render(VirtualPath path, char separator) {
+    var result = "";
+    foreach (var c in path.canonical) {
+        result = result + if (c == '/') { separator } else { c };
+    }
+    return result;
+}
+
+public string Combine(VirtualPath parent, VirtualPath child) {
+    if (parent.count == 0) { return child.canonical; }
+    if (child.count == 0) { return parent.canonical; }
+    return parent.canonical + '/' + child.canonical;
+}
+
+public record FileParts {
+    string stem;
+    string extension;
+    bool hasExtension;
+    string basePath;
+    bool isRoot;
+}
+
+public FileParts Inspect(VirtualPath path) {
+    var stem = "";
+    var suffix = "";
+    foreach (var c in path.leaf) {
+        if (c == '.') {
+            stem = stem + suffix;
+            suffix = ".";
+        } else if (suffix == "") {
+            stem = stem + c;
+        } else {
+            suffix = suffix + c;
+        }
+    }
+    var directory = "";
+    var seen = "";
+    foreach (var c in path.canonical) {
+        seen = seen + c;
+        if (c == '/') { directory = seen; }
+    }
+    var ext = if (suffix == ".") { "" } else { suffix };
+    return FileParts(stem, ext, ext != "", directory + stem, path.count == 0);
+}
+
+public string ChangeExtension(FileParts file, string extension, bool remove) {
+    if (file.isRoot) { return ""; }
+    var baseName = file.basePath;
+    if (remove) { return baseName; }
+    if (extension != "" && extension[0] == '.') { return baseName + extension; }
+    return baseName + '.' + extension;
+}
+
+// UTF-16 ordinal order places supplementary scalars before U+E000..U+FFFF.
+private int OrderKey(char c) {
+    var n = (int)c;
+    return if (n >= 57344 && n <= 65535) { n + 1114112 } else { n };
+}
+
+public int ComparePaths(VirtualPath left, VirtualPath right) {
+    var a = Render(left, '¦');
+    var b = Render(right, '¦');
+    var n = CodePointCount(b);
+    for (var i = 0; i < CodePointCount(a); i++) {
+        if (i == n) { return 1; }
+        if (a[i] != b[i]) {
+            return if (OrderKey(a[i]) < OrderKey(b[i])) { -1 } else { 1 };
+        }
+    }
+    return if (CodePointCount(a) == n) { 0 } else { -1 };
+}

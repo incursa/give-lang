@@ -1,0 +1,14 @@
+/// Returns the delivery charge in cents. Pickup has no delivery charge.
+int Charge(int parcels, text zone)
+{
+    var rate = Lookup(zone);
+    if (parcels < 1)
+    {
+        return 0;
+    }
+    else
+    {
+        var handling = Handling(parcels);
+        return handling + rate;
+    }
+}

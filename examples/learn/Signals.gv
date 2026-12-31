@@ -1,0 +1,10 @@
+namespace Signals;
+
+// The high bit requests a reply. The low bit marks an acknowledgement.
+public string main(byte flags) {
+    var requested = flags[^1];
+    var symbol = if (requested == 1) { '✓' } else { '·' };
+    var reply = flags.WithBit(^1, 0);
+    reply[0] = 1;
+    return $"{symbol} {flags} → {reply}";
+}

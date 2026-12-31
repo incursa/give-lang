@@ -1,0 +1,15 @@
+/// Durations use the same units as elapsed. Other states use the unhealthy policy.
+int Duration(int status, int healthy, int degraded, int unhealthy)
+{
+    var remaining = Other(status, degraded, unhealthy);
+    var difference = status - 2;
+    if (difference) { return remaining; }
+    else { return healthy; }
+}
+
+int Other(int status, int degraded, int unhealthy)
+{
+    var difference = status - 1;
+    if (difference) { return unhealthy; }
+    else { return degraded; }
+}

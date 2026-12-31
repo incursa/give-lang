@@ -1,0 +1,90 @@
+namespace FrozenCollections;
+
+// Keys and values stay in insertion order. An empty index selects a scan.
+// Otherwise each slot holds one plus the row number, with zero for a gap.
+public record FrozenDictionary<K, V> {
+    private K[] keys;
+    private V[] values;
+    private int[] offsets;
+    private int low;
+    private int high;
+}
+
+public FrozenDictionary<K, V> StartFrozen<K, V>() {
+    return FrozenDictionary<K, V>(K[](), V[](), int[](), 0, 0);
+}
+
+public int FrozenSize<K, V>(FrozenDictionary<K, V> d) {
+    return Count(d.keys);
+}
+
+public int FrozenFind<K, V>(FrozenDictionary<K, V> d, K key) {
+    var code = (int)key;
+    if (Count(d.offsets) > 0) {
+        if (code < d.low || code > d.high) { return -1; }
+        return d.offsets[code - d.low] - 1;
+    }
+    var found = -1;
+    for (var i = 0; i < Count(d.keys); i++) {
+        if ((int)d.keys[i] == code) {
+            found = i;
+            break;
+        }
+    }
+    return found;
+}
+
+public V FrozenGetOr<K, V>(FrozenDictionary<K, V> d, K key, V fallback) {
+    var index = FrozenFind<K, V>(d, key);
+    return if (index < 0) { fallback } else { d.values[index] };
+}
+
+// A new key invalidates the index. Replacing a value preserves every position.
+public FrozenDictionary<K, V> AddFrozen<K, V>(FrozenDictionary<K, V> d, K key, V item) {
+    return if (Require(FrozenFind<K, V>(d, key) < 0, true)) {
+        FrozenDictionary<K, V>(Append(d.keys, key), Append(d.values, item), int[](), 0, 0)
+    } else { d };
+}
+
+public FrozenDictionary<K, V> ReplaceFrozen<K, V>(FrozenDictionary<K, V> d, K key, V item) {
+    var index = FrozenFind<K, V>(d, key);
+    return if (Require(index >= 0, true)) {
+        FrozenDictionary<K, V>(d.keys, ReplaceAt(d.values, index, item), d.offsets, d.low, d.high)
+    } else { d };
+}
+
+public FrozenDictionary<K, V> Freeze<K, V>(FrozenDictionary<K, V> d) {
+    var n = Count(d.keys);
+    if (n == 0 || Count(d.offsets) > 0) { return d; }
+    var low = (int)d.keys[0];
+    var high = low;
+    for (var i = 0; i < n; i++) {
+        var code = (int)d.keys[i];
+        if (code < low) { low = code; }
+        if (code > high) { high = code; }
+    }
+
+    // A same-sign difference always fits. Bound a mixed-sign range first.
+    if (low < 0 && high >= 0 && (low < -255 || high > 255)) { return d; }
+    var span = high - low;
+    // Use at most 256 slots and at most two slots per key.
+    if (span >= 256 || span >= n + n) { return d; }
+    var width = span + 1;
+    var offsets = int[]();
+    for (var j = 0; j < width; j++) {
+        offsets = Append(offsets, 0);
+    }
+    for (var k = 0; k < n; k++) {
+        var slot = (int)d.keys[k] - low;
+        offsets = ReplaceAt(offsets, slot, k + 1);
+    }
+    return FrozenDictionary<K, V>(d.keys, d.values, offsets, low, high);
+}
+
+public K FrozenKeyAt<K, V>(FrozenDictionary<K, V> d, int index) {
+    return d.keys[index];
+}
+
+public V FrozenValueAt<K, V>(FrozenDictionary<K, V> d, int index) {
+    return d.values[index];
+}

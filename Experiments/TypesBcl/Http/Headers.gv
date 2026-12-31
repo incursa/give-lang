@@ -1,0 +1,111 @@
+namespace Give.Http;
+
+// A bounded list of ASCII name:value pairs. LF is the internal separator.
+public record HttpHeaders { bytes data; requires ValidHeaders; }
+public record HeaderValue { bool found; string name; string value; }
+
+private bool ValidHeaders(bytes data) {
+    if (ByteCount(data) > 16384) { return false; }
+    var start = 0;
+    var value = false;
+    var count = 0;
+    for (var i = 0; i < ByteCount(data); i++) {
+        var c = data[i];
+        if (!value) {
+            if (c == 58) {
+                if (i == start) { return false; }
+                value = true;
+            } else {
+                if (i - start >= 128 || !TokenChar((char)c)) { return false; }
+            }
+        } else {
+            if (c == 10) {
+                count = count + 1;
+                if (count > 64) { return false; }
+                value = false;
+                start = i + 1;
+            } else {
+                if (c != 9 && (c < 32 || c > 126)) { return false; }
+            }
+        }
+    }
+    return start == ByteCount(data);
+}
+
+private bool ValidHeaderValue(string value) {
+    if (CodePointCount(value) > 16384) { return false; }
+    foreach (var c in value) {
+        if (c != '\t' && (c < ' ' || c > '~')) { return false; }
+    }
+    return true;
+}
+
+public HttpHeaders NoHeaders() { return HttpHeaders(Utf8("")); }
+
+public HttpHeaders Header(string name, string value)
+    requires (ValidMethod(name) && ValidHeaderValue(value)) {
+    return HttpHeaders(Utf8(name + ":" + value + "\n"));
+}
+
+public HttpHeaders AddHeader(HttpHeaders headers, string name, string value) {
+    var field = Header(name, value);
+    return HttpHeaders(ConcatBytes(headers.data, field.data));
+}
+
+private int Lower(int c) {
+    if (c >= 65 && c <= 90) { return c + 32; }
+    return c;
+}
+
+// A zero-based occurrence distinguishes repeated fields. Never split on
+// commas or join independent values such as Set-Cookie.
+private HeaderValue SelectHeader(HttpHeaders headers, string name, int occurrence) {
+    var target = Utf8(name);
+    var data = headers.data;
+    var start = 0;
+    var value = -1;
+    var match = true;
+    var seen = 0;
+    for (var i = 0; i < ByteCount(data); i++) {
+        var c = data[i];
+        if (value < 0) {
+            var offset = i - start;
+            if (c == 58) {
+                match = match && offset == ByteCount(target);
+                value = i + 1;
+            } else {
+                if (offset >= ByteCount(target)) { match = false; }
+                else {
+                    if (Lower(c) != Lower(target[offset])) { match = false; }
+                }
+            }
+        } else {
+            if (c == 10) {
+                if (match || name == "") {
+                    if (seen == occurrence) {
+                        var key = DecodeUtf8(Retain(data[start..value - 1]));
+                        return HeaderValue(true, key, DecodeUtf8(Retain(data[value..i])));
+                    }
+                    seen = seen + 1;
+                }
+                match = true;
+                value = -1;
+                start = i + 1;
+            }
+        }
+    }
+    return HeaderValue(false, "", "");
+}
+
+public HeaderValue FieldAt(HttpHeaders headers, int index) requires (index >= 0) {
+    return SelectHeader(headers, "", index);
+}
+
+public HeaderValue HeaderAt(HttpHeaders headers, string name, int occurrence)
+    requires (ValidMethod(name) && occurrence >= 0) {
+    return SelectHeader(headers, name, occurrence);
+}
+
+public HeaderValue FindHeader(HttpHeaders headers, string name) {
+    return HeaderAt(headers, name, 0);
+}

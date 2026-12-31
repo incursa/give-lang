@@ -1,0 +1,13 @@
+{
+  "schema": "give.tests.v1",
+  "cases": [
+    {"input": "{\"type\":\"Quote\",\"fields\":{\"approved\":true,\"amount\":\"100\",\"divisor\":\"1\",\"shift\":\"0\"}}", "value": "105"},
+    {"input": "{\"type\":\"Quote\",\"fields\":{\"approved\":false,\"amount\":\"2147483647\",\"divisor\":\"0\",\"shift\":\"64\"}}", "value": "-1"},
+    {"input": "{\"type\":\"Quote\",\"fields\":{\"approved\":true,\"amount\":\"2147483647\",\"divisor\":\"0\",\"shift\":\"64\"}}", "failure": "Overflow"},
+    {"input": "{\"type\":\"Quote\",\"fields\":{\"approved\":true,\"amount\":\"100\",\"divisor\":\"0\",\"shift\":\"64\"}}", "failure": "DivisionByZero"},
+    {"input": "{\"type\":\"Quote\",\"fields\":{\"approved\":true,\"amount\":\"100\",\"divisor\":\"1\",\"shift\":\"64\"}}", "failure": "Bounds"},
+    {"input": "{\"type\":\"Quote\",\"fields\":{\"approved\":true,\"amount\":\"-1\",\"divisor\":\"0\",\"shift\":\"-1\"}}", "failure": "Contract"},
+    {"input": "{\"type\":\"Quote\",\"fields\":{\"approved\":true,\"amount\":\"100\",\"divisor\":\"-2\",\"shift\":\"1\"}}", "value": "-26"},
+    {"input": "{\"type\":\"Quote\",\"fields\":{\"approved\":true,\"amount\":\"100\",\"divisor\":\"1\",\"shift\":\"0\"}}", "value": "105"}
+  ]
+}

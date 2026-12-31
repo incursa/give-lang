@@ -1,0 +1,15 @@
+// The coefficient is an input to each iteration. Only total is updated.
+record State {
+    int total;
+    int coefficient;
+}
+
+State Accumulate(State state, int index) {
+    return State(state.total + state.coefficient * (index + 1), state.coefficient);
+}
+
+int main(int n) {
+    var coefficient = 60 / n;
+    var result = Fold(n, State(0, coefficient), Accumulate);
+    return result.total;
+}

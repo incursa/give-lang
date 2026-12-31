@@ -1,0 +1,10 @@
+int Calculate(int first, int stop, int opening, int divisor) {
+    var charge = 120 / divisor;
+    var amount = opening;
+    for (var year = first; year < stop; year++) {
+        if (year == 3) { break; }
+        if (year < 0) { continue; }
+        amount = amount + charge;
+    }
+    return amount;
+}

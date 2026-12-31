@@ -1,0 +1,700 @@
+namespace Playground.Wasm;
+import Playground.Leb;
+
+private bytes Join(bytes a, bytes b, bytes c) {
+    return ConcatBytes(ConcatBytes(a,b),c);
+}
+
+// An unsigned section length or index fits in at most five LEB128 bytes.
+private bytes Unsigned(int value) {
+    var n = value;
+    var output = Utf8("");
+    for (var i = 0; i < 5; i++) {
+        if (n < 128) { return ConcatBytes(output,Byte(n)); }
+        output = ConcatBytes(output,Byte(128 | (n & 127)));
+        n = n >> 7;
+    }
+    return output;
+}
+
+private bytes Integer(int value) {
+    var n = value;
+    var output = Byte(65);
+    for (var i = 0; i < 5; i++) {
+        var digit = SignedDigit(n);
+        output = ConcatBytes(output,Byte(digit));
+        if (digit < 128) { break; }
+        n = n >> 7;
+    }
+    return output;
+}
+
+public bytes Argument(int index) { return ConcatBytes(Byte(32),Unsigned(index)); }
+private bytes Save(int index) { return ConcatBytes(Byte(33),Unsigned(index)); }
+private bytes Tee(int index) { return ConcatBytes(Byte(34),Unsigned(index)); }
+
+public bytes Store(bytes code, int index) { return ConcatBytes(code,Save(index)); }
+
+public bytes Invoke(bytes arguments, int index) {
+    return ConcatBytes(ConcatBytes(arguments,Byte(16)),Unsigned(index));
+}
+
+// Drop later results first. Preserve the requested result while removing
+// any earlier fields below it on the operand stack.
+public bytes SelectResult(bytes callCode, int index, int width, int scratch) {
+    var code = callCode;
+    for (var i = index + 1; i < width; i++) { code = ConcatBytes(code,Byte(26)); }
+    if (index == 0) { return code; }
+    code = Store(code,scratch);
+    for (var i = 0; i < index; i++) { code = ConcatBytes(code,Byte(26)); }
+    return ConcatBytes(code,Argument(scratch));
+}
+
+// Private functions pass an i64. The low word is the original i32. The high
+// word carries a Give fault until the caller demands that value. For example,
+// a helper returning its first parameter can ignore a fault in its second.
+private bytes ZeroExtend(bytes code) { return ConcatBytes(code,Byte(173)); }
+private bytes Low(int index) { return ConcatBytes(Argument(index),Byte(167)); }
+private bytes Signed(int index) { return ConcatBytes(Low(index),Byte(172)); }
+private bytes Status() { return Unhex("422088a7"); } // i64.const 32, shr_u, i32.wrap
+private bytes Fault(int code) { return Join(Byte(66),Byte(code),Unhex("422086")); }
+
+public bytes Constant(int value) { return ZeroExtend(Integer(value)); }
+
+private bytes IfValue(bytes test, bytes yes, bytes no) {
+    var left = Join(test,Unhex("047e"),yes);
+    return ConcatBytes(left,Join(Byte(5),no,Byte(11)));
+}
+
+private bytes Propagate(int index, bytes success) {
+    return IfValue(ConcatBytes(Argument(index),Status()),Argument(index),success);
+}
+
+public bytes Choose(bytes test, bytes yes, bytes no, int scratch) {
+    var selected = IfValue(Low(scratch),yes,no);
+    return ConcatBytes(Store(test,scratch),Propagate(scratch,selected));
+}
+
+// A scalar result is a packed status and payload. Capture its status as a
+// normal integer or evaluate a fallback only along the failed edge.
+public bytes CapturedStatus(bytes value, bool success) {
+    var status = ConcatBytes(value,Status());
+    return ZeroExtend(if (success) { ConcatBytes(status,Byte(69)) } else { status });
+}
+
+public bytes OnFault(bytes value, bytes fallback, int scratch) {
+    var test = ConcatBytes(Argument(scratch),Status());
+    return ConcatBytes(Store(value,scratch),IfValue(test,fallback,Argument(scratch)));
+}
+
+// Settle one predecessor before demanding the next producer. This is used
+// for whole-record recovery in declaration order. A failure ends the chain.
+public bytes AfterValue(bytes previous, bytes next, int scratch) {
+    return ConcatBytes(Store(previous,scratch),Propagate(scratch,next));
+}
+
+public bytes RequireValue(bytes condition, bytes value, int scratch) {
+    return Choose(condition,value,Fault(4),scratch);
+}
+
+// Evaluate both producers on the operand stack before using scratch locals.
+// A nested operation may use the same locals. The left failure wins.
+private bytes Binary(bytes left, bytes right, int scratch, bytes success) {
+    var values = ConcatBytes(left,right);
+    var slots = ConcatBytes(Save(scratch + 1),Save(scratch));
+    return Join(values,slots,Propagate(scratch,Propagate(scratch + 1,success)));
+}
+
+// A zero divisor faults. A shift count is unsigned here so negative counts
+// and counts of at least 32 both fail before Wasm can mask them.
+private bytes Guard(int opcode, int right, bytes operation) {
+    if (opcode == 127 || opcode == 111) { return IfValue(Low(right),operation,Fault(2)); }
+    if (opcode >= 116 && opcode <= 118) {
+        return IfValue(Join(Low(right),Integer(32),Byte(73)),operation,Fault(3));
+    }
+    return operation;
+}
+
+private bytes Operation(bytes left, bytes right, int opcode, int scratch) {
+    var code = ZeroExtend(Join(Low(scratch),Low(scratch + 1),Byte(opcode)));
+    return Binary(left,right,scratch,Guard(opcode,scratch + 1,code));
+}
+
+// Sign extend before arithmetic. Even INT_MIN / -1 fits in i64. Compare
+// with the sign extension of the low word to check this operation's range.
+private bytes Checked(bytes left, bytes right, int opcode, int scratch) {
+    var wide = Join(Signed(scratch),Signed(scratch + 1),Byte(opcode));
+    var save = ConcatBytes(wide,Tee(scratch));
+    var changed = Join(Unhex("a7ac"),Argument(scratch),Byte(82));
+    var code = IfValue(ConcatBytes(save,changed),Fault(1),ZeroExtend(Low(scratch)));
+    return Binary(left,right,scratch,Guard(opcode,scratch + 1,code));
+}
+
+// Instruction selection lives here. The lowerer never passes an opcode.
+public union Arithmetic { Add(); Subtract(); Multiply(); Divide(); Remainder(); }
+public union Bitwise { And(); Or(); Xor(); Left(); Right(); UnsignedRight(); }
+public union Comparison { Equal(); Different(); Less(); Greater(); AtMost(); AtLeast(); }
+
+public bytes Compute(bytes left, Arithmetic op, bytes right, int scratch) {
+    return op switch {
+        Add() => Checked(left,right,124,scratch), Subtract() => Checked(left,right,125,scratch),
+        Multiply() => Checked(left,right,126,scratch), Divide() => Checked(left,right,127,scratch),
+        Remainder() => Operation(left,right,111,scratch)
+    };
+}
+
+public bytes Bits(bytes left, Bitwise op, bytes right, int scratch) {
+    var opcode = op switch {
+        And() => 113, Or() => 114, Xor() => 115, Left() => 116, Right() => 117, UnsignedRight() => 118
+    };
+    return Operation(left,right,opcode,scratch);
+}
+
+public bytes Compare(bytes left, Comparison op, bytes right, int scratch) {
+    var opcode = op switch {
+        Equal() => 70, Different() => 71, Less() => 72, Greater() => 74, AtMost() => 76, AtLeast() => 78
+    };
+    return Operation(left,right,opcode,scratch);
+}
+
+// A failing condition affects only bindings written by the controlled
+// region. The caller supplies those stores or a packed early return.
+private bytes Guarded(int slot, bytes failed, bytes body) {
+    var test = Join(Argument(slot),Status(),Unhex("0440"));
+    return Join(test,failed,ConcatBytes(Byte(5),body));
+}
+
+public bytes BeginBranch(bytes condition, int slot, bytes failed) {
+    var code = ConcatBytes(Low(slot),Unhex("0440"));
+    return ConcatBytes(Store(condition,slot),Guarded(slot,failed,code));
+}
+
+public bytes Alternative() { return Byte(5); }
+public bytes EndBranch() { return Unhex("0b0b"); }
+public bytes ReturnValue(bytes code) { return ConcatBytes(code,Byte(15)); }
+public bytes Unreachable() { return Byte(0); }
+
+// A checked direct tail transfer. Evaluate every new parameter on the
+// operand stack before overwriting any old one. Packed failures stay dormant
+// until the corresponding parameter is used. The test itself is mandatory.
+public bytes TailLoop(bytes condition, bytes finish, bytes arguments, bool truth, int arity) {
+    var guard = Store(condition,arity);
+    var failed = Join(Argument(arity),Status(),Unhex("0440"));
+    var check = Join(failed,ReturnValue(Argument(arity)),Byte(11));
+    var done = if (truth) { ConcatBytes(Low(arity),Byte(69)) } else { Low(arity) };
+    var exit = Join(done,Unhex("0440"),ConcatBytes(ReturnValue(finish),Byte(11)));
+    var updates = arguments;
+    for (var i = 0; i < arity; i++) { updates = Store(updates,arity - i - 1); }
+    var body = Join(guard,check,exit);
+    // loop void, br 0, end, unreachable (no fallthrough result)
+    return Join(Unhex("0340"),body,ConcatBytes(updates,Unhex("0c000b00")));
+}
+
+// Save both bounds exactly once. A failing start precedes a failing limit.
+// The exclusive signed comparison guarantees that the increment fits.
+public bytes BeginLoop(bytes first, bytes bound, int index, bytes failed) {
+    var stop = index + 1;
+    var setup = ConcatBytes(Store(first,index),Store(bound,stop));
+    var startFailed = Join(Argument(index),Status(),Unhex("0440"));
+    var check = Join(startFailed,Store(Argument(index),stop),Byte(11));
+    var compare = Join(Low(index),Low(stop),Unhex("4e0d01"));
+    var visit = ConcatBytes(Unhex("02400340"),compare);
+    return Join(setup,check,Guarded(stop,failed,visit));
+}
+
+public bytes LoopJump(int index, int depth, bool stop) {
+    if (stop) { return ConcatBytes(Byte(12),Unsigned(depth + 1)); }
+    var step = ZeroExtend(Join(Low(index),Integer(1),Byte(106)));
+    return Join(Store(step,index),Byte(12),Unsigned(depth));
+}
+
+public bytes EndLoop(int index) {
+    return ConcatBytes(LoopJump(index,0,false),Unhex("0b0b0b"));
+}
+
+// Literals occupy the immutable prefix of private program memory.
+// Each interned literal is [UTF-16 length, scalar count, scalar ...] with
+// little-endian i32 cells. No host encoding or index conversion is involved.
+private bytes Word(int n) {
+    var a = ConcatBytes(Byte(n & 255),Byte((n >> 8) & 255));
+    var b = ConcatBytes(Byte((n >> 16) & 255),Byte((n >> 24) & 255));
+    return ConcatBytes(a,b);
+}
+
+public bytes AddLiteral(bytes data, string content) {
+    var result = Join(data,Word(Length(content)),Word(CodePointCount(content)));
+    foreach (var symbol in content) { result = ConcatBytes(result,Word((int)symbol)); }
+    return result;
+}
+
+public bytes Measure(bytes address, bool units, int scratch) {
+    var load = if (units) { Unhex("280200") } else { Unhex("280204") };
+    var size = ZeroExtend(ConcatBytes(Low(scratch),load));
+    return ConcatBytes(Store(address,scratch),Propagate(scratch,size));
+}
+
+public bytes ReadScalar(bytes address, bytes index, int scratch) {
+    return TextElement(address,index,scratch,false);
+}
+
+public bytes TextElement(bytes address, bytes index, int scratch, bool fromEnd) {
+    var inRange = Join(Low(scratch + 1),Low(scratch),Unhex("28020449"));
+    var load = Join(Low(scratch),Low(scratch + 1),Unhex("4102746a280208"));
+    var select = IfValue(inRange,ZeroExtend(load),Fault(3));
+    if (fromEnd) {
+        var offset = Join(LoadWord(scratch,4),Low(scratch + 1),Byte(107));
+        select = ConcatBytes(Store(ZeroExtend(offset),scratch + 1),select);
+    }
+    return Binary(address,index,scratch,select);
+}
+
+private bytes Sized(bytes payload) {
+    return ConcatBytes(Unsigned(ByteCount(payload)),payload);
+}
+
+private bytes Section(int id, bytes payload) {
+    return ConcatBytes(Byte(id),Sized(payload));
+}
+
+private bytes Signature(int arity, int parameter, bytes results) {
+    var inputs = ConcatBytes(Byte(96),Unsigned(arity));
+    for (var i = 0; i < arity; i++) { inputs = ConcatBytes(inputs,Byte(parameter)); }
+    return ConcatBytes(inputs,results);
+}
+
+private bytes Function(int locals, int type, bytes code) {
+    var declarations = Join(Byte(1),Unsigned(locals),Byte(type));
+    return Sized(Join(declarations,code,Byte(11)));
+}
+
+private bytes Export(string name, int index) {
+    return Join(Sized(Utf8(name)),Byte(0),Unsigned(index));
+}
+
+private bytes Arguments(int arity, bool packed) {
+    var input = Utf8("");
+    for (var i = 0; i < arity; i++) {
+        var arg = Argument(i);
+        input = ConcatBytes(input,if (packed) { ZeroExtend(arg) } else { arg });
+    }
+    return input;
+}
+
+// run returns (status, i32). main is a convenience export that traps when
+// run reports a fault. Neither export needs host imports or shared memory.
+private bytes Run(int arity, int entry, bytes reset) {
+    var result = ConcatBytes(reset,Invoke(Arguments(arity,true),entry));
+    return Function(1,126,Join(result,Tee(arity),ConcatBytes(Status(),Low(arity))));
+}
+
+private bytes Main(int arity, int run) {
+    var result = Invoke(Arguments(arity,false),run);
+    return Function(1,127,Join(Store(result,arity),Unhex("0440000b"),Argument(arity)));
+}
+
+public record Body { int arity; int locals; int results; bytes code; }
+
+// Array versions are immutable. An edit adds one aligned node holding
+// [count, previous address, edited index, payload]. Address zero has count
+// zero and shares the empty text header. Every run resets the private arena.
+// A record array keeps a separate length and one version per scalar column.
+private bytes LoadWord(int local, int offset) {
+    return Join(Low(local),Unhex("2802"),Byte(offset));
+}
+
+private bytes WriteWord(int offset, bytes value) {
+    return Join(Unhex("2300"),value,ConcatBytes(Unhex("3602"),Byte(offset)));
+}
+
+private bytes AllocateNode() {
+    // A 16-byte node never crosses a page. Grow by one page on demand,
+    // trapping host exhaustion before an address can wrap to the empty row.
+    var full = Unhex("23004170460440000b"); // next == -16
+    var page = Unhex("23004110763f004f"); // (next >>> 16) >= memory.size
+    var grow = Unhex("044041014000417f460440000b0b");
+    return Join(full,page,grow);
+}
+
+private bytes CommitNode() {
+    // The new address stays on the stack while the allocation pointer moves.
+    return Unhex("2300ad230041106a2400");
+}
+
+// Reserve four aligned nodes for two header words and up to eleven scalars.
+// Write from the end so unsigned division also handles the magnitude of INT_MIN.
+private Body DecimalText() {
+    var reserve = ConcatBytes(AllocateNode(),Unhex("230041106a2400"));
+    var twice = ConcatBytes(reserve,reserve);
+    var negative = ConcatBytes(Low(0),Unhex("410048"));
+    var magnitude = IfValue(negative,ZeroExtend(ConcatBytes(Unhex("4100"),ConcatBytes(Low(0),Byte(107)))),Argument(0));
+    var setup = Join(twice,twice,Store(magnitude,1));
+    // Local 2 holds the write address. Local 3 counts the scalars written.
+    setup = ConcatBytes(setup,Store(Unhex("2300ad"),2));
+    var back = Store(ConcatBytes(Argument(2),Unhex("42047d")),2);
+    var advance = Store(ConcatBytes(Argument(3),Unhex("42017c")),3);
+    var digit = Join(Low(2),Low(1),Unhex("410a7041306a360200")); // n % 10 + '0'
+    var divide = Store(ZeroExtend(ConcatBytes(Low(1),Unhex("410a6e"))),1);
+    var loop = Join(Unhex("0340"),back,digit);
+    loop = Join(loop,advance,divide);
+    loop = Join(loop,Low(1),Unhex("0d000b"));
+    var sign = Join(negative,Unhex("0440"),back);
+    sign = Join(sign,Low(2),Unhex("412d360200"));
+    sign = Join(sign,advance,Byte(11));
+    var header = Join(back,Low(2),ConcatBytes(Low(3),Unhex("360200")));
+    var finish = Join(header,header,Argument(2));
+    return Body(1,3,1,Propagate(0,ConcatBytes(Join(setup,loop,sign),finish)));
+}
+
+// Dynamic strings need ordinal comparison even when one operand is interned.
+private Body SameText() {
+    var mismatch = Unhex("47044042000f0b"); // if different, return false
+    var lengths = Join(LoadWord(0,4),LoadWord(1,4),mismatch);
+    var start = Store(ZeroExtend(LoadWord(0,4)),2);
+    var loop = Join(Unhex("02400340"),Low(2),Unhex("450d01"));
+    var cell = ConcatBytes(Low(2),Unhex("4102746a280204")); // base + 4 + 4 * remaining
+    var compare = Join(ConcatBytes(Low(0),cell),ConcatBytes(Low(1),cell),mismatch);
+    var next = Store(ConcatBytes(Argument(2),Unhex("42017d")),2);
+    var finish = Join(compare,next,Unhex("0c000b0b4201"));
+    return Body(2,1,1,Propagate(0,Propagate(1,ConcatBytes(Join(lengths,start,loop),finish))));
+}
+
+// Parameters are the previous column, index, new value and replacement
+// flag. The value must succeed before the replacement's bounds check.
+private Body EditColumn() {
+    var length = LoadWord(0,0);
+    var replace = Low(3);
+    var count = Join(length,replace,Unhex("456a")); // length + !replace
+    var index = Join(Low(1),length,ConcatBytes(replace,Byte(27)));
+    var write = Join(AllocateNode(),WriteWord(0,count),WriteWord(4,Low(0)));
+    write = Join(write,WriteWord(8,index),WriteWord(12,Low(2)));
+    var allowed = Join(Low(1),length,ConcatBytes(Byte(73),ConcatBytes(replace,Unhex("4572"))));
+    var validated = IfValue(allowed,ConcatBytes(write,CommitNode()),Fault(3));
+    return Body(4,0,1,Propagate(0,Propagate(1,Propagate(2,validated))));
+}
+
+// The successful bounds test guarantees that one edit established this
+// index. Walking backward sees the newest replacement before its source.
+private Body ReadColumn() {
+    var same = Join(LoadWord(0,8),Low(1),Unhex("460440"));
+    var found = Join(same,ZeroExtend(LoadWord(0,12)),Unhex("0f0b"));
+    var next = Store(ZeroExtend(LoadWord(0,4)),0);
+    var search = Join(Unhex("0340"),found,ConcatBytes(next,Unhex("0c000b00")));
+    var length = LoadWord(0,0);
+    var position = Join(length,Low(1),Byte(107));
+    var relative = Join(Low(2),Unhex("0440"),ConcatBytes(Store(ZeroExtend(position),1),Byte(11)));
+    var valid = Join(Low(1),length,Byte(73));
+    var get = ConcatBytes(relative,IfValue(valid,search,Fault(3)));
+    return Body(3,0,1,Propagate(0,Propagate(1,get)));
+}
+
+public bytes ArrayCount(bytes root, int scratch) {
+    var length = ZeroExtend(LoadWord(scratch,0));
+    return ConcatBytes(Store(root,scratch),Propagate(scratch,length));
+}
+
+public bytes ArrayEdit(int runtime, bytes root, bytes index, bytes item, bool replace) {
+    var values = Join(root,index,item);
+    return Invoke(ConcatBytes(values,Constant(if (replace) { 1 } else { 0 })),runtime);
+}
+
+public bytes ArrayRead(int runtime, bytes root, bytes index, bool fromEnd) {
+    return Invoke(Join(root,index,Constant(if (fromEnd) { 1 } else { 0 })),runtime + 1);
+}
+
+private int HeapBase(bytes data) {
+    var size = ByteCount(data);
+    return if (size == 0) { 16 } else { (size + 15) & -16 };
+}
+
+// Sequence.wat is the source for this leaf body. Negative local counts
+// denote i32 temporaries in this helper. Source procedures use i64 lanes.
+private Body Sequence() {
+    return Body(4,-12,1,Unhex("200042ffffffff0f56044020000f0b200142ffffffff0f56044020010f0b200242ffffffff0f56044020020f0b2003a721042000a721052001a721062002a7210702400240024002402004450440200541ffffc3004b0d0320054180b0036b418010490d030b2004410249044020040440200541ff014b0d030b4101210a0c010b2005280204210a20044102460440200a20062802046a210a0c010b200441044d04402006200a4f0d0420044104460440200520064102746a3502080f0b200741ff014b0d020c010b20044105460440200a410274210a0c010b20044106460440200a4101710d04200a410176210a0c010b200441074604402006200a4b0d042007200a20066b4b0d042007210a0c010b20044101710440200a20066b21060b20044102710440200a20076b21070b2007200a4b0d02200620074b0d02200720066b210a0b2300210820084117200a4102746a4170716a2109200920084d0440000b4101200941016b4110766a210f200f3f004b0440200f3f006b4000417f460440000b0b20092400200841086a2109024020044102490440200920053602004101200541ffff034b6a210b0c010b200441034d04402005280204410274210f2009200541086a200ffc0a00002005280200210b20044103460440200920064102746a20073602000c020b2009200f6a200641086a2006280204410274fc0a0000200b20062802006a210b0c010b2005280204210f200441074f04402006210c200c200a6a210f0b0340200c200f460440200e210a0c020b2005200c4102746a280208210d200c41016a210c20044106460440200d41306b410a490440200d41306b210d05200d41207241e1006b210d200d41064f0d06200d410a6a210d0b200c4101710440200d41047421070c020b2007200d72210d0b20044105460440200d41ff004b200d41ff0f4b200d41ffff034b6a6a2107200e20076a210e200b20076a210b200e2106200704400340200920064102746a418001200d413f7172360200200d410676210d200641016b21062006200e20076b470d000b200d4180024180012007766b72210d0b05200e21060b200920064102746a200d360200200e41016a210e200b4101200d41ffff034b6a6a210b0c000b0b200b418080c0004b0d022008200b3602002008200a3602042008ad0f0b4280808080100f0b4280808080300f0b4280808080d000"));
+}
+
+public bytes Module(Body[] procedures, int entry, bytes data, bool arrays, bool format) {
+    var bodies = Body[]();
+    if (arrays) {
+        bodies = Append(bodies,EditColumn());
+        bodies = Append(bodies,ReadColumn());
+    }
+    if (format) {
+        bodies = Append(bodies,DecimalText());
+        bodies = Append(bodies,SameText());
+        bodies = Append(bodies,Sequence());
+    }
+    foreach (var procedure in procedures) { bodies = Append(bodies,procedure); }
+    var arena = arrays || format;
+    var run = Count(bodies);
+    var arity = bodies[entry].arity;
+    var types = Unsigned(run + 2);
+    var functions = types;
+    var code = types;
+    for (var i = 0; i < run; i++) {
+        var body = bodies[i];
+        var outputs = Unsigned(body.results);
+        for (var j = 0; j < body.results; j++) { outputs = ConcatBytes(outputs,Byte(126)); }
+        types = ConcatBytes(types,Signature(body.arity,126,outputs));
+        functions = ConcatBytes(functions,Unsigned(i));
+        var encoded = if (body.locals < 0) { Function(-body.locals,127,body.code) }
+            else { Function(body.locals + 2,126,body.code) };
+        code = ConcatBytes(code,encoded);
+    }
+    types = Join(types,Signature(arity,127,Unhex("027f7f")),Signature(arity,127,Unhex("017f")));
+    functions = Join(functions,Unsigned(run),Unsigned(run + 1));
+    var heap = HeapBase(data);
+    var reset = if (arena) { ConcatBytes(Integer(heap),Unhex("2400")) } else { Utf8("") };
+    code = Join(code,Run(arity,entry,reset),Main(arity,run));
+    var exports = Join(Byte(2),Export("run",run),Export("main",run + 1));
+    var header = ConcatBytes(Unhex("0061736d01000000"),Section(1,types));
+    var declarations = Section(3,functions);
+    var tail = ConcatBytes(Section(7,exports),Section(10,code));
+    if (arena) {
+        var initial = Unsigned((heap + 65535) >> 16);
+        var memory = Section(5,ConcatBytes(Unhex("0100"),initial));
+        var pointer = Section(6,Join(Unhex("017f01"),Integer(heap),Byte(11)));
+        declarations = Join(declarations,memory,pointer);
+    } else if (ByteCount(data) > 0) {
+        var pages = Unsigned((ByteCount(data) + 65535) >> 16);
+        declarations = ConcatBytes(declarations,Section(5,Join(Unhex("0101"),pages,pages)));
+    }
+    if (ByteCount(data) > 0) {
+        tail = ConcatBytes(tail,Section(11,ConcatBytes(Unhex("010041000b"),Sized(data))));
+    }
+    return Join(header,declarations,tail);
+}
+
+public bytes CheckedCharacter(bytes value, int scratch) {
+    // Unsigned comparisons reject negative values and the surrogate range.
+    var outside = Join(Low(scratch),Integer(1114112),Byte(79));
+    var relative = Join(Low(scratch),Integer(55296),Byte(107));
+    var surrogate = Join(relative,Integer(2048),Byte(73));
+    var check = IfValue(Join(outside,surrogate,Byte(114)),Fault(5),Argument(scratch));
+    return ConcatBytes(Store(value,scratch),Propagate(scratch,check));
+}
+
+
+// Keep a contiguous subrecord together. Save only the selected range when
+// a prefix below it must be popped. A leading subrecord needs no locals.
+public bytes SelectRange(bytes values, int first, int count, int width, int scratch) {
+    var code = values;
+    for (var i = first + count; i < width; i++) { code = ConcatBytes(code,Byte(26)); }
+    if (first == 0) { return code; }
+    code = StoreResults(code,count,scratch - count);
+    for (var i = 0; i < first; i++) { code = ConcatBytes(code,Byte(26)); }
+    return ConcatBytes(code,LoadResults(scratch - count,count));
+}
+
+public bytes LoadResults(int first, int width) {
+    var code = Utf8("");
+    for (var i = 0; i < width; i++) { code = ConcatBytes(code,Argument(first + i)); }
+    return code;
+}
+
+public bytes StoreResults(bytes values, int width, int first) {
+    var code = values;
+    for (var i = 0; i < width; i++) { code = Store(code,first + width - 1 - i); }
+    return code;
+}
+
+// Nested producers may reuse the buffer until they leave their results
+// on the stack. A failed test supplies the same status to every leaf.
+private bytes PropagateResults(bytes test, bytes success, int width, int scratch) {
+    var failed = Join(Argument(scratch),Status(),Unhex("0440"));
+    var code = ConcatBytes(Store(test,scratch),failed);
+    for (var i = 0; i < width; i++) {
+        code = ConcatBytes(code,Store(Argument(scratch),scratch - 1 - i));
+    }
+    code = ConcatBytes(code,Join(Byte(5),success,Byte(11)));
+    return ConcatBytes(code,LoadResults(scratch - width,width));
+}
+
+public bytes AfterResults(bytes before, bytes values, int width, int scratch) {
+    return PropagateResults(before,StoreResults(values,width,scratch - width),width,scratch);
+}
+
+public bytes ChooseResults(bytes test, bytes yes, bytes no, int width, int scratch) {
+    var code = Join(Low(scratch),Unhex("0440"),StoreResults(yes,width,scratch - width));
+    code = ConcatBytes(code,Join(Byte(5),StoreResults(no,width,scratch - width),Byte(11)));
+    return PropagateResults(test,code,width,scratch);
+}
+
+public bytes CheckedResults(bytes test, bytes values, int width, int scratch) {
+    var rejected = Utf8("");
+    for (var i = 0; i < width; i++) { rejected = ConcatBytes(rejected,Fault(4)); }
+    return ChooseResults(test,values,rejected,width,scratch);
+}
+
+// A fault is packed into the high word until an observation consumes it.
+// Only that observation handles the failure. Other uses retain the producer.
+public bytes ErrorCode(bytes value) { return ZeroExtend(ConcatBytes(value,Status())); }
+
+public bytes UponFailure(bytes value, bytes fallback, int scratch) {
+    var failed = ConcatBytes(Argument(scratch),Status());
+    return ConcatBytes(Store(value,scratch),IfValue(failed,fallback,Argument(scratch)));
+}
+
+public bytes ReplaceOnFailure(bytes whole, bytes replacement) {
+    var failed = ConcatBytes(whole,Status());
+    return Join(failed,Unhex("0440"),ConcatBytes(replacement,Byte(11)));
+}
+
+// Reduce a multi-result call from right to left, giving earlier faults
+// precedence. All operands are already on the stack.
+public bytes CompleteResults(bytes code, int width, int scratch) {
+    var fold = Join(Save(scratch + 1),Save(scratch),Propagate(scratch,Argument(scratch + 1)));
+    var result = code;
+    for (var i = 1; i < width; i++) { result = ConcatBytes(result,fold); }
+    return result;
+}
+
+public bytes CheckedValue(bytes test, bytes value, int scratch) {
+    return Choose(test,value,Fault(4),scratch);
+}
+
+public bytes Precondition(bytes test, int scratch, int width) {
+    var fault = Utf8("");
+    var rejected = Utf8("");
+    for (var i = 0; i < width; i++) {
+        fault = ConcatBytes(fault,Argument(scratch));
+        rejected = ConcatBytes(rejected,Fault(4));
+    }
+    return Join(BeginBranch(test,scratch,ReturnValue(fault)),Alternative(),ConcatBytes(ReturnValue(rejected),EndBranch()));
+}
+
+// Wider intermediates carry two lanes, the packed fault and a signed i64.
+// Keep both operands on the stack until all nested calls finish.
+public bytes WideConstant(int high, int low, bool negative) {
+    var upper = ConcatBytes(Constant(high),Unhex("422086"));
+    var bits = Join(upper,Constant(low),Byte(132));
+    return ConcatBytes(Constant(0),if (negative) { Join(Constant(0),bits,Byte(125)) } else { bits });
+}
+
+public bytes SignExtend(bytes code, int scratch) {
+    return Join(code,Tee(scratch),Signed(scratch));
+}
+
+public bytes WideSum(bytes left, bytes right, bool subtract, int scratch) {
+    var first = scratch - 2;
+    var setup = StoreResults(ConcatBytes(left,right),4,first);
+    var x = Argument(first + 1);
+    var y = Argument(scratch + 1);
+    var op = if (subtract) { 125 } else { 124 };
+    var sum = Join(x,y,Byte(op));
+    // Overflow changes the sign of x and either changes the sign of y
+    // on addition or leaves it unchanged on subtraction.
+    var other = if (subtract) { x } else { sum };
+    var changed = Join(Join(x,sum,Byte(133)),Join(y,other,Byte(133)),Unhex("83420053"));
+    var status = Propagate(first,Propagate(scratch,IfValue(changed,Fault(1),Constant(0))));
+    return Join(setup,status,sum);
+}
+
+public bytes NarrowInteger(bytes wide, int scratch) {
+    var setup = StoreResults(wide,2,scratch);
+    var changed = Join(Signed(scratch + 1),Argument(scratch + 1),Byte(82));
+    var value = IfValue(changed,Fault(1),ZeroExtend(Low(scratch + 1)));
+    return ConcatBytes(setup,Propagate(scratch,value));
+}
+
+public bool Either(string value, string a, string b) { return value == a || value == b; }
+
+// Console values cross the host boundary as i32 or externref. Run the
+// body behind a guarded entry so all normal and fault returns unlock it.
+public bytes ConsoleInteger(int n) { return Integer(n); }
+
+public record HostName { string name; }
+public int HostIndex(HostName[] names, string name) {
+    for (var i = 0; i < Count(names); i++) {
+        if (names[i].name == name) { return i; }
+    }
+    return -1;
+}
+
+private bytes HostType(string name) {
+    if (name == "literal") { return Unhex("60027f7f027f6f"); }
+    if (Either(name,"FormatInt","CodePoint")) { return Unhex("60017f027f6f"); }
+    if (name == "ReadLine") { return Unhex("6000027f6f"); }
+    if (Either(name,"Read","HasLine") || name == "SupportsStyle" ||
+        Either(name,"SupportsColor","IsInteractive")) { return Unhex("6000027f7f"); }
+    if (Either(name,"WriteStyled","WriteLineStyled") || name == "Same") { return Unhex("60026f6f027f7f"); }
+    if (name == "Concat") { return Unhex("60026f6f027f6f"); }
+    if (name == "Trim") { return Unhex("60016f027f6f"); }
+    if (name == "CodePointAt") { return Unhex("60026f7f027f7f"); }
+    if (name == "CodePointRange") { return Unhex("60036f7f7f027f6f"); }
+    return Unhex("60016f027f7f");
+}
+
+// Locals 0..5 are the argument (or padding), status, scalar, text and
+// two packed arithmetic temporaries. Mandatory stream faults carry a
+// second status byte internally. Only the low byte crosses run.
+private bytes ConsoleStatus(bytes code) {
+    return ConcatBytes(code,Unhex("22010440200141ff017141000f0b"));
+}
+
+public bytes HostResult(bytes args, int index, bool text) {
+    var slot = if (text) { 3 } else { 2 };
+    return ConcatBytes(ConsoleStatus(Store(Invoke(args,index),slot)),Argument(slot));
+}
+
+public bytes ClusterResult(bytes args, int index, int mode) {
+    var input = if (mode == 2) { args } else { ConcatBytes(args,Integer(0)) };
+    var callCode = Invoke(Join(input,Integer(mode),Integer(ByteCount(ClusterData()) / 8)),index);
+    var checked = ConsoleStatus(Store(Store(callCode,3),2));
+    return ConcatBytes(checked,Argument(if (mode == 2) { 3 } else { 2 }));
+}
+
+public bytes ConsoleMath(bytes left, Arithmetic op, bytes right) {
+    var packed = Compute(ZeroExtend(left),op,ZeroExtend(right),4);
+    return ConcatBytes(ConsoleStatus(Join(packed,Tee(4),Status())),Low(4));
+}
+
+public bytes ConsoleIf(bytes test, bytes yes, bytes no, int type) {
+    return Join(Join(test,Byte(4),Byte(type)),yes,Join(Byte(5),no,Byte(11)));
+}
+
+public bytes ConsoleModule(HostName[] names, bool argument, bytes locals, bytes body, bytes data, bool clusters) {
+    var count = Count(names);
+    var entry = count + (if (clusters) { 1 } else { 0 });
+    var types = Unsigned(entry + 1);
+    var imports = Unsigned(count);
+    for (var i = 0; i < count; i++) {
+        types = ConcatBytes(types,HostType(names[i].name));
+        var label = ConcatBytes(Unhex("0467697665"),Sized(Utf8(names[i].name)));
+        imports = ConcatBytes(imports,Join(label,Byte(0),Unsigned(i)));
+    }
+    var functions = Byte(entry - count + 2);
+    var code = functions;
+    if (clusters) {
+        types = ConcatBytes(types,Unhex("60046f7f7f7f037f7f6f"));
+        functions = ConcatBytes(functions,Unsigned(count));
+        code = ConcatBytes(code,Sized(ClusterBody()));
+    }
+    types = ConcatBytes(types,if (argument) { Unhex("60017f027f7f") } else { Unhex("6000027f7f") });
+    functions = Join(functions,Unsigned(entry),Unsigned(entry));
+    var groups = ConcatBytes(Unsigned(3 + ByteCount(locals) / 2),Byte(if (argument) { 2 } else { 3 }));
+    var declarations = Join(groups,Unhex("7f016f027e"),locals);
+    code = ConcatBytes(code,Sized(Join(declarations,body,Unhex("000b"))));
+    var guard = Unhex("0023000440000b41012400");
+    if (argument) { guard = ConcatBytes(guard,Argument(0)); }
+    code = ConcatBytes(code,Sized(ConcatBytes(Invoke(guard,entry),Unhex("410024000b"))));
+    var image = ConcatBytes(Unhex("0061736d01000000"),Section(1,types));
+    if (count > 0) { image = ConcatBytes(image,Section(2,imports)); }
+    image = ConcatBytes(image,Section(3,functions));
+    var memory = HostIndex(names,"literal") >= 0;
+    var exports = Join(Byte(if (memory) { 2 } else { 1 }),Unhex("0372756e00"),Unsigned(entry + 1));
+    if (memory) {
+        var pages = Unsigned(if (ByteCount(data) == 0) { 1 } else { 1 + (ByteCount(data) - 1) / 65536 });
+        image = ConcatBytes(image,Section(5,Join(Unhex("0101"),pages,pages)));
+        exports = ConcatBytes(exports,Unhex("066d656d6f72790200"));
+    }
+    image = Join(image,Section(6,Unhex("017f0141000b")),Section(7,exports));
+    image = ConcatBytes(image,Section(10,code));
+    if (ByteCount(data) > 0) {
+        image = ConcatBytes(image,Section(11,ConcatBytes(Unhex("010041000b"),Sized(data))));
+    }
+    return image;
+}
+
+// Regenerate these two payloads with UpdateConsoleText.ps1.
+private bytes ClusterBody() { return Unhex("02167f016f024020001000210422190d00034020052004490440200020051001210c22190d022002410146200c412049200c41ff006b41204d72710440410521190c030b410021092003210a03402009200a6a410176210b200b410374280200200c4d0440200b210905200b210a0b200a20096b41014b0d000b2009410374280204210d200d411f71210e200d41057641037121100b0240024020052004460d002005450d01200f410246200e410546710d014126200f764101710d004126200e764101710d00200f41044641d005200e76710d01200f410646200f41094672200e410946200e41084672710d01200f410746200f41084672200e410846710d0141888808200e764101710d01200f410b460d0120114103462010410146710d012013200d710d012012200e410c46710d010b20050440200241024620072001467104402000200620051002211a4100201a0f0b200741016a21072016044020084102410120172018721b6a21080b0b2005200446044020024102460440410321190c040b41002008200720021bd06f0f0b2005210641002211221422162217221821150b200e210f201245200e410c46712112201041024704402010410020112010410146721b21110b20144100200e4111461b2113200d4180017120144100200e4103461b722114200d41800871450440410121162017200d418002717221172018200d418004717221180b20150440200c418ffc0346200c41e3c10046720440410121180b0b200c418efc03460440410021180b2015200d41801071722115200541016a21050c000b0b20194100d06f0b"); }
+public bytes ClusterData() { return Unhex("00000000010000000a000000050000000b000000010000000d000000020000000e000000010000002000000000000000230000000008000024000000000000002a000000000800002b0000000000000030000000000800003a000000000000007f00000001000000a000000000000000a900000080080000aa00000000000000ad00000001040000ae00000080080000af000000000000000003000043040000700300000000000083040000430400008a040000000000009105000043040000be05000000000000bf05000043040000c005000000000000c105000043040000c305000000000000c405000043040000c605000000000000c705000043040000c805000000000000000600000b040000060600000000000010060000430400001b060000000000001c060000010400001d060000000000004b06000043040000600600000000000070060000430400007106000000000000d606000043040000dd0600000b040000de06000000000000df06000043040000e506000000000000e706000043040000e906000000000000ea06000043040000ee060000000000000f0700000b04000010070000000000001107000043040000120700000000000030070000430400004b07000000000000a607000043040000b107000000000000eb07000043040000f407000000000000fd07000043040000fe0700000000000016080000430400001a080000000000001b0800004304000024080000000000002508000043040000280800000000000029080000430400002e0800000000000059080000430400005c08000000000000900800000b04000092080000000000009708000043040000a008000000000000ca08000043040000e20800000b040000e308000043040000030900000a040000040900000000000015090000200000003a090000430400003b0900000a0400003c090000430400003d090000000000003e0900000a0400004109000043040000490900000a0400004d090000630400004e0900000a040000500900000000000051090000430400005809000020000000600900000000000062090000430400006409000000000000780900002000000080090000000000008109000043040000820900000a04000084090000000000009509000020000000a909000000000000aa09000020000000b109000000000000b209000020000000b309000000000000b609000020000000ba09000000000000bc09000043040000bd09000000000000be09000043040000bf0900000a040000c109000043040000c509000000000000c70900000a040000c909000000000000cb0900000a040000cd09000063040000ce09000000000000d709000043040000d809000000000000dc09000020000000de09000000000000df09000020000000e009000000000000e209000043040000e409000000000000f009000020000000f209000000000000fe09000043040000ff09000000000000010a000043040000030a00000a040000040a0000000000003c0a0000430400003d0a0000000000003e0a00000a040000410a000043040000430a000000000000470a000043040000490a0000000000004b0a0000430400004e0a000000000000510a000043040000520a000000000000700a000043040000720a000000000000750a000043040000760a000000000000810a000043040000830a00000a040000840a000000000000950a000020000000a90a000000000000aa0a000020000000b10a000000000000b20a000020000000b40a000000000000b50a000020000000ba0a000000000000bc0a000043040000bd0a000000000000be0a00000a040000c10a000043040000c60a000000000000c70a000043040000c90a00000a040000ca0a000000000000cb0a00000a040000cd0a000063040000ce0a000000000000e20a000043040000e40a000000000000f90a000020000000fa0a000043040000000b000000000000010b000043040000020b00000a040000040b000000000000150b000020000000290b0000000000002a0b000020000000310b000000000000320b000020000000340b000000000000350b0000200000003a0b0000000000003c0b0000430400003d0b0000000000003e0b000043040000400b00000a040000410b000043040000450b000000000000470b00000a040000490b0000000000004b0b00000a0400004d0b0000630400004e0b000000000000550b000043040000580b0000000000005c0b0000200000005e0b0000000000005f0b000020000000600b000000000000620b000043040000640b000000000000710b000020000000720b000000000000820b000043040000830b000000000000be0b000043040000bf0b00000a040000c00b000043040000c10b00000a040000c30b000000000000c60b00000a040000c90b000000000000ca0b00000a040000cd0b000043040000ce0b000000000000d70b000043040000d80b000000000000000c000043040000010c00000a040000040c000043040000050c000000000000150c000020000000290c0000000000002a0c0000200000003a0c0000000000003c0c0000430400003d0c0000000000003e0c000043040000410c00000a040000450c000000000000460c000043040000490c0000000000004a0c0000430400004d0c0000630400004e0c000000000000550c000043040000570c000000000000580c0000200000005b0c000000000000620c000043040000640c000000000000810c000043040000820c00000a040000840c000000000000bc0c000043040000bd0c000000000000be0c00000a040000bf0c000043040000c10c00000a040000c20c000043040000c30c00000a040000c50c000000000000c60c000043040000c90c000000000000ca0c000043040000ce0c000000000000d50c000043040000d70c000000000000e20c000043040000e40c000000000000f30c00000a040000f40c000000000000000d000043040000020d00000a040000040d000000000000150d0000200000003b0d0000430400003d0d0000000000003e0d0000430400003f0d00000a040000410d000043040000450d000000000000460d00000a040000490d0000000000004a0d00000a0400004d0d0000630400004e0d00000b0000004f0d000000000000570d000043040000580d000000000000620d000043040000640d000000000000810d000043040000820d00000a040000840d000000000000ca0d000043040000cb0d000000000000cf0d000043040000d00d00000a040000d20d000043040000d50d000000000000d60d000043040000d70d000000000000d80d00000a040000df0d000043040000e00d000000000000f20d00000a040000f40d000000000000310e000043040000320e000000000000330e00000a000000340e0000430400003b0e000000000000470e0000430400004f0e000000000000b10e000043040000b20e000000000000b30e00000a000000b40e000043040000bd0e000000000000c80e000043040000cf0e000000000000180f0000430400001a0f000000000000350f000043040000360f000000000000370f000043040000380f000000000000390f0000430400003a0f0000000000003e0f00000a040000400f000000000000710f0000430400007f0f00000a040000800f000043040000850f000000000000860f000043040000880f0000000000008d0f000043040000980f000000000000990f000043040000bd0f000000000000c60f000043040000c70f00000000000000100000200000002b100000000400002d10000043040000311000000a0400003210000043040000381000000004000039100000630400003a100000430400003b1000000a0400003d100000430400003f1000002000000040100000000000005010000020000000561000000a04000058100000430400005a100000200000005e1000004304000061100000200000006210000000040000651000002000000067100000000400006e100000200000007110000043040000751000002000000082100000430400008310000000040000841000000a040000851000004304000087100000000400008d100000430400008e100000200000008f1000000004000090100000000000009a100000000400009d100000430400009e1000000000000000110000040100005f1100000405000060110000090400006111000009000000a81100000800000000120000000000005d130000430400006013000000000000121700004304000016170000000000003217000043040000351700000000000052170000430400005417000000000000721700004304000074170000000000008017000020000000b417000043040000b61700000a040000b717000043040000be1700000a040000c617000043040000c71700000a040000c917000043040000d217000063040000d317000043040000d417000000000000dd17000043040000de170000000000000b180000430400000e180000010400000f18000043040000101800000000000085180000430400008718000000000000a918000043040000aa180000000000002019000043040000231900000a0400002719000043040000291900000a0400002c19000000000000301900000a0400003219000043040000331900000a04000039190000430400003c19000000000000171a000043040000191a00000a0400001b1a0000430400001c1a000000000000201a000020000000551a00000a040000561a000043040000571a00000a040000581a0000430400005f1a000000000000601a000063040000611a000000040000621a000043040000631a000000040000651a0000430400006d1a00000a040000731a0000430400007d1a0000000000007f1a000043040000801a000000000000b01a000043040000de1a000000000000e01a000043040000ec1a000000000000001b000043040000041b00000a040000051b0000000000000b1b0000200000000d1b000000000000131b000020000000341b0000430400003e1b00000a040000421b000043040000441b000063040000451b0000200000004d1b0000000000006b1b000043040000741b000000000000801b000043040000821b00000a040000831b000020000000a11b00000a040000a21b000043040000a61b00000a040000a81b000043040000ab1b000063040000ac1b000043040000ae1b000020000000b01b000000000000bb1b000020000000be1b000000000000e61b000043040000e71b00000a040000e81b000043040000ea1b00000a040000ed1b000043040000ee1b00000a040000ef1b000043040000f41b000000000000241c00000a0400002c1c000043040000341c00000a040000361c000043040000381c000000000000d01c000043040000d31c000000000000d41c000043040000e11c00000a040000e21c000043040000e91c000000000000ed1c000043040000ee1c000000000000f41c000043040000f51c000000000000f71c00000a040000f81c000043040000fa1c000000000000c01d000043040000001e0000000000000b200000010400000c200000030400000d200000510400000e20000001040000102000000000000028200000010000002a200000010400002f200000000000003c200000800800003d2000000000000049200000800800004a2000000000000060200000010400007020000000000000d020000043040000f1200000000000002221000080080000232100000000000039210000800800003a2100000000000094210000800800009a21000000000000a921000080080000ab210000000000001a230000800b00001c23000000000000282300008008000029230000000100002b23000000000000cf23000080080000d023000000000000e9230000800b0000ed23000080080000f0230000800b0000f123000080080000f3230000800b0000f423000000000000f823000080080000fb23000000000000c224000080080000c324000000000000aa25000080080000ac25000000000000b625000080080000b725000000000000c025000080080000c125000000000000fb25000080080000fd250000800b0000ff25000000000000002600008008000005260000000000000e260000800800000f260000000000001126000080080000122600000000000014260000800b00001626000000000000182600008008000019260000000000001d260000800800001e260000000000002026000080080000212600000000000022260000800800002426000000000000262600008008000027260000000000002a260000800800002b260000000000002e26000080080000302600000001000038260000800800003b26000000000000402600008008000041260000000000004226000080080000432600000000000048260000800b000054260000000000005f2600008008000061260000000000006326000080080000642600000000000065260000800800006726000000000000682600008008000069260000000000007b260000800800007c260000000000007e260000800800007f260000800b000080260000000000008a260000000100009026000000000000922600008008000093260000800b00009426000080080000982600000000000099260000800800009a260000000000009b260000800800009d26000000000000a026000080080000a1260000800b0000a226000000000000a726000080080000a826000000000000aa260000800b0000ac26000000000000b026000080080000b226000000000000bd260000800b0000bf26000000000000c4260000800b0000c626000000000000c826000080080000c926000000000000ce260000800b0000cf26000080080000d026000000000000d126000080080000d226000000000000d326000080080000d4260000800b0000d526000000000000e926000080080000ea260000800b0000eb26000000000000f026000080080000f2260000800b0000f426000080080000f5260000800b0000f626000000000000f726000080080000fa260000800b0000fb26000000000000fd260000800b0000fe260000000000000227000080080000032700000000000005270000800b0000062700000000000008270000800800000a270000800b00000c270000800800000e270000000000000f2700008008000010270000000000001227000080080000132700000000000014270000800800001527000000000000162700008008000017270000000000001d270000800800001e270000000000002127000080080000222700000000000028270000800b000029270000000000003327000080080000352700000000000044270000800800004527000000000000472700008008000048270000000000004c270000800b00004d270000000000004e270000800b00004f2700000000000053270000800b0000562700000000000057270000800b000058270000000000006327000080080000652700000000000095270000800b00009827000000000000a127000080080000a227000000000000b0270000800b0000b127000000000000bf270000800b0000c02700000000000034290000800800003629000000000000052b000080080000082b0000000000001b2b0000800b00001d2b000000000000502b0000800b0000512b000000000000552b0000800b0000562b000000000000ef2c000043040000f22c0000000000007f2d000043040000802d000000000000e02d000043040000002e000000000000802e0000000100009a2e0000000000009b2e000000010000f42e000000000000002f000000010000d62f000000000000f02f0000000100002a30000043050000303000008009000031300000000100003d300000800900003e300000000100003f300000000000004130000000010000973000000000000099300000430500009b300000000100000031000000000000053100000001000030310000000000003131000000010000643100000005000065310000000100008f310000000000009031000000010000e631000000000000ef310000000100001f320000000000002032000000010000483200000000000050320000000100009732000080090000983200000001000099320000800900009a320000000100008da400000000000090a4000000010000c7a40000000000006fa600004304000073a600000000000074a60000430400007ea60000000000009ea6000043040000a0a6000000000000f0a6000043040000f2a600000000000002a800004304000003a800000000000006a800004304000007a80000000000000ba80000430400000ca800000000000023a800000a04000025a800004304000027a800000a04000028a80000000000002ca80000430400002da800000000000080a800000a04000082a8000000000000b4a800000a040000c4a8000043040000c6a8000000000000e0a8000043040000f2a8000000000000ffa800004304000000a900000000000026a90000430400002ea900000000000047a900004304000052a900000a04000053a900004304000054a900000000000060a90000040100007da900000000000080a900004304000083a900000a04000084a900000000000089a90000200000008ca90000000000008fa9000020000000b3a9000043040000b4a900000a040000b6a9000043040000baa900000a040000bca9000043040000bea900000a040000c0a9000063040000c1a9000000000000e0a9000020000000e5a9000043040000e6a9000000000000e7a9000020000000f0a9000000000000faa9000020000000ffa900000000000029aa0000430400002faa00000a04000031aa00004304000033aa00000a04000035aa00004304000037aa00000000000043aa00004304000044aa0000000000004caa0000430400004daa00000a0400004eaa00000000000060aa00002000000070aa00000000000071aa00002000000074aa0000000000007aaa0000200000007baa0000000400007caa0000430400007daa0000000400007eaa00002000000080aa000000000000b0aa000043040000b1aa000000000000b2aa000043040000b5aa000000000000b7aa000043040000b9aa000000000000beaa000043040000c0aa000000000000c1aa000043040000c2aa000000000000e0aa000020000000ebaa00000a040000ecaa000043040000eeaa00000a040000f0aa000000000000f5aa00000a040000f6aa000063040000f7aa000000000000c0ab000020000000dbab000000000000e3ab00000a040000e5ab000043040000e6ab00000a040000e8ab000043040000e9ab00000a040000ebab000000000000ecab00000a040000edab000043040000eeab00000000000000ac00000601000001ac0000070100001cac0000060100001dac00000701000038ac00000601000039ac00000701000054ac00000601000055ac00000701000070ac00000601000071ac0000070100008cac0000060100008dac000007010000a8ac000006010000a9ac000007010000c4ac000006010000c5ac000007010000e0ac000006010000e1ac000007010000fcac000006010000fdac00000701000018ad00000601000019ad00000701000034ad00000601000035ad00000701000050ad00000601000051ad0000070100006cad0000060100006dad00000701000088ad00000601000089ad000007010000a4ad000006010000a5ad000007010000c0ad000006010000c1ad000007010000dcad000006010000ddad000007010000f8ad000006010000f9ad00000701000014ae00000601000015ae00000701000030ae00000601000031ae0000070100004cae0000060100004dae00000701000068ae00000601000069ae00000701000084ae00000601000085ae000007010000a0ae000006010000a1ae000007010000bcae000006010000bdae000007010000d8ae000006010000d9ae000007010000f4ae000006010000f5ae00000701000010af00000601000011af0000070100002caf0000060100002daf00000701000048af00000601000049af00000701000064af00000601000065af00000701000080af00000601000081af0000070100009caf0000060100009daf000007010000b8af000006010000b9af000007010000d4af000006010000d5af000007010000f0af000006010000f1af0000070100000cb00000060100000db000000701000028b000000601000029b000000701000044b000000601000045b000000701000060b000000601000061b00000070100007cb00000060100007db000000701000098b000000601000099b0000007010000b4b0000006010000b5b0000007010000d0b0000006010000d1b0000007010000ecb0000006010000edb000000701000008b100000601000009b100000701000024b100000601000025b100000701000040b100000601000041b10000070100005cb10000060100005db100000701000078b100000601000079b100000701000094b100000601000095b1000007010000b0b1000006010000b1b1000007010000ccb1000006010000cdb1000007010000e8b1000006010000e9b100000701000004b200000601000005b200000701000020b200000601000021b20000070100003cb20000060100003db200000701000058b200000601000059b200000701000074b200000601000075b200000701000090b200000601000091b2000007010000acb2000006010000adb2000007010000c8b2000006010000c9b2000007010000e4b2000006010000e5b200000701000000b300000601000001b30000070100001cb30000060100001db300000701000038b300000601000039b300000701000054b300000601000055b300000701000070b300000601000071b30000070100008cb30000060100008db3000007010000a8b3000006010000a9b3000007010000c4b3000006010000c5b3000007010000e0b3000006010000e1b3000007010000fcb3000006010000fdb300000701000018b400000601000019b400000701000034b400000601000035b400000701000050b400000601000051b40000070100006cb40000060100006db400000701000088b400000601000089b4000007010000a4b4000006010000a5b4000007010000c0b4000006010000c1b4000007010000dcb4000006010000ddb4000007010000f8b4000006010000f9b400000701000014b500000601000015b500000701000030b500000601000031b50000070100004cb50000060100004db500000701000068b500000601000069b500000701000084b500000601000085b5000007010000a0b5000006010000a1b5000007010000bcb5000006010000bdb5000007010000d8b5000006010000d9b5000007010000f4b5000006010000f5b500000701000010b600000601000011b60000070100002cb60000060100002db600000701000048b600000601000049b600000701000064b600000601000065b600000701000080b600000601000081b60000070100009cb60000060100009db6000007010000b8b6000006010000b9b6000007010000d4b6000006010000d5b6000007010000f0b6000006010000f1b60000070100000cb70000060100000db700000701000028b700000601000029b700000701000044b700000601000045b700000701000060b700000601000061b70000070100007cb70000060100007db700000701000098b700000601000099b7000007010000b4b7000006010000b5b7000007010000d0b7000006010000d1b7000007010000ecb7000006010000edb700000701000008b800000601000009b800000701000024b800000601000025b800000701000040b800000601000041b80000070100005cb80000060100005db800000701000078b800000601000079b800000701000094b800000601000095b8000007010000b0b8000006010000b1b8000007010000ccb8000006010000cdb8000007010000e8b8000006010000e9b800000701000004b900000601000005b900000701000020b900000601000021b90000070100003cb90000060100003db900000701000058b900000601000059b900000701000074b900000601000075b900000701000090b900000601000091b9000007010000acb9000006010000adb9000007010000c8b9000006010000c9b9000007010000e4b9000006010000e5b900000701000000ba00000601000001ba0000070100001cba0000060100001dba00000701000038ba00000601000039ba00000701000054ba00000601000055ba00000701000070ba00000601000071ba0000070100008cba0000060100008dba000007010000a8ba000006010000a9ba000007010000c4ba000006010000c5ba000007010000e0ba000006010000e1ba000007010000fcba000006010000fdba00000701000018bb00000601000019bb00000701000034bb00000601000035bb00000701000050bb00000601000051bb0000070100006cbb0000060100006dbb00000701000088bb00000601000089bb000007010000a4bb000006010000a5bb000007010000c0bb000006010000c1bb000007010000dcbb000006010000ddbb000007010000f8bb000006010000f9bb00000701000014bc00000601000015bc00000701000030bc00000601000031bc0000070100004cbc0000060100004dbc00000701000068bc00000601000069bc00000701000084bc00000601000085bc000007010000a0bc000006010000a1bc000007010000bcbc000006010000bdbc000007010000d8bc000006010000d9bc000007010000f4bc000006010000f5bc00000701000010bd00000601000011bd0000070100002cbd0000060100002dbd00000701000048bd00000601000049bd00000701000064bd00000601000065bd00000701000080bd00000601000081bd0000070100009cbd0000060100009dbd000007010000b8bd000006010000b9bd000007010000d4bd000006010000d5bd000007010000f0bd000006010000f1bd0000070100000cbe0000060100000dbe00000701000028be00000601000029be00000701000044be00000601000045be00000701000060be00000601000061be0000070100007cbe0000060100007dbe00000701000098be00000601000099be000007010000b4be000006010000b5be000007010000d0be000006010000d1be000007010000ecbe000006010000edbe00000701000008bf00000601000009bf00000701000024bf00000601000025bf00000701000040bf00000601000041bf0000070100005cbf0000060100005dbf00000701000078bf00000601000079bf00000701000094bf00000601000095bf000007010000b0bf000006010000b1bf000007010000ccbf000006010000cdbf000007010000e8bf000006010000e9bf00000701000004c000000601000005c000000701000020c000000601000021c00000070100003cc00000060100003dc000000701000058c000000601000059c000000701000074c000000601000075c000000701000090c000000601000091c0000007010000acc0000006010000adc0000007010000c8c0000006010000c9c0000007010000e4c0000006010000e5c000000701000000c100000601000001c10000070100001cc10000060100001dc100000701000038c100000601000039c100000701000054c100000601000055c100000701000070c100000601000071c10000070100008cc10000060100008dc1000007010000a8c1000006010000a9c1000007010000c4c1000006010000c5c1000007010000e0c1000006010000e1c1000007010000fcc1000006010000fdc100000701000018c200000601000019c200000701000034c200000601000035c200000701000050c200000601000051c20000070100006cc20000060100006dc200000701000088c200000601000089c2000007010000a4c2000006010000a5c2000007010000c0c2000006010000c1c2000007010000dcc2000006010000ddc2000007010000f8c2000006010000f9c200000701000014c300000601000015c300000701000030c300000601000031c30000070100004cc30000060100004dc300000701000068c300000601000069c300000701000084c300000601000085c3000007010000a0c3000006010000a1c3000007010000bcc3000006010000bdc3000007010000d8c3000006010000d9c3000007010000f4c3000006010000f5c300000701000010c400000601000011c40000070100002cc40000060100002dc400000701000048c400000601000049c400000701000064c400000601000065c400000701000080c400000601000081c40000070100009cc40000060100009dc4000007010000b8c4000006010000b9c4000007010000d4c4000006010000d5c4000007010000f0c4000006010000f1c40000070100000cc50000060100000dc500000701000028c500000601000029c500000701000044c500000601000045c500000701000060c500000601000061c50000070100007cc50000060100007dc500000701000098c500000601000099c5000007010000b4c5000006010000b5c5000007010000d0c5000006010000d1c5000007010000ecc5000006010000edc500000701000008c600000601000009c600000701000024c600000601000025c600000701000040c600000601000041c60000070100005cc60000060100005dc600000701000078c600000601000079c600000701000094c600000601000095c6000007010000b0c6000006010000b1c6000007010000ccc6000006010000cdc6000007010000e8c6000006010000e9c600000701000004c700000601000005c700000701000020c700000601000021c70000070100003cc70000060100003dc700000701000058c700000601000059c700000701000074c700000601000075c700000701000090c700000601000091c7000007010000acc7000006010000adc7000007010000c8c7000006010000c9c7000007010000e4c7000006010000e5c700000701000000c800000601000001c80000070100001cc80000060100001dc800000701000038c800000601000039c800000701000054c800000601000055c800000701000070c800000601000071c80000070100008cc80000060100008dc8000007010000a8c8000006010000a9c8000007010000c4c8000006010000c5c8000007010000e0c8000006010000e1c8000007010000fcc8000006010000fdc800000701000018c900000601000019c900000701000034c900000601000035c900000701000050c900000601000051c90000070100006cc90000060100006dc900000701000088c900000601000089c9000007010000a4c9000006010000a5c9000007010000c0c9000006010000c1c9000007010000dcc9000006010000ddc9000007010000f8c9000006010000f9c900000701000014ca00000601000015ca00000701000030ca00000601000031ca0000070100004cca0000060100004dca00000701000068ca00000601000069ca00000701000084ca00000601000085ca000007010000a0ca000006010000a1ca000007010000bcca000006010000bdca000007010000d8ca000006010000d9ca000007010000f4ca000006010000f5ca00000701000010cb00000601000011cb0000070100002ccb0000060100002dcb00000701000048cb00000601000049cb00000701000064cb00000601000065cb00000701000080cb00000601000081cb0000070100009ccb0000060100009dcb000007010000b8cb000006010000b9cb000007010000d4cb000006010000d5cb000007010000f0cb000006010000f1cb0000070100000ccc0000060100000dcc00000701000028cc00000601000029cc00000701000044cc00000601000045cc00000701000060cc00000601000061cc0000070100007ccc0000060100007dcc00000701000098cc00000601000099cc000007010000b4cc000006010000b5cc000007010000d0cc000006010000d1cc000007010000eccc000006010000edcc00000701000008cd00000601000009cd00000701000024cd00000601000025cd00000701000040cd00000601000041cd0000070100005ccd0000060100005dcd00000701000078cd00000601000079cd00000701000094cd00000601000095cd000007010000b0cd000006010000b1cd000007010000cccd000006010000cdcd000007010000e8cd000006010000e9cd00000701000004ce00000601000005ce00000701000020ce00000601000021ce0000070100003cce0000060100003dce00000701000058ce00000601000059ce00000701000074ce00000601000075ce00000701000090ce00000601000091ce000007010000acce000006010000adce000007010000c8ce000006010000c9ce000007010000e4ce000006010000e5ce00000701000000cf00000601000001cf0000070100001ccf0000060100001dcf00000701000038cf00000601000039cf00000701000054cf00000601000055cf00000701000070cf00000601000071cf0000070100008ccf0000060100008dcf000007010000a8cf000006010000a9cf000007010000c4cf000006010000c5cf000007010000e0cf000006010000e1cf000007010000fccf000006010000fdcf00000701000018d000000601000019d000000701000034d000000601000035d000000701000050d000000601000051d00000070100006cd00000060100006dd000000701000088d000000601000089d0000007010000a4d0000006010000a5d0000007010000c0d0000006010000c1d0000007010000dcd0000006010000ddd0000007010000f8d0000006010000f9d000000701000014d100000601000015d100000701000030d100000601000031d10000070100004cd10000060100004dd100000701000068d100000601000069d100000701000084d100000601000085d1000007010000a0d1000006010000a1d1000007010000bcd1000006010000bdd1000007010000d8d1000006010000d9d1000007010000f4d1000006010000f5d100000701000010d200000601000011d20000070100002cd20000060100002dd200000701000048d200000601000049d200000701000064d200000601000065d200000701000080d200000601000081d20000070100009cd20000060100009dd2000007010000b8d2000006010000b9d2000007010000d4d2000006010000d5d2000007010000f0d2000006010000f1d20000070100000cd30000060100000dd300000701000028d300000601000029d300000701000044d300000601000045d300000701000060d300000601000061d30000070100007cd30000060100007dd300000701000098d300000601000099d3000007010000b4d3000006010000b5d3000007010000d0d3000006010000d1d3000007010000ecd3000006010000edd300000701000008d400000601000009d400000701000024d400000601000025d400000701000040d400000601000041d40000070100005cd40000060100005dd400000701000078d400000601000079d400000701000094d400000601000095d4000007010000b0d4000006010000b1d4000007010000ccd4000006010000cdd4000007010000e8d4000006010000e9d400000701000004d500000601000005d500000701000020d500000601000021d50000070100003cd50000060100003dd500000701000058d500000601000059d500000701000074d500000601000075d500000701000090d500000601000091d5000007010000acd5000006010000add5000007010000c8d5000006010000c9d5000007010000e4d5000006010000e5d500000701000000d600000601000001d60000070100001cd60000060100001dd600000701000038d600000601000039d600000701000054d600000601000055d600000701000070d600000601000071d60000070100008cd60000060100008dd6000007010000a8d6000006010000a9d6000007010000c4d6000006010000c5d6000007010000e0d6000006010000e1d6000007010000fcd6000006010000fdd600000701000018d700000601000019d700000701000034d700000601000035d700000701000050d700000601000051d70000070100006cd70000060100006dd700000701000088d700000601000089d7000007010000a4d7000000000000b0d7000009000000c7d7000000000000cbd7000008000000fcd700000000000000f900000001000000fb0000000000001efb0000430400001ffb00000000000000fe00004304000010fe0000000100001afe00000000000020fe00004304000030fe00000001000053fe00000000000054fe00000001000067fe00000000000068fe0000000100006cfe000000000000fffe00000104000000ff00000000000001ff00000001000061ff0000000000009eff000043040000a0ff000000040000a1ff000000000000e0ff000000010000e7ff000000000000f0ff000001040000fcff000000000000fd01010043040000fe01010000000000e002010043040000e10201000000000076030100430400007b03010000000000000a010020000000010a010043040000040a010000000000050a010043040000070a0100000000000c0a010043040000100a010020000000140a010000000000150a010020000000180a010000000000190a010020000000360a010000000000380a0100430400003b0a0100000000003f0a010063040000400a010000000000e50a010043040000e70a010000000000240d010043040000280d010000000000690d0100430400006e0d010000000000ab0e010043040000ad0e010000000000fa0e010043040000000f010000000000460f010043040000510f010000000000820f010043040000860f010000000000001001000a0400000110010043040000021001000a04000003100100000000003810010043040000471001000000000070100100430400007110010000000000731001004304000075100100000000007f10010043040000821001000a0400008310010000000000b01001000a040000b310010043040000b71001000a040000b910010043040000bb10010000000000bd1001000b040000be10010000000000c210010043040000c310010000000000cd1001000b040000ce100100000000000011010043040000031101002000000027110100430400002c1101000a0400002d110100430400003311010063040000341101004304000035110100000000004411010020000000451101000a04000047110100200000004811010000000000731101004304000074110100000000008011010043040000821101000a0400008311010000000000b31101000a040000b611010043040000bf1101000a040000c011010043040000c111010000000000c21101000b000000c411010000000000c911010043040000cd11010000000000ce1101000a040000cf11010043040000d0110100000000002c1201000a0400002f12010043040000321201000a040000341201004304000038120100000000003e120100430400003f1201000000000041120100430400004212010000000000df12010043040000e01201000a040000e312010043040000eb120100000000000013010043040000021301000a04000004130100000000003b130100430400003d130100000000003e130100430400003f1301000a0400004013010043040000411301000a0400004513010000000000471301000a04000049130100000000004b1301000a0400004d130100430400004e1301000000000057130100430400005813010000000000621301000a040000641301000000000066130100430400006d130100000000007013010043040000751301000000000080130100200000008a130100000000008b130100200000008c130100000000008e130100200000008f130100000000009013010020000000b613010000000000b813010043040000b91301000a040000bb13010043040000c113010000000000c213010043040000c313010000000000c513010043040000c613010000000000c713010043040000ca1301000a040000cb13010000000000cc1301000a040000ce13010043040000d013010063040000d11301000b000000d213010043040000d313010000000000e113010043040000e313010000000000351401000a0400003814010043040000401401000a0400004214010043040000451401000a040000461401004304000047140100000000005e140100430400005f14010000000000b014010043040000b11401000a040000b314010043040000b91401000a040000ba14010043040000bb1401000a040000bd14010043040000be1401000a040000bf14010043040000c11401000a040000c214010043040000c414010000000000af15010043040000b01501000a040000b215010043040000b615010000000000b81501000a040000bc15010043040000be1501000a040000bf15010043040000c115010000000000dc15010043040000de15010000000000301601000a04000033160100430400003b1601000a0400003d160100430400003e1601000a0400003f160100430400004116010000000000ab16010043040000ac1601000a040000ad16010043040000ae1601000a040000b016010043040000b8160100000000001d170100430400001e1701000a0400001f1701004304000020170100000400002217010043040000261701000a04000027170100430400002c170100000000002c1801000a0400002f18010043040000381801000a04000039180100430400003b180100000000000019010020000000071901000000000009190100200000000a190100000000000c1901002000000014190100000000001519010020000000171901000000000018190100200000003019010043040000311901000a0400003619010000000000371901000a04000039190100000000003b190100430400003e190100630400003f1901000b000000401901000a040000411901000b000000421901000a04000043190100430400004419010000000000d11901000a040000d419010043040000d819010000000000da19010043040000dc1901000a040000e019010043040000e119010000000000e41901000a040000e519010000000000001a010020000000011a0100430400000b1a010020000000331a010043040000391a01000a0400003a1a0100000000003b1a0100430400003f1a010000000000471a010063040000481a010000000000501a010020000000511a010043040000571a01000a040000591a0100430400005c1a010020000000841a01000b0000008a1a010043040000971a01000a040000981a010043040000991a0100630400009a1a010000000000601b010043040000611b01000a040000621b010043040000651b01000a040000661b010043040000671b01000a040000681b0100000000002f1c01000a040000301c010043040000371c010000000000381c0100430400003e1c01000a0400003f1c010043040000401c010000000000921c010043040000a81c010000000000a91c01000a040000aa1c010043040000b11c01000a040000b21c010043040000b41c01000a040000b51c010043040000b71c010000000000311d010043040000371d0100000000003a1d0100430400003b1d0100000000003c1d0100430400003e1d0100000000003f1d010043040000461d01000b000000471d010043040000481d0100000000008a1d01000a0400008f1d010000000000901d010043040000921d010000000000931d01000a040000951d010043040000961d01000a040000971d010043040000981d010000000000f31e010043040000f51e01000a040000f71e010000000000001f010043040000021f01000b000000031f01000a040000041f010020000000111f010000000000121f010020000000341f01000a040000361f0100430400003b1f0100000000003e1f01000a040000401f010043040000421f010063040000431f0100000000005a1f0100430400005b1f010000000000303401000104000040340100430400004134010000000000473401004304000056340100000000001e610100430400002a6101000a0400002d610100430400003061010000000000f06a010043040000f56a010000000000306b010043040000376b010000000000636d010009000000646d010000000000676d0100090000006b6d0100000000004f6f010043040000506f010000000000516f01000a040000886f0100000000008f6f010043040000936f010000000000e06f010000010000e46f010043050000e56f010000000000f06f010043050000f26f010000010000f76f0100000000000070010000010000d68c010000000000ff8c0100000100001f8d010000000000808d010000010000f38d010000000000f0af010000010000f4af010000000000f5af010000010000fcaf010000000000fdaf010000010000ffaf01000000000000b001000001000023b101000000000032b101000001000033b101000000000050b101000001000053b101000000000055b101000001000056b101000000000064b101000001000068b101000000000070b1010000010000fcb20100000000009dbc0100430400009fbc010000000000a0bc010001040000a4bc01000000000000cf0100430400002ecf01000000000030cf01004304000047cf01000000000065d10100430400006ad10100000000006dd101004304000073d10100010400007bd101004304000083d101000000000085d10100430400008cd1010000000000aad1010043040000aed101000000000042d201004304000045d201000000000000d301000001000057d301000000000060d301000001000077d301000000000000da01004304000037da0100000000003bda0100430400006dda01000000000075da01004304000076da01000000000084da01004304000085da0100000000009bda010043040000a0da010000000000a1da010043040000b0da01000000000000e001004304000007e001000000000008e001004304000019e00100000000001be001004304000022e001000000000023e001004304000025e001000000000026e00100430400002be00100000000008fe001004304000090e001000000000030e101004304000037e1010000000000aee2010043040000afe2010000000000ece2010043040000f0e2010000000000ece4010043040000f0e4010000000000eee5010043040000f0e5010000000000e3e6010043040000e4e6010000000000e6e6010043040000e7e6010000000000eee6010043040000f0e6010000000000f5e6010043040000f6e6010000000000d0e8010043040000d7e801000000000044e90100430400004be901000000000004f00100800b000005f00100000000002cf001008000000030f001000000000094f0010080000000a0f0010000000000aff0010080000000b1f0010000000000c0f0010080000000c1f0010000000000cff00100800b0000d0f0010080000000d1f0010000000000f6f001008000000000f101000000000070f101008008000072f10100000000007ef101008008000080f10100000000008ef10100800b00008ff101000000000091f10100800b00009bf1010000000000aef1010080000000e6f101000c0a000000f201000001000001f20100800b000002f201008009000003f201008000000010f20100000100001af20100800b00001bf20100000100002ff20100800b000030f201000001000032f20100800b000037f201008009000038f20100800b00003bf20100000100003cf201008000000040f201000001000049f201008000000050f20100800b000052f201008000000060f201000001000066f201008000000000f30100800b000021f301008008000022f301000000000024f30100800800002df30100800b000036f301008008000037f30100800b00007df30100800800007ef30100800b000094f301000000000096f301008008000098f301000000000099f30100800800009cf30100000000009ef3010080080000a0f30100800b0000cbf3010080080000cff30100800b0000d4f3010080080000e0f30100800b0000f1f3010000000000f3f3010080080000f4f30100800b0000f5f3010080080000f6f3010000000000f7f3010080080000f8f30100800b0000fbf30100430f000000f40100800b00003ff401008008000040f40100800b000041f401008008000042f40100800b0000fdf4010080080000fef4010000000000fff40100800b00003ef501000000000049f50100800800004bf50100800b00004ff501000000000050f50100800b000068f50100000000006ff501008008000071f501000000000073f50100800800007af50100800b00007bf501000000000087f501008008000088f50100000000008af50100800800008ef501000000000090f501008008000091f501000000000095f50100800b000097f5010000000000a4f50100800b0000a5f5010080080000a6f5010000000000a8f5010080080000a9f5010000000000b1f5010080080000b3f5010000000000bcf5010080080000bdf5010000000000c2f5010080080000c5f5010000000000d1f5010080080000d4f5010000000000dcf5010080080000dff5010000000000e1f5010080080000e2f5010000000000e3f5010080080000e4f5010000000000e8f5010080080000e9f5010000000000eff5010080080000f0f5010000000000f3f5010080080000f4f5010000000000faf5010080080000fbf50100800b000050f601000000000080f60100800b0000c6f6010000000000cbf6010080080000ccf60100800b0000cdf6010080080000d0f60100800b0000d3f6010000000000d5f60100800b0000d9f6010080000000dcf60100800b0000e0f6010080080000e6f6010000000000e9f6010080080000eaf6010000000000ebf60100800b0000edf6010080000000f0f6010080080000f1f6010000000000f3f6010080080000f4f60100800b0000fdf601008000000000f7010000000000daf7010080000000e0f70100800b0000ecf7010080000000f0f70100800b0000f1f701008000000000f80100000000000cf801008000000010f801000000000048f801008000000050f80100000000005af801008000000060f801000000000088f801008000000090f8010000000000aef8010080000000b0f8010000000000bcf8010080000000c0f8010000000000c2f8010080000000d0f8010000000000d9f801008000000000f90100000000000cf90100800b00003bf90100000000003cf90100800b000046f901000000000047f90100800b000000fa01000000000058fa01008000000060fa0100000000006efa01008000000070fa0100800b00007dfa01008000000080fa0100800b00008bfa0100800000008efa0100800b0000c7fa010080000000c8fa0100800b0000c9fa010080000000cdfa0100800b0000ddfa010080000000dffa0100800b0000ebfa010080000000effa0100800b0000f9fa01008000000000fb01000000000000fc010080000000feff0100000000000000020000010000feff0200000000000000030000010000feff03000000000000000e000104000020000e004304000080000e000104000000010e0043040000f0010e000104000000100e0000000000"); }

@@ -1,0 +1,57 @@
+using System;
+using System.Linq;
+using System.Reflection;
+using System.Runtime.CompilerServices;
+using System.Threading.Tasks;
+
+Console.WriteLine(Environment.Version);
+var lib = new []{"Reference.dll","Quoting.dll","MatchedFlows.dll","Monad.Runtime.dll"}.Select(f=> Assembly.LoadFrom(AppContext.BaseDirectory+f)).ToArray();
+var all=lib.SelectMany(a=>a.GetTypes()).ToArray();
+var boxes=typeof(AsyncTaskMethodBuilder<>).GetNestedTypes(BindingFlags.Public|BindingFlags.NonPublic);
+foreach(var b in boxes) Console.WriteLine(b);
+foreach(var t in all.Where(t=>t.Name.Contains("Sequence") || t.Name.Contains("Reference") || t.FullName.Contains("AsyncSequence+")))Console.WriteLine(t);
+var box=boxes.Single(b=>b.Name.StartsWith("AsyncStateMachineBox"));
+var run=all.Single(t=>t.Name.StartsWith("<Run>") && t.FullName.Contains("AsyncSequence+"));
+long Size(Type t) {
+    GC.KeepAlive(RuntimeHelpers.GetUninitializedObject(t));
+    var b=GC.GetAllocatedBytesForCurrentThread();
+    var o=RuntimeHelpers.GetUninitializedObject(t);
+    var size=GC.GetAllocatedBytesForCurrentThread()-b;
+    GC.KeepAlive(o);
+    return size;
+}
+foreach (var t in new []{typeof(Task<int>),typeof(TaskCompletionSource<int>), typeof(object)}) Console.WriteLine($"{t}: {Size(t)}");
+long State(Type state) {
+    var t=box.MakeGenericType(typeof(int),state);
+    Console.WriteLine($"{state} box {Size(t)} bytes");
+    Console.WriteLine(string.Join(", ",state.GetFields(BindingFlags.Public|BindingFlags.Instance|BindingFlags.NonPublic).Select(f=>f.FieldType.Name+" "+f.Name)));
+    return Size(t);
+}
+long inner=State(all.Single(t=>t.Name.StartsWith("<Invoke>") && t.FullName.Contains("AsyncSequence+")));
+foreach (var (key, direct) in new []{("Quote","Reference"),("Directory","ChainReference")}) {
+   long reference=State(all.Single(t=>t.Name.StartsWith("<"+direct+">")));
+   long outer=State(run.MakeGenericType(all.Single(t=>t.Name=="<"+key+">Sequence")));
+   Console.WriteLine($"{key} delta {outer}+{inner}-{reference} = {outer+inner-reference}");
+}
+var cont=typeof(Task).GetField("m_continuationObject",BindingFlags.Instance|BindingFlags.NonPublic);
+foreach(var m in new[]{"Reference","ChainReference","Quote","Directory"}) {
+    bool q=m=="Quote" || m=="Reference";
+    var t=all.Single(t=>t.FullName==(m.EndsWith("Reference")?"Job":q?"Quoting.Service":"Matched.Flows"));
+    var method=t.GetMethod(m,BindingFlags.Static|BindingFlags.NonPublic|BindingFlags.Public);
+    var source=new TaskCompletionSource<int>();
+    int calls=0;
+    Func<int,System.Threading.CancellationToken,Task<int>> provider=(x,token)=>++calls==(q?2:1)?source.Task:Task.FromResult(1);
+    var result=(Task<int>)method.Invoke(null,new object[]{2,provider,provider,provider,default(System.Threading.CancellationToken)});
+    if(result.IsCompleted || calls!=(q?2:1)) throw new Exception("No suspension");
+    object current=source.Task;
+    long sum=0;
+    for(int n=0;n<3 && current!=result;n++){
+        current=cont.GetValue(current);
+        Console.WriteLine($"live {m} {current.GetType()} {Size(current.GetType())}");
+        sum+=Size(current.GetType());
+    }
+    if(current!=result) throw new Exception("continuation chain");
+    source.SetResult(2);
+    if(result.GetAwaiter().GetResult()!=1 || calls!=3)throw new Exception("bad result");
+    Console.WriteLine($"live {m} total {sum}");
+}

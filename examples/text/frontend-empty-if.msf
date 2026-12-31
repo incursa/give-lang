@@ -1,0 +1,9 @@
+fn main() {
+    let ticket = 1;
+    let condition = read(config);
+    serial sequence {
+        if route (condition) {} else {}
+        let publish = write(log, ticket);
+    }
+    return { published = publish };
+}

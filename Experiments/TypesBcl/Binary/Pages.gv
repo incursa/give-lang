@@ -1,0 +1,17 @@
+namespace Pages;
+
+// Each record begins with its total width and a tag. Count payload bytes
+// for tag 1. A zero width ends the page. Reject an incomplete record.
+public int main(bytes data) {
+    var end = ByteCount(data);
+    var position = 0;
+    var total = 0;
+    while (position < end) {
+        var width = data[position];
+        if (width == 0) { break; }
+        if (width < 2 || width > end - position) { return Require(false, 0); }
+        if (data[position + 1] == 1) { total += width - 2; }
+        position += width;
+    }
+    return total;
+}

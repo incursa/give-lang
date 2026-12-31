@@ -1,0 +1,44 @@
+namespace Desk;
+import Carrier;
+
+public int Service(int n)
+{
+    return Compare(n).parcel.service;
+}
+
+public int Standard(int n)
+{
+    return Compare(n).parcel.cents;
+}
+
+public int Extra(int n)
+{
+    var prices = Compare(n);
+    return prices.express.cents - prices.parcel.cents;
+}
+
+public int Shared(int n)
+{
+    var prices = Compare(n);
+    var estimate = prices.parcel;
+    return estimate.cents + prices.parcel.cents;
+}
+
+public int Fallback(int n)
+{
+    var prices = Compare(n);
+    if (prices.parcel.cents >= 0) { return prices.parcel.cents; }
+    return prices.express.cents;
+}
+
+public int Total(int n)
+{
+    var prices = Compare(n);
+    return prices.parcel.cents + prices.express.cents;
+}
+
+public serial int Audited(int n)
+{
+    var prices = Compare(n);
+    return prices.parcel.service;
+}

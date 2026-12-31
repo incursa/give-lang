@@ -1,0 +1,24 @@
+namespace Storage;
+
+import Give.Binary;
+import Incursa.Parsing;
+
+public record Key {
+    long signed;
+    ulong bits;
+    string decimal;
+    string hex;
+}
+
+// One eight-byte field, rendered for readers using either integer convention.
+public Key Read(bytes data, int offset) {
+    var bits = ReadUInt64BE(data, offset);
+    return Key(ReinterpretInt64(bits), bits, FormatUInt64(bits), FormatHex(WriteUInt64BE(bits)));
+}
+
+// A malformed key produces no bytes. The canonical number zero occupies eight.
+public bytes Store(string digits) {
+    var number = TryParseUInt64Strict(digits);
+    if (number.ok) { return WriteUInt64BE(number.value); }
+    return Utf8("");
+}

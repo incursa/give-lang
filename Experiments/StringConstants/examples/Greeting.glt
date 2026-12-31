@@ -1,0 +1,12 @@
+{
+  "profile": "literal.lab.0",
+  "entry": "Greeting.main",
+  "steps": [
+    {"id": 1, "type": "int", "op": "Parameter", "value": 0},
+    {"id": 2, "type": "text", "op": "Text", "value": "Hello, 🌍!"},
+    {"id": 3, "type": "int", "op": "WriteLine", "inputs": [2]},
+    {"id": 4, "type": "int", "op": "Const", "value": 0}
+  ],
+  "result": 4,
+  "complete": [3]
+}

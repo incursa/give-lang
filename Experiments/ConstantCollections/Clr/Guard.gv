@@ -1,0 +1,10 @@
+namespace Review;
+private bytes EmptyTable() {
+    var t = Utf8("");
+    for (var j = 0; j < 1; j++) { t = ConcatBytes(t, Utf8("")); }
+    return if (ByteCount(t) == 0) { t } else { Byte(1 / 0) };
+}
+private const bytes Frozen = EmptyTable();
+public int main(int n) {
+    return if (n < 0) { 77 } else { if (n == 0) { ByteAt(Frozen, n) } else { Frozen[n] } };
+}

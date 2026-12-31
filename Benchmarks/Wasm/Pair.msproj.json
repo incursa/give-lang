@@ -1,0 +1,9 @@
+{
+  "assembly": "WasmPair",
+  "type": "Bench.WasmPair",
+  "sources": ["Pair.msf"],
+  "exports": ["Pair", "Request"],
+  "clrImports": [
+    { "name": "Spin", "input": "int", "secondInput": "int", "output": "int", "effect": "read" }
+  ]
+}

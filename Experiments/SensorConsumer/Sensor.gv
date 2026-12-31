@@ -1,0 +1,18 @@
+namespace Instruments;
+
+public record Reading {
+    int consumed;
+    int channel;
+    ushort measurement;
+    bool hasQuality;
+    byte quality;
+}
+
+public Reading main(bytes data) {
+    var header = data[0];
+    var hasQuality = (header & 128) != 0;
+    var measurement = data[1] | (data[2] << 8);
+    var quality = if (hasQuality) { data[3] } else { 0 };
+    var consumed = if (hasQuality) { 4 } else { 3 };
+    return Reading(consumed, header & 127, (ushort)measurement, hasQuality, (byte)quality);
+}

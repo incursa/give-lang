@@ -1,0 +1,24 @@
+/// Returns an order total in cents after the case discount and any delivery charge.
+int TotalCents(text sku, int quantity, text zone)
+{
+    var quote = FetchQuote(sku, quantity);
+    var unit = UnitCents(quote, sku);
+    var gross = quantity * unit;
+    var subtotal = CasePrice(quantity, gross);
+    var fee = Shipping(zone, subtotal);
+    var total = subtotal + fee;
+    return total;
+}
+
+int Shipping(text zone, int subtotal)
+{
+    var delivery = DeliveryCents(zone, subtotal);
+    if (subtotal < 5000)
+    {
+        return delivery;
+    }
+    else
+    {
+        return 0;
+    }
+}

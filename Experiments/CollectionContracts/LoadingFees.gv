@@ -1,0 +1,23 @@
+namespace Loading;
+import Collections;
+
+// Cents per minute. Pickup is free and an unknown zone has no quote.
+private Dictionary<string, int> Build() {
+    var free = Add(Empty<string, int>(), "pickup", 0);
+    var street = Add(free, "street", 3);
+    return Add(street, "covered", 7);
+}
+
+private const Dictionary<string, int> Rates = Build();
+
+public int Quote(string zone, int minutes) {
+    var rate = GetOr(Rates, zone, -1);
+    if (rate < 0) { return -1; }
+    return rate * Require(minutes >= 0, minutes);
+}
+
+public record Request { string zone; int minutes; }
+
+public int main(Request request) {
+    return Quote(request.zone, request.minutes);
+}

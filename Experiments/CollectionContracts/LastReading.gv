@@ -1,0 +1,30 @@
+namespace BinReadings;
+import Labels;
+
+private record Log<T> { private Lookup<T>[] items; }
+
+private T LastFound<T>(Log<T> history, T fallback) {
+    var last = fallback;
+    foreach (var row in history.items) {
+        if (row.found) { last = row.value; }
+    }
+    return last;
+}
+
+// A poll can miss a bin. Retain the most recent observation from each sensor.
+public string Summary(int bin) {
+    var bins = Append(Append(int[](), 4), 7);
+    var firstCounts = FromColumns(bins, Append(Append(int[](), 8), 3));
+    var firstNames = FromColumns(bins, Append(Append(string[](), "tray"), "鍵"));
+    var revised = Append(int[](), 4);
+    var nextCounts = FromColumns(revised, Append(int[](), 0));
+    var nextNames = FromColumns(revised, Append(string[](), ""));
+
+    var quantities = Append(Lookup<int>[](), Latest(firstCounts, bin, -9));
+    var labels = Append(Lookup<string>[](), Latest(firstNames, bin, "offline"));
+    var countLog = Log<int>(Append(Append(quantities, Latest(nextCounts, bin, -9)), Lookup<int>(false, -9)));
+    var nameLog = Log<string>(Append(Append(labels, Latest(nextNames, bin, "offline")), Lookup<string>(false, "offline")));
+    var quantity = LastFound<int>(countLog, -1);
+    var name = LastFound<string>(nameLog, "unknown");
+    return $"[{name}] x{quantity}";
+}

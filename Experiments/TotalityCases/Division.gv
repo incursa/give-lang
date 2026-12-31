@@ -1,0 +1,25 @@
+namespace Division;
+
+public int Raw(int x, int y) { return x / y; }
+
+public int Nonzero(int x, int y) requires (y != 0) {
+    return x / y;
+}
+
+public int Exact(int x, int y) requires (y != 0 && (x != (-2147483647 - 1) || y != -1)) {
+    return x / y;
+}
+
+public int OrZero(int x, int y) {
+    if (y == 0 || (x == (-2147483647 - 1) && y == -1)) { return 0; }
+    return Exact(x, y);
+}
+
+// Evaluate the risky argument only when the helper requests it.
+private int Choose(bool used, int quotient) {
+    return if (used) { quotient } else { 7 };
+}
+
+public int Demand(bool used, int x, int y) {
+    return Choose(used, Raw(x, y));
+}

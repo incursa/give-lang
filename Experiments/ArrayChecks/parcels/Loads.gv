@@ -1,0 +1,34 @@
+namespace Loads;
+
+public record Parcel {
+    int units;
+    requires Valid;
+}
+
+private bool Valid(int n) { return n > 0; }
+
+public record Stop {
+    Parcel[] freight;
+    int fee;
+}
+
+public union Consignment {
+    Closed();
+    PickUp(Parcel[] goods);
+    Drop(Stop delivery);
+    Adjust(int[] entries);
+}
+
+public record Route {
+    Consignment[] stops;
+}
+
+public Route Build(int units) {
+    var empty = Parcel[]();
+    var first = Append(empty, Parcel(units));
+    var second = Append(first, Parcel(4));
+    var route = Append(Consignment[](), Consignment.PickUp(second));
+    route = Append(route, Consignment.Closed());
+    route = Append(route, Consignment.Adjust(Append(int[](), 3)));
+    return Route(Append(route, Consignment.Drop(Stop(first, 7))));
+}

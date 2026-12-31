@@ -1,0 +1,8 @@
+text main(text raw) {
+    var n = ParseInt(Trim(raw));
+    return FormatInt(Narrow(Cost(n, 250)));
+}
+
+long Cost(long units, int rate) {
+    return units * rate;
+}

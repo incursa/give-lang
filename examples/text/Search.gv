@@ -1,0 +1,9 @@
+namespace Text.Search;
+
+// The first exact Unicode scalar match, or -1 if absent. Designed for short alphabets.
+public int IndexOf(string input, char needle) {
+    for (var i = 0; i < CodePointCount(input); i++) {
+        if (input[i] == needle) { return i; }
+    }
+    return -1;
+}

@@ -1,0 +1,36 @@
+namespace Changes;
+
+private record Counter {
+    int x;
+
+    mut operation void Bump(int n) {
+        self = Counter(self.x + n);
+    }
+}
+
+private void Add(mut Counter c, int n) {
+    c = Counter(c.x + n);
+}
+
+private void AddTo(int n, mut Counter c) {
+    Add(mut c, n);
+}
+
+private const Counter Seed = Counter(4);
+
+private Counter Steps(int n) {
+    var c = Seed;
+    AddTo(n, mut c);
+    mut c.Bump(1);
+    return c;
+}
+
+private const Counter Saved = Steps(2);
+
+public string main(int n) {
+    var local = Saved;
+    var before = local;
+    mut local.Bump(n);
+    var fresh = Steps(n);
+    return $"{Seed.x}/{Saved.x}/{before.x}/{local.x}/{fresh.x}";
+}

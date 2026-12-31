@@ -1,0 +1,1 @@
+{"schema":"give.compilation.v1","target":"wasm","program":"numeric","file":"GiveNumeric.wasm","input":"int","output":"int","planSha256":"fe06deffbccf29ac7c853a249a6708eababee9ac989aa8645af6adc33611b2d5","imageSha256":"5265c778588e6721f258b4202f4a06e06cc66ecd51cc4c646acc2eed03110f4c","cilSha256":null}

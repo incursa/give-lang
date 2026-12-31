@@ -1,0 +1,24 @@
+namespace Incursa.Ids;
+
+// Transpose the 8 by 8 bit matrix. Applying the same mapping twice restores it.
+public long Shuffle(long value) {
+    var result = 0L;
+    for (var i = 0; i < 64; i++) {
+        result[(i % 8) * 8 + i / 8] = value[i];
+    }
+    return result;
+}
+
+private const string Alphabet = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+
+public string Encode(long value) {
+    var bits = Shuffle(value);
+    var encoded = "";
+    for (var i = 0; i < 13; i++) {
+        var digit = (int)(bits & 31);
+        encoded = CodePoint(CodePointAt(Alphabet, digit)) + encoded;
+        bits = bits >>> 5;
+        if (bits == 0) { break; }
+    }
+    return encoded;
+}

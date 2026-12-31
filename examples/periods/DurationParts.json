@@ -1,0 +1,13 @@
+{
+  "schema": "give.application.v1",
+  "parts": [
+    {"name":"Duration.Parse", "source":"../../Experiments/TypesBcl/ParseFixed.gv", "library":"../../Experiments/TypesBcl/Calendar.gv"},
+    {"name":"Duration.Check", "source":"CheckElapsed.gv", "library":"../../Experiments/TypesBcl/Calendar.gv"},
+    {"name":"Month.Normalize", "source":"../../Experiments/TypesBcl/NormalizeMonth.gv", "library":"../../Experiments/TypesBcl/Calendar.gv"}
+  ],
+  "entries": [
+    {"name":"Elapsed.ParseElapsed", "calls":["Duration.Parse"]},
+    {"name":"Elapsed.CheckElapsed", "calls":["Duration.Check"]},
+    {"name":"Elapsed.CanonicalMonth", "calls":["Month.Normalize"]}
+  ]
+}

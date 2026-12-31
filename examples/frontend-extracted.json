@@ -1,0 +1,24 @@
+{
+  "functions": [
+    {
+      "name": "main",
+      "parameters": [],
+      "body": [
+        { "id": "seed", "op": "const", "value": 3 },
+        { "id": "delay", "op": "read", "resource": "db" },
+        { "id": "pair", "op": "call", "function": "compute", "args": ["seed", "delay"] },
+        { "id": "publish", "op": "write", "resource": "preview", "args": ["pair.early"] }
+      ],
+      "returns": { "early": "pair.early", "late": "pair.late" }
+    },
+    {
+      "name": "compute",
+      "parameters": ["x", "y"],
+      "body": [
+        { "id": "twice", "op": "add", "args": ["x", "x"] },
+        { "id": "total", "op": "add", "args": ["twice", "y"] }
+      ],
+      "returns": { "early": "twice", "late": "total" }
+    }
+  ]
+}

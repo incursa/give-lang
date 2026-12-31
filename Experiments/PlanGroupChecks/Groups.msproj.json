@@ -1,0 +1,13 @@
+{
+  "assembly": "GroupRules",
+  "type": "Checks.GroupRules",
+  "sources": ["Groups.msf"],
+  "exports": ["UseLeft", "UseRight", "UseBoth", "Join", "Guarded", "Separate"],
+  "clrImports": [
+    {"name":"Left", "input":"int", "output":"int", "effect":"ordered", "resource":"pair", "groups":["left"]},
+    {"name":"Right", "input":"int", "output":"int", "effect":"ordered", "resource":"pair", "groups":["right"]},
+    {"name":"Both", "input":"int", "output":"int", "effect":"ordered", "resource":"pair", "groups":["right","left"]},
+    {"name":"Other", "input":"int", "output":"int", "effect":"ordered", "resource":"other", "groups":["left"]},
+    {"name":"Probe", "input":"int", "output":"int", "effect":"read"}
+  ]
+}

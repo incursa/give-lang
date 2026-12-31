@@ -1,0 +1,5 @@
+text main(long cents) {
+    var total = Decimal(cents, 2);
+    var part = total.DivideTo(Decimal(3, 0), 2);
+    return FormatDecimal(part);
+}

@@ -1,0 +1,139 @@
+namespace Give.Dependencies;
+
+// Each task has a stable insertion number. A link points from a prerequisite
+// to a task waiting for it. Zero ends a chain, other links are one-based.
+public record Dependencies<T> {
+    private T[] tasks;
+    private int[] required;
+    private int[] heads;
+    private int[] targets;
+    private int[] links;
+}
+
+public record DependencyOrder<T> {
+    private T[] tasks;
+    private int[] sequence;
+    private int[] positions;
+    private int blocked;
+    private int last;
+}
+
+public Dependencies<T> NewDependencies<T>() {
+    return Dependencies<T>(T[](), int[](), int[](), int[](), int[]());
+}
+
+public int TaskCount<T>(Dependencies<T> graph) {
+    return Count(graph.tasks);
+}
+
+public T TaskAt<T>(Dependencies<T> graph, int id) {
+    return graph.tasks[id];
+}
+
+public Dependencies<T> AddTask<T>(Dependencies<T> graph, T task) {
+    return Dependencies<T>(Append(graph.tasks, task), Append(graph.required, 0),
+        Append(graph.heads, 0), graph.targets, graph.links);
+}
+
+private bool CheckLink(int size, int task, int prerequisite) {
+    return Require(task >= 0 && task < size && prerequisite >= 0 && prerequisite < size, true);
+}
+
+// Repeated requirements are counted and released together.
+public Dependencies<T> Needs<T>(Dependencies<T> graph, int task, int prerequisite) {
+    if (CheckLink(Count(graph.tasks), task, prerequisite)) {
+        return Dependencies<T>(graph.tasks,
+            ReplaceAt(graph.required, task, graph.required[task] + 1),
+            ReplaceAt(graph.heads, prerequisite, Count(graph.targets) + 1),
+            Append(graph.targets, task), Append(graph.links, graph.heads[prerequisite]));
+    }
+    return graph;
+}
+
+// Match repeated scans in insertion order. When task p finishes, a task
+// with a lower number has already missed its turn in p's scan. Take the
+// latest scan required by any prerequisite, regardless of queue order.
+public DependencyOrder<T> OrderTasks<T>(Dependencies<T> graph) {
+    var n = Count(graph.tasks);
+    var remaining = graph.required;
+    var ready = int[]();
+    var zeros = int[]();
+    for (var i = 0; i < n; i++) {
+        zeros = Append(zeros, 0);
+        if (remaining[i] == 0) { ready = Append(ready, i); }
+    }
+    var rounds = zeros;
+    for (var j = 0; j < n; j++) {
+        if (j == Count(ready)) { break; }
+        var p = ready[j];
+        var link = graph.heads[p];
+        for (var k = 0; k < Count(graph.targets); k++) {
+            if (link == 0) { break; }
+            var target = graph.targets[link - 1];
+            var earliest = if (target < p) { rounds[p] + 1 } else { rounds[p] };
+            if (earliest > rounds[target]) { rounds = ReplaceAt(rounds, target, earliest); }
+            var left = remaining[target] - 1;
+            remaining = ReplaceAt(remaining, target, left);
+            if (left == 0) { ready = Append(ready, target); }
+            link = graph.links[link - 1];
+        }
+    }
+
+    // Count each scan's rows, then fill them in insertion order. Queue order
+    // and the order of equivalent links never decide the result.
+    var scanSizes = zeros;
+    var last = -1;
+    for (var a = 0; a < n; a++) {
+        if (remaining[a] == 0) {
+            var round = rounds[a];
+            scanSizes = ReplaceAt(scanSizes, round, scanSizes[round] + 1);
+        } else { last = a; }
+    }
+    var nextSlots = zeros;
+    var total = 0;
+    for (var b = 0; b < n; b++) {
+        nextSlots = ReplaceAt(nextSlots, b, total);
+        total = total + scanSizes[b];
+    }
+    var sequence = zeros;
+    var positions = zeros;
+    for (var c = 0; c < n; c++) {
+        if (remaining[c] == 0) {
+            var bucket = rounds[c];
+            var at = nextSlots[bucket];
+            sequence = ReplaceAt(sequence, at, c);
+            positions = ReplaceAt(positions, c, at);
+            nextSlots = ReplaceAt(nextSlots, bucket, at + 1);
+        } else { positions = ReplaceAt(positions, c, -1); }
+    }
+    return DependencyOrder<T>(graph.tasks, sequence, positions, n - total, last);
+}
+
+public int BlockedCount<T>(DependencyOrder<T> order) {
+    return order.blocked;
+}
+
+public int LastBlocked<T>(DependencyOrder<T> order) {
+    return order.last;
+}
+
+// A task waiting on a cycle is blocked even if it is outside the cycle.
+public bool IsBlocked<T>(DependencyOrder<T> order, int task) {
+    return order.positions[task] < 0;
+}
+
+private int Complete(int blocked, int index) {
+    return Require(blocked == 0, index);
+}
+
+public int ScheduledId<T>(DependencyOrder<T> order, int position) {
+    return order.sequence[Complete(order.blocked, position)];
+}
+
+public int TaskPosition<T>(DependencyOrder<T> order, int task) {
+    return order.positions[Complete(order.blocked, task)];
+}
+
+public T ScheduledTask<T>(DependencyOrder<T> order, int position) {
+    return order.tasks[ScheduledId<T>(order, position)];
+}

@@ -1,0 +1,48 @@
+/// Versioned quote with decision, echoed request and two amounts in cents.
+lines Offer(int orderId, int customerId, text zone, int parcels, int hasOverride, int overrideCents)
+{
+    var supplier = LookupRate(zone, customerId);
+    var rate = Choose(hasOverride, overrideCents, supplier);
+    var total = parcels * rate;
+    var status = Review(total);
+    var version = 1;
+    var header = Pair(version, status);
+    var identity = Pair(orderId, customerId);
+    var area = SplitLines(zone);
+    var count = Cell(parcels);
+    var shipment = AppendLines(area, count);
+    var supplied = Pair(hasOverride, overrideCents);
+    var price = Pair(rate, total);
+    var first = AppendLines(header, identity);
+    var middle = AppendLines(shipment, supplied);
+    var request = AppendLines(first, middle);
+    var result = AppendLines(request, price);
+    return result;
+}
+
+int Choose(int present, int supplied, int supplier)
+{
+    if (present) { return supplied; }
+    else { return supplier; }
+}
+
+int Review(int total)
+{
+    if (total < 50001) { return 0; }
+    else { return 1; }
+}
+
+lines Cell(int number)
+{
+    var digits = FormatInt(number);
+    var field = SplitLines(digits);
+    return field;
+}
+
+lines Pair(int left, int right)
+{
+    var first = Cell(left);
+    var second = Cell(right);
+    var pair = AppendLines(first, second);
+    return pair;
+}

@@ -1,0 +1,28 @@
+{
+  "schema": "monadsharp.adapter.v1",
+  "assembly": "DispatchRules",
+  "type": "Dispatch.Rules",
+  "export": "Offer",
+  "namespace": "Shipping.Domain",
+  "facade": "Delivery",
+  "request": "Shipment",
+  "inputs": [
+    { "name": "Order", "parameter": "orderId", "kind": "int", "nominal": "OrderId", "min": 1 },
+    { "name": "Customer", "parameter": "customerId", "kind": "int", "nominal": "CustomerId", "min": 1 },
+    { "name": "Zone", "parameter": "zone", "kind": "text" },
+    { "name": "Parcels", "parameter": "parcels", "kind": "int", "min": 1, "max": 10000 },
+    { "name": "OverrideCents", "parameter": "overrideCents", "kind": "int", "presence": "hasOverride", "min": 0, "max": 100000 }
+  ],
+  "callbacks": [
+    { "name": "LookupRate", "input": "text", "secondInput": "int", "output": "int", "effect": "read", "min": 0, "max": 100000 }
+  ],
+  "version": 1,
+  "response": "Quote",
+  "outputs": [
+    { "name": "UnitCents", "kind": "int", "min": 0, "max": 100000, "whenPresent": "OverrideCents" },
+    { "name": "TotalCents", "kind": "int", "min": 0, "max": 1000000000, "product": ["Parcels", "UnitCents"] }
+  ],
+  "rejections": [
+    { "code": 1, "reason": "OverLimit" }
+  ]
+}

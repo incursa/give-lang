@@ -1,0 +1,23 @@
+namespace Collections;
+
+public record Series<T> {
+    T[] values;
+}
+
+public Series<T> Start<T>() {
+    return Series<T>(T[]());
+}
+
+public Series<T> Push<T>(Series<T> xs, T value) {
+    return Series<T>(Append(xs.values, value));
+}
+
+public T Read<T>(Series<T> xs, int n, T fallback) {
+    return if (n < 0) { fallback } else {
+        if (n < Count(xs.values)) { xs.values[n] } else { fallback }
+    };
+}
+
+public Series<T> Change<T>(Series<T> xs, int n, T value) {
+    return Series<T>(ReplaceAt(xs.values, n, value));
+}

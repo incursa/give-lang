@@ -1,0 +1,18 @@
+namespace Till;
+import Give.Console;
+
+// The first line gives the maximum number of prices. A negative price
+// closes the sale without counting that line or reading the next one.
+public int main() {
+    int limit = ParseInt(Console.ReadLine());
+    int total = 0;
+    int count = 0;
+    for (var i = 0; i < limit; i++) {
+        int value = ParseInt(Console.ReadLine());
+        if (value < 0) { break; }
+        count += 1;
+        total += value;
+    }
+    Console.WriteLine($"{count} items, {total} cents");
+    return 0;
+}

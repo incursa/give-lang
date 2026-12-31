@@ -1,0 +1,13 @@
+fn main() {
+    let one = 1;
+    serial sequence {
+        let stop = fail();
+        let pass = call identity(one);
+    }
+    let publish = write(log, pass.value);
+    return { forwarded = pass.value, published = publish };
+}
+
+fn identity(x) {
+    return { value = x };
+}

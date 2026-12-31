@@ -1,0 +1,235 @@
+namespace Pilot;
+
+private Node Name(string text) {
+    return MakeName(NameSyntax(Plain(text)));
+}
+
+private Node Integer(string text) {
+    return MakeInteger(IntegerSyntax(Plain(text)));
+}
+
+private Node Binary(int left, string op, int right) {
+    return MakeBinary(BinarySyntax(left, Spaced(op), right));
+}
+
+private Node Invoke(int callee, int[] args, Token[] commas) {
+    return MakeCall(CallSyntax(callee, Plain("("), args, commas, Plain(")")));
+}
+
+private Stored[] EmptyCall() {
+    var tree = Build(Stored[](), Name("f"));
+    return Build(tree, Invoke(0, int[](), Token[]()));
+}
+
+private Stored[] Pair(bool trivia) {
+    var function = if (trivia) { Token("// 🎸\r\n", "", "f", "", false, "") } else { Plain("f") };
+    var shared = if (trivia) { Token("/*a*/", "", "x", "", false, "") } else { Plain("x") };
+    var separator = if (trivia) { " // b\n" } else { " " };
+    var close = if (trivia) { Token("", "", ")", "\r\n", false, "") } else { Plain(")") };
+    var tree = Build(Stored[](), MakeName(NameSyntax(function)));
+    tree = Build(tree, MakeName(NameSyntax(shared)));
+    var commas = Append(Token[](), Token("", "", ",", separator, false, ""));
+    return Build(tree, MakeCall(CallSyntax(0, Plain("("), Path(1, 1), commas, close)));
+}
+
+private Stored[] EditPair(Stored[] original, bool tokenOnly) {
+    if (tokenOnly) {
+        return RewriteText(original, 2, Path(4, 0), "later");
+    }
+    var extended = Build(original, Name("later"));
+    return Rewrite(extended, 2, Append(int[](), 4), NodeChild("", 3));
+}
+
+private Stored[] Incomplete() {
+    var tree = Build(Stored[](), Name("f"));
+    tree = Build(tree, Name("x"));
+    var missing = Token(" /*🎸*/", "@@", "", "\r\n", true, "missing close");
+    return Store(tree, MakeCall(CallSyntax(0, Plain("("), Append(int[](), 1), Token[](), missing)));
+}
+
+private Stored[] Repair(Stored[] original) {
+    return Rewrite(original, 2, Append(int[](), 3), TokenChild("", Plain(")")));
+}
+
+private Stored[] MissingComma() {
+    var missing = Token(" /*🎸*/", "@", "", " ", true, "missing comma");
+    return Rewrite(Pair(false), 2, Append(int[](), 3), TokenChild("", missing));
+}
+
+private Stored[] MissingArgument() {
+    var tree = Build(Stored[](), Name("f"));
+    var missing = Token("\t", "", "", "", true, "missing identifier");
+    tree = Store(tree, MakeName(NameSyntax(missing)));
+    tree = Build(tree, Name("x"));
+    var commas = Append(Token[](), Token("", "", ",", " ", false, ""));
+    return Store(tree, Invoke(0, Path(1, 2), commas));
+}
+
+private Stored[] MoreExamples(int example) {
+    if (example == 15) { return MissingComma(); }
+    if (example == 16) {
+        var damaged = MissingComma();
+        return RewriteText(damaged, Count(damaged) - 1, Path(4, 0), "after");
+    }
+    if (example == 17) {
+        var damaged = MissingComma();
+        var comma = Token(" /*🎸*/", "", ",", " ", false, "");
+        return Rewrite(damaged, Count(damaged) - 1, Append(int[](), 3), TokenChild("", comma));
+    }
+    if (example == 18) { return MissingArgument(); }
+    if (example == 19) {
+        var ending = Token("", "", ")", " // eof", false, "");
+        return Rewrite(EmptyCall(), 1, Append(int[](), 2), TokenChild("", ending));
+    }
+    var word = Token("  ", "@", "x", "\r", false, "skipped input");
+    var tree = Store(Stored[](), MakeName(NameSyntax(word)));
+    return RewriteText(tree, 0, Append(int[](), 0), "longer");
+}
+
+// Neither the sum nor the differences below have explicit group nodes.
+private Stored[] Arithmetic(int example) {
+    if (example == 10 || example == 14) {
+        var tree = Build(Stored[](), Integer("2"));
+        tree = Build(tree, Integer("3"));
+        tree = Build(tree, Binary(0, "+", 1));
+        tree = Build(tree, Integer("4"));
+        if (example == 14) {
+            tree = Build(tree, Binary(0, "*", 3));
+            return Rewrite(tree, 4, Append(int[](), 0), NodeChild("", 2));
+        }
+        return Build(tree, Binary(2, "*", 3));
+    }
+    if (example == 11) {
+        var tree = Build(Stored[](), Integer("2147483647"));
+        tree = Build(tree, Integer("1"));
+        tree = Build(tree, Binary(1, "-", 1));
+        return Build(tree, Binary(0, "+", 2));
+    }
+    if (example == 12) {
+        var tree = Build(Stored[](), Integer("9"));
+        tree = Build(tree, Integer("4"));
+        tree = Build(tree, Integer("1"));
+        tree = Build(tree, Binary(1, "-", 2));
+        return Build(tree, Binary(0, "-", 3));
+    }
+    var values = Build(Stored[](), Integer("1"));
+    values = Build(values, Integer("2"));
+    values = Build(values, Integer("3"));
+    values = Build(values, Binary(1, "+", 2));
+    return Build(values, Binary(0, "+", 3));
+}
+
+private Stored[] Blocks(int example) {
+    if (example == 21) {
+        return Build(Stored[](), MakeBlock(BlockSyntax(Plain("{"), int[](), Plain("}"))));
+    }
+    if (example == 22) {
+        var grouped = Arithmetic(10);
+        var keyword = Token("\r\n/*🎸*/ ", "", "return", " ", false, "");
+        grouped = Build(grouped, MakeReturn(ReturnSyntax(keyword, Count(grouped) - 1, Plain(";"))));
+        var body = Append(int[](), Count(grouped) - 1);
+        return Build(grouped, MakeBlock(BlockSyntax(Plain("{"), body, Token("\n", "", "}", "", false, ""))));
+    }
+    var tree = Build(Stored[](), Name("x"));
+    if (example == 23) {
+        var missing = Token(" ", "@", "", "\r\n", true, "missing close");
+        var word = Token("", "", "return", " ", false, "");
+        tree = Store(tree, MakeReturn(ReturnSyntax(word, 0, Plain(";"))));
+        return Store(tree, MakeBlock(BlockSyntax(Plain("{"), Append(int[](), 1), missing)));
+    }
+    tree = Build(tree, MakeReturn(ReturnSyntax(Plain("return"), 0, Plain(";"))));
+    tree = Build(tree, MakeBlock(BlockSyntax(Plain("{"), Path(1, 1), Plain("}"))));
+    return RewriteText(tree, 2, Append(Path(2, 1), 0), "later");
+}
+
+private Stored[] Receiver(int example, bool raw) {
+    var tree = Build(Stored[](), Name("x"));
+    tree = Build(tree, Name("y"));
+    tree = Build(tree, Binary(0, "+", 1));
+    if (example == 25) {
+        if (raw) { return Store(tree, MakeMember(MemberSyntax(2, Plain("."), Plain("value")))); }
+        tree = Build(tree, MakeMember(MemberSyntax(0, Plain("."), Plain("value"))));
+        return Rewrite(tree, 3, Append(int[](), 0), NodeChild("", 2));
+    }
+    tree = Build(tree, Integer("0"));
+    var index = MakeIndex(IndexSyntax(2, Plain("["), 3, Plain("]")));
+    if (raw) { return Store(tree, index); }
+    return Build(tree, index);
+}
+
+private Stored[] FinalComma(int example) {
+    var tree = Build(Stored[](), Name("f"));
+    var first = if (example == 27) { "/*a\r\nb*/" } else { "" };
+    tree = Build(tree, MakeName(NameSyntax(Token(first, "", "x", "", false, ""))));
+    if (example == 31) {
+        tree = Build(tree, Name("g"));
+        var inner = CallSyntax(2, Token("", "", "(", "\n", false, ""), Append(int[](), 1), Token[](), Plain(")"));
+        tree = Build(tree, MakeCall(inner));
+    }
+    var open = if (example == 29) { Token("", "", "(", "\r", false, "") } else { Plain("(") };
+    var close = if (example == 28) { Token("\n", "", ")", "", false, "") } else { Plain(")") };
+    var comma = Append(Token[](), Plain(","));
+    return Build(tree, MakeCall(CallSyntax(0, open, Append(int[](), Count(tree) - 1), comma, close)));
+}
+
+private Stored[] Example(int example) {
+    if (example >= 27) { return FinalComma(example); }
+    if (example >= 25) { return Receiver(example, false); }
+    if (example >= 21) { return Blocks(example); }
+    if (example == 0) { return EmptyCall(); }
+    if (example == 1) { return Pair(false); }
+    if (example == 2) { return EditPair(Pair(false), false); }
+    if (example == 3) { return Pair(true); }
+    if (example == 4) { return EditPair(Pair(true), true); }
+    if (example == 5) { return Incomplete(); }
+    if (example == 6) { return Repair(Incomplete()); }
+    if (example == 7) {
+        var grouped = Build(Stored[](), Name("n"));
+        grouped = Build(grouped, MakeGroup(GroupSyntax(Plain("("), 0, Plain(")"))));
+        return Build(grouped, MakeGroup(GroupSyntax(Plain("("), 1, Plain(")"))));
+    }
+    if (example == 8) {
+        var nested = Build(EmptyCall(), Name("x"));
+        return Build(nested, Invoke(1, Append(int[](), 2), Token[]()));
+    }
+    if (example == 9) {
+        var callee = Build(Stored[](), Name("f"));
+        callee = Build(callee, Name("g"));
+        callee = Build(callee, Binary(0, "+", 1));
+        return Build(callee, Invoke(2, int[](), Token[]()));
+    }
+    if (example < 15) { return Arithmetic(example); }
+    return MoreExamples(example);
+}
+
+public string Inspect(int example) {
+    var tree = Example(example);
+    var incomplete = example == 5 || example == 15 || example == 16 || example == 18 || example == 20 || example == 23 || example == 30;
+    return Observe(Visit(tree, Count(tree) - 1, !incomplete));
+}
+
+public string Snapshots(bool damaged) {
+    var original = if (damaged) { Incomplete() } else { Pair(true) };
+    var changed = if (damaged) { Repair(original) } else { EditPair(original, true) };
+    return Field(Print(Visit(changed, Count(changed) - 1, true))) + Print(Visit(original, 2, !damaged));
+}
+
+public string Boundary() {
+    var keyword = Plain("return");
+    var name = Separate(keyword, Plain("n"));
+    return keyword.text + name.leading + name.text;
+}
+
+public string Operators(string parent, string child, bool right) {
+    var tree = Build(Stored[](), Integer("10"));
+    tree = Build(tree, Integer("3"));
+    tree = Build(tree, Integer("2"));
+    if (right) {
+        tree = Build(tree, Binary(1, child, 2));
+        tree = Build(tree, Binary(0, parent, 3));
+    } else {
+        tree = Build(tree, Binary(0, child, 1));
+        tree = Build(tree, Binary(3, parent, 2));
+    }
+    return Observe(Visit(tree, Count(tree) - 1, true));
+}

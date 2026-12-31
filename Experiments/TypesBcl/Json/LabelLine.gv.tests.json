@@ -1,0 +1,21 @@
+{
+  "schema": "give.tests.v1",
+  "cases": [
+    {"input":"\"\"","value":"{\"id\":\"000000000000002a\",\"label\":\"\"}"},
+    {"input":"\"west\"","value":"{\"id\":\"000000000000002a\",\"label\":\"west\"}"},
+    {"input":"\"\\u0000\\r\\n\"","value":"{\"id\":\"000000000000002a\",\"label\":\"\\u0000\\r\\n\"}"},
+    {"input":"\"a\\\\b\\\"c\\/\"","value":"{\"id\":\"000000000000002a\",\"label\":\"a\\\\b\\\"c/\"}"},
+    {"input":"\"\\ud83d\\udeb2\"","value":"{\"id\":\"000000000000002a\",\"label\":\"🚲\"}"},
+    {"input":"\"🚲\"","value":"{\"id\":\"000000000000002a\",\"label\":\"🚲\"}"},
+    {"input":"\"\\uD800\\uDC00\"","value":"{\"id\":\"000000000000002a\",\"label\":\"𐀀\"}"},
+    {"input":"\"x\\uD7FF\"","value":"{\"id\":\"000000000000002a\",\"label\":\"x퟿\"}"},
+    {"input":"\"\\udbff\\udfff\"","value":"{\"id\":\"000000000000002a\",\"label\":\"􏿿\"}"},
+    {"input":"","failure":"Contract"},
+    {"input":"plain","failure":"Contract"},
+    {"input":"\"\\udc00\"","failure":"Contract"},
+    {"input":"\"\\ud800\\u0000\"","failure":"Contract"},
+    {"input":"\"\\x20\"","failure":"Contract"},
+    {"input":"\"raw\nline\"","failure":"Contract"},
+    {"input":"\"x\" ","failure":"Contract"}
+  ]
+}

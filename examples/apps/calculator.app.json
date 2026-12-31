@@ -1,0 +1,10 @@
+{
+  "title": "Integer calculator",
+  "description": "Choose an operation from 1 to 5. Division rounds toward zero. Division and remainder require a nonzero second number.",
+  "inputs": [
+    { "name": "left", "label": "First number", "value": 6 },
+    { "name": "op", "label": "Operation", "choices": ["+", "-", "*", "/", "%"], "value": 3 },
+    { "name": "right", "label": "Second number", "value": 7 }
+  ],
+  "outputs": { "answer": "Answer" }
+}

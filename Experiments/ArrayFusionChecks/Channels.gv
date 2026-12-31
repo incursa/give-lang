@@ -1,0 +1,27 @@
+namespace Events;
+
+private int Channel(int eventCode) { return eventCode & 15; }
+private int Ticks(int eventCode) { return 1 + eventCode / 16; }
+
+private int[] Totals(bytes events) {
+    var bins = int[]();
+    for (var i = 0; i < 256; i++) {
+        bins = Append(bins, 0);
+    }
+    for (var j = 0; j < ByteCount(events); j++) {
+        var code = events[j];
+        var channel = Channel(code);
+        bins = ReplaceAt(bins, channel, bins[channel] + Ticks(code));
+    }
+    return bins;
+}
+
+public bytes main(bytes events) {
+    var summary = Totals(events);
+    var output = Utf8("");
+    for (var i = 0; i < ByteCount(events); i++) {
+        var elapsed = summary[Channel(events[i])];
+        output = ConcatBytes(output, Byte(elapsed & 255));
+    }
+    return output;
+}

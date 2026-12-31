@@ -1,0 +1,21 @@
+namespace Reader;
+import Lexemes;
+
+public int Total(Stream input) {
+    var sum = 0;
+    foreach (var token in input.tokens) {
+        var value = token.kind switch {
+            Name(text) => Length(text),
+            Integer(n) => n,
+            Plus() => 0,
+            End() => 0
+        };
+        sum = sum + value;
+    }
+    return sum;
+}
+
+public Stream Change(Stream input) {
+    var token = input.tokens[2];
+    return Stream(ReplaceAt(input.tokens, 2, Token(Kind.Name("updated"), token.leading)));
+}

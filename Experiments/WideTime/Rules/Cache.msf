@@ -1,0 +1,33 @@
+/// A missing observation is never current. Equality refreshes the cache.
+int Current(int present, int status, text elapsed, text healthy, text degraded, text unhealthy)
+{
+    var limit = Duration(status, healthy, degraded, unhealthy);
+    if (present)
+    {
+        var fresh = Fresh(elapsed, limit);
+        return fresh;
+    }
+    else { return 0; }
+}
+
+int Fresh(text elapsed, text limit)
+{
+    var order = CompareTicks(elapsed, limit);
+    if (order < 0) { return 1; }
+    else { return 0; }
+}
+
+// HealthPilot maps 2 to healthy, 1 to degraded, and every other code to unhealthy.
+text Duration(int status, text healthy, text degraded, text unhealthy)
+{
+    var difference = status - 2;
+    if (difference) { return Other(status, degraded, unhealthy); }
+    else { return healthy; }
+}
+
+text Other(int status, text degraded, text unhealthy)
+{
+    var difference = status - 1;
+    if (difference) { return unhealthy; }
+    else { return degraded; }
+}
