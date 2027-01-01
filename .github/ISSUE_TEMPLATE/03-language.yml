@@ -1,0 +1,55 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
+name: Propose a language change
+description: Explain a language rule and its effect on existing programs.
+labels: ["language-proposal","needs-design"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issues are public. Use synthetic data and leave out credentials, private code and personal information.
+        [Report security concerns privately](https://github.com/incursa/give-lang/blob/main/SECURITY.md).
+        Read the [contributor agreement](https://github.com/incursa/give-lang/blob/main/CONTRIBUTOR-AGREEMENT.md) before submitting code.
+  - type: textarea
+    id: rule
+    attributes:
+      label: "Proposed rule"
+      description: "State the rule in terms of observable behavior. Link the current rule or decision if one exists."
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: "Smallest example"
+      description: "Compare current and proposed behavior on the same input."
+    validations:
+      required: true
+  - type: textarea
+    id: limits
+    attributes:
+      label: "Boundaries"
+      description: "Give a case that must still be rejected or remain unchanged and explain why."
+    validations:
+      required: true
+  - type: textarea
+    id: compatibility
+    attributes:
+      label: "Compatibility"
+      description: "Which existing programs, saved models, tools or targets could be affected? Identify any unknowns."
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: "Alternatives and tradeoffs"
+      description: "Describe another way to address the problem, if you considered one."
+    validations:
+      required: false
+  - type: textarea
+    id: checks
+    attributes:
+      label: "Acceptance checks"
+      description: "Which examples and targets would distinguish the proposed rule from the current behavior?"
+    validations:
+      required: true

@@ -1,0 +1,55 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
+name: Report a bug
+description: Show the smallest example that reproduces unexpected behavior.
+labels: ["bug","needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issues are public. Use synthetic data and leave out credentials, private code and personal information.
+        [Report security concerns privately](https://github.com/incursa/give-lang/blob/main/SECURITY.md).
+        Read the [contributor agreement](https://github.com/incursa/give-lang/blob/main/CONTRIBUTOR-AGREEMENT.md) before submitting code.
+  - type: textarea
+    id: version
+    attributes:
+      label: "Version and environment"
+      description: "Give revision or package version, operating system, and target or editor."
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: "Smallest reproduction"
+      description: "Provide the smallest synthetic program or project and any input it needs."
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: "Steps to reproduce"
+      description: "Include the exact command, target selection or editor steps."
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: "Expected result"
+      description: "What should happen? Link the relevant rule if you know it."
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: "Actual result"
+      description: "Include the first relevant diagnostic or wrong value and where it appears."
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: "Other targets or versions"
+      description: "If you tried a different target or an earlier version, what changed?"
+    validations:
+      required: false
