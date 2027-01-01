@@ -1,0 +1,58 @@
+version = 1
+
+# Source snapshots and embedded hosts are checked byte for byte. Keep their
+# license declaration outside the files consumed by the comparison tools.
+[[annotations]]
+path = [
+    "Experiments/AsyncChecks/BoundaryOrderChecks.cs",
+    "Experiments/AsyncChecks/SharedProviderChecks.cs",
+    "Experiments/AsyncChecks/SuspendedIndependentChecks.cs",
+    "Experiments/IncursaCompatibility/CalendarShift/Oracle.cs",
+    "Experiments/IncursaCompatibility/Oracle.cs",
+    "Experiments/PipelineChecks/EntryGateChecks.cs",
+    "Experiments/Runtime/AsyncIndependent.cs",
+    "Experiments/Runtime/CallbackTrace.cs",
+    "Experiments/ServiceParity/Dual/Program.cs",
+    "Experiments/Apps/browser.js",
+    "Experiments/Apps/map.js",
+    "Experiments/ConsolePortable/GiveConsole.mjs",
+    "Experiments/ConsolePortable/wasi.ts",
+    "Experiments/Runtime/Duplex/host.mjs",
+    "Experiments/Runtime/Duplex/session.mjs",
+]
+SPDX-FileCopyrightText = "Samuel McAravey"
+SPDX-License-Identifier = "Apache-2.0"
+
+# Original benchmark drivers and comparison code. External tools and data
+# retain their own terms as documented in the individual benchmark guides.
+[[annotations]]
+path = [
+    "Benchmarks/**.cs", "Benchmarks/**.py", "Benchmarks/**.sh",
+    "Benchmarks/**.js", "Benchmarks/**.mjs", "Benchmarks/**.cjs",
+    "Benchmarks/**.c", "Benchmarks/**.h", "Benchmarks/**.cc",
+    "Benchmarks/**.cpp", "Benchmarks/**.rs",
+]
+SPDX-FileCopyrightText = "Samuel McAravey"
+SPDX-License-Identifier = "Apache-2.0"
+
+# Debugger locations, diagnostics, pinned source inputs and saved models rely
+# on the original program bytes. Per-file notices take precedence.
+[[annotations]]
+path = ["**.gv", "**.give", "**.msf", "**.gvx", "**.gasm", "**.gvs", "**.gv.in"]
+SPDX-FileCopyrightText = "Samuel McAravey"
+SPDX-License-Identifier = "Apache-2.0"
+
+# Project inputs, embedded web resources and code templates.
+[[annotations]]
+path = [
+    "**.csproj", "**.fsproj", "**.props", "**.targets", "**.html", "**.css",
+    "**.cs.in", "**.mjs.in", "**.csproj.in", "**.proj.in",
+    "**.cs.txt", "**.gv.txt", "**.gv.json.in", "**.html.in", "**.command.in",
+]
+SPDX-FileCopyrightText = "Samuel McAravey"
+SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
+path = "Experiments/ConsolePortable/unicode17.json"
+SPDX-FileCopyrightText = "2016-2025 Unicode, Inc."
+SPDX-License-Identifier = "Unicode-3.0"

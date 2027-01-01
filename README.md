@@ -382,6 +382,13 @@ The selected schedule publishes `early` before `main/delay`. The negative contro
 - Source expansion is capped at 1,024 steps and aliases per definition and expanded depth 128. Standalone JSON input depth is limited to 96. Witnesses allow depth 320 to accommodate nested text programs. Text parsing accepts at most 128 nested blocks. Schedule counts can grow factorially. Keep inputs small.
 - Exit 0 indicates command success, including expected modeled failures and faithful replay of a negative control. Exit 1 indicates an input or execution error, 2 an unexpected semantic mismatch and 3 incomplete exploration. Test assertion failures also exit nonzero. Use `dotnet run -- --help` for all commands.
 
+## Contributing
+
+Read [how to contribute](CONTRIBUTING.md) and the
+[contributor agreement](CONTRIBUTOR-AGREEMENT.md) before sending a patch.
+See the [code of conduct](CODE_OF_CONDUCT.md) and
+[private security reporting instructions](SECURITY.md).
+
 ## License
 
 The original Give code is licensed under the [Apache License 2.0](LICENSE).

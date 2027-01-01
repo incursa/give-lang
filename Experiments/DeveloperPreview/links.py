@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Check local links in the release path, including the operational briefs."""
 from functools import lru_cache
 from pathlib import Path
@@ -143,6 +146,7 @@ GUIDES = (
     "Benchmarks/MatchedMore/Authoring.md", "Benchmarks/MatchedMore/README.md",
     "Benchmarks/CivilControls/README.md", "Benchmarks/CivilControls/Protocol.md",
     "docs/third-party.md", "Benchmarks/README.md", "Experiments/Apps/README.md", "Experiments/SpecAttest/README.md",
+    "CONTRIBUTING.md", "CODE_OF_CONDUCT.md", "SECURITY.md", "CONTRIBUTOR-AGREEMENT.md",
     "README.md", "NORTH_STAR.md", "PERSISTENT_MODE.md", "GIVE_PROGRESS.md",
     "Experiments/Computation/Boundaries.md", "Experiments/Computation/ModelBrief.md", "examples/learn/Language 101.md",
     "examples/learn/Temperature/README.md", "examples/learn/TileShop/README.md",

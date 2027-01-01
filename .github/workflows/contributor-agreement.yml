@@ -1,0 +1,55 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
+name: Contributor Agreement
+
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize, ready_for_review]
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: read
+  statuses: write
+
+jobs:
+  contributor-agreement:
+    name: Agreement Gate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    if: >-
+      github.repository == 'incursa/give-lang' &&
+      (
+        github.event_name == 'pull_request_target' ||
+        (
+          github.event_name == 'issue_comment' &&
+          github.event.issue.pull_request &&
+          github.event.issue.state == 'open' &&
+          (
+            github.event.comment.body == 'recheck contributor agreement' ||
+            github.event.comment.body == 'I have read the Incursa Contributor Agreement and I hereby assign my contribution rights as described.'
+          )
+        )
+      )
+    # This job has access to the signature store. Never check out or run PR code here.
+    steps:
+      - name: Check contributor agreement
+        uses: incursa/contributor-agreement-action@f6a024d446f3e2ce430443e406f71bb62132c63a # v0.1.1
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          storage-token: ${{ secrets.INCURSA_CONTRIBUTOR_AGREEMENTS_TOKEN }}
+          storage-owner: incursa
+          storage-repo: contributor-agreements
+          storage-branch: main
+          # Keep Give signatures tied to the terms accepted for this project.
+          storage-path: signatures/incursa-give-contributor-agreement-v1.json
+          agreement-id: incursa-give-contributor-agreement-v1
+          agreement-url: ${{ github.server_url }}/${{ github.repository }}/blob/${{ github.sha }}/CONTRIBUTOR-AGREEMENT.md
+          allowlist: SamuelMcAravey,dependabot[bot],github-actions[bot],renovate[bot]
+          signature-comment: I have read the Incursa Contributor Agreement and I hereby assign my contribution rights as described.
+          recheck-comment: recheck contributor agreement
+          fail-on-unlinked-commit-author: 'true'
+          status-context: Contributor Agreement
