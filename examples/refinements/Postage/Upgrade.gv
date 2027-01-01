@@ -1,0 +1,7 @@
+namespace Shop;
+import Postage;
+
+// Additional cents to upgrade an existing shipment to express delivery.
+public int main(int grams) {
+    return Quote(grams, true) - Quote(grams, false);
+}

@@ -1,0 +1,30 @@
+namespace SetOps;
+import Give.Binary;
+
+private ulong[] Intersect(bytes left, bytes right)
+    requires (ByteCount(left) == ByteCount(right) && ByteCount(left) % 8 == 0)
+{
+    var words = ByteCount(left) / 8;
+    var common = ulong[]();
+    for (var i = 0; i < words; i++) {
+        var a = ReadUInt64LE(left, i * 8);
+        var b = ReadUInt64LE(right, i * 8);
+        common = Append(common, a & b);
+    }
+    return common;
+}
+
+private int Ones(ulong[] common) {
+    var total = 0;
+    for (var i = 0; i < Count(common); i++) {
+        total = total + PopCount64(common[i]);
+    }
+    return total;
+}
+
+// Two parts per input keep each column within Give's owned byte limit.
+public int main(bytes a0, bytes b0, bytes a1, bytes b1) {
+    var first = Intersect(a0, b0);
+    var second = Intersect(a1, b1);
+    return Ones(first) + Ones(second);
+}

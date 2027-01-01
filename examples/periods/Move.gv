@@ -1,0 +1,30 @@
+namespace Planner;
+import Incursa.Time;
+
+public Change main(Request request) {
+    var original = FromTicks(request.start, request.end);
+    var moved = Move(original, request.newStart);
+    return Change(original.start.ticks, original.end.ticks,
+                  moved.start.ticks, moved.end.ticks,
+                  original.SharedTicks(moved));
+}
+
+// Build one new pair. Moving the start first could put it past the old end.
+private Period Move(Period original, long start) {
+    var length = original.end.ticks - original.start.ticks;
+    return FromTicks(start, start + length);
+}
+
+public record Request {
+    long start;
+    long end;
+    long newStart;
+}
+
+public record Change {
+    long oldStart;
+    long oldEnd;
+    long newStart;
+    long newEnd;
+    long shared;
+}

@@ -1,0 +1,98 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
+name: Distribution licensing
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  offline:
+    name: Offline Mac package
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Cache the runtime packs for the offline build
+        run: |
+          for project in Tool Player; do
+            dotnet restore "Experiments/OfflineKit/$project" -r osx-arm64 -p:SelfContained=true --artifacts-path "$RUNNER_TEMP/packs"
+          done
+      - name: Build, extract and verify the Apple silicon kit and relocated players
+        run: sh Experiments/OfflineKit/produce.sh base "$RUNNER_TEMP/kit"
+
+  licensing:
+    name: Licenses and notices
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      DOTNET_PROCESSOR_COUNT: 2
+      DOTNET_CLI_TELEMETRY_OPTOUT: 1
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Check headers, attributions and contributor documents
+        run: |
+          python3 -IB scripts/check_licenses.py
+          python3 -IB scripts/test_licenses.py
+          python3 -IB Experiments/DeveloperPreview/links.py
+          python3 -IB Experiments/OfflineKit/test_notices.py
+      - name: Review licenses for new dependencies
+        if: github.event_name == 'pull_request'
+        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          license-check: true
+          vulnerability-check: false
+          allow-licenses: Apache-2.0, MIT, ISC
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Build the VSIX and verify both editor kits
+        run: |
+          dotnet publish Experiments/Editor/server -c Release -m:2 -o Experiments/Editor/client/server --no-self-contained -p:UseAppHost=false
+          python3 -IB Experiments/Editor/run_tools.py publish
+          npm ci --prefix Experiments/Editor/client --ignore-scripts --no-fund --no-audit
+          npm install --prefix "$RUNNER_TEMP/vsce" --no-save --ignore-scripts --no-fund --no-audit @vscode/vsce@4.1.1
+          (
+            cd Experiments/Editor/client
+            node "$RUNNER_TEMP/vsce/node_modules/@vscode/vsce/vsce" package --no-rewrite-relative-links --out "$RUNNER_TEMP/Give.vsix"
+          )
+          python3 -IB Experiments/Editor/vsix_notices.py "$RUNNER_TEMP/Give.vsix"
+          python3 -IB Experiments/Editor/tests/vsix_notices.py "$RUNNER_TEMP/Give.vsix"
+      - name: Verify browser compiler pages, folders, ZIPs and backends
+        shell: pwsh
+        env:
+          NO_COLOR: '1'
+          TERM: dumb
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          dotnet build Experiments/Library -c Release -m:1 -nr:false
+          $env:GIVE_BROWSER_ARTIFACTS = Join-Path $env:RUNNER_TEMP 'give-compiler'
+          $env:GIVE_COMPILER_PAGE = Join-Path $env:RUNNER_TEMP 'give.html'
+          & ./Experiments/SelfHosting/WasmCompiler/check.ps1 -NoBuild -Standalone -Page $env:GIVE_COMPILER_PAGE -ArtifactsPath $env:GIVE_BROWSER_ARTIFACTS
+          node Experiments/BrowserWasm/pack-checks.mjs $env:GIVE_BROWSER_ARTIFACTS
+          node --test Experiments/PlaygroundPackage/test-compiler.mjs
+          $env:GIVE_COMPILER_PAGE = Join-Path $env:GIVE_BROWSER_ARTIFACTS 'playground.html'
+          Move-Item -LiteralPath $env:GIVE_COMPILER_PAGE -Destination (Join-Path $env:RUNNER_TEMP 'standalone.html')
+          node Experiments/SelfHosting/WasmCompiler/check.mjs $env:GIVE_BROWSER_ARTIFACTS --browser --page
+          node --test Experiments/PlaygroundPackage/test-compiler.mjs

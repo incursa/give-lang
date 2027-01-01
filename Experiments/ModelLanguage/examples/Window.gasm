@@ -1,0 +1,8 @@
+give.model.0 checked.views.1
+type t0 = "view"
+
+export Buffers.Window(%1: bytes, %2: i32, %3: i32) -> bytes
+  %4: t0 = slice(%1, %2, %3)
+  %5: bytes = retain(%4)
+  result %5
+end

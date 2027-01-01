@@ -1,0 +1,24 @@
+namespace Example;
+
+public int main(int n) {
+    // The unused calculation makes accidental whole-record demand visible.
+    var pair = Pair(n, 1 / 0);
+    return First(pair);
+}
+
+record Pair {
+    int first;
+    int spare;
+    requires Positive;
+
+    operation int Get() { return self.first; }
+    operation int Tag() { return 7; }
+}
+
+bool Positive(int first, int spare) {
+    return first > 0;
+}
+
+int First(Pair pair) {
+    return pair.first;
+}

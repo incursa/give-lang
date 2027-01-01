@@ -1,0 +1,21 @@
+namespace Learn;
+import Give.Console;
+
+public int main(int boxes) {
+    if (boxes < 0) {
+        Console.WriteLine("Invalid count.");
+        return 1;
+    } else if (boxes == 0) {
+        Console.WriteLine("No boxes.");
+        return 0;
+    } else {
+        var count = FormatInt(boxes * 6);
+        if (boxes == 1) {
+            Console.WriteLine("One box, " + count + " pencils.");
+            return 0;
+        } else {
+            Console.WriteLine(FormatInt(boxes) + " boxes, " + count + " pencils.");
+            return 0;
+        }
+    }
+}

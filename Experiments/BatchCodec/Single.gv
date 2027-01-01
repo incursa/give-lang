@@ -1,0 +1,58 @@
+namespace Single;
+import Give.Binary;
+
+private bytes Encode(bytes rows, int p) {
+    var a = ReadUInt64LE(rows, p + 1);
+    var b = ReadUInt64LE(rows, p + 9);
+    var c = ReadUInt64LE(rows, p + 17);
+    var n = rows[p + 25];
+    var data = Retain(Slice(rows, p + 26, Require(n <= 15, n)));
+    var header = ConcatBytes(Byte(rows[p]), WriteVarUInt64(a));
+    var rest = ConcatBytes(WriteVarUInt64(b), WriteVarUInt64(c));
+    var tail = ConcatBytes(WriteVarUInt64((ulong)n), data);
+    return ConcatBytes(ConcatBytes(header, rest), tail);
+}
+
+private ulong Read(bytes wire) {
+    var pos = 0;
+    var tag = wire[pos];
+    var a = ReadVarUInt64(wire, pos + 1);
+    var b = ReadVarUInt64(wire, a.next);
+    var c = ReadVarUInt64(wire, b.next);
+    var len = ReadVarUInt64(wire, c.next);
+    var n = (int)Require(len.value <= (ulong)(ByteCount(wire) - len.next), len.value);
+    var end = len.next + n;
+    var edges = if (n > 0) { wire[len.next] ^ (wire[end - 1] << 8) } else { 0 };
+    var item = (ulong)tag ^ a.value ^ b.value ^ c.value ^ (len.value << 16) ^ (ulong)edges;
+    return Require(end == ByteCount(wire), item);
+}
+
+// Low 64 bits of (state xor value) times (256 * 2^32 + 435).
+private ulong Mix(ulong state, ulong value) {
+    var x = state ^ value;
+    var low = x & 4294967295UL;
+    var high = x >>> 32;
+    return (low * 435UL & 4294967295UL) |
+        (((high * 435UL + low * 256UL + ((low * 435UL) >>> 32)) & 4294967295UL) << 32);
+}
+
+private ulong Reduce(ulong seed, ulong[] values) {
+    var h = seed;
+    for (var i = 0; i < Count(values); i++) {
+        h = Mix(h, values[i]);
+    }
+    return h;
+}
+
+public ulong main(bytes rows) requires (ByteCount(rows) % 41 == 0) {
+    var size = 0;
+    var values = ulong[]();
+    for (var i = 0; i < ByteCount(rows) / 41; i++) {
+        var recordBytes = Encode(rows, i * 41);
+        size = size + ByteCount(recordBytes);
+        values = Append(values, Read(recordBytes));
+    }
+    var initial = Mix(14695981039346656037UL, (ulong)size);
+    var folded = Reduce(initial, values);
+    return Mix(folded, (ulong)size);
+}

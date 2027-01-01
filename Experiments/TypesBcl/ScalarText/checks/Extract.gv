@@ -1,0 +1,13 @@
+namespace Extract;
+import Give.Text;
+
+public record Selection { string text; int start; int end; bool utf8; }
+
+public string Read(string text, int start, int end, bool utf8) {
+    if (utf8) { return SliceUtf8(text, start, end); }
+    return SliceUtf16(text, start, end);
+}
+
+public string main(Selection selection) {
+    return Read(selection.text, selection.start, selection.end, selection.utf8);
+}

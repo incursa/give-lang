@@ -1,0 +1,15 @@
+int Dark(int sample, int threshold) {
+    if (sample < threshold) { return 1; }
+    else { return 0; }
+}
+
+int Count8(int a, int b, int c, int d, int e, int f, int g, int h, int threshold) {
+    return Dark(a, threshold) + Dark(b, threshold) + Dark(c, threshold) + Dark(d, threshold)
+         + Dark(e, threshold) + Dark(f, threshold) + Dark(g, threshold) + Dark(h, threshold);
+}
+
+int Detect(int dark, int pixels, int amount) {
+    var percent = dark * 100 / pixels;
+    if (percent < amount) { return 0; }
+    else { return percent + 1; }
+}

@@ -1,0 +1,361 @@
+#!/bin/sh
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
+# Checkout-local entry point. Keep input and output paths relative to the caller.
+set -eu
+root=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
+synopsis() {
+    echo "give new NEW_DIRECTORY
+give compile --target cil|aot|wasm|cil,wasm [--source LIBRARY.gv | --module FILE SHA256]... PROGRAM.gv[.json] NEW_DIRECTORY
+give compile-plan --target cil|aot|wasm|cil,wasm PLAN.json NEW_DIRECTORY
+give plan --duplex PROGRAM.gv
+For experimental duplex builds add --duplex [--allow-get NAME] after --target cil, aot or wasm.
+Add --wasi after --target wasm for a standalone Console command.
+  Select cil,wasm for both numeric images.
+give test [--legacy-text|--rebuild-original] SOURCE.gv
+give check (--source LIBRARY.gv | --module FILE SHA256)... CONSOLE.gv
+give test (--source LIBRARY.gv | --module FILE SHA256)... CONSOLE.gv
+give run (--source LIBRARY.gv | --module FILE SHA256)... CONSOLE.gv [INPUT|-]
+give inspect --component NAME [--source LIBRARY.gv | --module FILE SHA256]... SOURCE.gv
+give check --component NAME [--source LIBRARY.gv | --module FILE SHA256]... [--against SIGNATURE.json] SOURCE.gv
+give test --component NAME [--source LIBRARY.gv | --module FILE SHA256]... [--cases FILE] [--call-limit N] [--iteration-limit N] SOURCE.gv
+give run --component NAME [--source LIBRARY.gv | --module FILE SHA256]... [--call-limit N] [--iteration-limit N] SOURCE.gv INPUT.json|-
+give inspect --package --entry NAME [--module FILE SHA256]... [--table FILE] SOURCE.gv
+give test --package --entry NAME [--module FILE SHA256]... [--table FILE --allow-read DIGEST] SOURCE.gv
+give test --package --entry NAMESPACE.main --source LIBRARY.gv [--source LIBRARY.gv]... CALLER.gv
+give run --package --entry NAME [--module FILE SHA256]... [--table FILE --allow-read DIGEST] SOURCE.gv INPUT|-
+give run --package --entry NAMESPACE.main --source LIBRARY.gv [--source LIBRARY.gv]... CALLER.gv INPUT|-
+give inspect SOURCE.gv [INPUT|-]
+give bundle [--legacy-text|--rebuild-original] SOURCE.gv NEW_BUNDLE.zip
+give verify BUNDLE.zip
+give check|plan|analyze [CONST_OPTIONS] SOURCE.gv[.json]
+give freeze [CONST_OPTIONS] SOURCE.gv[.json] NEW_DIRECTORY
+give frozen DIRECTORY APPROVED_PIN [--checked] [--iteration-limit N]
+give build-frozen DIRECTORY APPROVED_PIN NEW_DIRECTORY
+give explain-frozen DIRECTORY APPROVED_PIN
+give explain-safety SOURCE.gv[.json] [--budget N]
+give explain-safety --entry PACKAGE.json NAME [--budget N]
+give publish-frozen DIRECTORY APPROVED_PIN jit|aot|wasm NEW_DIRECTORY
+give check|plan --legacy-text SOURCE.gv[.json]
+give plan --rebuild-original SOURCE.gv[.json]
+give check --pack [CONST_OPTIONS] [--module FILE SHA256]... NAME LIBRARY.gv [MORE.gv ...]
+give check [--legacy-text] --link [CONST_OPTIONS] [--module FILE SHA256]... MODULE.json SHA256 CONSUMER.gv
+give check [--legacy-text] --package [--specialize [--proofs FILE ...]] [--catalog] [BUILD_OPTIONS] [--library COMPOSITION.json] [--module MODULE.json SHA256] UNIT.gv [MORE.gv ...]
+give package [--legacy-text] [--specialize [--proofs FILE ...]] [--catalog] [BUILD_OPTIONS] [--library COMPOSITION.json] [--module MODULE.json SHA256] UNIT.gv [MORE.gv ...]
+  BUILD_OPTIONS = [--entry Qualified.Name ...] [--record-entry Qualified.Name ...] [--units N] [--source-bytes N] [--declarations N] [CONST_OPTIONS]
+  CONST_OPTIONS = [--const-slots N] [--const-iterations N] [--const-bytes N] [--const-output N]
+give model numeric|owned|linked|text|format|views|loops|blocks|records|primitives|characters|recovery|bytes|lines|columns|ranges|lengths|folds|starts INPUT NEW_OUTPUT
+give proofs PROOF.gv [MORE.gv ...] | give proofs THEOREMS.json
+give inspect-effects PACKAGE.json ENTRY [--ceiling PREVIOUS_CONTRACT.json] [--contract]
+give inspect-route PACKAGE.json NAME
+give serve PACKAGE [--catalog | --ceiling CONTRACT.json ...] [--workers N] [--checked] [--calendar] [--proof-slots N] [--frame-bytes N] [--result-bytes N] [--call-limit N] [--iteration-limit N]
+give serve PLAN --scalar Qualified.Name [--workers N] [--checked] [--frame-bytes N] [--result-bytes N] [--iteration-limit N]
+give compose [--legacy-text] APPLICATION.json
+give inspect-entry COMPOSITION.json ENTRY
+give run-entry COMPOSITION.json ENTRY INPUT|-
+give run-columns [--interpret|--immutable] PACKAGE.json [INTEGER ...]
+give pack [CONST_OPTIONS] [--module FILE SHA256]... NAME LIBRARY.gv [MORE.gv ...]
+give link [--legacy-text] [CONST_OPTIONS] [--module FILE SHA256]... MODULE.json SHA256 CONSUMER.gv
+give build-record PLAN.json NEW_DIRECTORY
+give build-batch PACKAGE.json NEW_DIRECTORY
+give build-arrays PACKAGE.json NEW_DIRECTORY [--cpu-catalog FILE]
+give build-writer PLAN.json NEW_DIRECTORY
+give explain-build SOURCE.gv[.json]
+give explain-plan PLAN.json
+give explain-binding [--run] [--json] [--batches --workers 1|2] [--source LIBRARY.gv | --module FILE SHA256] CALLER.gv INPUTS.json
+give batch PLAN.json
+give publish PLAN.json jit|aot|wasm NEW_DIRECTORY
+give publish-arrays PACKAGE.json jit|aot NEW_DIRECTORY [--cpu-catalog FILE]
+give publish-http (--source LIBRARY.gv | --module FILE SHA256) CALLER.gv NEW_DIRECTORY
+give run SOURCE.gv[.json] [INPUT|- [WORKERS]]
+give trace SOURCE.gv[.json] INPUT|-
+give trace --source LIBRARY.gv CALLER.gv INPUT|-
+give trace --module MODULE.json SHA256 CALLER.gv INPUT|-
+give build-trace SOURCE.gv[.json]
+give build-trace --source LIBRARY.gv CALLER.gv
+give build-trace --module MODULE.json SHA256 CALLER.gv
+give stream SOURCE.gv[.json] INPUT|-
+give run-plan PLAN.json INPUT|- [WORKERS]"
+}
+usage() {
+    synopsis >&2
+    exit 2
+}
+build() {
+    # A console program may return a nonzero status with no diagnostic.
+    # Keep successful bootstrap output off both program streams. Some SDKs
+    # print summaries even with -clp:NoSummary.
+    # Leave the program's terminal and input descriptor to the runner.
+    build_log=$(dotnet build "$root/Experiments/$1" -c Release -m:2 -nr:false -v:q </dev/null 2>&1) || {
+        build_status=$?
+        printf 'Could not build %s.\n%s\n' "$1" "$build_log" >&2
+        exit "$build_status"
+    }
+}
+# Only saved editor commands opt in. A different checkout, missing verifier
+# or stale payload takes the same build path as an ordinary terminal run.
+editor_tools=
+compiler() {
+    dotnet "${editor_tools:-$root/Experiments/Library/bin/Release/net10.0}/Give.Library.dll" "$@"
+}
+run() {
+    if [ -z "$editor_tools" ]; then build RecordRunner; fi
+    dotnet "${editor_tools:-$root/Experiments/RecordRunner/bin/Release/net10.0}/RecordRunner.dll" "$@"
+}
+use_tools() {
+    if { [ "$1" = run ] || [ "$1" = run-plan ] || [ "$1" = trace ] || [ "$1" = build-trace ] || [ "$1" = explain-binding ]; } && [ -n "${GIVE_EDITOR_ROOT:-}" ] &&
+        python3 -IB "$root/Experiments/Editor/run_tools.py" check 2>/dev/null; then
+        editor_tools="$GIVE_EDITOR_ROOT/server/tools"
+    elif [ "$1" != run-plan ]; then
+        build Library
+    fi
+}
+case "${1-}:${2-}" in
+    plan:--duplex)
+        [ "$#" = 3 ] || usage
+        build OfflineKit/Tool
+        exec dotnet "$root/Experiments/OfflineKit/Tool/bin/Release/net10.0/give.dll" "$@" </dev/null ;;
+    emit-c:*|native:*)
+        echo 'Direct C compilation is disabled. Use give compile --target cil|aot|wasm PROGRAM.gv NEW_DIRECTORY.' >&2
+        exit 2 ;;
+    build:*|build-plan:*|compile:*|compile-plan:*)
+        case "$1" in
+            build|compile) action=compile; operand='[LIBRARIES...] PROGRAM.gv' ;;
+            *) action=compile-plan; operand='PLAN.json' ;;
+        esac
+        wrong_target() {
+            echo "Choose a compilation target. Use give $action --target cil|aot|wasm|cil,wasm $operand NEW_DIRECTORY." >&2
+            echo 'Select --target cil,wasm for both numeric images. Use --target cil for CIL alone.' >&2
+            exit 2
+        }
+        [ "$action" = "$1" ] || wrong_target
+        case "${2-}:${3-}" in --target:cil|--target:aot|--target:wasm|--target:cil,wasm) ;; *) wrong_target ;; esac
+        [ "$#" -ge 5 ] || wrong_target
+        if [ "$action" = compile-plan ] && [ "$#" -ne 5 ] && [ "$4" != --duplex ]; then
+            [ "$#" = 6 ] && [ "$3" = wasm ] && [ "$4" = --wasi ] || wrong_target
+        fi
+        build OfflineKit/Tool
+        tool="$root/Experiments/OfflineKit/Tool/bin/Release/net10.0/give.dll"
+        if [ "$3" = aot ] && [ "$4" != --duplex ]; then
+            shift 3
+            exec python3 -IB "$root/Experiments/OfflineKit/sdk_aot.py" "$tool" "$action" "$@" </dev/null
+        fi
+        exec dotnet "$tool" "$@" </dev/null ;;
+    trace:--source)
+        [ "$#" = 5 ] || usage
+        use_tools trace
+        compiler linked-source-trace "$3" "$4" "$5"
+        exit ;;
+    build-trace:--source|build-trace:--module)
+        case "$2:$#" in --source:4|--module:5) ;; *) usage ;; esac
+        use_tools build-trace
+        shift
+        compiler project-build-trace "$@" </dev/null
+        exit ;;
+    check:--source|check:--module|test:--source|test:--module|run:--source|run:--module)
+        action=$1
+        shift
+        # Rotate whole options behind the project and optional input.
+        # Keep filenames as separate arguments, including embedded spaces.
+        rest=$#
+        while [ "$rest" -gt 0 ]; do
+            case "$1" in
+                --source) [ "$rest" -ge 3 ] || usage
+                    set -- "$@" "$1" "$2"
+                    shift 2
+                    rest=$((rest - 2)) ;;
+                --module) [ "$rest" -ge 4 ] || usage
+                    set -- "$@" "$1" "$2" "$3"
+                    shift 3
+                    rest=$((rest - 3)) ;;
+                *) break ;;
+            esac
+        done
+        caller=$1
+        shift
+        case "$action:$rest" in
+            run:2) input=$1; shift ;;
+            run:1) input=/dev/null ;;
+            check:1|test:1) ;;
+            *) usage ;;
+        esac
+        use_tools "$action"
+        case "$action" in
+            check) compiler console-check "$@" "$caller" </dev/null ;;
+            test) build RecordRunner
+                python3 -B "$root/Experiments/DeveloperPreview/tools.py" test "$@" "$caller" ;;
+            run) dir=$(mktemp -d "${TMPDIR:-/tmp}/give.XXXXXXXX")
+                trap 'rm -rf "$dir"' EXIT
+                compiler console-plan "$@" "$caller" </dev/null >"$dir/plan.json"
+                run "$dir/plan.json" "$input" ;;
+        esac
+        exit ;;
+    inspect:--component|check:--component|test:--component|run:--component)
+        action=$1
+        shift 2
+        build Library
+        exec dotnet "$root/Experiments/Library/bin/Release/net10.0/Give.Library.dll" component "$action" "$@" ;;
+    inspect:--package|test:--package|run:--package)
+        action=$1
+        shift 2
+        build LocalRequests
+        exec dotnet "$root/Experiments/LocalRequests/bin/Release/net10.0/GiveLocalRequests.dll" --package "$action" "$@" ;;
+esac
+if [ "$#" = 2 ] && [ "$1" = run ]; then set -- run "$2" /dev/null; fi
+case "${1-}:$#" in
+    help:1|--help:1|-h:1)
+        cat <<'HELP'
+Give Developer Preview
+
+Try a print quote from the checkout root
+  ./give new my-shop
+  ./give test my-shop/Booklet.gv
+  printf 14 | ./give run my-shop/Booklet.gv -
+  printf 14 | ./give inspect my-shop/Booklet.gv -
+
+The quote uses 48 sheets. Supply a filename for input or - to read stdin.
+Choose new paths for projects, bundles and compiled output.
+
+Read Experiments/DeveloperPreview/README.md for the full walkthrough.
+See examples/periods/README.md to share a library between a CLI and a service.
+
+Commands
+HELP
+        synopsis ;;
+    model:4)
+        shift
+        build ModelLanguage/Tool
+        dotnet "$root/Experiments/ModelLanguage/Tool/bin/Release/net10.0/ModelTool.dll" "$@" ;;
+    serve:*)
+        shift
+        build RequestHost
+        dotnet "$root/Experiments/RequestHost/bin/Release/net10.0/RequestHost.dll" --serve "$@" ;;
+    new:2)
+        python3 -B "$root/Experiments/DeveloperPreview/tools.py" "$@" ;;
+    test:2|test:3|inspect:2|inspect:3|bundle:3|bundle:4|verify:2)
+        case "$1:$#" in test:3|bundle:4) [ "$2" = --legacy-text ] || [ "$2" = --rebuild-original ] || usage ;; esac
+        build Library
+        build RecordRunner
+        python3 -B "$root/Experiments/DeveloperPreview/tools.py" "$@" ;;
+    run-entry:4|inspect-entry:3)
+        mode=$1
+        shift
+        run "--$mode" "$@" ;;
+    explain-binding:*)
+        use_tools explain-binding
+        compiler "$@" </dev/null ;;
+    run-columns:1) usage ;;
+    run-columns:*|proofs:*|package:*|inspect-effects:*|inspect-route:3|compose:2|compose:3|pack:*|link:*)
+        case "$1:$#" in compose:3) [ "$2" = --legacy-text ] || usage ;; esac
+        build Library
+        compiler "$@" ;;
+    check:*)
+        shift
+        case "${1-}" in
+            --pack|--link|--package|--const-*) ;;
+            --legacy-text) case "${2-}" in --link|--package) ;; *) [ "$#" -eq 2 ] || usage ;; esac ;;
+            *) [ "$#" -eq 1 ] || usage ;;
+        esac
+        build Library
+        compiler project-check "$@" </dev/null ;;
+    freeze:*|frozen:*|build-frozen:4|explain-frozen:3|explain-safety:*)
+        build Library
+        compiler "$@" ;;
+    plan:*|analyze:*)
+        case "$1:$#:${2-}" in
+            plan:2:*|analyze:2:*|plan:3:--legacy-text|plan:3:--rebuild-original|*:*:--const-*) ;;
+            *) usage ;;
+        esac
+        build Library
+        mode=$1
+        shift
+        compiler "project-$mode" "$@" ;;
+    batch:2)
+        build NumericHost
+        dotnet "$root/Experiments/NumericHost/bin/Release/net10.0/GiveApp.dll" "$2" ;;
+    publish-http:5|publish-http:6)
+        case "$2:$#" in --source:5|--module:6) ;; *) usage ;; esac
+        build Library
+        shift
+        python3 -IB "$root/Experiments/Web/publish.py" "$@" </dev/null ;;
+    publish-frozen:5)
+        build Library
+        python3 -B "$root/Experiments/NumericHost/publish.py" "$2" "$4" "$5" --reader-pin "$3" ;;
+    publish-arrays:4|publish-arrays:6)
+        case "$3" in jit|aot) ;; *) usage ;; esac
+        if [ "$#" = 6 ] && [ "$5" != --cpu-catalog ]; then usage; fi
+        build Library
+        shift
+        python3 -IB "$root/Experiments/NumericHost/publish.py" --arrays "$@" </dev/null ;;
+    publish:4)
+        build Library
+        python3 -B "$root/Experiments/NumericHost/publish.py" "$2" "$3" "$4" ;;
+    explain-plan:2)
+        build Library
+        compiler explain-plan "$2" ;;
+    build-arrays:5)
+        if [ "$4" != --cpu-catalog ]; then usage; fi
+        build Library
+        compiler "$@" ;;
+    build-record:3|build-writer:3|build-arrays:3|build-batch:3)
+        build Library
+        compiler "$1" "$2" "$3" ;;
+    explain-build:2|run:3|run:4|stream:3|trace:3|trace:6|build-trace:2)
+        if [ "$1" = trace ] && [ "$#" = 6 ] && [ "$2" != --module ]; then usage; fi
+        use_tools "$1"
+        if [ "$1" = trace ] && [ "$#" = 6 ]; then
+            compiler linked-trace "$3" "$4" "$5" "$6"
+            exit
+        fi
+        if [ "$1" = build-trace ]; then
+            compiler project-build-trace "$2"
+            exit
+        fi
+        dir=$(mktemp -d "${TMPDIR:-/tmp}/give.XXXXXXXX")
+        trap 'rm -rf "$dir"' EXIT
+        if [ "$1" = trace ]; then
+            compiler project-trace "$2" >"$dir/trace.json"
+            # Only the saved-project editor launch requests this private
+            # handshake. Older clients and regular CLI traces keep --trace.
+            if [ "${GIVE_EDITOR_ACTIVATIONS:-}" = 1 ] && [ -n "${GIVE_EDITOR_ROOT:-}" ]; then
+                printf 'give.editor.activations.v1\n' >&3
+                run --trace-activations "$dir/trace.json" "$3"
+            else
+                run --trace "$dir/trace.json" "$3"
+            fi
+            exit
+        fi
+        if [ "$1" = run ] && [ "$#" = 3 ] && [ "${GIVE_EDITOR_RECORD:-}" = 1 ]; then
+            compiler project-observed "$2" </dev/null >"$dir/plan.json"
+            if [ "${GIVE_EDITOR_RETAINED_ACTIVATIONS:-}" = 1 ]; then
+                printf 'give.editor.retained.v2\n' >&3
+                run --observe-activations "$dir/plan.json" "$3"
+            else
+                run --observe "$dir/plan.json" "$3"
+            fi
+            exit
+        fi
+        compiler project-plan "$2" </dev/null >"$dir/plan.json"
+        if [ "$1" = explain-build ]; then
+            compiler explain-plan "$dir/plan.json"
+        elif [ "$1" = stream ]; then
+            run --stream "$dir/plan.json" "$3"
+        else
+            shift 2
+            run "$dir/plan.json" "$@"
+        fi ;;
+    run-plan:3|run-plan:4)
+        use_tools run-plan
+        shift
+        if [ "$#" = 2 ] && [ "$2" = - ] && [ -n "${GIVE_EDITOR_ROOT:-}" ] &&
+            [ "${GIVE_EDITOR_RECORD:-}" = 1 ] && [ "${GIVE_EDITOR_RETAINED_ACTIVATIONS:-}" = 1 ]; then
+            # An already checked Console plan. The same Run supplies events
+            # over the private descriptor. Do not compile or retry it here.
+            printf 'give.editor.retained.v2\n' >&3
+            run --observe-activations "$@"
+        else
+            run "$@"
+        fi ;;
+    *) usage ;;
+esac

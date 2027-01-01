@@ -1,0 +1,10 @@
+{
+  "title": "Trip cost (parallel)",
+  "description": "Each price takes one second to arrive. Watch all three lookups start together, then limit concurrent reads to two or one and compare.",
+  "inputs": [
+    { "name": "flight", "label": "Flight ($)", "value": 300, "delayMs": 1000, "provider": "timer", "cancelable": false },
+    { "name": "hotel", "label": "Hotel ($)", "value": 180, "delayMs": 1000, "provider": "timer", "cancelable": false },
+    { "name": "car", "label": "Car rental ($)", "value": 70, "delayMs": 1000, "provider": "timer", "cancelable": false }
+  ],
+  "outputs": { "total": "Trip total ($)" }
+}

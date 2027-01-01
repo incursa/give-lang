@@ -1,0 +1,12 @@
+0e8f40f4baec9967c44f0f1d9409c4807b777344153b798daadae9453f642bb4
+System.Threading.Tasks.ValueTask`1[System.ValueTuple`2[System.Int32,System.Int32]] Operands(Int32, Int32, System.Func`3[System.Int32,System.Threading.CancellationToken,System.Threading.Tasks.Task`1[System.Int32]], System.Func`3[System.Int32,System.Threading.CancellationToken,System.Threading.Tasks.Task`1[System.Int32]], Monad.Runtime.IndependentDescriptor, Monad.Runtime.CallbackTrace, System.Threading.CancellationToken)
+IL_009C newarr System.Threading.Tasks.Task`1[System.Int32] catch=False
+IL_00B3 call System.Threading.Tasks.Task Join(System.Threading.Tasks.Task`1[System.Int32][])
+System.Threading.Tasks.Task Join(System.Threading.Tasks.Task`1[System.Int32][])
+IL_0015 call System.Threading.Tasks.Task WhenAll(System.Threading.Tasks.Task[])
+b8e356e1984c3172d4ee1e8f9e6018119ffa70034a630d9fbb9f0ff219dcf268
+System.Threading.Tasks.ValueTask`1[System.ValueTuple`2[System.Int32,System.Int32]] Operands(Int32, Int32, System.Func`3[System.Int32,System.Threading.CancellationToken,System.Threading.Tasks.Task`1[System.Int32]], System.Func`3[System.Int32,System.Threading.CancellationToken,System.Threading.Tasks.Task`1[System.Int32]], Monad.Runtime.IndependentDescriptor, Monad.Runtime.CallbackTrace, System.Threading.CancellationToken)
+IL_00A7 call System.Threading.Tasks.Task Join(System.Threading.Tasks.Task`1[System.Int32], System.Threading.Tasks.Task`1[System.Int32])
+System.Threading.Tasks.Task Join(System.Threading.Tasks.Task`1[System.Int32], System.Threading.Tasks.Task`1[System.Int32])
+IL_003B call System.Threading.Tasks.Task WhenAll(System.ReadOnlySpan`1[System.Threading.Tasks.Task])
+IL_00A5 newarr System.Threading.Tasks.Task`1[System.Int32] catch=True

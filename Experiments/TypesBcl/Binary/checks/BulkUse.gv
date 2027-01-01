@@ -1,0 +1,35 @@
+namespace Browser;
+import Give.Binary;
+
+// Exercise the same payload as a direct result, a field, a nested frame,
+// a function argument and a measured value.
+private bytes WithMarker(bytes body) {
+    return ConcatBytes(Byte(85), body);
+}
+
+private bytes Codes(string text) {
+    var output = BeginByteSequence(1048572);
+    foreach (var symbol in text) {
+        output = AddBytePart(output, WriteLebSize((int)symbol));
+    }
+    return WriteTaggedFrame(4, FinishBytes(output));
+}
+
+private bytes SplitWords(string text) {
+    var first = AddUtf32LEPrefix(BeginByteSequence(1027), text, 0);
+    var second = AddUtf32LEPrefix(BeginByteSequence(1048576), text, first.next);
+    return ConcatBytes(WriteSizedBytes(FinishBytes(first.output)), FinishBytes(second.output));
+}
+
+// The first scalar selects a test case and is excluded from the payload.
+public bytes main(string source) requires (CodePointCount(source) > 0) {
+    var mode = source[0];
+    var text = source[1..];
+    if (mode == 'R') { return WriteUtf32LE(text); }
+    if (mode == 'F') { return WriteSizedBytes(WriteUtf32LE(text)); }
+    if (mode == 'N') { return WriteTaggedFrame(3, WriteSizedBytes(WriteUtf32LE(text))); }
+    if (mode == 'P') { return WithMarker(WriteUtf32LE(text)); }
+    if (mode == 'M') { return WriteLebSize(ByteCount(WriteUtf32LE(text))); }
+    if (mode == 'C') { return Codes(text); }
+    return Require(mode == 'S', SplitWords(text));
+}

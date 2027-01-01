@@ -1,0 +1,18 @@
+{
+  "artifact_id": "VER-MSH-APPS-0003",
+  "artifact_type": "verification",
+  "title": "Calculator failures",
+  "domain": "give",
+  "status": "planned",
+  "owner": "Incursa",
+  "verifies": [
+    "REQ-MSH-APPS-0003"
+  ],
+  "scope": "Apps CLI probe group 3",
+  "verification_method": "Offline CLI oracle",
+  "procedure": [
+    "Run bash Experiments/SpecAttest/Apps/run.sh with an absolute path to Apps.dll.",
+    "Require exit zero and inspect this group in the JSON snapshot."
+  ],
+  "expected_result": "Both invalid operation bounds fail explicitly and both zero divisors fail with division by zero."
+}

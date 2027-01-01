@@ -1,0 +1,23 @@
+namespace Store;
+import Pairs;
+import Pricing;
+
+Pair<int> Totals<T>(Pair<T> items) where T : Priced {
+    return Pair(items.First.Total, items.Second.Total);
+}
+
+Box<Pair<T>> Pack<T>(Pair<T> items) where T : Priced {
+    return Box(items);
+}
+
+private const Box<Pair<Line>> Basket = Pack(Pair(Line(3, 125), Line(1, 50)));
+private const Pair<int> Charges = Totals<Line>(Open(Basket));
+private const int FeeAmount = AtOr(Totals(Pair(Fee(0), Fee(50))), 1, 99);
+private const int Projection = AtOr(Totals(Pair(Line(3, 125), Line(1, 1 / 0))), 0, 99);
+private const string Code = AtOr<string>(Pair("USD", "CAD"), 0, "unknown");
+
+public int Price() { return Charges.First; }
+public int Surcharge() { return FeeAmount; }
+public int LazyPrice() { return Projection; }
+public string Currency() { return Code; }
+public int Quantity() { return Basket.Value.First.Quantity; }

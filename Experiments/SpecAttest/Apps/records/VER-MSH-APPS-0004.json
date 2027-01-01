@@ -1,0 +1,18 @@
+{
+  "artifact_id": "VER-MSH-APPS-0004",
+  "artifact_type": "verification",
+  "title": "Released quote demand",
+  "domain": "give",
+  "status": "planned",
+  "owner": "Incursa",
+  "verifies": [
+    "REQ-MSH-APPS-0004"
+  ],
+  "scope": "Apps CLI probe group 4",
+  "verification_method": "Offline CLI oracle",
+  "procedure": [
+    "Run bash Experiments/SpecAttest/Apps/run.sh with an absolute path to Apps.dll.",
+    "Require exit zero and inspect this group in the JSON snapshot."
+  ],
+  "expected_result": "The default publishes 48 and nine publishes 108. Shared release follows the negative review decision. An ignored request permits publication before settlement and a late fault makes success false."
+}

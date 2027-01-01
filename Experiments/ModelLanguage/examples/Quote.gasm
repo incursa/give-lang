@@ -1,0 +1,33 @@
+give.model.0 checked.entries.1
+import host.Authorize() -> i32 ordered ledger
+import host.Header() -> i32 read
+import host.Publish(i32) -> i32 ordered ledger
+
+export Api.Fixed() -> i32
+  %1: i32 = const 100
+  %2: i32 = invoke host.Authorize()
+  %3: i32 = invoke host.Header()
+  %4: i32 = call Pricing.Quote(%1, %3) when (+%2)
+  %5: i32 = invoke host.Publish(%4) when (+%2) previous %2
+  %6: i32 = const -1
+  %7: i32 = select(%2, %4, %6)
+  result %7
+  complete (%5)
+end
+
+export Api.Live(%1: i32) -> i32
+  %2: i32 = invoke host.Authorize()
+  %3: i32 = invoke host.Header()
+  %4: i32 = call Pricing.Quote(%1, %3) when (+%2)
+  %5: i32 = invoke host.Publish(%4) when (+%2) previous %2
+  %6: i32 = const -1
+  %7: i32 = select(%2, %4, %6)
+  result %7
+  complete (%5)
+end
+
+private Pricing.Quote(%1: i32, %2: i32) -> i32
+  %3: i32 = const 5
+  %4: i32 = add.checked(%1, %3)
+  result %4
+end

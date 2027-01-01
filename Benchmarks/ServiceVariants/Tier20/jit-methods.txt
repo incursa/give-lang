@@ -1,0 +1,5 @@
+; Assembly listing for method Quoting.Service+<Quote>Sequence:AdvanceUntraced(System.Threading.CancellationToken,byref,byref):bool:this (FullOpts)
+; Assembly listing for method Monad.Runtime.ProviderActivation+Activation`1[Monad.Runtime.ProviderActivation+Unary]:MoveNext():this (FullOpts)
+; Assembly listing for method Monad.Runtime.ProviderActivation+Activation`1[Monad.Runtime.ProviderActivation+Unary]:Invoke():System.Threading.Tasks.ValueTask`1[int]:this (FullOpts)
+; Assembly listing for method Monad.Runtime.ProviderActivation:Settle(System.Threading.Tasks.Task`1[int],System.Threading.CancellationToken):System.Threading.Tasks.ValueTask`1[int] (FullOpts)
+; Assembly listing for method Monad.Runtime.ProviderActivation+<Settle>d__8:MoveNext():this (FullOpts)

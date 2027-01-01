@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <Tree Condition="'$(Tree)' == ''">../..</Tree>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="$(Tree)/Compiler/Give.Compiler.csproj" />
+    <None Update="*.gv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="$(Tree)/Experiments/ArrayExamples/Series.gv;$(Tree)/Benchmarks/PortableTransfer/Reuse.gv"
+          Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

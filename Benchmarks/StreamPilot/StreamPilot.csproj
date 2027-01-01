@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <GiveCompiler Condition="Exists('../Tools/Give.Library.dll')">$(MSBuildThisFileDirectory)../Tools/Give.Library.dll</GiveCompiler>
+    <GiveStream>Route</GiveStream>
+  </PropertyGroup>
+  <ItemGroup>
+    <GiveProject Include="Rules/Latency.msproj.json" />
+  </ItemGroup>
+  <Import Project="../Tools/Give.targets" Condition="Exists('../Tools/Give.targets')" />
+  <Import Project="../../Experiments/BuildIntegration/Give.targets" Condition="!Exists('../Tools/Give.targets')" />
+</Project>

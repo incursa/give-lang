@@ -1,0 +1,21 @@
+serial int main() {
+    var airfare = FlightPrice();
+    var lodging = HotelPrice();
+    var rental = CarPrice();
+    var sum = airfare + lodging + rental;
+    var shown = write(output.total, sum);
+    return shown;
+}
+
+int FlightPrice() {
+    var price = read(input.flight);
+    return price;
+}
+int HotelPrice() {
+    var price = read(input.hotel);
+    return price;
+}
+int CarPrice() {
+    var price = read(input.car);
+    return price;
+}

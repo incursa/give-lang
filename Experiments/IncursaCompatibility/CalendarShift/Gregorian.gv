@@ -1,0 +1,40 @@
+namespace Incursa.Gregorian;
+
+// Month 0 starts on day 0. Month 119988 is the exclusive upper sentinel.
+private int FirstDay(int index) {
+    var prior = index / 12;
+    var year = prior + 1;
+    var month = index % 12 + 1;
+    var leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
+    var correction = if (month < 3) { 0 } else { if (leap) { 1 } else { 2 } };
+    return 365 * prior + prior / 4 - prior / 100 + prior / 400
+        + (367 * month - 362) / 12 - correction;
+}
+
+private int Locate(int day) {
+    var lower = 0;
+    var upper = 119988;
+    // 2^17 exceeds the number of Gregorian months in DateTimeOffset.
+    for (var i = 0; i < 17; i++) {
+        var middle = (lower + upper) / 2;
+        if (FirstDay(middle) <= day) { lower = middle; }
+        else { upper = middle; }
+    }
+    return lower;
+}
+
+private int CheckMonth(int index) requires (index >= 0 && index < 119988) {
+    return index;
+}
+
+public long Shift(long ticks, int months) requires (ticks >= 0 && ticks <= 3155378975999999999L) {
+    if (months == 0) { return ticks; }
+    var day = (int)(ticks / 864000000000L);
+    var current = Locate(day);
+    var offset = day - FirstDay(current);
+    var next = CheckMonth(current + months);
+    var first = FirstDay(next);
+    var last = FirstDay(next + 1) - 1;
+    var clipped = if (first + offset > last) { last } else { first + offset };
+    return clipped * 864000000000L + ticks % 864000000000L;
+}

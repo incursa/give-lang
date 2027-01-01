@@ -1,0 +1,13 @@
+namespace Counter;
+import Orders;
+
+public int main(int price) {
+    var orders = Append(Order[](), Order(1, 2, 5));
+    orders = Append(orders, Order(1, 3, price));
+    orders = Append(orders, Order(2, 1, 7));
+    return Group(orders)[1].revenue;
+}
+
+public Totals[] Stores(Order[] orders) {
+    return Group(orders);
+}

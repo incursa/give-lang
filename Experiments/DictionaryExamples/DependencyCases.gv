@@ -1,0 +1,49 @@
+namespace DependencyCases;
+import Give.Dependencies;
+
+// With 0 waiting for 2, and 3 waiting for 1, a source-order scan
+// completes 1, 2 and 3 together before coming back to 0.
+private Dependencies<int> Tasks() {
+    var tasks = NewDependencies<int>();
+    for (var i = 0; i < 4; i++) {
+        tasks = AddTask(tasks, 10 + i);
+    }
+    return Needs(Needs(tasks, 0, 2), 3, 1);
+}
+
+public int Inspect(int mode, int index) {
+    var original = Tasks();
+    var order = OrderTasks(original);
+    if (mode == 0) { return ScheduledId(order, index); }
+    if (mode == 1) { return TaskPosition(order, index); }
+    if (mode == 2) { return ScheduledTask(order, index); }
+    if (mode == 3) { return TaskAt(original, index); }
+    if (mode == 4) { return TaskCount(Needs(original, index, 0)); }
+    if (mode == 5) { return BlockedCount(OrderTasks(Needs(original, 0, index))); }
+    if (mode == 6) { return LastBlocked(order); }
+    if (mode == 7) { return BlockedCount(OrderTasks(NewDependencies<int>())); }
+    if (mode == 8) { return ScheduledId(OrderTasks(NewDependencies<int>()), index); }
+    var cycle = OrderTasks(Needs(Needs(original, 2, 0), 3, 0));
+    if (mode == 9) { return BlockedCount(cycle); }
+    if (mode == 10) { return LastBlocked(cycle); }
+    if (mode == 11) { return if (IsBlocked(cycle, index)) { 1 } else { 0 }; }
+    if (mode == 12) { return ScheduledTask(cycle, index); }
+    if (mode == 13) { return TaskPosition(cycle, index); }
+    if (mode == 15) {
+        return BlockedCount(cycle) + ScheduledId(OrderTasks(original), index);
+    }
+    if (mode == 16) {
+        var extended = AddTask(Needs(original, 1, 0), 14);
+        return TaskCount(original) * 10 + TaskCount(extended);
+    }
+    return ScheduledId(cycle, index);
+}
+
+public int Chain(int size, int position) {
+    var graph = NewDependencies<int>();
+    for (var i = 0; i < size; i++) {
+        graph = AddTask(graph, i);
+        if (i > 0) { graph = Needs(graph, i - 1, i); }
+    }
+    return ScheduledTask(OrderTasks(graph), position);
+}

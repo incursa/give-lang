@@ -1,0 +1,28 @@
+{
+  "functions": [
+    {
+      "name": "main",
+      "parameters": [],
+      "body": [
+        {
+          "id": "s",
+          "op": "serial",
+          "body": [
+            { "id": "work", "op": "call", "function": "work", "args": [] },
+            { "id": "publish", "op": "write", "resource": "audit", "args": ["work.result"] }
+          ]
+        }
+      ],
+      "returns": { "available": "work.result", "published": "publish" }
+    },
+    {
+      "name": "work",
+      "parameters": [],
+      "body": [
+        { "id": "v", "op": "const", "value": 7 },
+        { "id": "load", "op": "read", "resource": "db" }
+      ],
+      "returns": { "result": "v" }
+    }
+  ]
+}

@@ -1,0 +1,284 @@
+namespace Frontend.Binding;
+import Frontend.Assemble;
+import Give.Stacks;
+import Give.Text;
+
+// Missing tokens belong to the end of the unfinished line. Row offsets
+// are UTF-16 units, whereas Give indexes source text by Unicode scalar.
+private bool BreakBetween(string source, int start, int end) {
+    if (start == end) { return false; }
+    var offset = 0;
+    for (var i = 0; i < CodePointCount(source); i++) {
+        if (offset >= end) { break; }
+        var c = source[i];
+        if (offset >= start && (c == '\r' || c == '\n')) { return true; }
+        offset = offset + Utf16Width(c);
+    }
+    return false;
+}
+
+private BindingIssue InsertAt(string source, Row next, IssueCode code) {
+    var start = next.start;
+    if (!FlagsOf(next.kind).endOfFile && BreakBetween(source,next.leadingStart,start)) {
+        start = next.leadingStart;
+    }
+    return BindingIssue(code,Site(start,0));
+}
+
+// A caller can precede its helper. Pass only the Give header information
+// between files, never an inferred type or a reference parser decision.
+public record TemplateName {
+    string name;
+    bool recordType;
+    bool exposed;
+}
+
+public record ModuleHeaders {
+    string owner;
+    Spelling[] imports;
+    TemplateName[] templates;
+}
+
+public record ParseRequest {
+    string source;
+    ModuleHeaders[] peers;
+}
+
+public record ParsedFile {
+    FileSyntax syntax;
+    ModuleHeaders header;
+}
+
+private TemplateName[] Templates(Declaration[] items) {
+    var result = TemplateName[]();
+    for (var i = 0; i < Count(items); i++) {
+        var item = items[i];
+        if (Count(item.generics) == 0 || item.parent != "") { continue; }
+        var product = item.form switch {
+            Record() => true, Union() => false, Variant() => false,
+            Function() => false, Method() => false, Constant() => false,
+            Reader() => false, Ordered() => false
+        };
+        var exposed = item.access switch { Public() => true, Internal() => false, Private() => false };
+        result = Append(result,TemplateName(item.name.text,product,exposed));
+    }
+    return result;
+}
+
+// Imports are shared by a namespace. A foreign template library has one
+// file and no imports. Its own dependencies cannot extend this grammar.
+private bool DirectLibrary(ModuleHeaders local, ModuleHeaders[] peers, int index) {
+    var library = peers[index];
+    if (Count(library.imports) != 0 || library.owner == "") { return false; }
+    var imported = RepeatedPath(local.imports,library.owner);
+    for (var i = 0; i < Count(peers); i++) {
+        if (i != index && peers[i].owner == library.owner) { return false; }
+        if (peers[i].owner == local.owner && RepeatedPath(peers[i].imports,library.owner)) {
+            imported = true;
+        }
+    }
+    return imported;
+}
+
+private TemplateName[] InScope(ModuleHeaders local, ModuleHeaders[] peers) {
+    var result = local.templates;
+    if (local.owner == "") { return result; }
+    for (var i = 0; i < Count(peers); i++) {
+        var peer = peers[i];
+        if (Count(peer.templates) == 0) { continue; }
+        var same = peer.owner == local.owner;
+        if (!same && !DirectLibrary(local,peers,i)) { continue; }
+        for (var j = 0; j < Count(peer.templates); j++) {
+            var name = peer.templates[j];
+            // A sibling can supply a private helper, but its private
+            // record templates retain their file-local spelling.
+            if (if (same) { !name.recordType } else { name.exposed }) {
+                result = Append(result,name);
+            }
+        }
+    }
+    return result;
+}
+
+private bool CanApply(TemplateName[] names, string name, bool needsRecord) {
+    for (var i = 0; i < Count(names); i++) {
+        if (names[i].name == name && (!needsRecord || names[i].recordType)) { return true; }
+    }
+    return false;
+}
+
+private int ApplicationEnd(Row[] rows, int at, TemplateName[] names) {
+    var args = Angles(rows,at);
+    if (!args.valid || Count(args.names) > 2) { return at; }
+    var end = args.next;
+    var array = FlagsOf(At(rows,end).kind).mark.openBracket && FlagsOf(At(rows,end + 1).kind).mark.closeBracket;
+    var next = At(rows,if (array) { end + 2 } else { end });
+    var local = FlagsOf(next.kind).identifier && at >= 2 &&
+        (TextOfRow(rows,at - 2) == "{" || TextOfRow(rows,at - 2) == ";" || TextOfRow(rows,at - 2) == "(");
+    if (!FlagsOf(next.kind).mark.openParen && !local) { return at; }
+    if (!CanApply(names,TextOfRow(rows,at - 1),array || local)) { return at; }
+    return end;
+}
+
+private bool Comparison(string text) {
+    return text == "<" || text == ">" || text == "<=" || text == ">=";
+}
+
+private bool NeedsRight(string text) {
+    return text == "+" || text == "-" || text == "*" || text == "/" || text == "%" ||
+        text == "&" || text == "|" || text == "^" || text == "<<" || text == ">>" || text == ">>>" ||
+        text == "==" || text == "!=" || text == "&&" || text == "||" || text == "=" ||
+        text == "!" || text == "~" || Comparison(text);
+}
+
+private bool LoopHeader(Row[] rows, int open) {
+    if (open < 1 || !FlagsOf(rows[open].kind).mark.openParen || TextOfRow(rows,open - 1) != "for") { return false; }
+    var type = At(rows,open + 1).text;
+    return (type == "int" || type == "var") && FlagsOf(At(rows,open + 2).kind).identifier;
+}
+
+private bool EndsValue(Row token) {
+    return token.text == ";" || FlagsOf(token.kind).mark.comma || FlagsOf(token.kind).mark.closeParen ||
+        FlagsOf(token.kind).mark.closeBrace || FlagsOf(token.kind).holeEnd;
+}
+
+private BindingIssue MissingValue(string source, Row[] rows, int at, int open) {
+    var token = rows[at];
+    var previous = rows[at - 1];
+    if (FlagsOf(token.kind).holeEnd && FlagsOf(previous.kind).holeStart) {
+        return InsertAt(source,token,IssueCode.Source(SourceCode.GV2026()));
+    }
+    if (FlagsOf(token.kind).mark.comma && (FlagsOf(previous.kind).mark.comma || FlagsOf(previous.kind).mark.openParen)) {
+        return InsertAt(source,token,IssueCode.Source(SourceCode.MS2005()));
+    }
+    if (FlagsOf(token.kind).mark.closeParen && FlagsOf(previous.kind).mark.comma && open >= 0 &&
+        !BreakBetween(source,rows[open].start + rows[open].width,token.start)) {
+        return InsertAt(source,token,IssueCode.Source(SourceCode.MS2005()));
+    }
+    var loop = LoopHeader(rows,open);
+    if (loop && token.text == ";" && previous.text == "=" && at == open + 4) {
+        return InsertAt(source,token,IssueCode.Source(SourceCode.GV2033()));
+    }
+    if (loop && FlagsOf(token.kind).mark.closeParen && previous.text == "+" && TextOfRow(rows,at - 2) == "+") {
+        return Clean();
+    }
+    if (previous.text == "return" || NeedsRight(previous.text)) {
+        return InsertAt(source,token,IssueCode.Source(SourceCode.MS2004()));
+    }
+    if (token.text == ";" && open >= 0 && FlagsOf(rows[open].kind).mark.openParen && !loop) {
+        return InsertAt(source,token,IssueCode.Source(SourceCode.MS2001()));
+    }
+    return Clean();
+}
+
+private record Enclosure {
+    int open;
+    bool compared;
+}
+
+private bool Opens(TokenFlags kind) {
+    return kind.mark.openParen || kind.mark.openBracket || kind.mark.openBrace || kind.holeStart;
+}
+
+private bool Closes(TokenFlags kind) {
+    return kind.mark.closeParen || kind.mark.closeBracket || kind.mark.closeBrace || kind.holeEnd;
+}
+
+// [] followed by () is an array constructor only when the preceding
+// token belongs to a type. Otherwise recover an index and retain the
+// subsequent invalid invocation at its own occurrence.
+private BindingIssue[] EmptyIndex(string source, Row[] rows, int at, bool type, BindingIssue[] errors) {
+    var next = At(rows,at + 2);
+    if (type && FlagsOf(next.kind).mark.openParen) {
+        var first = At(rows,at + 3);
+        if (!FlagsOf(first.kind).mark.closeParen && !FlagsOf(first.kind).endOfFile) {
+            return Append(errors,BindingIssue(IssueCode.Source(SourceCode.MS2005()),Location(first)));
+        }
+        return errors;
+    }
+    if (type && FlagsOf(next.kind).identifier) { return errors; }
+    var index = Append(errors,InsertAt(source,rows[at + 1],IssueCode.Source(SourceCode.GV2030())));
+    if (FlagsOf(next.kind).mark.openParen) { return Append(index,BindingIssue(IssueCode.Source(SourceCode.MS2011()),Location(next))); }
+    return index;
+}
+
+private bool RestartComparison(string text) {
+    return text == "=" || text == "," || text == ";" || text == "&&" || text == "||" ||
+        text == "==" || text == "!=";
+}
+
+private record Context {
+    string source;
+    Row[] rows;
+    TemplateName[] templates;
+}
+
+// Track independent comparison contexts across nested arguments, indices,
+// interpolation holes and switch arms. Retain every detected problem in
+// token order, including the errors after a missing operand.
+private BindingIssue[] RecoverBody(Context context, BodyRange range, BindingIssue[] prior) {
+    var rows = context.rows;
+    var stack = Empty<Enclosure>();
+    var open = -1;
+    var compared = false;
+    var afterType = -1;
+    var errors = prior;
+    for (var i = range.first; i < range.end; i++) {
+        if (i < afterType) { continue; }
+        var token = rows[i];
+        var kind = FlagsOf(token.kind);
+        if (kind.templateText || kind.templateStart || kind.templateEnd) { continue; }
+        var previous = rows[i - 1];
+        if (token.text == "<" && FlagsOf(previous.kind).identifier) {
+            var end = ApplicationEnd(rows,i,context.templates);
+            if (end > i) {
+                afterType = end;
+                continue;
+            }
+        }
+        if (kind.mark.closeBracket && previous.text == "^") {
+            errors = Append(errors,InsertAt(context.source,token,IssueCode.Source(SourceCode.GV2030())));
+        }
+        if (FlagsOf(previous.kind).mark.dot && !kind.identifier) {
+            errors = Append(errors,InsertAt(context.source,token,IssueCode.Source(SourceCode.MS2001())));
+        }
+        if (EndsValue(token)) {
+            var issue = MissingValue(context.source,rows,i,open);
+            if (HasProblem(issue)) { errors = Append(errors,issue); }
+        }
+        if (kind.mark.openBracket) {
+            var type = FlagsOf(previous.kind).identifier || i == afterType;
+            if (!type && NeedsRight(previous.text)) {
+                errors = Append(errors,InsertAt(context.source,token,IssueCode.Source(SourceCode.MS2004())));
+            }
+            if (FlagsOf(At(rows,i + 1).kind).mark.closeBracket) {
+                errors = EmptyIndex(context.source,rows,i,type,errors);
+            }
+        }
+        if (Opens(kind)) {
+            stack = Push(stack,Enclosure(open,compared));
+            open = i;
+            compared = false;
+        } else if (Closes(kind) && Depth(stack) > 0) {
+            var frame = Peek(stack);
+            stack = Pop(stack);
+            open = frame.open;
+            compared = frame.compared;
+        } else if (RestartComparison(token.text) || (token.text == ">" && previous.text == "=")) {
+            compared = false;
+        } else if (Comparison(token.text)) {
+            if (compared) { errors = Append(errors,BindingIssue(IssueCode.Source(SourceCode.MS2001()),Location(token))); }
+            compared = true;
+        }
+    }
+    return errors;
+}
+
+private BindingIssue[] BodyProblems(Context context, DeclarationTokens[] items) {
+    var errors = BindingIssue[]();
+    for (var i = 0; i < Count(items); i++) {
+        var range = items[i].body;
+        if (range.first != 0) { errors = RecoverBody(context,range,errors); }
+    }
+    return errors;
+}

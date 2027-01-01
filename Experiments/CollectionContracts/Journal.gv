@@ -1,0 +1,21 @@
+namespace Receipts;
+
+private record Journal {
+    Receipt bill;
+    int[] history;
+    int stamp;
+    requires Allowed;
+}
+
+private bool Allowed(Receipt bill, int[] history, int stamp) {
+    return stamp > 0;
+}
+
+public int Posted(int n, int allowed) {
+    var book = Journal(Receipt("", 0), int[](), 1);
+    for (var i = 0; i < n; i++) {
+        var bill = Charge(book.bill.lines, book.bill.total, "F", i + 1);
+        book = Journal(bill, Append(book.history, i), allowed - i);
+    }
+    return book.bill.total * 10 + Count(book.history);
+}

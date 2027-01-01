@@ -1,0 +1,102 @@
+dedup sh Benchmarks/Dedup/run.sh check
+roi python3 Benchmarks/DedupReference/compare_roi.py --cases simdev --repeat 3 --variants native cil-window cil-cooperative cs-cooperative
+queens python3 Benchmarks/Queens/compare.py --repeat 3
+roiaudit python3 Benchmarks/RoiAudit/audit.py tmp/survey/roi.out --artifacts-root . --controls
+jq python3 Benchmarks/Jq/run.py --check --repeat 3
+stagebuild dotnet build Benchmarks/StageProbe -c Release -m:2 --artifacts-path tmp/probe-build
+logcheck sh Benchmarks/LogScan/run.sh --check
+discovery python3 Benchmarks/Discovery/run.py --check
+segments python3 Benchmarks/Discovery/segments.py
+ninja python3 Benchmarks/Ninja/run.py --ninja tmp/ninja-tool/bin/ninja --repeat 3
+multi python3 Benchmarks/Ninja/multi.py --ninja tmp/ninja-tool/bin/ninja --repeat 3
+appcheck python3 Benchmarks/AppChecks/check.py --build --target all
+alternating python3 Benchmarks/AppChecks/alternating.py --scale small --repeat 3
+fclones python3 Benchmarks/Fclones/measure.py --scale small --profile ssd --repeat 3
+native python3 Benchmarks/Native/run.py --source 970309f --samples 5 --harness Benchmarks/Harness/run.py
+stage sh -c 'DOTNET_PROCESSOR_COUNT=1 dotnet tmp/probe-build/bin/StageProbe/release/StageProbe.dll "$(head -1 tmp/survey/jq.out)"'
+stagecheck sh -c 'DOTNET_PROCESSOR_COUNT=1 python3 Benchmarks/StageProbe/check.py tmp/probe-build/bin/StageProbe/release/StageProbe.dll "$(head -1 tmp/survey/jq.out)" tmp/survey/stage.out'
+aotbuild python3 Benchmarks/DedupAot/build.py --library-dir tmp/dedup/bin
+aotcheck python3 Benchmarks/DedupAot/check.py
+fullroi env -u DOTNET_PROCESSOR_COUNT python3 Benchmarks/DedupReference/compare_roi.py --cases simdev mixed --repeat 5 --variants native cil-window cil-cooperative cs-cooperative aot-cooperative
+fullaudit python3 Benchmarks/RoiAudit/audit.py tmp/survey/fullroi.out --artifacts-root . --controls
+nativeaot python3 Benchmarks/NativeAot/run.py --repeat 3 --source 970309f
+cpucompile dotnet build Benchmarks/Cpu -c Release -m:1 --artifacts-path tmp/cpubuild
+cpu python3 Benchmarks/Survey/controls.py cpu
+cpuchkbuild dotnet build Benchmarks/CpuChecks -c Release -m:1 --artifacts-path tmp/cpubuild
+cpuchecks dotnet tmp/cpubuild/bin/CpuChecks/release/CpuChecks.dll
+wasm sh Benchmarks/Survey/wasm.sh
+wasmfresh sh Benchmarks/Wasm/harness.sh 970309f
+schedcompile dotnet build Benchmarks/Scheduler -c Release -m:2 --artifacts-path tmp/sched
+scheduler dotnet tmp/sched/bin/Scheduler/release/Give.Scheduler.dll --bench
+schedchecks dotnet tmp/sched/bin/Scheduler/release/Give.Scheduler.dll --check
+trace dotnet tmp/sched/bin/Scheduler/release/Give.Scheduler.dll --trace
+cputrace dotnet tmp/cpubuild/bin/Cpu/release/Cpu.dll --variant auto --trace
+viewer python3 Benchmarks/Viewer/build.py tmp/survey/trace.out tmp/survey/cputrace.out -o tmp/survey/viewer.html
+viewtest node Benchmarks/Viewer/test.cjs
+dynamic python3 Benchmarks/Dynamic/run.py
+access sh Benchmarks/Access/run.sh
+memory sh Benchmarks/Memory/run.sh
+optbuild dotnet build Benchmarks/Optimizer -c Release -m:2 --artifacts-path tmp/opt
+opttest dotnet tmp/opt/bin/Optimizer/release/Optimizer.dll test
+optimizer env DOTNET_TieredCompilation=0 dotnet tmp/opt/bin/Optimizer/release/Optimizer.dll measure
+tooling python3 Benchmarks/Tooling/run.py --observe --optimizer tmp/opt/bin/Optimizer/release/Optimizer.dll --json
+logbuild dotnet build Benchmarks/LogScan -c Release -m:2 --artifacts-path tmp/logbuild
+logs env DOTNET_PROCESSOR_COUNT=4 python3 Benchmarks/Survey/controls.py log
+incbuild dotnet build Experiments/IncrementalChecks -c Release -m:2 --artifacts-path tmp/inc
+inc dotnet tmp/inc/bin/IncrementalChecks/release/IncrementalChecks.dll
+incgroups dotnet tmp/inc/bin/IncrementalChecks/release/IncrementalChecks.dll --groups
+replay python3 Experiments/IncrementalChecks/replay.py tmp/survey/inc.out Benchmarks/Ninja/oracle.py
+taskbuild dotnet build Benchmarks/TaskBench -c Release -m:2 --artifacts-path tmp/taskbench/artifacts -p:WithScheduler=true
+tasks python3 Benchmarks/Survey/controls.py taskbench
+index python3 Benchmarks/Survey/shape_index.py
+shapes python3 Benchmarks/Optimizer/check_shapes.py tmp/opt/bin/Optimizer/release/Optimizer.dll tmp/taskbench
+scheduling sh Benchmarks/SchedulerChecks/run.sh --taskbench
+bots python3 Benchmarks/BOTS/run.py --threads 1 2 --repeat 3
+botchecks python3 Benchmarks/BOTS/run.py --check --threads 1 2
+qprof python3 Benchmarks/QueensProfile/run.py --workers 1 --rounds 3 --batches 1
+qdiag python3 Benchmarks/QueensDiagnosis/run.py
+uts sh Benchmarks/UTS/run.sh --repeat 3
+utsref python3 Benchmarks/UTS/reference.py
+contracts python3 Benchmarks/Contracts/check.py --json
+streamchecks sh Benchmarks/StreamChecks/run.sh
+rollingchecks sh Benchmarks/RollingChecks/run.sh
+cooperative sh Benchmarks/CooperativeChecks/run.sh
+adversary sh Benchmarks/CooperativeAdversary/run.sh
+streamtrace sh Benchmarks/StreamTrace/run.sh tmp/stream-trace
+pilotbuild dotnet build Benchmarks/StreamPilot -c Release -m:2 --artifacts-path tmp/pilot
+pilotcheck dotnet tmp/pilot/bin/StreamPilot/release/StreamPilot.dll --test
+pilot python3 Benchmarks/Survey/controls.py pilot
+streambuild sh Benchmarks/Streaming/run.sh build
+streaming python3 Benchmarks/Streaming/measure.py
+policybuild dotnet build Benchmarks/MachinePolicy -c Release -m:2 --artifacts-path tmp/policy
+policy python3 Benchmarks/MachinePolicy/check.py tmp/policy/bin/MachinePolicy/release/MachinePolicy.dll
+recommend python3 Benchmarks/MachinePolicy/test_recommend.py -v
+parity python3 Benchmarks/StreamParity/check.py --reference tmp/dedup-reference
+rollparity python3 Benchmarks/RollingParity/check.py
+rolling python3 Benchmarks/StreamParity/rolling.py --repeat 3 --workers 2 8 --cases simdev mixed
+nativeprofile python3 Benchmarks/Survey/controls.py nativeprofile
+profile sh Benchmarks/DedupProfile/run.sh --reference tmp/dedup-reference --workers 1 8 --repeat 3 --out tmp/profile.json
+dedupref python3 Benchmarks/DedupReference/run.py bench --repeat 3 --threads 2 --cases simdev mixed
+dedupport python3 Benchmarks/Dedup/measure.py --reference tmp/dedup-reference --repeat 3 --out tmp/port.json
+audit python3 Benchmarks/Audit/check.py --run
+async sh Experiments/AsyncBench/run.sh
+clr sh Experiments/ClrBench/run.sh
+compilerbuild dotnet build -c Release -m:2 --artifacts-path tmp/compiler Experiments/CompilerBench
+compiler dotnet tmp/compiler/bin/CompilerBench/release/CompilerBench.dll
+matched sh Benchmarks/Survey/matched.sh
+matchedaudit python3 Benchmarks/RoiAudit/audit.py tmp/survey/matched.out --artifacts-root . --controls
+rustbuild sh Benchmarks/Survey/rust.sh pair
+rustsweep sh -c 'PATH="$PWD/tmp/rust19/rustup/toolchains/1.90.0-aarch64-apple-darwin/bin:$PATH" python3 Benchmarks/Rayon/sweep.py tmp/rustbuild/release/rust-rayon'
+filebuild sh Benchmarks/Survey/rust.sh files
+fileref python3 Benchmarks/FclonesReference/run.py --scale small --repeat 3
+extra python3 Benchmarks/Survey/additional.py extra
+traces python3 Benchmarks/Survey/additional.py traces
+replaystream python3 Benchmarks/Streaming/measure.py --traces tmp/traces
+dedupmatrix python3 Benchmarks/DedupReference/run.py bench --repeat 1 --threads 1 2
+filesmatrix python3 Benchmarks/Fclones/measure.py --scale small mixed medium --profile ssd other --repeat 1
+refmatrix python3 Benchmarks/FclonesReference/run.py --scale all --repeat 1
+appmatrix sh -c 'python3 Benchmarks/AppChecks/parity.py tmp/survey/dedupmatrix.out tmp/port.json "$(tail -1 tmp/survey/refmatrix.out)" tmp/survey/filesmatrix.out'
+roiview python3 Benchmarks/RoiAudit/view.py tmp/survey/matched.out -o tmp/roi.html
+partition sh -c 'unset DOTNET_PROCESSOR_COUNT; export DOTNET_ROOT="$PWD/tmp/runtime-10.0.16"; export PATH="$DOTNET_ROOT:$PATH"; python3 Benchmarks/DedupReference/compare_roi.py --cases simdev mixed aligned --repeat 3 --cuts pthreads --variants native cil-window cil-indexed cil-partitioned cs-partitioned aot-indexed aot-partitioned'
+partitionaudit python3 Benchmarks/RoiAudit/audit.py tmp/survey/partition.out --artifacts-root . --controls
+rebuilt env SURVEY_RAYON=tmp/rustbuild/release/rust-rayon python3 Benchmarks/Survey/controls.py cpu

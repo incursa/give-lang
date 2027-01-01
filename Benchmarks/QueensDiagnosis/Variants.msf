@@ -1,0 +1,26 @@
+// Keep the same column, rising and falling tests in the same order.
+int OffsetDiagonal(int left, int right, int distance)
+{
+    var rising = left - (right + distance);
+    if (rising)
+    {
+        var falling = left - (right - distance);
+        return IsZero(falling);
+    }
+    else { return 1; }
+}
+
+int Offset(int left, int right, int distance)
+{
+    var same = left - right;
+    if (same) { return OffsetDiagonal(left, right, distance); }
+    else { return 1; }
+}
+
+// Distinct-symbol permutations. No diagonal constraint.
+int Repeated(int left, int right, int distance)
+{
+    var difference = left - right;
+    var match = IsZero(difference);
+    return match;
+}

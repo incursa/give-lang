@@ -1,0 +1,40 @@
+namespace QueueCases;
+import Give.Queues;
+
+private int[] Batch(int start, int length) {
+    var items = int[]();
+    for (var i = 0; i < length; i++) {
+        items = Append(items, start + i);
+    }
+    return items;
+}
+
+public int Inspect(int left, int right, int drop, int position, int query) {
+    var original = EnqueueMany(QueueFrom(Batch(10, left)), Batch(100, right));
+    var remaining = DropFront(original, drop);
+    var trimmed = TrimQueue(remaining);
+    var later = EnqueueMany(Enqueue(remaining, 500), Batch(600, 2));
+    if (query == 0) { return QueueCount(remaining); }
+    if (query == 1) { return QueueAt(remaining, position); }
+    if (query == 2) { return QueueItems(remaining)[position]; }
+    if (query == 3) { return QueueAt(trimmed, position); }
+    if (query == 4) { return QueueAt(later, position); }
+    if (query == 5) { return QueueAt(original, position); }
+    if (query == 6) { return Front(remaining); }
+    if (query == 7) { return FrontOr(remaining, 99 / position); }
+    if (query == 8) { return QueueCount(Dequeue(remaining)); }
+    if (query == 9) { return FrontOr(Dequeue(remaining), -1); }
+    return QueueCount(TrimQueue(later));
+}
+
+// Every step takes the oldest item and puts its successor at the back.
+public int Rotate(int width, int steps) {
+    var work = NewQueue<int>();
+    for (var i = 0; i < width; i++) {
+        work = Enqueue(work, i);
+    }
+    for (var j = 0; j < steps; j++) {
+        work = Enqueue(Dequeue(work), Front(work) + width);
+    }
+    return Front(work) + QueueAt(work, width - 1);
+}

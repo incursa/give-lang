@@ -1,0 +1,13 @@
+namespace Lesson.Steps;
+
+private int Twice(int n)
+{
+    return n + n;
+}
+
+private const int Increment = Twice(5);
+
+public int Advance(int x)
+{
+    return x + Increment;
+}

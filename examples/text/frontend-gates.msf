@@ -1,0 +1,21 @@
+fn main() {
+    let ticket = 7;
+    let flag = read(config);
+    serial commit {
+        if route (flag) {
+            let reject = fail();
+            let record = write(log, ticket);
+        } else {
+            let audit = call stamp(ticket);
+        }
+        let save = write(orders, ticket);
+    }
+    let external = opaque(ticket);
+    let observe = read(orders);
+    return { saved = save, observed = observe };
+}
+
+fn stamp(value) {
+    let record = write(log, value);
+    return {};
+}

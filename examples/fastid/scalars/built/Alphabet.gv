@@ -1,0 +1,50 @@
+namespace Incursa.Ids;
+
+// A general map from a dense range of scalar numbers to positions in keys.
+// Reserve 255 for a miss. Keep the limit private to this byte encoding.
+private bytes Insert(bytes table, int index, int value) {
+    var key = Require(index >= 0 && index < ByteCount(table), index);
+    return Require(table[key] == 255 && value >= 0 && value < 255, ReplaceByte(table, key, value));
+}
+
+private bytes Positions(string keys, char first, int count) {
+    var result = Utf8("");
+    for (var i = 0; i < count; i++) {
+        result = ConcatBytes(result, Byte(255));
+    }
+    var position = 0;
+    foreach (var key in keys) {
+        result = Insert(result, (int)key - (int)first, position);
+        position = position + 1;
+    }
+    return result;
+}
+
+// The encoder owns the ordering. Only the wire rules and aliases live here.
+private string CheckedKeys(string keys) {
+    var i = 0;
+    foreach (var c in keys) {
+        var valid = if (i < 10) { (int)c == (int)'0' + i } else { c >= 'A' && c <= 'Z' && c != 'U' };
+        i = Require(valid, i + 1);
+    }
+    return Require(i == 32, keys);
+}
+
+private bytes BuildLetters() {
+    var table = Positions(CheckedKeys(Alphabet), '0', (int)'Z' - (int)'0' + 1);
+    var zero = table[0];
+    var one = table[1];
+    table = Insert(table, (int)'O' - (int)'0', zero);
+    table = Insert(table, (int)'I' - (int)'0', one);
+    table = Insert(table, (int)'L' - (int)'0', one);
+    return Retain(table[(int)'A' - (int)'0'..]);
+}
+
+private const bytes Letters = BuildLetters();
+
+private int Digit(char c) {
+    if (c >= '0' && c <= '9') { return (int)c - (int)'0'; }
+    if (c < 'A' || c > 'Z') { return -1; }
+    var digit = Letters[(int)c - (int)'A'];
+    return if (digit == 255) { -1 } else { digit };
+}

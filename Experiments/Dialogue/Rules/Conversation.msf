@@ -1,0 +1,24 @@
+/// Ask two questions, then display and return a personalized greeting.
+text Meet(text namePrompt, text cityPrompt, text stream, text locale, text separator)
+{
+    var askName = WriteLine(namePrompt);
+    var name = ReadLine(stream);
+    var askCity = WriteLine(cityPrompt);
+    var city = ReadLine(stream);
+
+    var hello = Greeting(locale);
+    var welcome = Concat(hello, name);
+    var from = Concat(welcome, separator);
+    var message = Concat(from, city);
+    var shown = WriteLine(message);
+    return message;
+}
+
+/// Wait for one line, even though its value is unused.
+int Pause(text prompt, text stream, text confirmation)
+{
+    var shown = WriteLine(prompt);
+    var ignored = ReadLine(stream);
+    var resumed = WriteLine(confirmation);
+    return 1;
+}

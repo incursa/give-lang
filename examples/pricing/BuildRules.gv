@@ -1,0 +1,17 @@
+namespace Shop;
+
+private int Discounted(int price, int steps) {
+    var amount = price;
+    for (var i = 0; i < steps; i++) {
+        amount = amount - 5;
+    }
+    return amount;
+}
+
+private PricingRules BuildRules() {
+    var price = 125;
+    return PricingRules("USD", Tier(1, price), Tier(10, Discounted(price, 3)));
+}
+
+// Publish one complete value. Every tier must satisfy its validator.
+public const PricingRules Rules = BuildRules();

@@ -1,0 +1,53 @@
+namespace Packets;
+import Give.Binary;
+
+// Two independent pages of big-endian counters with a short annotation.
+private bytes Pack(bytes rows) requires (ByteCount(rows) % 17 == 0) {
+    var result = Utf8("");
+    for (var i = 0; i < ByteCount(rows) / 17; i++) {
+        var p = i * 17;
+        var value = ReadUInt64BE(rows, p + 1);
+        var n = rows[p + 9];
+        var textBytes = Retain(Slice(rows, p + 10, Require(n <= 7, n)));
+        var head = ConcatBytes(Byte(rows[p]), WriteVarUInt64(value));
+        var body = ConcatBytes(WriteVarUInt64((ulong)n), textBytes);
+        result = ConcatBytes(result, ConcatBytes(head, body));
+    }
+    return result;
+}
+
+private ulong[] Inspect(bytes data, int count) {
+    var result = ulong[]();
+    var pos = 0;
+    for (var i = 0; i < count; i++) {
+        var tag = data[pos];
+        var counter = ReadVarUInt64(data, pos + 1);
+        var width = ReadVarUInt64(data, counter.next);
+        var n = (int)Require(width.value <= (ulong)(ByteCount(data) - width.next), width.value);
+        var last = width.next + n;
+        var sample = if (n > 0) { data[last - 1] } else { tag };
+        result = Append(result, counter.value ^ (ulong)sample);
+        pos = last;
+    }
+    return Require(pos == ByteCount(data), result);
+}
+
+private ulong Update(ulong state, ulong entry) {
+    return (state >>> 1) ^ entry;
+}
+
+private ulong Accumulate(ulong state, ulong[] values) {
+    var total = state;
+    for (var i = 0; i < Count(values); i++) {
+        total = Update(total, values[i]);
+    }
+    return total;
+}
+
+public ulong main(bytes first, bytes second) {
+    var left = Pack(first);
+    var right = Pack(second);
+    var initial = Update(17UL, (ulong)(ByteCount(left) + ByteCount(right)));
+    var intermediate = Accumulate(initial, Inspect(right, ByteCount(second) / 17));
+    return Accumulate(intermediate, Inspect(left, ByteCount(first) / 17));
+}

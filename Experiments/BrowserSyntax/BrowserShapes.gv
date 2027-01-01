@@ -1,0 +1,44 @@
+namespace Generation;
+
+// Browser-only additions use the same checked generator as the pilot.
+private Shape[] BrowserShapes(int variation) {
+    var shapes = Description(variation);
+    var test = Append(Slot[](), Edge("left"));
+    test = Append(test, Leaf("operatorToken", "Ordering"));
+    test = Append(test, Edge("right"));
+    var branch = Append(Slot[](), Leaf("keyword", "IfKeyword"));
+    branch = Append(branch, Leaf("open", "("));
+    branch = Append(branch, Edge("condition"));
+    branch = Append(branch, Leaf("close", ")"));
+    branch = Append(branch, RequiredSlot("body", "Block"));
+    shapes = Append(shapes, Shape("Comparison", "Expression", test));
+    shapes = Append(shapes, Shape("Branch", "Statement", branch));
+    return WithApplications(shapes);
+}
+
+// An explicit type argument list is part of a call. A detached angle
+// list cannot be substituted for an expression by the editor.
+private Shape[] WithApplications(Shape[] shapes) {
+    var generic = Append(Slot[](), Leaf("name", "Identifier"));
+    generic = Append(generic, Leaf("less", "<"));
+    generic = Append(generic, Slot("types", "Type", "nonempty", "", ","));
+    generic = Append(generic, Leaf("greater", ">"));
+    generic = Append(generic, Leaf("open", "("));
+    generic = Append(generic, Slot("arguments", "Expression", "separated", "", ","));
+    generic = Append(generic, Leaf("close", ")"));
+    var empty = Append(Slot[](), RequiredSlot("element", "Type"));
+    empty = Append(empty, Leaf("left", "["));
+    empty = Append(empty, Leaf("right", "]"));
+    empty = Append(empty, Leaf("open", "("));
+    empty = Append(empty, Leaf("close", ")"));
+    var result = Append(shapes, Shape("GenericCall", "Expression", generic));
+    return Append(result, Shape("ArrayCreation", "Expression", empty));
+}
+
+public string BrowserLibrary(int variation) {
+    return Generate(BrowserShapes(variation)).source;
+}
+
+public string BrowserDiagnostic(int variation) {
+    return Generate(BrowserShapes(variation)).problem;
+}

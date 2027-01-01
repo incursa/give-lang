@@ -1,0 +1,9 @@
+text main(text source)
+{
+    var rows = SplitLines(source);
+    var trimmed = TrimLines(rows);
+    var kept = NonEmpty(trimmed);
+    var unique = Distinct(kept);
+    var output = JoinLines(unique);
+    return output;
+}

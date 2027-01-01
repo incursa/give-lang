@@ -1,0 +1,10 @@
+{
+  "title": "Trip cost (serial)",
+  "description": "Each price takes one second to arrive. The serial main function waits for each lookup to finish before starting the next, even with a higher read limit.",
+  "inputs": [
+    { "name": "flight", "label": "Flight ($)", "value": 300, "delayMs": 1000, "provider": "timer", "cancelable": false },
+    { "name": "hotel", "label": "Hotel ($)", "value": 180, "delayMs": 1000, "provider": "timer", "cancelable": false },
+    { "name": "car", "label": "Car rental ($)", "value": 70, "delayMs": 1000, "provider": "timer", "cancelable": false }
+  ],
+  "outputs": { "total": "Trip total ($)" }
+}

@@ -1,0 +1,89 @@
+namespace Local;
+read int Fee();
+ordered audit int Write(int n);
+
+public int Shared(int quantity) {
+    var fee = Fee();
+    var adjust = (int price) => if (price == 0) { 0 } else { price + fee };
+    var second = (int amount) => adjust(amount);
+    return adjust(quantity) + second(quantity);
+}
+
+public int Fresh(int quantity) {
+    var adjust = (int price) => if (price == 0) { 0 } else { price + Fee() };
+    return adjust(quantity) + adjust(quantity);
+}
+
+public int Explicit(int quantity) {
+    var adjust = (int price, int fee) => if (price == 0) { 0 } else { price + fee };
+    return adjust(quantity, Fee()) + adjust(quantity, Fee());
+}
+
+public int Own(int quantity) {
+    var adjust = (int price, int fee) => if (price == 0) { 0 } else { price + fee };
+    var pair = (int price, int fee) => adjust(price, fee) + adjust(price, fee);
+    return pair(quantity, Fee()) + pair(quantity, Fee());
+}
+
+public int PerOrder(int n) {
+    var rate = Fee();
+    var apply = (int index) => if (index == 0) { 0 } else { rate };
+    var sum = 0;
+    for (var i = 0; i < n; i++) {
+        var next = () => sum + apply(i);
+        sum = next();
+    }
+    return sum;
+}
+
+public int PerItem(int n) {
+    var readRate = () => Fee();
+    var sum = 0;
+    for (var i = 0; i < n; i++) {
+        if (i == 2) { break; }
+        var rate = readRate();
+        var next = () => sum + rate + rate;
+        sum = next();
+    }
+    return sum;
+}
+
+public int Recorded(int n) {
+    var unused = () => Write(-100);
+    var tell = (int x) => if (x > 0) { Write(x) } else { 0 };
+    var twice = (int x) => tell(x) + tell(x+1);
+    var start = Write(-1);
+    var ignored = twice(n);
+    var finish = Write(-2);
+    return n;
+}
+
+public int Posted(int n) {
+    var fee = Fee();
+    var add = (int amount) => {
+        if (amount <= 0) { return 0; }
+        var receipt = Write(amount);
+        return receipt + fee;
+    };
+    var twice = (int value) => { return add(value) + add(value); };
+    if (n == 0) { return 0; }
+    return twice(n);
+}
+
+public int Versions(int n) {
+    var rate = Fee();
+    var original = () => rate;
+    rate = Fee();
+    if (n == 0) { return 0; }
+    return original() + original() + rate;
+}
+
+public int Required(int n) {
+    var audit = () => {
+        serial checkRate { var observe = Fee(); }
+        return 7;
+    };
+    if (n == 0) { return 0; }
+    var ignored = audit();
+    return n;
+}

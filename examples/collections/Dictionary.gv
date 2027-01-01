@@ -1,0 +1,57 @@
+namespace Collections;
+
+// Insertion order is stable. Equal keys share a position only after an
+// explicit replacement. A lookup never needs a sentinel value of type V.
+public record Dictionary<K, V> {
+    private K[] keys;
+    private V[] values;
+}
+
+public Dictionary<K, V> Empty<K, V>() {
+    return Dictionary<K, V>(K[](), V[]());
+}
+
+public int Size<K, V>(Dictionary<K, V> d) {
+    return Count(d.keys);
+}
+
+public int Find<K, V>(Dictionary<K, V> d, K key) {
+    var found = -1;
+    for (var i = 0; i < Count(d.keys); i++) {
+        if (d.keys[i] == key) {
+            found = i;
+            break;
+        }
+    }
+    return found;
+}
+
+public bool ContainsKey<K, V>(Dictionary<K, V> d, K key) {
+    return Find<K, V>(d, key) >= 0;
+}
+
+public V GetOr<K, V>(Dictionary<K, V> d, K key, V fallback) {
+    var index = Find<K, V>(d, key);
+    return if (index < 0) { fallback } else { d.values[index] };
+}
+
+public Dictionary<K, V> Add<K, V>(Dictionary<K, V> d, K key, V item) {
+    return if (Require(Find<K, V>(d, key) < 0, true)) {
+        Dictionary<K, V>(Append(d.keys, key), Append(d.values, item))
+    } else { d };
+}
+
+public Dictionary<K, V> Replace<K, V>(Dictionary<K, V> d, K key, V item) {
+    var index = Find<K, V>(d, key);
+    return if (Require(index >= 0, true)) {
+        Dictionary<K, V>(d.keys, ReplaceAt(d.values, index, item))
+    } else { d };
+}
+
+public K KeyAt<K, V>(Dictionary<K, V> d, int index) {
+    return d.keys[index];
+}
+
+public V ValueAt<K, V>(Dictionary<K, V> d, int index) {
+    return d.values[index];
+}

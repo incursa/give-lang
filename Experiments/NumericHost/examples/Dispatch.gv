@@ -1,0 +1,18 @@
+// A batch needs a valid dispatch stamp even when no day is billed.
+// A disabled rate stops the loop before dividing its cost.
+namespace Deliveries;
+
+public record Rates { bool enabled; long cost; int divisor; }
+public record Stamp { int number; requires Valid; }
+public record Batch { int days; Rates rates; Stamp stamp; }
+
+bool Valid(int value) { return value >= 0; }
+
+public long main(Batch job) {
+    var total = Widen(0);
+    for (var day = 0; day < job.days; day++) {
+        if (!job.rates.enabled) { break; }
+        total = total + job.rates.cost / Widen(job.rates.divisor);
+    }
+    return total;
+}

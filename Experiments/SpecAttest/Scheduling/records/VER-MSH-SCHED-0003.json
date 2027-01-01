@@ -1,0 +1,18 @@
+{
+  "artifact_id": "VER-MSH-SCHED-0003",
+  "artifact_type": "verification",
+  "title": "Queued and active demand",
+  "domain": "give",
+  "status": "planned",
+  "owner": "Incursa",
+  "verifies": [
+    "REQ-MSH-SCHED-0003"
+  ],
+  "scope": "Scheduling probe group 3",
+  "verification_method": "Offline CLI oracle",
+  "procedure": [
+    "Run bash Experiments/SpecAttest/Scheduling/run.sh with an absolute path to Apps.dll.",
+    "Require exit zero and inspect this group in the JSON snapshot."
+  ],
+  "expected_result": "A queued retail timer settles unused before start. A running retail timer gets a stop request. An ignored stop and subsequent fault preserve publication. Bulk waits for the rate."
+}

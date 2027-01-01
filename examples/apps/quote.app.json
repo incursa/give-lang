@@ -1,0 +1,9 @@
+{
+  "title": "Customer quote",
+  "description": "Try 9 units, then 10. Smaller orders cost $12 per unit and cancel the supplier lookup. Bulk orders wait for the supplier rate and add $1 per unit for handling.",
+  "inputs": [
+    { "name": "number", "label": "Units ordered", "value": 4 },
+    { "name": "remote", "label": "Supplier rate per unit ($)", "value": 8, "delayMs": 1600, "cancelable": true }
+  ],
+  "outputs": { "total": "Quote total ($)" }
+}

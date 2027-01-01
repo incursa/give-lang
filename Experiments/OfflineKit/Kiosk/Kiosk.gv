@@ -1,0 +1,23 @@
+namespace Kiosk;
+import Give.Console;
+
+private const int LabelsPerSheet = 12;
+private const int CentsPerSheet = 80;
+
+private int Price(int labels)
+    requires(labels >= 0)
+{
+    var sheets = labels / LabelsPerSheet;
+    if (labels % LabelsPerSheet != 0) {
+        sheets = sheets + 1;
+    }
+    return sheets * CentsPerSheet;
+}
+
+public serial int main() {
+    Console.WriteLine("How many labels?");
+    int count = ParseInt(Console.ReadLine());
+    int total = Price(count);
+    Console.WriteLine("Price " + total + " cents");
+    return 0;
+}

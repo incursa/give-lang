@@ -1,0 +1,18 @@
+{
+  "schema":"give.tests.v1",
+  "cases":[
+    {"input":"","value":"AA=="},
+    {"input":"AP8=","value":"AA=="},
+    {"input":"BOb//w==","value":"AA=="},
+    {"input":"BAFBQgQCAP8=","value":"AgJBQgQwMGZm"},
+    {"input":"CAEg8J+TkA0AAQ==","value":"AQTwn5OQ"},
+    {"input":"AgEDAQACAg==","value":"AwABAAA="},
+    {"input":"AwL/AwPABAHDqQ==","value":"AgJmZgLDqQ=="},
+    {"input":"AQ==","failure":"Contract"},
+    {"input":"AwE=","failure":"Contract"},
+    {"input":"BAHAgA==","failure":"InvalidValue"},
+    {"input":"BQHwn5M=","failure":"InvalidValue"},
+    {"input":"AwFY/w==","failure":"Contract"},
+    {"input":"ggIAAQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyAhIiMkJSYnKCkqKywtLi8wMTIzNDU2Nzg5Ojs8PT4/QEFCQ0RFRkdISUpLTE1OT1BRUlNUVVZXWFlaW1xdXl9gYWJjZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXp7fH1+fw==","failure":"Contract"}
+  ]
+}

@@ -1,0 +1,235 @@
+namespace Frontend.Binding;
+
+private BindingIssue Duplicate(Scope scope, int index) {
+    var current = scope.symbols[index];
+    var item = Definition(scope,current.id);
+    var end = scope.files[current.id.file].syntax.end;
+    var symbols = scope.symbols;
+    for (var i = 0; i < index; i++) {
+        var earlier = symbols[i];
+        if (earlier.name != current.name || earlier.owner != current.owner || earlier.parent != current.parent) {
+            continue;
+        }
+        if (current.parent == "" && earlier.id.file == current.id.file &&
+            ((IsPublic(current.access) && IsPublic(earlier.access)) ||
+             (IsInternal(current.access) && IsInternal(earlier.access)))) {
+            return BindingIssue(IssueCode.GV4001(),end);
+        }
+        if (DeclaresType(current.form)) { return BindingIssue(IssueCode.GV4004(),item.name.site); }
+        return BindingIssue(IssueCode.MS5103(),item.name.site);
+    }
+    for (var n = 0; n < Count(item.parameters); n++) {
+        var name = item.parameters[n].name;
+        for (var k = 0; k < n; k++) {
+            if (item.parameters[k].name.text == name.text) {
+                var code = if (DeclaresType(current.form)) { IssueCode.GV2004() } else { IssueCode.MS5104() };
+                return BindingIssue(code,name.site);
+            }
+        }
+    }
+    return Clean();
+}
+
+private bool Primitive(string name) {
+    return name == "int" || name == "bool" || name == "long" || name == "string" || name == "text" ||
+        name == "byte" || name == "sbyte" || name == "short" || name == "ushort" || name == "uint" ||
+        name == "ulong" || name == "bit" || name == "char" || name == "bytes" || name == "lines";
+}
+
+private bool StandaloneType(string name) {
+    return name == "view" || name == "slices" || name == "indexed" || name == "ints";
+}
+
+private bool Generic(Declaration item, string name) {
+    for (var i = 0; i < Count(item.generics); i++) {
+        if (item.generics[i].text == name) { return true; }
+    }
+    return false;
+}
+
+private record TypeCheck {
+    TypeBinding[] bindings;
+    BindingIssue problem;
+}
+
+private Access Effective(Scope scope, Symbol source) {
+    if (source.parent == "") { return source.access; }
+    var index = FindMember(scope,source.owner,"",source.parent);
+    var enclosing = scope.symbols[index].access;
+    if (IsPublic(source.access)) { return enclosing; }
+    if (IsInternal(source.access) && IsVisible(enclosing,false)) { return source.access; }
+    return Access.Private();
+}
+
+private bool Seen(int[] pending, int index) {
+    for (var i = 0; i < Count(pending); i++) {
+        if (pending[i] == index) { return true; }
+    }
+    return false;
+}
+
+private bool IsUnion(Form form) {
+    return form switch {
+        Record() => false, Union() => true, Variant() => false,
+        Function() => false, Method() => false, Constant() => false,
+        Reader() => false, Ordered() => false
+    };
+}
+
+// Public function ports can carry imported records containing arrays.
+// A standalone scalar entry must also check for unions behind fields.
+// Traverse the same nominal graph, visiting shared records only once.
+private int[] FollowVariant(Symbol[] symbols, int[] pending, int next) {
+    if (next < Count(symbols) && IsVariant(symbols[next].form)) { return Append(pending,next); }
+    return pending;
+}
+
+private Slot[] SlotsAt(Scope scope, SymbolId id) {
+    return Definition(scope,id).parameters;
+}
+
+private bool ContainsPort(Scope scope, int index, bool unionPort) {
+    var pending = Append(int[](),index);
+    for (var i = 0; i < Count(scope.symbols); i++) {
+        if (i >= Count(pending)) { break; }
+        var symbol = scope.symbols[pending[i]];
+        if (unionPort && IsUnion(symbol.form)) { return true; }
+        // Collection preserves each union followed by its variants. Walk
+        // those siblings as well as the nominal edges through their slots.
+        pending = FollowVariant(scope.symbols,pending,pending[i] + 1);
+        var fields = SlotsAt(scope,symbol.id);
+        for (var j = 0; j < Count(fields); j++) {
+            var type = fields[j].type;
+            if (type.array && !unionPort) { return true; }
+            if (Primitive(type.head.text)) { continue; }
+            var target = Lookup(scope,symbol.owner,type.head.text);
+            if (target >= 0 && DeclaresType(scope.symbols[target].form) && !Seen(pending,target)) {
+                pending = Append(pending,target);
+            }
+        }
+    }
+    return false;
+}
+
+private bool FunctionPort(Declaration item) {
+    var ordinary = item.form switch {
+        Function() => true, Method() => false, Record() => false, Union() => false,
+        Constant() => false, Reader() => false, Ordered() => false, Variant() => false
+    };
+    if (!ordinary || item.name.text == "main") { return false; }
+    for (var i = 0; i < Count(item.parameters); i++) {
+        if (WritableSlot(item.parameters[i])) { return false; }
+    }
+    return true;
+}
+
+private TypeCheck CheckName(Scope scope, Symbol source, Spelling word, Site site, bool array,
+    TypeBinding[] bindings) {
+    var declaration = Definition(scope,source.id);
+    if (Generic(declaration,word.text)) {
+        return TypeCheck(Append(bindings,TypeBinding(source.id,word.site,TypeKind.Parameter(),source.id)),Clean());
+    }
+    var product = IsProduct(word.text);
+    if (product && source.owner != "" && IsVisible(Effective(scope,source),false)) {
+        return TypeCheck(bindings,BindingIssue(IssueCode.GV4011(),site));
+    }
+    if (product || Primitive(word.text) || (source.owner == "" && StandaloneType(word.text))) {
+        return TypeCheck(Append(bindings,TypeBinding(source.id,word.site,TypeKind.Builtin(),SymbolId(-1,-1))),Clean());
+    }
+    var index = Lookup(scope,source.owner,word.text);
+    if (index == -2) { return TypeCheck(bindings,BindingIssue(IssueCode.MS5299(),Site(0,0))); }
+    if (index < 0 || !DeclaresType(scope.symbols[index].form)) {
+        if (DeclaresType(source.form)) { return TypeCheck(bindings,BindingIssue(IssueCode.GV4004(),site)); }
+        return TypeCheck(bindings,BindingIssue(IssueCode.GV4002(),declaration.name.site));
+    }
+    var chosen = scope.symbols[index];
+    var access = Effective(scope,source);
+    if (source.owner == "" && source.parent == "" && source.name == "main" &&
+        ContainsPort(scope,index,true)) {
+        return TypeCheck(bindings,BindingIssue(IssueCode.GV2137(),declaration.name.site));
+    }
+    var foreign = chosen.owner != source.owner;
+    var exportedPort = IsPublic(access) && (array || (foreign && FunctionPort(declaration) && ContainsPort(scope,index,false)));
+    if (IsVisible(access,false) && !exportedPort && (foreign || !IsVisible(chosen.access,IsPublic(access)))) {
+        return TypeCheck(bindings,BindingIssue(IssueCode.GV4011(),site));
+    }
+    return TypeCheck(Append(bindings,TypeBinding(source.id,word.site,TypeKind.Nominal(),chosen.id)),Clean());
+}
+
+private TypeCheck CheckType(Scope scope, Symbol source, TypeUse type, TypeBinding[] bindings) {
+    var result = CheckName(scope,source,type.head,Site(type.head.site.start,type.width),type.array,bindings);
+    if (HasProblem(result.problem)) { return result; }
+    for (var i = 0; i < Count(type.arguments); i++) {
+        var arg = type.arguments[i];
+        result = CheckName(scope,source,arg,arg.site,false,result.bindings);
+        if (HasProblem(result.problem)) { break; }
+    }
+    return result;
+}
+
+private bool EqualityScalar(string name) {
+    return WordWidth(name) > 0 || name == "bool" || name == "bit" || name == "char" || Canonical(name) == "text";
+}
+
+private bool FitsInt(string name) {
+    return name == "bit" || name == "char" || name == "sbyte" || name == "byte" ||
+        name == "short" || name == "ushort" || name == "int";
+}
+
+private Spelling KeyField(RecordKey[] keys, bool ordinal) {
+    for (var i = 0; i < Count(keys); i++) {
+        if (keys[i].ordinal == ordinal) { return keys[i].word; }
+    }
+    return Spelling("",Site(0,0));
+}
+
+private bool ValidKey(Slot[] fields, string name) {
+    if (Count(fields) != 1) { return false; }
+    var field = fields[0];
+    var visible = field.kind switch {
+        Value() => true, PrivateField() => false, Writable() => false, Callback() => false
+    };
+    return visible && field.name.text == name && !field.type.array &&
+        Count(field.type.arguments) == 0 && EqualityScalar(field.type.head.text);
+}
+
+// The parser checks the number of clauses and agreement between the names.
+// The binder checks the field against the complete signature, even for an
+// unused record. An ordinal must work for every value of the field type.
+private BindingIssue CheckKey(Declaration item) {
+    var equality = KeyField(item.keys,false);
+    if (!ValidKey(item.parameters,equality.text)) {
+        return BindingIssue(IssueCode.Semantic(SemanticCode.GV2131()),equality.site);
+    }
+    var ordinal = KeyField(item.keys,true);
+    if (ordinal.text != "" && !FitsInt(item.parameters[0].type.head.text)) {
+        return BindingIssue(IssueCode.Semantic(SemanticCode.GV2132()),ordinal.site);
+    }
+    return Clean();
+}
+
+private int NominalIndex(Scope scope, ValueType type) {
+    if (type.array || Primitive(type.name) || IsProduct(type.name)) { return -1; }
+    return FindMember(scope,type.owner,"",type.name);
+}
+
+private bool DeclaredKey(Scope scope, int index, bool ordinal) {
+    if (index < 0) { return false; }
+    var item = Definition(scope,scope.symbols[index].id);
+    return KeyField(item.keys,ordinal).text != "";
+}
+
+private TypeCheck Signature(Scope scope, Symbol source, TypeBinding[] bindings) {
+    var item = Definition(scope,source.id);
+    var result = TypeCheck(bindings,Clean());
+    if (!DeclaresType(item.form) && !IsVariant(item.form)) {
+        result = CheckType(scope,source,item.result,bindings);
+        if (HasProblem(result.problem)) { return result; }
+    }
+    for (var i = 0; i < Count(item.parameters); i++) {
+        result = CheckType(scope,source,item.parameters[i].type,result.bindings);
+        if (HasProblem(result.problem)) { break; }
+    }
+    if (!HasProblem(result.problem) && Count(item.keys) > 0) { return TypeCheck(result.bindings,CheckKey(item)); }
+    return result;
+}

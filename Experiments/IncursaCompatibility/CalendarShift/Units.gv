@@ -1,0 +1,23 @@
+namespace Incursa.Units;
+
+// Each component counts 1/1024 of its unit. Preserve the floor even below zero.
+public long Whole(long value) {
+    return if (value % 1024 < 0) { value / 1024 - 1 } else { value / 1024 };
+}
+
+public long Fraction(long value, int subdivisions) {
+    return ((value % 1024 + 1024) % 1024) * subdivisions / 1024;
+}
+
+// Check the intermediate instant before multiplying a large delta.
+public long Advance(long ticks, long amount, long scale)
+    requires (scale > 0 && ticks >= 0 && ticks <= 3155378975999999999L
+        && amount >= (0L - ticks) / scale && amount <= (3155378975999999999L - ticks) / scale)
+{
+    return ticks + amount * scale;
+}
+
+public long FixedStep(long ticks, long value, long unitTicks, int subdivisions) {
+    var moved = Advance(ticks, Whole(value), unitTicks);
+    return Advance(moved, Fraction(value, subdivisions), unitTicks / subdivisions);
+}

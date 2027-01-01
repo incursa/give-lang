@@ -1,0 +1,14 @@
+indexed main(bytes input)
+{
+    var packets = Segments(input, 4);
+    var totals = SumBytes(packets);
+    var events = Filter(totals, Active);
+    var first = Take(events, 2);
+    return Indexed(first);
+}
+
+int Active(int total)
+{
+    if (total < 10) { return 0; }
+    else { return 1; }
+}

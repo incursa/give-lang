@@ -1,0 +1,12 @@
+text main(text source)
+{
+    var bytes = Utf8(source);
+    var size = ByteCount(bytes);
+    var count = FormatInt(size);
+    var hex = Hex(bytes);
+    var header = SplitLines(count);
+    var body = SplitLines(hex);
+    var report = AppendLines(header, body);
+    var result = JoinLines(report);
+    return result;
+}

@@ -1,0 +1,32 @@
+namespace Store.Billing;
+import Money;
+import Store.Limits;
+
+ordered policy int Admit(int request);
+read text Amount(int request);
+ordered ledger(charges, totals) text Post(text total);
+
+Decimal WithFee(Decimal price) {
+    return AddFee(Fee(price));
+}
+
+public text Charge(int request) {
+    if (Admit(request)) {
+        var price = Parse(Amount(request));
+        var total = WithFee(price);
+        return Post(Format(total));
+    } else { return FormatInt(0); }
+}
+
+public int Scale(text amount) {
+    var price = Parse(amount);
+    return price.scale;
+}
+
+public int Tax(int basis) {
+    return if (basis < 101) { Increase(basis) } else { basis };
+}
+
+public int AnyTax(int basis) {
+    return Increase(basis);
+}

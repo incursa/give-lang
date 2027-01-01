@@ -1,0 +1,57 @@
+namespace Give.Text;
+
+public TextSpan WholeText(string value) {
+    return TextSpan(value, 0, CodePointCount(value));
+}
+
+// A UTF-16 extent counts units. Span endpoints still count scalars.
+public TextCursor AtUtf16(string source, int offset) {
+    return TextCursor(source, Utf16ToScalarOffset(source, offset));
+}
+
+public serial TextSpan SpanFromUtf16(string source, int start, int length)
+    requires (start >= 0 && length >= 0 && start <= Length(source) - length) {
+    var first = Utf16ToScalarOffset(source, start);
+    var limit = if (length == 0) { first } else { Utf16ToScalarOffset(source, start + length) };
+    return TextSpan(source, first, limit);
+}
+
+// The offset is relative to the selection. Check the parent before adding.
+public TextSpan Subspan(TextSpan span, int offset, int count)
+    requires (offset >= 0 && count >= 0 && offset <= span.limit - span.first - count) {
+    var first = span.first + offset;
+    return TextSpan(span.source, first, first + count);
+}
+
+public bool ContainsPosition(TextSpan span, int position) {
+    return span.first <= position && position < span.limit;
+}
+
+public bool ContainsSpan(TextSpan outer, TextSpan inner)
+    requires (outer.source == inner.source) {
+    return outer.first <= inner.first && inner.limit <= outer.limit;
+}
+
+public bool Overlaps(TextSpan a, TextSpan b)
+    requires (a.source == b.source) {
+    return a.first < a.limit && b.first < b.limit && a.first < b.limit && b.first < a.limit;
+}
+
+// Touching spans share an empty boundary. A gap has no intersection.
+public TextSpan Intersection(TextSpan a, TextSpan b)
+    requires (a.source == b.source) {
+    var first = if (a.first > b.first) { a.first } else { b.first };
+    var limit = if (a.limit < b.limit) { a.limit } else { b.limit };
+    return TextSpan(a.source, first, limit);
+}
+
+public TextSpan Cover(TextSpan a, TextSpan b)
+    requires (a.source == b.source) {
+    var first = if (a.first < b.first) { a.first } else { b.first };
+    var limit = if (a.limit > b.limit) { a.limit } else { b.limit };
+    return TextSpan(a.source, first, limit);
+}
+
+public string ReplaceSpan(TextSpan span, string replacement) {
+    return span.source[..span.first] + replacement + span.source[span.limit..];
+}

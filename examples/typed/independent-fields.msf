@@ -1,0 +1,18 @@
+// A failed lookup of Number need not prevent sending Email.
+shape Contact { int Email; }
+record Customer { int Number; int Email; }
+
+int main()
+{
+    var number = read(customerNumber);
+    var email = 7;
+    var customer = Customer(number, email);
+    var sent = Send(customer);
+    return sent;
+}
+
+int Send(Contact p)
+{
+    var sent = write(mail, p.Email);
+    return sent;
+}

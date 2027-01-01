@@ -1,0 +1,13 @@
+{
+  "schema": "give.tests.v1",
+  "cases": [
+    {"input":"{\"type\":\"Schedule\",\"fields\":{\"days\":\"6\",\"closure\":\"4\",\"holiday\":\"1\",\"opening\":\"10\",\"stores\":\"3\",\"approved\":true}}","value":"130"},
+    {"input":"{\"type\":\"Schedule\",\"fields\":{\"days\":\"1\",\"closure\":\"-1\",\"holiday\":\"0\",\"opening\":\"17\",\"stores\":\"0\",\"approved\":false}}","value":"17"},
+    {"input":"{\"type\":\"Schedule\",\"fields\":{\"days\":\"2147483647\",\"closure\":\"0\",\"holiday\":\"-1\",\"opening\":\"3\",\"stores\":\"0\",\"approved\":false}}","value":"3"},
+    {"input":"{\"type\":\"Schedule\",\"fields\":{\"days\":\"2\",\"closure\":\"-1\",\"holiday\":\"0\",\"opening\":\"10\",\"stores\":\"0\",\"approved\":false}}","failure":"Contract"},
+    {"input":"{\"type\":\"Schedule\",\"fields\":{\"days\":\"2\",\"closure\":\"-1\",\"holiday\":\"0\",\"opening\":\"10\",\"stores\":\"0\",\"approved\":true}}","failure":"DivisionByZero"},
+    {"input":"{\"type\":\"Schedule\",\"fields\":{\"days\":\"0\",\"closure\":\"-1\",\"holiday\":\"-1\",\"opening\":\"10\",\"stores\":\"0\",\"approved\":false}}","value":"10"},
+    {"input":"{\"type\":\"Schedule\",\"fields\":{\"days\":\"2\",\"closure\":\"-1\",\"holiday\":\"-1\",\"opening\":\"2147483600\",\"stores\":\"4\",\"approved\":true}}","failure":"Overflow"},
+    {"input":"{\"type\":\"Schedule\",\"fields\":{\"days\":\"3\",\"closure\":\"-1\",\"holiday\":\"-1\",\"opening\":\"0\",\"stores\":\"4\",\"approved\":true}}","value":"90"}
+  ]
+}

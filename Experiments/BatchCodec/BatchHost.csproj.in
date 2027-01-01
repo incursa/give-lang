@@ -1,0 +1,24 @@
+<Project>
+  <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk" />
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>GiveBatch</AssemblyName>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <ProduceReferenceAssembly>false</ProduceReferenceAssembly>
+    <PublishAot>true</PublishAot>
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+    <IlcTreatWarningsAsErrors>true</IlcTreatWarningsAsErrors>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <OptimizationPreference>Speed</OptimizationPreference>
+  </PropertyGroup>
+  <ItemGroup>
+    <LinkerArg Include="-Wl,-dead_strip_dylibs" Condition="'$(RuntimeIdentifier)' == 'osx-arm64' Or '$(RuntimeIdentifier)' == 'osx-x64'" />
+  </ItemGroup>
+  <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
+  <!-- Use the SDK's native linker on Give's executable IL. No managed source compiler. -->
+  <Target Name="CoreCompile" Inputs="$(GiveAssembly)" Outputs="@(IntermediateAssembly)">
+    <Copy SourceFiles="$(GiveAssembly)" DestinationFiles="@(IntermediateAssembly)" />
+  </Target>
+</Project>

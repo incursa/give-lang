@@ -1,0 +1,36 @@
+namespace Cart;
+import Pricing;
+import Pairs;
+
+int Sum<T>(Pair<T> items) where T : Priced {
+    return items.First.Total + items.Second.Total;
+}
+
+public int Cost(int quantity) {
+    return Sum(Pair(Line(quantity, 125), Line(1, 50)));
+}
+
+public int Fees(int cents) {
+    return Sum(Pair(Fee(cents), Fee(50)));
+}
+
+public int Pick(int index) {
+    return AtOr(Pair(0, 1 / 0), index, 99);
+}
+
+public string Name(int index) {
+    return AtOr(Pair("Ada", "Lin"), index, "Guest");
+}
+
+public int Fallback(int index) {
+    return AtOr<int>(Pair(7, 11), index, 1 / 0);
+}
+
+public int CountOnly(int divisor) {
+    return Size(Pair(1 / divisor, 2 / divisor));
+}
+
+public int Grid(int row, int column) {
+    var grid = Pair(Pair(10, 20), Pair(30, 40));
+    return AtOr(AtOr(grid, row, Pair(-1, -1)), column, -1);
+}

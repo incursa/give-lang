@@ -1,0 +1,41 @@
+namespace Warehouse;
+
+private record Order { int store; int units; int price; }
+private record Totals { int orders; int items; int revenue; int peak; }
+
+private Order ReadOrder(bytes data, int start) {
+    var store = (data[start] & 3) * 256 + data[start + 1];
+    return Order(store, data[start + 2] & 31, data[start + 3]);
+}
+
+private Totals Include(Totals prior, Order order) {
+    var cost = order.units * order.price;
+    var largest = if (cost > prior.peak) { cost } else { prior.peak };
+    return Totals(prior.orders + 1, prior.items + order.units, prior.revenue + cost, largest);
+}
+
+private bytes Pack(int x) {
+    var lo = ConcatBytes(Byte(x & 255), Byte((x / 256) & 255));
+    var hi = ConcatBytes(Byte((x / 65536) & 255), Byte(x / 16777216));
+    return ConcatBytes(lo, hi);
+}
+
+public bytes main(bytes data) requires(ByteCount(data) % 4 == 0) {
+    var groups = Totals[]();
+    for (var i = 0; i < 1024; i++) {
+        groups = Append(groups, Totals(0, 0, 0, 0));
+    }
+    for (var j = 0; j < ByteCount(data) / 4; j++) {
+        var order = ReadOrder(data, j * 4);
+        var key = order.store;
+        groups = ReplaceAt(groups, key, Include(groups[key], order));
+    }
+    var output = Utf8("");
+    for (var k = 0; k < Count(groups); k++) {
+        var row = groups[k];
+        var a = ConcatBytes(Pack(row.orders), Pack(row.items));
+        var b = ConcatBytes(Pack(row.revenue), Pack(row.peak));
+        output = ConcatBytes(output, ConcatBytes(a, b));
+    }
+    return output;
+}

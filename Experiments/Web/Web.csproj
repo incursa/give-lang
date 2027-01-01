@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <AssemblyName>Give.Web</AssemblyName>
+    <AssemblyName Condition="'$(KernelDir)' != ''">GiveHttp</AssemblyName>
+    <EnableDefaultContentItems>false</EnableDefaultContentItems>
+    <StaticWebAssetsEnabled>false</StaticWebAssetsEnabled>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <EnableDefaultRunWorkingDirectory>false</EnableDefaultRunWorkingDirectory>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Loopback.cs;GiveEndpoint.cs" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(KernelDir)' != ''">
+    <Reference Include="GiveNumeric" HintPath="$(KernelDir)/GiveNumeric.dll" />
+    <Compile Include="GiveHttp.cs" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(KernelDir)' == ''">
+    <Compile Include="Program.cs;Server.cs;WebTests.cs" />
+    <ProjectReference Include="../Apps/Apps.csproj" />
+    <Content Include="../../examples/apps/calculator.msf;../../examples/apps/calculator.app.json;../../examples/apps/quote.msf;../../examples/apps/quote.app.json"
+             Link="samples/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

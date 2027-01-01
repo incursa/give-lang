@@ -1,0 +1,26 @@
+namespace Fulfillment.Api;
+import Fulfillment.Orders;
+
+read int Available(int sku);
+read int UnitPrice(int sku);
+ordered fulfillment long Publish(long id, int sku, int units, int charge);
+
+// One ordered publication per accepted submission. A retry is a new submission.
+public long Submit(bytes frame) {
+    var order = ReadOrder(frame);
+    var stock = Available(order.sku);
+    var price = UnitPrice(order.sku);
+    var charge = Charge(order.units, stock, price);
+    if (charge < 0) { return -1; }
+    var receipt = Publish(order.id, order.sku, order.units, charge);
+    return Require(receipt > 0, receipt);
+}
+
+public int Quote(int units, int stock, int price) {
+    return Charge(units, stock, price);
+}
+
+public long Validate(bytes frame) {
+    var order = ReadOrder(frame);
+    return order.id;
+}

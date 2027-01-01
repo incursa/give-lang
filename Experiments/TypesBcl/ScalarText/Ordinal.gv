@@ -1,0 +1,30 @@
+namespace Give.Text;
+
+public bool StartsWith(string text, string prefix) {
+    if (prefix == "") { return true; }
+    var width = CodePointCount(prefix);
+    // The forward range visits only the requested prefix. A shorter
+    // candidate gives Bounds, which means no match.
+    var candidate = Attempt(text[..width]);
+    return candidate.ok == 1 && candidate.value == prefix;
+}
+
+public bool EndsWith(string text, string suffix) {
+    if (suffix == "") { return true; }
+    var width = CodePointCount(suffix);
+    var size = CodePointCount(text);
+    if (width > size) { return false; }
+    return text[size - width..size] == suffix;
+}
+
+public string StripPrefix(string text, string prefix) {
+    if (prefix == "" || !StartsWith(text, prefix)) { return text; }
+    var width = CodePointCount(prefix);
+    return text[width..];
+}
+
+public string StripSuffix(string text, string suffix) {
+    if (suffix == "" || !EndsWith(text, suffix)) { return text; }
+    var width = CodePointCount(suffix);
+    return text[..^width];
+}

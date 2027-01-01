@@ -1,0 +1,9 @@
+[package]
+name = "rust-rayon"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.80"
+publish = false
+
+[dependencies]
+rayon = "=1.12.0"

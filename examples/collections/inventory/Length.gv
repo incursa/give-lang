@@ -1,0 +1,12 @@
+namespace Length;
+
+public record Inches { int amount; }
+public record Millimetres { int amount; }
+
+private const int TenthsPerInch = 254;
+
+public int ToTenths(Inches distance)
+    requires(distance.amount >= 0)
+{
+    return distance.amount * TenthsPerInch;
+}

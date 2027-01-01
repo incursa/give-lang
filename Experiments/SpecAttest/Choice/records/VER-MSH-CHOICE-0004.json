@@ -1,0 +1,18 @@
+{
+  "artifact_id": "VER-MSH-CHOICE-0004",
+  "artifact_type": "verification",
+  "title": "Serial permission",
+  "domain": "give",
+  "status": "planned",
+  "owner": "Incursa",
+  "verifies": [
+    "REQ-MSH-CHOICE-0004"
+  ],
+  "scope": "Cases.csx rule 4",
+  "verification_method": "Offline CLI oracle",
+  "procedure": [
+    "Run bash Experiments/SpecAttest/Choice/run.sh with an absolute path to Give.dll.",
+    "Inspect the case observations for this requirement."
+  ],
+  "expected_result": "A held or failed earlier read prevents the call. A failed selected child blocks the later write even when a value escaped."
+}

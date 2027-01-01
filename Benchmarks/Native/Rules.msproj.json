@@ -1,0 +1,9 @@
+{
+  "assembly": "NativeRules",
+  "type": "Bench.Rules",
+  "sources": ["Rules.msf"],
+  "exports": ["Dense", "Pick", "Pair", "Shared", "Unused"],
+  "clrImports": [
+    {"name":"Spin", "input":"int", "secondInput":"int", "output":"int", "effect":"pure"}
+  ]
+}

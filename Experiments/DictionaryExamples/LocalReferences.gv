@@ -1,0 +1,95 @@
+namespace LocalReferences;
+import Frontend.Assemble;
+import Give.Stacks;
+import Give.Forests;
+import Give.NameTables;
+import Indexes;
+
+// The fixed parser emits these four fields for each reduction.
+public record Reduction { string kind; int first; int end; int arity; }
+public record Input { string source; Reduction[] rows; }
+public record Use { int token; int symbol; int declaration; int level; }
+public record Report { int[] preorder; Use[] names; int[] firstTokens; }
+
+private record Frame { int node; bool closing; int token; int symbol; }
+private record Symbol { int id; equality(id); }
+private record Declaration { int token; int level; }
+
+private Forest<Reduction> Build(Reduction[] rows) {
+    var forest = NewForest<Reduction>();
+    foreach (var row in rows) {
+        forest = AppendNode(forest, row, row.arity);
+    }
+    return forest;
+}
+
+public record Edit { Reduction[] before; int node; Reduction[] source; int replacement; }
+public record Revision { Reduction[] original; Reduction[] revised; }
+
+// Only exchange expressions with the same token interval. Other edits
+// need a separate policy for updating the enclosing source positions.
+public Revision Revise(Edit edit) {
+    var before = Build(edit.before);
+    var source = Build(edit.source);
+    var old = NodeAt(before, edit.node);
+    var next = NodeAt(source, edit.replacement);
+    var after = ReplaceSubtree(before, edit.node, source, edit.replacement);
+    return Require(old.first == next.first && old.end == next.end,
+        Revision(NodeValues(before), NodeValues(after)));
+}
+
+// This pass covers parameters, block locals and simple name expressions.
+// Visit the initializer before adding the local to the current scope.
+public Report InspectLocals(Input input) {
+    var tokens = Tokens(input.source);
+    var tree = Build(input.rows);
+    var pending = Push(Empty<Frame>(), Frame(SingleRoot(tree), false, -1, -1));
+    var spellings = EmptyIndex<string, int>();
+    var names = NewNames<Symbol, Declaration>();
+    var uses = Use[]();
+    var order = int[]();
+    // Every node has one opening visit and one closing visit.
+    for (var step = 0; step < NodeCount(tree) * 2; step++) {
+        var visit = Peek(pending);
+        pending = Pop(pending);
+        var row = NodeAt(tree, visit.node);
+        var scope = row.kind == "Function" || row.kind == "Block";
+        var declaration = row.kind == "Let" || row.kind == "Parameter";
+        if (!visit.closing) {
+            order = Append(order, visit.node);
+            if (scope) { names = EnterScope(names); }
+            // The spelling occurs before its initializer. Keep its number
+            // on the closing frame until the declaration becomes visible.
+            var at = -1;
+            var id = -1;
+            if (row.kind == "Name" || declaration) {
+                at = if (row.kind == "Name") { row.first } else {
+                    NodeAt(tree, ChildAt(tree, visit.node, 0)).end
+                };
+                var entry = EnsureEntry(OpenName<int>(spellings, tokens[at].text), at);
+                id = EntryPosition(entry);
+                spellings = EntryTable(entry);
+                if (row.kind == "Name") {
+                    var target = LookupOr(names, Symbol(id), Declaration(-1, -1));
+                    uses = Append(uses, Use(at, id, target.token, target.level));
+                }
+            }
+            pending = Push(pending, Frame(visit.node, true, at, id));
+            var n = ChildCount(tree, visit.node);
+            for (var j = 0; j < n; j++) {
+                var child = ChildAt(tree, visit.node, n - 1 - j);
+                pending = Push(pending, Frame(child, false, -1, -1));
+            }
+        } else {
+            if (scope) { names = LeaveScope(names); }
+            if (declaration) {
+                names = DefineName(names, Symbol(visit.symbol), Declaration(visit.token, ScopeDepth(names)));
+            }
+        }
+    }
+    var firstTokens = int[]();
+    for (var i = 0; i < IndexSize(spellings); i++) {
+        firstTokens = Append(firstTokens, IndexedValueAt(spellings, i));
+    }
+    return Require(Depth(pending) == 0 && ScopeDepth(names) == 0, Report(order, uses, firstTokens));
+}

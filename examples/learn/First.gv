@@ -1,0 +1,8 @@
+// Each box holds six pencils. How many pencils are in the order?
+int Pencils(int boxes) {
+    return boxes * 6;
+}
+
+int main(int boxes) {
+    return Pencils(boxes);
+}

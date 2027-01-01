@@ -1,0 +1,97 @@
+namespace Give.Queues;
+
+// A nonempty queue always starts in current. Arrivals stay in order in
+// pending until the last item of current leaves. Both arrays are immutable.
+public record Queue<T> {
+    private T[] current;
+    private int first;
+    private T[] pending;
+}
+
+public Queue<T> QueueFrom<T>(T[] items) {
+    return Queue<T>(items, 0, T[]());
+}
+
+public Queue<T> NewQueue<T>() {
+    return QueueFrom<T>(T[]());
+}
+
+public int QueueCount<T>(Queue<T> queue) {
+    return Count(queue.current) - queue.first + Count(queue.pending);
+}
+
+public T Front<T>(Queue<T> queue) {
+    return queue.current[queue.first];
+}
+
+public T FrontOr<T>(Queue<T> queue, T fallback) {
+    return if (Count(queue.current) == 0) { fallback } else { Front<T>(queue) };
+}
+
+public T QueueAt<T>(Queue<T> queue, int position) {
+    var live = Count(queue.current) - queue.first;
+    if (position < 0) { return queue.current[position]; }
+    if (position < live) { return queue.current[queue.first + position]; }
+    return queue.pending[position - live];
+}
+
+public Queue<T> Enqueue<T>(Queue<T> queue, T value) {
+    if (Count(queue.current) == 0) {
+        return QueueFrom<T>(Append(T[](), value));
+    }
+    return Queue<T>(queue.current, queue.first, Append(queue.pending, value));
+}
+
+public Queue<T> EnqueueMany<T>(Queue<T> queue, T[] items) {
+    if (Count(items) == 0) { return queue; }
+    if (Count(queue.current) == 0) { return QueueFrom<T>(items); }
+    if (Count(queue.pending) == 0) { return Queue<T>(queue.current, queue.first, items); }
+    var pending = queue.pending;
+    for (var i = 0; i < Count(items); i++) {
+        pending = Append(pending, items[i]);
+    }
+    return Queue<T>(queue.current, queue.first, pending);
+}
+
+private bool ValidDrop(int amount, int size) {
+    return Require(amount >= 0 && amount <= size, true);
+}
+
+// Dropping across the boundary promotes pending without walking either block.
+public Queue<T> DropFront<T>(Queue<T> queue, int amount) {
+    var size = QueueCount<T>(queue);
+    if (ValidDrop(amount, size)) {
+        if (amount == size) { return NewQueue<T>(); }
+        var live = Count(queue.current) - queue.first;
+        if (amount < live) {
+            return Queue<T>(queue.current, queue.first + amount, queue.pending);
+        }
+        return Queue<T>(queue.pending, amount - live, T[]());
+    }
+    return queue;
+}
+
+// Like Pop on a stack, Dequeue on an empty queue is a no-op.
+public Queue<T> Dequeue<T>(Queue<T> queue) {
+    if (Count(queue.current) == 0) { return queue; }
+    return DropFront<T>(queue, 1);
+}
+
+public T[] QueueItems<T>(Queue<T> queue) {
+    var result = queue.current;
+    if (queue.first > 0) {
+        result = T[]();
+        for (var i = queue.first; i < Count(queue.current); i++) {
+            result = Append(result, queue.current[i]);
+        }
+    }
+    for (var j = 0; j < Count(queue.pending); j++) {
+        result = Append(result, queue.pending[j]);
+    }
+    return result;
+}
+
+public Queue<T> TrimQueue<T>(Queue<T> queue) {
+    if (queue.first == 0) { return queue; }
+    return QueueFrom<T>(QueueItems<T>(queue));
+}

@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "nodes": [
+    {
+      "id": "main/s/gate", "function": "main", "location": "/functions/0/body/0/body/0",
+      "op": "fail", "inputs": [], "value": null, "resource": null,
+      "guards": [], "success": ["main/s/load"], "order": []
+    },
+    {
+      "id": "main/s/load", "function": "main", "location": "/functions/0/body/0/body/1",
+      "op": "read", "inputs": [], "value": null, "resource": "db",
+      "guards": [], "success": ["main/s/gate"], "order": []
+    }
+  ],
+  "outputs": { "result": "main/s/load" }
+}

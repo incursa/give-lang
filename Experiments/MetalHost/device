@@ -1,0 +1,28 @@
+#!/bin/sh
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
+# Standalone placement experiment. The application compiler never runs this.
+set -eu
+here=$(CDPATH= cd -P "$(dirname "$0")" && pwd -P)
+case "${1-}" in
+    cpu|gpu|auto|compare|checked|prepared|msl|explain|bench) ;;
+    *) cat >&2 <<'USAGE'
+Experiments/MetalHost/device cpu|gpu|auto|compare|msl SOURCE.gv
+Experiments/MetalHost/device checked|prepared|cpu|gpu|auto|compare --rows ENTRY [--source LIBRARY.gv|--module FILE SHA256]... SOURCE.gv INPUT.csv
+Experiments/MetalHost/device checked|prepared|cpu|gpu|auto|compare --rows ENTRY [--source LIBRARY.gv|--module FILE SHA256]... SOURCE.gv --batches INPUT.csv [INPUT.csv ...]
+Experiments/MetalHost/device explain|msl --rows ENTRY [--source LIBRARY.gv|--module FILE SHA256]... SOURCE.gv
+Experiments/MetalHost/device cpu|gpu|compare|bench --bytes SOURCE.gv INPUT
+Experiments/MetalHost/device auto --bytes SOURCE.gv INPUT [INPUT ...]
+Experiments/MetalHost/device explain --graph ENTRY SOURCE.gv
+Experiments/MetalHost/device cpu|gpu|compare|bench --graph ENTRY SOURCE.gv INPUT...
+Experiments/MetalHost/device auto --graph ENTRY SOURCE.gv INPUT... [INPUT...]
+Experiments/MetalHost/device explain --pair ENTRY SOURCE.gv
+Experiments/MetalHost/device cpu|gpu|compare|bench --pair ENTRY SOURCE.gv FIRST SECOND
+Experiments/MetalHost/device auto --pair ENTRY SOURCE.gv FIRST SECOND [FIRST SECOND ...]
+Experiments/MetalHost/device explain|msl --bytes SOURCE.gv
+USAGE
+       exit 2 ;;
+esac
+dotnet build "$here" -c Release -v:q -m:1 -nr:false -p:GiveDeviceMode="$1" </dev/null >&2
+exec dotnet "$here/bin/Release/net10.0/MetalHost.dll" "$@"

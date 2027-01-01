@@ -1,0 +1,15 @@
+namespace Lesson;
+import Give.Console;
+
+text Ready(bool ansiColor) {
+    if (ansiColor) {
+        return "\u001b[32mReady\u001b[39m";
+    } else {
+        return "Ready";
+    }
+}
+
+public int main(bool ansiColor) {
+    Console.WriteLine(Ready(ansiColor));
+    return 0;
+}

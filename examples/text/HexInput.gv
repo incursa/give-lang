@@ -1,0 +1,13 @@
+namespace HexInput;
+import Give.Console;
+
+// Accept complete pairs of hex digits and print their canonical spelling.
+public int main(string input) {
+    var decoded = Attempt(Unhex(input));
+    if (decoded.ok == 0) {
+        Console.WriteLine("Expected pairs of hex digits.");
+        return 1;
+    }
+    Console.WriteLine(Hex(decoded.value));
+    return 0;
+}

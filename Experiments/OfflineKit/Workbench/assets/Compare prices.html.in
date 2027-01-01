@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Give · The print shop</title>
+<style>
+:root{color-scheme:light;--ink:#132e2e;--text:#45625c;--line:#c8d9d0;--green:#076647;--pale:#e6f4eb;--mono:ui-monospace,SFMono-Regular,Menlo,monospace;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);background:#f6f8f3}
+*{box-sizing:border-box}
+body,pre,p,h1,h2,form{margin:0}
+main,header{max-width:950px;margin:auto;padding:0 28px}
+header,.brand,.hint,.line,.options,.row,button,input{display:flex;align-items:center}
+header{height:76px;justify-content:space-between;border-bottom:1px solid var(--line)}
+.brand{font-weight:720;font-size:21px;letter-spacing:-.04em;gap:9px}
+.brand svg{width:30px;height:30px}
+.brand span,.hint{letter-spacing:0;color:var(--text);font-weight:500;font-size:14px}
+.brand span{border-left:1px solid var(--line);padding-left:15px;margin-left:8px}
+.hint{gap:7px;font-size:13px}
+.hint:before{content:'';width:7px;height:7px;border-radius:50%;background:var(--green)}
+h1{font-size:clamp(32px,4vw,46px);line-height:1.05;letter-spacing:-.046em;margin:36px 0 12px}
+p{color:var(--text);max-width:77ch}
+form{margin:25px 0 24px;padding:20px 23px;border:1px solid var(--line);border-radius:15px;background:white}
+label{font-size:14px;font-weight:620}
+.line{margin:7px 0 13px;gap:10px}
+input,button{font:inherit;min-width:0;border:1px solid #9eb9ac;color:var(--ink);background:white;border-radius:8px}
+input{padding:7px 12px;flex:1;font-size:21px;font-variant-numeric:tabular-nums}
+button{cursor:pointer;font-size:13px;padding:5px 11px;font-weight:550}
+button:hover{border-color:var(--green);background:var(--pale)}
+button[type=submit]{font-size:15px;align-self:stretch;color:white;background:var(--green);border-color:var(--green);padding:8px 20px}
+button[type=submit]:hover{background:#044931}
+:focus-visible{outline:3px solid #4384bc;outline-offset:3px}
+button:disabled{cursor:wait}
+.options{flex-wrap:wrap;gap:8px}
+.options span{font-size:13px;margin-right:2px;color:var(--text)}
+.summary{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+section{border:1px solid var(--line);border-radius:15px;overflow:hidden;padding:20px 24px;background:#fff}
+section+section{background:var(--pale);border-color:#b0d4bd}
+.lineitem{font-size:13px;color:var(--text);font-weight:550}
+h2{font-size:16px;margin-top:2px;font-weight:630}
+output{display:block;margin:11px 0 12px;font-size:clamp(28px,4vw,39px);font-weight:700;line-height:1.16;letter-spacing:-.047em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.row{justify-content:space-between;gap:12px;border-top:1px dashed #a7c3b6;padding-top:11px;color:var(--text);font:13px/1.5 var(--mono)}
+.bad{color:#9a351c}
+#notice{min-height:44px;margin:15px 1px;font-size:14px}
+details{border-top:1px solid var(--line);margin-bottom:40px;padding-top:16px}
+summary{font-weight:640;cursor:pointer}
+details p{margin:14px 0}
+code{font:14px/1.55 var(--mono)}
+pre{padding:16px 20px;background:#12312a;color:#ebf9f3;overflow:auto;max-width:100%;border-radius:10px;margin-top:6px}
+pre mark{background:#f7db88;color:#3f310d;border-radius:4px;padding:1px}
+.file{margin-top:18px;font-size:13px;font-weight:640}
+#ids{display:block;color:var(--text);overflow-wrap:anywhere;font-size:12px}
+@media(max-width:720px){main,header{padding:0 15px}header{height:62px}h1{margin-top:25px}.summary{grid-template-columns:1fr;gap:12px}form,section{padding:15px 17px}form{margin:17px 0}output{font-size:31px;margin:6px 0 11px}.row{font-size:12px}.lineitem{font-size:12px}.hint{font-size:12px}.brand span,.options span{display:none}button[type=submit]{padding:7px 14px}input{font-size:17px}.options{gap:6px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#096747"/><path d="M23 10a9 9 0 1 0 0 12v-6h-7" fill="none" stroke="#fff" stroke-width="3.25" stroke-linecap="round" stroke-linejoin="round"/></svg>Give <span>The print shop</span></div>
+ <div class="hint" id="host">WebAssembly in this browser</div>
+</header>
+<main>
+ <h1>Price a label order</h1>
+ <p>A sheet fits 12 labels. Compare two builds of the same Give program. The only change is the price of one sheet in <code>Rates.gv</code>.</p>
+ <form id="form">
+  <label for="quantity">Number of labels</label>
+  <div class="line"><input type="text" inputmode="numeric" id="quantity" value="13" maxlength="32" spellcheck="false" autocomplete="off"><button type="submit" id="submit" disabled>Run both</button></div>
+  <div class="options"><span>Try</span><button type="button" value="12">12 labels</button><button type="button" value="13">13 labels</button><button type="button" value="-1">Negative input</button><button type="button" value="286331149">One overflows</button><button type="button" value="322122541">Both overflow</button></div>
+ </form>
+ <div aria-live="polite" aria-atomic="true">
+  <div class="summary">
+   <section><div class="lineitem">Original build</div><h2>80 cents per sheet</h2><output id="original">Loading</output><div class="row"><span>Estimate.main</span><span id="oldStatus"></span></div></section>
+   <section><div class="lineitem">Edited build</div><h2>90 cents per sheet</h2><output id="edited">Loading</output><div class="row"><span>Estimate.main</span><span id="newStatus"></span></div></section>
+  </div>
+  <p id="notice">The browser is loading both modules from this file.</p>
+ </div>
+ <details id="code">
+  <summary>See the Give code and what the browser runs</summary>
+  <p>The caller takes a signed integer. The library checks the quantity, rounds up to whole sheets and multiplies by the sheet price. The second build changes the highlighted <code>80</code> to <code>90</code>.</p>
+  <div class="file">Estimate.gv</div><pre><code>__CALLER__</code></pre>
+  <div class="file">Rates.gv</div><pre><code>__LIBRARY__</code></pre>
+  <p>The browser loads two compiled Give modules embedded in this page. Each exports <code>run</code> and has zero imports. JavaScript sends the quantity and displays the returned status and result. There is no server or .NET runtime in this page.</p>
+  <p>To reproduce either file, put that version of <code>Rates.gv</code> beside <code>Estimate.gv</code> and its project and run the following in your Give terminal. Choose a fresh output folder after an edit.</p>
+  <pre><code>"$GIVE_HOME/give" targets --source Rates.gv Estimate.gv CounterWeb</code></pre>
+  <p>SHA-256 of each <code>GiveNumeric.wasm</code> file</p>
+  <code id="ids">Original · __OLD_HASH__<br>Edited · __NEW_HASH__</code>
+ </details>
+</main>
+<script>
+__NUMERIC_HOST__
+</script>
+<script>
+'use strict';
+const elem=id=>document.getElementById(id);
+const cp=[['__OLD_WASM__','__OLD_HASH__'],['__NEW_WASM__','__NEW_HASH__']];
+const modules=[];
+const messages=['Success','Overflow','DivisionByZero','Bounds','Contract','InvalidValue'];
+const normal='Change the quantity or choose an example. Both programs take the same signed 32-bit integer.';
+function clear(reason){
+ for(const name of ['original','edited']){elem(name).textContent='Waiting';elem(name).classList.remove('bad')}
+ for(const key of ['oldStatus','newStatus'])elem(key).textContent='';
+ elem('notice').textContent=reason;
+}
+function run(){
+ let quantity;
+ try { quantity = GiveNumeric.integer(elem('quantity').value); }
+ catch (error) { clear(error.message); return; }
+ try {
+   // Obtain and validate both answers before showing either price.
+   const results = modules.map(evaluate => evaluate(quantity));
+   const statuses = [];
+   for (const [idx,[status,value]] of results.entries()) {
+     const field = elem(idx===0?'original':'edited');
+     field.textContent = status?messages[status]:value.toLocaleString('en-US')+'¢';
+     field.classList.toggle('bad',status!==0);
+     elem(idx===0?'oldStatus':'newStatus').textContent='status '+status;
+     statuses.push(status);
+   }
+   elem('notice').textContent=statuses.includes(4)?'Both builds reject a negative quantity before they calculate a price.':
+     statuses.includes(1)?'An overflowing price is greater than 2,147,483,647 cents. Try a smaller quantity to continue.':normal;
+ } catch (error) { clear(error.message); }
+}
+(async()=>{
+ try{
+   for (const [payload,digest] of cp) {
+     const bytes = Uint8Array.from(atob(payload), v=>v.charCodeAt(0));
+     modules.push(await GiveNumeric.bind(bytes,digest));
+   }
+   elem('submit').disabled=false;
+   elem('form').onsubmit=ev=>{ev.preventDefault();run()};
+   for(const button of document.querySelectorAll('.options button')){
+      button.onclick=()=>{elem('quantity').value=button.value;run()};
+   }
+   elem('quantity').oninput=()=>clear('Press Run both to price this quantity.');
+   run();
+ }catch(error){clear(error.message)}
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+namespace DifferenceNominalClient;
+import ThermalUnits;
+
+public int main(int differenceTenths) {
+    return DifferenceFahrenheitTenths(CelsiusDifferenceTenths(differenceTenths));
+}

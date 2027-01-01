@@ -1,0 +1,7 @@
+int main() {
+    return Fold(100, 0, PlusFive);
+}
+
+int PlusFive(int state, int index) {
+    return state + 5;
+}

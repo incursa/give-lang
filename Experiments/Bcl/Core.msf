@@ -1,0 +1,129 @@
+// Give BCL v1. Integer helpers, no host resources.
+
+int BclNegative(int x)
+{
+    if (x < 0) { return 1; }
+    else { return 0; }
+}
+
+// x - y is representable whenever x and y have the same sign.
+int BclLess(int x, int y)
+{
+    var leftNegative = BclNegative(x);
+    var rightNegative = BclNegative(y);
+    var different = leftNegative - rightNegative;
+    if (different) { return leftNegative; }
+    else
+    {
+        var delta = x - y;
+        return BclNegative(delta);
+    }
+}
+
+int BclMin(int a, int b)
+{
+    var smaller = BclLess(a, b);
+    if (smaller) { return a; }
+    else { return b; }
+}
+
+int BclMax(int a, int b)
+{
+    var smaller = BclLess(a, b);
+    if (smaller) { return b; }
+    else { return a; }
+}
+
+// Bounds are inclusive. A reversed interval is a caller error.
+int BclClamp(int x, int low, int high)
+{
+    var reversed = BclLess(high, low);
+    if (reversed) { return fail(); }
+    else
+    {
+        var floor = BclMax(x, low);
+        return BclMin(floor, high);
+    }
+}
+
+int BclSign(int x)
+{
+    var negative = BclNegative(x);
+    if (x) { return 1 - 2 * negative; }
+    else { return 0; }
+}
+
+// Saturate the only positive magnitude that does not fit a signed int.
+int BclAbs(int x)
+{
+    if (x < -2147483647) { return 2147483647; }
+    else
+    {
+        var sign = BclSign(x);
+        return sign * x;
+    }
+}
+
+// Specialize constant bounds to keep repeated channel operations small.
+int BclByte(int x)
+{
+    if (x < 0) { return 0; }
+    else { return BclByteUpper(x); }
+}
+
+int BclByteUpper(int x)
+{
+    if (x < 256) { return x; }
+    else { return 255; }
+}
+
+// Remainder follows the dividend. Normalize before extracting packed bytes.
+int BclRgb24(int packed)
+{
+    var bits = packed % 16777216;
+    if (bits < 0) { return bits + 16777216; }
+    else { return bits; }
+}
+
+int BclRed(int packed)
+{
+    var rgb = BclRgb24(packed);
+    return rgb / 65536;
+}
+
+int BclGreen(int packed)
+{
+    var rgb = BclRgb24(packed);
+    return (rgb / 256) % 256;
+}
+
+int BclBlue(int packed)
+{
+    var rgb = BclRgb24(packed);
+    return rgb % 256;
+}
+
+int BclPackRgb(int r, int g, int b)
+{
+    var red = BclByte(r);
+    var green = BclByte(g);
+    var blue = BclByte(b);
+    return red * 65536 + green * 256 + blue;
+}
+
+// Use these when invalid input must fail instead of being normalized.
+int BclRequireByte(int x)
+{
+    var bounded = BclByte(x);
+    var difference = x - bounded;
+    if (difference) { return fail(); }
+    else { return x; }
+}
+
+int BclRequireRgb24(int packed)
+{
+    var normalized = BclRgb24(packed);
+    var upperBits = packed - normalized;
+    if (upperBits) { return fail(); }
+    else { return packed; }
+}

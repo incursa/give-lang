@@ -1,0 +1,11 @@
+{
+  "schema": "give.tests.v1",
+  "cases": [
+    {"input":"","value":""},
+    {"input":"    ","value":""},
+    {"input":"a📐 b","value":"[0] a\n[1] 📐\n[4] b\n"},
+    {"input":"e\u0301","value":"[0] e\n[1] \u0301\n"},
+    {"input":"🇧🇷 🎸","value":"[0] 🇧\n[2] 🇷\n[5] 🎸\n"},
+    {"input":"a\u0000b","value":"[0] a\n[1] \u0000\n[2] b\n"}
+  ]
+}

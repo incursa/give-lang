@@ -1,0 +1,6 @@
+{
+  "schema": "give.tests.v1",
+  "cases": [
+    { "input": "", "stdout": "Hello, Give!\n", "exit": 0 }
+  ]
+}

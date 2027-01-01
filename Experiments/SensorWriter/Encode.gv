@@ -1,0 +1,17 @@
+namespace Instruments;
+
+public record Sample {
+    int channel;
+    ushort measurement;
+    bool hasQuality;
+    int quality;
+}
+
+public bytes main(Sample s) requires (s.channel >= 0 && s.channel < 128) {
+    var header = if (s.hasQuality) { s.channel | 128 } else { s.channel };
+    var value = (int)s.measurement;
+    var low = Byte(value & 255);
+    var high = Byte(value >> 8);
+    var reading = ConcatBytes(Byte(header), ConcatBytes(low, high));
+    return if (s.hasQuality) { ConcatBytes(reading, Byte(s.quality)) } else { reading };
+}

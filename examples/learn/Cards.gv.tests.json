@@ -1,0 +1,11 @@
+{
+  "schema": "give.tests.v1",
+  "cases": [
+    {"input":"-1","value":"{\"card\":{\n  \"name\": \"🎟️\",\n  \"next\": 0,\n  \"earned\": false\n}}"},
+    {"input":"0","value":"{\"card\":{\n  \"name\": \"🎟️\",\n  \"next\": 1,\n  \"earned\": false\n}}"},
+    {"input":"9","value":"{\"card\":{\n  \"name\": \"🎟️\",\n  \"next\": 10,\n  \"earned\": false\n}}"},
+    {"input":"10","value":"{\"card\":{\n  \"name\": \"🎟️\",\n  \"next\": 11,\n  \"earned\": true\n}}"},
+    {"input":"2147483646","value":"{\"card\":{\n  \"name\": \"🎟️\",\n  \"next\": 2147483647,\n  \"earned\": true\n}}"},
+    {"input":"2147483647","failure":"Overflow"}
+  ]
+}

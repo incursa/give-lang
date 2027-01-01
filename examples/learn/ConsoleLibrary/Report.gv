@@ -1,0 +1,20 @@
+namespace Learn;
+import Give.Console;
+import Lesson.Steps;
+
+public serial int main(int input)
+{
+    int x = input;
+    Console.WriteLine("Value of x: " + x);
+    if (x == 2147483647)
+    {
+        Console.WriteLine("Skipped");
+        return 7;
+    }
+    else
+    {
+        x = Advance(x);
+        Console.WriteLine("New value of x: " + x);
+        return 0;
+    }
+}

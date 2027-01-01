@@ -1,0 +1,37 @@
+namespace Camera;
+
+// Samples use six bits of intensity. 255 marks a missing measurement.
+private int[] Intensities(bytes pixels) {
+    var levels = int[]();
+    for (var i = 0; i < ByteCount(pixels); i++) {
+        var sample = pixels[i];
+        if (sample != 255) {
+            levels = Append(levels, sample & 63);
+        }
+    }
+    return levels;
+}
+
+private int Square(int x) {
+    return x * x;
+}
+
+private int[] Energy(int[] levels) {
+    var energy = int[]();
+    for (var i = 0; i < Count(levels); i++) {
+        energy = Append(energy, Square(levels[i]));
+    }
+    return energy;
+}
+
+private int Total(int[] energy) {
+    var result = 0;
+    for (var i = 0; i < Count(energy); i++) {
+        result = result + energy[i];
+    }
+    return result;
+}
+
+public int main(bytes pixels) {
+    return Total(Energy(Intensities(pixels)));
+}

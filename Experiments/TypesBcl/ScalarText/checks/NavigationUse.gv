@@ -1,0 +1,48 @@
+namespace NavigationUse;
+import Give.Text;
+
+public record Row { string text; int next; int units; }
+public record Match { int first; int limit; string text; }
+
+public bool Available(string text, int position, int count) {
+    return CanRead(TextCursor(text, position), count);
+}
+
+public char Ahead(string text, int position, int distance) {
+    return PeekAhead(TextCursor(text, position), distance);
+}
+
+public int Back(string text, int position, int count) {
+    return Retreat(TextCursor(text, position), count).position;
+}
+
+public int Move(string text, int position, int units, bool backwards) {
+    var point = TextCursor(text, position);
+    if (backwards) { return RetreatUtf16(point, units).position; }
+    return AdvanceUtf16(point, units).position;
+}
+
+public int MoveBytes(string text, int position, int count, bool backwards) {
+    var point = TextCursor(text, position);
+    if (backwards) { return RetreatUtf8(point, count).position; }
+    return AdvanceUtf8(point, count).position;
+}
+
+public string Between(string start, int first, string end, int limit) {
+    return SpanText(SpanBetween(TextCursor(start, first), TextCursor(end, limit)));
+}
+
+public Match Prefix(string source, int position, string prefix) {
+    var start = SkipWhiteSpace(TextCursor(source, position));
+    var span = SpanBetween(start, SkipPrefix(start, prefix));
+    return Match(span.first, span.limit, SpanText(span));
+}
+
+public Row Line(string text, int position) {
+    var row = ReadLine(TextCursor(text, position));
+    return Row(SpanText(row.content), row.next.position, Utf16Position(row.next));
+}
+
+public int Next(string text, int position) {
+    return ReadLine(TextCursor(text, position)).next.position;
+}

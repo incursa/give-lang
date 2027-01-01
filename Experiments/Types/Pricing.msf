@@ -1,0 +1,35 @@
+// Record layout deliberately differs from the view consumed by Charge.
+type OrderId(int);
+type CustomerId(int);
+type UnitCents(int);
+type Quantity(int);
+
+record Order {
+    OrderId Number;
+    CustomerId Recipient;
+    UnitCents Price;
+    Quantity Units;
+}
+
+shape Billable {
+    Quantity Units;
+    UnitCents Price;
+}
+
+int Price(int orderNumber, int customerNumber, int unitCents, int count) {
+    var order = OrderId(orderNumber);
+    var customer = CustomerId(customerNumber);
+    var price = UnitCents(unitCents);
+    var quantity = Quantity(count);
+    var row = Order(order, customer, price, quantity);
+    var amount = Charge(row);
+    return amount;
+}
+
+int Charge(Billable row) {
+    var units = value(row.Units);
+    var cents = value(row.Price);
+    // A batch costs one setup fee plus one charge per item.
+    var total = units * cents + cents;
+    return total;
+}

@@ -1,0 +1,37 @@
+namespace Lexemes;
+
+public union Kind {
+    Name(string text);
+    Integer(int value);
+    Plus();
+    End();
+}
+
+public record Trivia {
+    int start;
+    string text;
+    requires Located;
+}
+
+private bool Located(int start, string text) {
+    return start >= 0;
+}
+
+public record Token {
+    Kind kind;
+    Trivia[] leading;
+}
+
+public record Stream {
+    Token[] tokens;
+}
+
+public Stream Sample(int number) {
+    var spaces = Append(Trivia[](), Trivia(1, " "));
+    var prefix = Append(spaces, Trivia(2, "/*ok*/"));
+    var tokens = Append(Token[](), Token(Kind.Name("x"), Trivia[]()));
+    tokens = Append(tokens, Token(Kind.Plus(), spaces));
+    tokens = Append(tokens, Token(Kind.Integer(number), prefix));
+    tokens = Append(tokens, Token(Kind.End(), Trivia[]()));
+    return Stream(tokens);
+}

@@ -1,0 +1,18 @@
+{
+  "artifact_id": "VER-MSH-VIEWS-0003",
+  "artifact_type": "verification",
+  "title": "Record identity",
+  "domain": "give",
+  "status": "planned",
+  "owner": "Incursa",
+  "verifies": [
+    "REQ-MSH-VIEWS-0003"
+  ],
+  "scope": "Cases.csx rule 3",
+  "verification_method": "Offline CLI oracle",
+  "procedure": [
+    "Run bash Experiments/SpecAttest/Views/run.sh with an absolute path to Give.dll.",
+    "Inspect check and run observations for this requirement."
+  ],
+  "expected_result": "Accept Customer as Customer. Reject an equal-layout Employee."
+}

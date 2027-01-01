@@ -1,0 +1,338 @@
+{
+  "schema": "monad.inspect.v1",
+  "planSha256": "188a87449ac02fc9cb70ed8d2fc582e1be82058882861cd13eb741b0cd73f623",
+  "document": {
+    "schema": "monad.computation.v1",
+    "exports": [
+      {
+        "name": "Quote",
+        "plan": {
+          "steps": [
+            {
+              "activity": {
+                "id": 1,
+                "form": "argument",
+                "name": "Parameter",
+                "type": "int",
+                "inputs": [],
+                "guards": [],
+                "after": [],
+                "effect": "pure",
+                "resource": null,
+                "literal": 0
+              },
+              "previous": null
+            },
+            {
+              "activity": {
+                "id": 2,
+                "form": "apply",
+                "name": "host.Authorize",
+                "type": "int",
+                "inputs": [
+                  1
+                ],
+                "guards": [],
+                "after": [],
+                "effect": "ordered",
+                "resource": "policy",
+                "literal": null
+              },
+              "previous": null
+            },
+            {
+              "activity": {
+                "id": 3,
+                "form": "apply",
+                "name": "host.Lookup",
+                "type": "int",
+                "inputs": [
+                  1
+                ],
+                "guards": [
+                  2
+                ],
+                "after": [],
+                "effect": "read",
+                "resource": null,
+                "literal": null
+              },
+              "previous": null
+            },
+            {
+              "activity": {
+                "id": 4,
+                "form": "constant",
+                "name": "Const",
+                "type": "int",
+                "inputs": [],
+                "guards": [
+                  2
+                ],
+                "after": [],
+                "effect": "pure",
+                "resource": null,
+                "literal": 12000
+              },
+              "previous": null
+            },
+            {
+              "activity": {
+                "id": 5,
+                "form": "apply",
+                "name": "Div",
+                "type": "int",
+                "inputs": [
+                  4,
+                  3
+                ],
+                "guards": [
+                  2
+                ],
+                "after": [],
+                "effect": "pure",
+                "resource": null,
+                "literal": null
+              },
+              "previous": null
+            },
+            {
+              "activity": {
+                "id": 6,
+                "form": "apply",
+                "name": "Add",
+                "type": "int",
+                "inputs": [
+                  5,
+                  1
+                ],
+                "guards": [
+                  2
+                ],
+                "after": [],
+                "effect": "pure",
+                "resource": null,
+                "literal": null
+              },
+              "previous": null
+            },
+            {
+              "activity": {
+                "id": 7,
+                "form": "apply",
+                "name": "host.Publish",
+                "type": "int",
+                "inputs": [
+                  6
+                ],
+                "guards": [
+                  2
+                ],
+                "after": [],
+                "effect": "ordered",
+                "resource": "ledger",
+                "literal": null
+              },
+              "previous": null
+            },
+            {
+              "activity": {
+                "id": 8,
+                "form": "constant",
+                "name": "Const",
+                "type": "int",
+                "inputs": [],
+                "guards": [
+                  -2
+                ],
+                "after": [],
+                "effect": "pure",
+                "resource": null,
+                "literal": -1
+              },
+              "previous": null
+            },
+            {
+              "activity": {
+                "id": 9,
+                "form": "select",
+                "name": "Select",
+                "type": "int",
+                "inputs": [
+                  2,
+                  7,
+                  8
+                ],
+                "guards": [],
+                "after": [],
+                "effect": "pure",
+                "resource": null,
+                "literal": null
+              },
+              "previous": null
+            }
+          ],
+          "result": 9,
+          "roots": [
+            9,
+            2,
+            7
+          ]
+        }
+      }
+    ]
+  },
+  "sources": [
+    {
+      "path": "Quote.msf",
+      "text": "int Quote(int request)\n{\n    var allowed = Authorize(request);\n    if (allowed)\n    {\n        var factor = Lookup(request);\n        var amount = 12000 / factor \u002B request;\n        return Publish(amount);\n    }\n    else { return -1; }\n}\n",
+      "sha256": "9ecfd693c4e5dc13a00f3fbf93b9512d9b6450d107e1d444bc8da8b42fd11aac"
+    }
+  ],
+  "exports": [
+    {
+      "name": "Quote",
+      "slots": [
+        {
+          "id": 1,
+          "location": {
+            "file": "Quote.msf",
+            "start": 14,
+            "length": 7,
+            "line": 1,
+            "column": 15
+          },
+          "callSites": []
+        },
+        {
+          "id": 2,
+          "location": {
+            "file": "Quote.msf",
+            "start": 43,
+            "length": 18,
+            "line": 3,
+            "column": 19
+          },
+          "callSites": []
+        },
+        {
+          "id": 3,
+          "location": {
+            "file": "Quote.msf",
+            "start": 107,
+            "length": 15,
+            "line": 6,
+            "column": 22
+          },
+          "callSites": []
+        },
+        {
+          "id": 4,
+          "location": {
+            "file": "Quote.msf",
+            "start": 145,
+            "length": 5,
+            "line": 7,
+            "column": 22
+          },
+          "callSites": []
+        },
+        {
+          "id": 5,
+          "location": {
+            "file": "Quote.msf",
+            "start": 145,
+            "length": 14,
+            "line": 7,
+            "column": 22
+          },
+          "callSites": []
+        },
+        {
+          "id": 6,
+          "location": {
+            "file": "Quote.msf",
+            "start": 145,
+            "length": 24,
+            "line": 7,
+            "column": 22
+          },
+          "callSites": []
+        },
+        {
+          "id": 7,
+          "location": {
+            "file": "Quote.msf",
+            "start": 186,
+            "length": 15,
+            "line": 8,
+            "column": 16
+          },
+          "callSites": []
+        },
+        {
+          "id": 8,
+          "location": {
+            "file": "Quote.msf",
+            "start": 227,
+            "length": 2,
+            "line": 10,
+            "column": 19
+          },
+          "callSites": []
+        },
+        {
+          "id": 9,
+          "location": {
+            "file": "Quote.msf",
+            "start": 67,
+            "length": 165,
+            "line": 4,
+            "column": 5
+          },
+          "callSites": []
+        }
+      ],
+      "cpu": {
+        "strategy": "inline",
+        "reason": "async-host",
+        "left": null,
+        "right": null,
+        "grainNanoseconds": 75000
+      },
+      "cil": {
+        "strategy": "async-sequence",
+        "reason": "sequential-int32",
+        "blockingSlot": null,
+        "inlineHint": false,
+        "slots": 9,
+        "expandedOccurrences": "11",
+        "unreachable": [],
+        "async": {
+          "liveSlots": 9,
+          "callbackSites": 3,
+          "guardedSlots": 6,
+          "guardEdges": 6,
+          "orderedEdges": 0,
+          "afterEdges": 0,
+          "completionRoots": 2,
+          "joinSites": 3,
+          "sharedInputs": 1,
+          "objectArrayLength": 0,
+          "slotArrayLength": 0,
+          "lazyCellLimit": 0,
+          "savedSlots": [
+            1,
+            2
+          ],
+          "providerFields": 3,
+          "resumeSites": 3,
+          "independentSlot": null,
+          "analysisBudget": 65536,
+          "guardBudget": 1024
+        }
+      },
+      "stream": null
+    }
+  ]
+}

@@ -1,0 +1,276 @@
+"""Compare the Console compiler with real checked runs and independent expectations."""
+import json
+import shutil
+import subprocess
+
+from console_checks import check_cases, check_direct, require
+from word_checks import check_words
+from text_checks import check_text
+from state_checks import check_states, check_dependent, check_input, check_storage
+
+
+def verify(call, kit, project, env, native):
+    # Even the base kit can emit an independent C translation unit. Keep
+    # unsupported operations explicit. Only --player may choose an interpreter.
+    call("emit-c", "Hello.gv", "Greeting.c")
+    c = project / "Greeting.c"
+    before = c.read_bytes()
+    require(b"int main(" in before and b"give.entries." not in before, "not a C translation unit")
+    call("emit-c", "Hello.gv", "Greeting.c", code=1, error="new file")
+    require(c.read_bytes() == before, "overwrote the C source")
+    call("emit-c", "Price.gv", "Refused.c", code=1, error="Console")
+    (project / "Measure.gv").write_text('''namespace Measure;
+import Give.Console;
+public int main() {
+    Console.WriteLine(Console.GraphemeCount("é"));
+    return 0;
+}
+''')
+    call("emit-c", "Measure.gv", "Refused.c", code=1, error="GraphemeCount")
+    require(not (project / "Refused.c").exists(), "unsupported program left a file")
+    seats = project / "Seat example"
+    shutil.copytree(kit / "Seats", seats)
+    pair = ("--source", "BitOperations.gv", "Seats.gv")
+    approved = json.loads((seats / "Seats.gv.tests.json").read_text())["cases"]
+    require(len(approved) == 8 and "(8 cases)" in call("test", *pair, cwd=seats), "saved seat cases")
+    call("emit-c", *pair, "Seats.c", cwd=seats)
+    source = (seats / "Seats.c").read_text()
+    require(source.count("__builtin_popcountll") == 1 and "UINT64_C(0xFFFFFFFFFFFFFFFF)" in source,
+            "expected one full-width population count")
+    window = project / "Label reader"
+    shutil.copytree(kit / "Text", window)
+    text_pair = ("--source", "Units.gv", "Window.gv")
+    text_cases = json.loads((window / "Window.gv.tests.json").read_text())["cases"]
+    require(len(text_cases) == 7 and "(7 cases)" in call("test", *text_pair, cwd=window), "Unicode labels")
+    call("emit-c", *text_pair, "Label.c", cwd=window)
+    caret = ("--source", "Units.gv", "Caret.gv")
+    offsets = json.loads((window / "Caret.gv.tests.json").read_text())["cases"]
+    require(len(offsets) == 10 and "(10 cases)" in call("test", *caret, cwd=window), "editor offsets")
+    call("emit-c", *caret, "Caret.c", cwd=window)
+    till = kit / "Kiosk/Till.gv"
+    prices = json.loads(till.with_suffix(".gv.tests.json").read_text())["cases"]
+    require(len(prices) == 9 and "(9 cases)" in call("test", till), "running prices")
+    call("emit-c", till, "Till.c")
+    if not native:
+        return
+    app = project / "Scan"
+    call("native", *text_pair, app, cwd=window)
+    check_direct(app)
+    check_cases([app], text_cases, project, env)
+    app = project / "Cursor"
+    call("native", *caret, app, cwd=window)
+    check_direct(app)
+    check_cases([app], offsets, project, env)
+    app = project / "Checkout"
+    call("native", till, app)
+    check_direct(app)
+    check_cases([app], prices, project, env)
+    app = project / "Reservations"
+    call("native", *pair, app, cwd=seats)
+    check_direct(app)
+    check_cases([app], approved, project, env)
+    print("PASS 64 seats, 8 saved results, direct code with one population count")
+    call("native", "Measure.gv", "Refused", code=1, error="GraphemeCount")
+    require(not (project / "Refused").exists(), "silent player fallback")
+    call("native", "--player", "Measure.gv", "Measure player")
+    require(call(exe=project / "Measure player") == "1\n", "explicit player")
+
+    count = 0
+    programs = project / "Compared programs"
+    programs.mkdir()
+
+    def compare(name, source, cases, imports=(), *, masks=None):
+        nonlocal count
+        file = project / (name + ".gv")
+        file.write_text(source, encoding="utf-8")
+        if imports:
+            file.with_suffix(".gv.json").write_text(json.dumps(dict(schema="give.project.v3", source=file.name)))
+        app = programs / name
+        if masks is not None:
+            c_source = project / (name + ".c")
+            call("emit-c", *imports, file, c_source)
+            text = c_source.read_text()
+            require(text.count("__builtin_popcountll") == masks and "for (v" in text,
+                    "only a sum of distinct positions can use a population count")
+        note = call("native", *imports, file, app)
+        require("direct Console code" in note, note)
+        check_direct(app)
+        for args, data, status, out, err in cases:
+            expected = (status, out.encode(), (err + "\n").encode() if err else b"")
+            for command in ([kit / "give", "run", *imports, file], [app]):
+                p = subprocess.run([*command, *args], cwd=project, env=env,
+                                   input=data, capture_output=True, timeout=15)
+                require((p.returncode, p.stdout, p.stderr) == expected,
+                        (name, args, data[:50], command, p.returncode, p.stdout[:80], p.stderr[:200]))
+            count += 1
+
+    pair = '''namespace Lazy;
+import Give.Console;
+record Pair { int first; int second; }
+private Pair Get(int n) { return Pair(42, 8 / n); }
+public serial int main(int n) {
+    Console.WriteLine("Before");
+    Console.WriteLine("First " + Get(n).first);
+    Console.WriteLine("After");
+    return 0;
+}
+'''
+    success = "Before\nFirst 42\nAfter\n"
+    compare("Inline", pair, [
+        (["1"], b"", 0, success, ""),
+        (["0"], b"", 1, "Before\nFirst 42\n", "DivisionByZero")])
+    compare("Earlier", pair.replace('Console.WriteLine("First " + Get(n).first);',
+            'var first = Get(n).first;\n    Console.WriteLine("First " + first);'),
+            [(["0"], b"", 1, "Before\n", "DivisionByZero")])
+    compare("Ordinary", pair.replace("public serial", "public"),
+            [(["0"], b"", 0, success, "")])
+    compare("Compare", '''namespace Check;
+import Give.Console;
+private int Order(int left, int right) {
+    if (left < right || left > right || left != right) { return -1; }
+    if (left <= right && left >= right && left == right) { return left; }
+    return -2;
+}
+public int main(int n) {
+    int x = 8 / n;
+    if (n == n) { Console.WriteLine(Order(x, x)); }
+    return 0;
+}
+''', [(["2"], b"", 0, "4\n", ""), (["0"], b"", 1, "", "DivisionByZero")])
+    compare("Optional", '''namespace Samples;
+import Give.Console;
+private int Half(int value, int alternative) {
+    if (value < 0) { return alternative; }
+    return value / 2;
+}
+public int main() {
+    int n = ParseInt(Console.ReadLine());
+    var answer = Half(n, 1 / (n - n));
+    Console.WriteLine("answer=" + Recover(answer, -20));
+    return 7;
+}
+''', [([], b"10\r\n", 7, "answer=5\n", ""), ([], b"-1", 7, "answer=-20\n", ""),
+      ([], b"01\n", 7, "answer=-20\n", ""), ([], b"", 1, "", "InvalidValue"),
+      ([], b"\xed\xa0\x80", 1, "", "InvalidValue")])
+    compare("Scan", '''namespace Times;
+import Give.Console;
+public serial int main() {
+    for (var i = 0; i < 4; i++) {
+        if (!Console.HasLine()) { break; }
+        var line = Console.ReadLine();
+        if (line == "") { continue; }
+        Console.WriteLine(FormatInt(i) + "#" + line);
+    }
+    return 0;
+}
+''', [([], b"1\r\n\r3\n4\n5\n", 0, "0#1\n2#3\n3#4\n", ""),
+      ([], "🚲\r\ncafé".encode(), 0, "0#🚲\n1#café\n", ""),
+      ([], b"x\n\xff", 1, "0#x\n", "InvalidValue"), ([], b"", 0, "", "")])
+    compare("Ranges", '''namespace Ranges;
+import Give.Console;
+public int main(int start) {
+    var sum = 0;
+    for (var i = start; i < 5; i++) {
+        if (i == 0) { continue; }
+        sum = sum + i;
+    }
+    Console.WriteLine(sum);
+    var cursor = start;
+    while (cursor < 8 && cursor != 3) { cursor += 2; }
+    Console.WriteLine(cursor);
+    return 0;
+}
+''', [([str(n)], b"", 0, f"{sum(range(n, 5))}\n{last}\n", "")
+      for n, last in [(-2, 8), (2, 8), (3, 3), (5, 9), (11, 11)]])
+    compare("WideRange", '''namespace WideRange;
+import Give.Console;
+public int main(int start) {
+    var seen = 0;
+    for (var i = start; i < 2147483647; i++) {
+        seen = i;
+        break;
+    }
+    Console.WriteLine(seen);
+    return 0;
+}
+''', [([str(n)], b"", 0, f"{expected}\n", "")
+      for n, expected in [(-2147483648, -2147483648), (2147483646, 2147483646), (2147483647, 0)]])
+    compare("BoundsOrder", '''namespace BoundsOrder;
+import Give.Console;
+public int main(int n) {
+    var sum = 2147483647 + n;
+    for (var i = 2 / n; i < 4 / (n - 1); i++) { sum = sum - i; }
+    Console.WriteLine(sum);
+    return 0;
+}
+''', [(["0"], b"", 1, "", "DivisionByZero"), (["1"], b"", 1, "", "DivisionByZero"),
+      (["2"], b"", 1, "", "Overflow"), (["-1"], b"", 0, "2147483646\n", "")])
+    compare("NestedBounds", '''namespace NestedBounds;
+import Give.Console;
+public int main(int n) {
+    var total = 0;
+    for (var row = n; row < 5; row++) {
+        var offset = 0;
+        for (var col = row; col < 6; col++) {
+            offset = offset + col;
+        }
+        total = total + offset;
+    }
+    Console.WriteLine(total);
+    return 0;
+}
+''', [([str(n)], b"", 0, f"{sum(sum(range(row, 6)) for row in range(n, 5))}\n", "")
+      for n in (-3, 0, 3, 7)])
+    compare("Integer", '''namespace Limits;
+import Give.Console;
+public int main(int n) {
+    Console.WriteLine("remainder=" + (n % -1));
+    Console.WriteLine("recover=" + Recover(n / -1, 99));
+    Console.WriteLine("absolute=" + Narrow(Widen(n) * Widen(-1)));
+    return 0;
+}
+''', [(["-2147483648"], b"", 1, "remainder=0\nrecover=99\n", "Overflow"),
+      (["-"], b" +0007\r\n", 0, "remainder=0\nrecover=-7\nabsolute=-7\n", ""),
+      (["2147483648"], b"", 1, "", "Expected a decimal int in range."),
+      (["-"], b"0" * 257, 1, "", "Expected at most 256 bytes of integer input.")])
+    compare("Independent", '''namespace Two;
+import Give.Console;
+public int main(int n) {
+    Console.WriteLine("ran");
+    return 8 / n;
+}
+''', [(["0"], b"", 1, "ran\n", "DivisionByZero"),
+      (["-1"], b"", 1, "ran\n", "Expected a Console exit status of 0 through 125.")])
+    compare("Unicode", '''namespace Data;
+import Give.Console;
+public int main() {
+    var line = Console.ReadLine();
+    Console.WriteLine(Length(line));
+    Console.WriteLine("☕ " + line + "!");
+    return 0;
+}
+''', [([], "A\0🏪".encode(), 0, "4\n☕ A\0🏪!\n", ""),
+      ([], b"\xf0\x9f", 1, "", "InvalidValue"), ([], b"\xc0\xaf", 1, "", "InvalidValue")])
+    compare("Read", '''namespace Peek;
+import Give.Console;
+public int main() {
+    if (Console.HasLine()) {
+        Console.WriteLine(Console.Read());
+        Console.WriteLine(Console.ReadLine());
+        return 0;
+    } else {
+        Console.WriteLine("end");
+        return 5;
+    }
+}
+''', [([], "🚀🌍\r\n".encode(), 0, "128640\n🌍\n", ""),
+      ([], b"", 5, "end\n", ""), ([], b"\rx", 0, "10\nx\n", "")])
+    check_words(compare, seats / "Wrapping.gv")
+    check_text(compare, window / "Units.gv")
+    check_states(compare, window / "Units.gv", window / "Positions.gv")
+    check_dependent(compare, window / "Cursor.gv")
+    check_input(compare)
+    check_storage(call, project)
+    require(not list(project.glob(".give-native.*")) and not list(project.glob(".give-source-*")),
+            "staging leak")
+    print(f"PASS {count} independent Console expectations, checked and direct, explicit player and C export")

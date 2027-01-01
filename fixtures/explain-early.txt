@@ -1,0 +1,39 @@
+Physical trace (one schedule)
+Eligible = next transitions. Only run executes. Waits show the first pending edge of each kind when it changes.
+Inputs need values. Success accepts ok/skipped. Order accepts any settlement. * fences all effects.
+
+#1 eligible  main/one(run)  main/delay(run)
+  wait main/pair/double for input main/one
+  wait main/commit/gate for input main/delay
+  wait main/commit/save for success main/commit/gate, input main/pair/double
+  choose main/one const 1 [main /functions/0/body/0]
+  => ok 1
+
+#2 eligible  main/delay(run)  main/pair/double(run)
+  choose main/pair/double add [split /functions/1/body/0]
+    input main/one=ok(1), main/one=ok(1)
+  => ok 2  available early
+
+#3 eligible  main/delay(run)
+  wait main/commit/save for success main/commit/gate
+  choose main/delay read resource="db" [main /functions/0/body/1]
+  => ok 0  available late
+
+#4 eligible  main/commit/gate(run)
+  choose main/commit/gate check [main /functions/0/body/3/body/0]
+    input main/delay=ok(0)
+  => failed "validation"
+
+#5 eligible  main/commit/save(block)
+  choose main/commit/save write resource="audit" [main /functions/0/body/3/body/1]
+    input main/pair/double=ok(2)
+    success main/commit/gate=failed
+  => blocked by success main/commit/gate
+
+Observation after drain
+  output early <- main/pair/double = 2
+  output late <- main/delay = 0
+  failures (ordinal ID) main/commit/gate="validation"
+  effects (normalized)
+    main/delay read "db" = 0
+  world empty

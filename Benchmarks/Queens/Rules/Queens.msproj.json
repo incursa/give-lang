@@ -1,0 +1,6 @@
+{
+  "assembly": "QueensRules",
+  "type": "Queens.Rules",
+  "sources": ["Queens.msf"],
+  "exports": ["Attacks", "Decide"]
+}

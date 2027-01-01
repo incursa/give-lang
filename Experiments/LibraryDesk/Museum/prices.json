@@ -1,0 +1,9 @@
+{
+  "schema": "give.read-table.v1",
+  "name": "host.Museum.Tickets.PartnerPrice",
+  "rows": [
+    {"input": 11, "value": 450},
+    {"input": 13, "value": 0},
+    {"input": 14, "value": -1}
+  ]
+}

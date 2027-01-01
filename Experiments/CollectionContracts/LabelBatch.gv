@@ -1,0 +1,40 @@
+namespace Labels;
+
+public record Lookup<T> { bool found; T value; }
+
+public record Batch<T> {
+    private bool valid;
+    private int[] keys;
+    private T[] values;
+}
+
+// Keep a malformed upload distinct from a valid empty batch.
+public Batch<T> FromColumns<T>(int[] keys, T[] values) {
+    return if (Count(keys) == Count(values)) {
+        Batch<T>(true, keys, values)
+    } else {
+        Batch<T>(false, int[](), T[]())
+    };
+}
+
+public bool Valid<T>(Batch<T> batch) {
+    return batch.valid;
+}
+
+public int[] Keys<T>(Batch<T> batch) {
+    return batch.keys;
+}
+
+public record Cursor<T> { int position; bool found; T value; }
+
+public Lookup<T> Latest<T>(Batch<T> batch, int key, T fallback) {
+    var state = Cursor<T>(0, false, fallback);
+    foreach (T item in batch.values) {
+        if (batch.keys[state.position] == key) {
+            state = Cursor<T>(state.position + 1, true, item);
+        } else {
+            state = Cursor<T>(state.position + 1, state.found, state.value);
+        }
+    }
+    return Lookup<T>(state.found, state.value);
+}

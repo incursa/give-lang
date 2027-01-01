@@ -1,0 +1,11 @@
+namespace Frontend;
+import Frontend.Assemble;
+import Frontend.Parser;
+
+public string Lex(string source) {
+    return Inspect(source);
+}
+
+public string main(string source) {
+    return Parse(Tokens(source));
+}

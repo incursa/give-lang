@@ -1,0 +1,8 @@
+bytes main(bytes input) {
+    var payload = Slice(input, 1, 2);
+    return ConcatBytes(Byte(ByteAt(input, 0)), Copy(payload));
+}
+
+bytes Copy(view payload) {
+    return Retain(payload);
+}

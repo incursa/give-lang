@@ -1,0 +1,25 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Give: Run Local HTTP",
+            "detail": "Save All first. This task runs files on disk. Open the .gv caller, then enter the library path in the terminal.",
+            "type": "process",
+            "command": "python3",
+            "args": [
+                "-IBu",
+                "${workspaceFolder}/Experiments/Web/run_task.py",
+                "${file}"
+            ],
+            "options": { "cwd": "${workspaceFolder}" },
+            "problemMatcher": [],
+            "presentation": {
+                "focus": true,
+                "panel": "dedicated",
+                "reveal": "always",
+                "clear": true
+            },
+            "runOptions": { "reevaluateOnRerun": true, "instanceLimit": 1 }
+        }
+    ]
+}

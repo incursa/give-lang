@@ -1,0 +1,30 @@
+namespace Penny;
+
+record Cents {
+    int units;
+
+    public static Cents operator +(Cents left, Cents right) {
+        return Cents(left.units + right.units);
+    }
+
+    // Round to the nearest cent. At a tie, keep the even amount.
+    public static Cents operator /(Cents amount, int divisor) {
+        var whole = amount.units / divisor;
+        var remainder = Widen(amount.units % divisor);
+        var size = Widen(divisor);
+        var twice = 2 * if (remainder < 0) { -remainder } else { remainder };
+        var width = if (size < 0) { -size } else { size };
+        if (twice < width || (twice == width && whole % 2 == 0)) {
+            return Cents(whole);
+        }
+        var step = if ((amount.units < 0) == (divisor < 0)) { 1 } else { -1 };
+        return Cents(whole + step);
+    }
+}
+
+public int main(int cents) {
+    var price = Cents(cents);
+    var separately = price / 2 + price / 2;
+    var together = (price + price) / 2;
+    return together.units - separately.units;
+}

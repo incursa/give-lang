@@ -1,0 +1,13 @@
+namespace Roster;
+
+// Keep the first invitation for each name, in invitation order.
+private lines Clean(string names) {
+    return NonEmpty(TrimLines(SplitLines(names)));
+}
+
+private const lines Invited = Clean("Jo\n Ana \n\nÉva");
+
+public string main(string replies) {
+    var names = AppendLines(Invited, Clean(replies));
+    return JoinLines(Distinct(names));
+}

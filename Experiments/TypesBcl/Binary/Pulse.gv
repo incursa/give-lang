@@ -1,0 +1,18 @@
+namespace Pulse;
+import Give.Binary;
+
+public record Timer {
+    ulong start;
+    ulong current;
+    ulong period;
+}
+
+// A timer rolls over at 2^64 ticks. The two samples are less than a
+// full turn apart. Report the first scheduled pulse at or after current.
+public ulong main(Timer clock) {
+    var elapsed = WrappingSubtract64(clock.current, clock.start);
+    if (elapsed == 0UL) { return clock.start; }
+    var intervals = 1UL + (elapsed - 1UL) / clock.period;
+    var offset = WrappingMultiply64(intervals, clock.period);
+    return WrappingAdd64(clock.start, offset);
+}

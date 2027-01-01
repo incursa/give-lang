@@ -1,0 +1,76 @@
+namespace Give.Binary;
+
+// Each level groups 16 runs from the previous one. Five levels cover
+// all 2^20 nonempty parts that fit in an owned value. Store the runs
+// separately so that column headers never consume the payload budget.
+public record ByteSequence {
+    bytes level0;
+    bytes level1;
+    bytes level2;
+    bytes level3;
+    bytes level4;
+    int count;
+    int length;
+    int maximum;
+    requires ValidSequence;
+}
+
+private bool ValidRun(bytes data, int parts) {
+    return if (parts == 0) { ByteCount(data) == 0 } else { ByteCount(data) >= parts };
+}
+
+private bool ValidSequence(bytes level0, bytes level1, bytes level2, bytes level3, bytes level4,
+                           int count, int length, int maximum) {
+    if (count < 0 || length < count || length > maximum || maximum > 1048576) { return false; }
+    var size = ByteCount(level0) + ByteCount(level1) + ByteCount(level2) + ByteCount(level3) + ByteCount(level4);
+    // Each group of four bits counts the nonempty parts held at that
+    // level. The last run can include the entire full-size sequence.
+    return size == length && ValidRun(level0, count & 15) && ValidRun(level1, count & 240)
+        && ValidRun(level2, count & 3840) && ValidRun(level3, count & 61440)
+        && ValidRun(level4, count - (count & 65535));
+}
+
+public ByteSequence BeginByteSequence(int maximum) requires (maximum >= 0 && maximum <= 1048576) {
+    var empty = Utf8("");
+    return ByteSequence(empty, empty, empty, empty, empty, 0, 0, maximum);
+}
+
+private bytes JoinRuns(bytes older, bytes newer) {
+    if (ByteCount(older) == 0) { return newer; }
+    if (ByteCount(newer) == 0) { return older; }
+    return ConcatBytes(older, newer);
+}
+
+public ByteSequence AddBytePart(ByteSequence sequence, bytes part)
+    requires (ByteCount(part) <= sequence.maximum - sequence.length) {
+    if (ByteCount(part) == 0) { return sequence; }
+    var count = sequence.count + 1;
+    var a = JoinRuns(sequence.level0, part);
+    var b = sequence.level1;
+    var c = sequence.level2;
+    var d = sequence.level3;
+    var e = sequence.level4;
+    if ((count & 15) == 0) { b = JoinRuns(b, a); a = Utf8(""); }
+    if ((count & 255) == 0) { c = JoinRuns(c, b); b = Utf8(""); }
+    if ((count & 4095) == 0) { d = JoinRuns(d, c); c = Utf8(""); }
+    if ((count & 65535) == 0) { e = JoinRuns(e, d); d = Utf8(""); }
+    return ByteSequence(a, b, c, d, e, count, sequence.length + ByteCount(part), sequence.maximum);
+}
+
+public record ByteAppend { bool ok; ByteSequence output; }
+
+// Reading ok settles the available space for this part. A refusal
+// keeps the prior sequence available for a flush or retry.
+public ByteAppend TryAddBytePart(ByteSequence sequence, bytes part) {
+    if (ByteCount(part) > sequence.maximum - sequence.length) {
+        return ByteAppend(false, sequence);
+    }
+    return ByteAppend(true, AddBytePart(sequence, part));
+}
+
+public bytes FinishBytes(ByteSequence sequence) {
+    var tail = JoinRuns(sequence.level1, sequence.level0);
+    tail = JoinRuns(sequence.level2, tail);
+    tail = JoinRuns(sequence.level3, tail);
+    return JoinRuns(sequence.level4, tail);
+}

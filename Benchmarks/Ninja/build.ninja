@@ -1,0 +1,9 @@
+rule compute
+  command = "$$BENCH_PYTHON" -I -S -B action.py $out $in
+  restat = 1
+
+build common: compute seed.in | action.py
+build left: compute common left.in | action.py
+build right: compute common right.in | action.py
+build total: compute left right | action.py
+default total

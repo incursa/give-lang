@@ -1,0 +1,26 @@
+# Immutable array read study
+
+`ColumnStudyChecks.Run()` returns the number of assertions. This test-side experiment considers safety of one integer or Boolean result over the *entire* declared `int` or Unicode scalar input domain. It neither installs a proof in `ScalarProof` nor changes a checked operation. The ordinary runner still checks every column operation.
+
+## What the transfer establishes
+
+The input is a snapshot of a canonical `give.scalar.v17` document. The study calls `ScalarPlan.Read` and compares a fresh serialization byte for byte. Invalid documents give unknown. The ordinary verifier checks all operation signatures, even on unused paths. An accepted bytes constant alone establishes no array length, element type or validity.
+
+Each partition starts at the result. Evaluate guards, ordered predecessors and strict operands in checked scalar order. A skipped predecessor settles completion only. A select demands one alternative. A failed requirement stops before its value. A reference to a literal can flow through copies and choices. No read is recorded merely because a slot occurs in the graph.
+
+* A demanded count or get calls `OwnedColumn.Count` with the operation's scalar port. For `int`, the codec verifies the header, type, count and exact extent. Every 32-bit pattern is legal, so an integer get decodes only the selected word. For `bool`, validation checks every item, including those outside the selection. Both reject trailing data. A failed validation can produce a checked `InvalidValue` witness. It cannot justify any size.
+* A get first needs a successful index computation. Once validated, a count of zero or an interval entirely outside the valid offsets implies `Bounds`. A contained interval establishes a safe get. For a point index, the checked codec supplies the exact value. Other gets retain the full result type range.
+* On an unresolved boundary, split a translated input at the inverse boundary and start again from the root. The singleton and its two nonempty sides cover the original interval without overlap. A nonnegative constant mask gives an enclosing interval from zero through the mask. A mask that straddles the table end can yield unknown. Its enclosing interval alone supplies no witness.
+* One finite integer loop with scalar state and no captures can use a constant bound or count of a direct integer literal. Transfer visits in order, preserving the stop flag and the state update. A break at the end of the array can discharge a read in a longer loop. A dynamic bound, nested traversal or unsupported state gives unknown.
+
+A successful part proves all demanded checks in that part. A failed part requires a concrete lower endpoint replay with `ScalarRunner.TraceChecked`. The escaping failure and the first unhandled fault must agree on kind. The first event must also match the predicted function, zero-based iteration, one-based slot and operation. A truncated or inconsistent trace gives unknown. No proof or partial cover is published on unknown.
+
+## Controls and limits
+
+The [FastId alphabet](../../examples/fastid/array/Alphabet.gv) uses the [Series library](../ArrayExamples/Series.gv) and a real constant builder. The scalar fixture puts the shared declarations in the same file as private templates and renames the entry to `main`. The tests also compile the original two-file package and compare both checked paths with an independent alphabet lookup. Twelve input partitions cover all Unicode scalar values. The guarded reads into 43 positions are safe, including the alias branches. The unrelated eight-item table checks shifted masks, an empty choice, reverse indexing, a counted sum and a failure on the ninth visit. Further controls cover malformed Boolean suffixes, invalid types, dead data, an earlier failed index, skipped predecessors and competing same-kind faults.
+
+Admission is capped at 256 KiB of wire data. The query defaults to 50,000 logical units and 4 MiB of logical data, with maxima of 500,000 and 16 MiB. Admission charges three wire lengths for snapshot, read and comparison, plus a unit per started block of 64 bytes and a fixed entry charge. Graph slots and edges, frame storage, partitions, demands and scans consume logical work. The study charges its own literal copies. The codec debits the full admitted input length for each validation, including on abandoned partitions. These are logical debits, independent of allocator overhead.
+
+The scalar trace API has no work meter. Before replay, reserve all frame slots and edges, all possible literal materializations and a full column byte allowance per possible operation. A direct integer column's byte extent divided by four bounds the number of items even without subtracting its header. The study rejects bounds above 128 visits. This conservative reservation can decline a cheap execution. It never sets an execution quota.
+
+Only immutable `int` and `bool` columns are admitted here. No inference about incoming bytes, updates, recovery, external work, arbitrary helpers or retained call summaries follows. A future production transfer would need exact immutable producer identity and port, demand-sensitive validity and index facts, and a way to preserve logical byte debits and ordered failures. An index proof alone cannot remove payload validation.

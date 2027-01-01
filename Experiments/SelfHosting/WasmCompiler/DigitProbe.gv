@@ -1,0 +1,4 @@
+namespace DigitProbe;
+import Playground.Leb;
+
+public int main(int n) { return SignedDigit(n); }

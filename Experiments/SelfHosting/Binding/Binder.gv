@@ -1,0 +1,196 @@
+namespace Frontend.Binding;
+
+// Assemble the namespace first. Resolving against the partial table would
+// make forward references and the order of sibling files observable.
+private bool DeclaresType(Form form) {
+    return form switch {
+        Record() => true, Union() => true, Variant() => false,
+        Function() => false, Method() => false, Constant() => false,
+        Reader() => false, Ordered() => false
+    };
+}
+
+private bool IsVariant(Form form) {
+    return form switch {
+        Record() => false, Union() => false, Variant() => true,
+        Function() => false, Method() => false, Constant() => false,
+        Reader() => false, Ordered() => false
+    };
+}
+
+private bool IsPublic(Access access) {
+    return access switch { Public() => true, Internal() => false, Private() => false };
+}
+
+private bool IsInternal(Access access) {
+    return access switch { Public() => false, Internal() => true, Private() => false };
+}
+
+private bool IsVisible(Access access, bool pinned) {
+    return access switch { Public() => true, Internal() => !pinned, Private() => false };
+}
+
+private Declaration[] ItemsAt(Document[] files, int index) {
+    return files[index].syntax.declarations;
+}
+
+private bool IsPinned(Document[] files, int index) {
+    return files[index].pinned;
+}
+
+private Symbol[] Collect(Document[] files) {
+    var result = Symbol[]();
+    for (var i = 0; i < Count(files); i++) {
+        var items = ItemsAt(files,i);
+        var owner = OwnerAt(files,i);
+        var pinned = IsPinned(files,i);
+        for (var j = 0; j < Count(items); j++) {
+            var item = items[j];
+            var id = SymbolId(i,j);
+            result = Append(result,Symbol(id,owner,item.parent,item.name.text,item.form,item.access,pinned));
+        }
+    }
+    return result;
+}
+
+private string OwnerAt(Document[] files, int index) {
+    return files[index].syntax.owner;
+}
+
+private bool Imports(Document[] files, string owner, string target) {
+    for (var i = 0; i < Count(files); i++) {
+        if (OwnerAt(files,i) != owner) { continue; }
+        var paths = ImportsAt(files,i);
+        for (var j = 0; j < Count(paths); j++) {
+            if (paths[j].text == target) { return true; }
+        }
+    }
+    return false;
+}
+
+private bool HasNamespace(Document[] files, string name) {
+    for (var i = 0; i < Count(files); i++) {
+        if (OwnerAt(files,i) == name) { return true; }
+    }
+    return false;
+}
+
+private record Scope {
+    Document[] files;
+    Symbol[] symbols;
+}
+
+private Declaration Definition(Scope scope, SymbolId id) {
+    return ItemsAt(scope.files,id.file)[id.index];
+}
+
+// A negative index is a lookup outcome, never a published declaration.
+private int Lookup(Scope scope, string owner, string name) {
+    var result = -1;
+    for (var i = 0; i < Count(scope.symbols); i++) {
+        var symbol = scope.symbols[i];
+        if (symbol.name != name || symbol.parent != "") { continue; }
+        if (symbol.owner != owner && (!IsVisible(symbol.access,symbol.pinned) ||
+            !Imports(scope.files,owner,symbol.owner))) { continue; }
+        if (result >= 0) { return -2; }
+        result = i;
+    }
+    return result;
+}
+
+private int FindMember(Scope scope, string owner, string parent, string name) {
+    for (var i = 0; i < Count(scope.symbols); i++) {
+        var item = scope.symbols[i];
+        if (item.name == name && item.parent == parent && item.owner == owner) { return i; }
+    }
+    return -1;
+}
+
+private bool MissingDependency(Document[] files, Spelling[] imports) {
+    for (var i = 0; i < Count(imports); i++) {
+        if (!HasNamespace(files,imports[i].text)) { return true; }
+    }
+    return false;
+}
+
+// Project just the columns consumed by each file walk.
+private Spelling[] ImportsAt(Document[] files, int at) {
+    return files[at].syntax.imports;
+}
+
+private BindingIssue[] ProblemsAt(Document[] files, int at) {
+    return files[at].syntax.problems;
+}
+
+private FileIssue[] IncludeProblems(FileIssue[] errors, int file, BindingIssue[] problems) {
+    var result = errors;
+    foreach (var problem in problems) {
+        result = Append(result,FileIssue(file,problem));
+    }
+    return result;
+}
+
+private FileIssue[] SyntaxIssues(Document[] files) {
+    var errors = FileIssue[]();
+    for (var i = 0; i < Count(files); i++) {
+        errors = IncludeProblems(errors,i,ProblemsAt(files,i));
+    }
+    return errors;
+}
+
+private FileIssue[] CheckFiles(Document[] files) {
+    var errors = SyntaxIssues(files);
+    if (Count(errors) > 0) { return errors; }
+    for (var k = 0; k < Count(files); k++) {
+        if (MissingDependency(files,ImportsAt(files,k))) {
+            return Append(errors,FileIssue(-1,BindingIssue(IssueCode.MS5299(),Site(0,0))));
+        }
+    }
+    return errors;
+}
+
+// An early exit from signature checking carries only signature facts or
+// the first refusal. The remaining phases own their own result shapes.
+private record BoundSignatures {
+    TypeBinding[] types;
+    FileIssue[] issues;
+}
+
+private BoundSignatures RefusedSignature(Symbol symbol, BindingIssue problem) {
+    var issue = FileIssue(symbol.id.file,problem);
+    return BoundSignatures(TypeBinding[](),Append(FileIssue[](),issue));
+}
+
+private BoundSignatures BindSignatures(Scope scope) {
+    var types = TypeBinding[]();
+    for (var i = 0; i < Count(scope.symbols); i++) {
+        var symbol = scope.symbols[i];
+        var duplicate = Duplicate(scope,i);
+        if (HasProblem(duplicate)) { return RefusedSignature(symbol,duplicate); }
+        var signature = Signature(scope,symbol,types);
+        if (HasProblem(signature.problem)) { return RefusedSignature(symbol,signature.problem); }
+        types = signature.bindings;
+    }
+    return BoundSignatures(types,FileIssue[]());
+}
+
+private ProjectState Rejected(Document[] files, FileIssue[] issues) {
+    var facts = Analysis(Symbol[](),TypeBinding[](),CallBinding[](),issues,SymbolId[]());
+    return ProjectState(facts,Count(files),0,true);
+}
+
+public ProjectState StartProject(Document[] files) {
+    var issues = CheckFiles(files);
+    if (Count(issues) > 0) { return Rejected(files,issues); }
+    var scope = Scope(files,Collect(files));
+    var signatures = BindSignatures(scope);
+    if (Count(signatures.issues) > 0) { return Rejected(files,signatures.issues); }
+    var facts = Analysis(scope.symbols,signatures.types,CallBinding[](),FileIssue[](),SymbolId[]());
+    return ProjectState(facts,0,0,true);
+}
+
+public Analysis Bind(Document[] files) {
+    var state = StartProject(files);
+    if (Count(state.facts.diagnostics) > 0) { return state.facts; }
+    return BindRange(files,state,Count(state.facts.symbols));
+}

@@ -1,0 +1,14 @@
+namespace Give.Text;
+
+// Delimit by position so that leading, consecutive and trailing empty
+// fields survive. No visit reads or indexes the growing result.
+public string JoinText(TextSpan[] fields, string separator) {
+    var result = "";
+    var first = true;
+    foreach (var field in fields) {
+        if (!first) { result = result + separator; }
+        result = result + SpanText(field);
+        first = false;
+    }
+    return result;
+}

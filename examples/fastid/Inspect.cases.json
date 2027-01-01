@@ -1,0 +1,12 @@
+{
+  "schema": "give.tests.v1",
+  "cases": [
+    {"input":"0","value":"ID 0, encoded 0, TryParse 0, TryDecode 0"},
+    {"input":"2","value":"ID 2, encoded 80, TryParse 80, TryDecode 2"},
+    {"input":"42","value":"ID 42, encoded 1000G0080, TryParse 42, TryDecode 42"},
+    {"input":"256","value":"ID 256, encoded 2, TryParse 2, TryDecode 256"},
+    {"input":"-1","value":"ID -1, encoded FZZZZZZZZZZZZ, TryParse -1, TryDecode -1"},
+    {"input":"9223372036854775807","value":"ID 9223372036854775807, encoded 7ZZZZZZZZZZZZ, TryParse 9223372036854775807, TryDecode 9223372036854775807"},
+    {"input":"-9223372036854775808","value":"ID -9223372036854775808, encoded 8000000000000, TryParse 8000000000000, TryDecode -9223372036854775808"}
+  ]
+}

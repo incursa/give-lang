@@ -1,0 +1,10 @@
+namespace Station;
+import Transit;
+
+public record Trip { int cost; int rides; bool eligible; int quantity; }
+
+public int main(Trip trip) {
+    return if (trip.eligible) {
+        Fare(trip.cost, trip.rides, trip.quantity)
+    } else { 0 };
+}

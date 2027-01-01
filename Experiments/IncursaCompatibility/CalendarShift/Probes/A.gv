@@ -1,0 +1,6 @@
+namespace A;
+public int Next(int x) {
+    var n = x;
+    for (var i = 0; i < 2; i++) { n = n + 1; }
+    return n;
+}

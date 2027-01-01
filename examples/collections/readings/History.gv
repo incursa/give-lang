@@ -1,0 +1,10 @@
+namespace Readings;
+import Collections;
+
+private T LastOr<T>(Series<T> samples, T fallback) {
+    var latest = fallback;
+    foreach (T sample in samples.values) {
+        latest = sample;
+    }
+    return latest;
+}

@@ -1,0 +1,41 @@
+// Toy rates per parcel: four units for goods, two for shipping and one for tax.
+type ParcelCount(int);
+
+int main()
+{
+    var parcels = 3;
+    var count = ParcelCount(parcels);
+    var summary = GetOrderSummary(count);
+    return summary;
+}
+
+int GetOrderSummary(ParcelCount count)
+{
+    var goods = PriceGoods(count);
+    var shipping = CalculateShipping(count);
+    var taxes = CalculateTaxes(count);
+    var subtotal = add(goods, shipping);
+    var total = add(subtotal, taxes);
+    return total;
+}
+
+int PriceGoods(ParcelCount count)
+{
+    var n = value(count);
+    var twice = add(n, n);
+    var charge = add(twice, twice);
+    return charge;
+}
+
+int CalculateShipping(ParcelCount count)
+{
+    var n = value(count);
+    var charge = add(n, n);
+    return charge;
+}
+
+int CalculateTaxes(ParcelCount count)
+{
+    var charge = value(count);
+    return charge;
+}

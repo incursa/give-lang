@@ -1,0 +1,15 @@
+int Keep(int value)
+{
+    if (value < 128) { return 1; }
+    else { return 0; }
+}
+
+int Offset(int value)
+{
+    return value + 2147483647;
+}
+
+int Project(int value)
+{
+    return Offset(value);
+}

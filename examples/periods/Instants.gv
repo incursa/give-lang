@@ -1,0 +1,9 @@
+namespace Incursa.Time;
+
+public record Instant {
+    long ticks;
+    requires ValidInstant;
+}
+
+private const long MaxTick = Widen(86400) * 10000000 * 3652059 - 1;
+private bool ValidInstant(long ticks) { return ticks >= 0 && ticks <= MaxTick; }

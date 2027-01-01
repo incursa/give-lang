@@ -1,0 +1,9 @@
+{
+  "assembly": "CpuRules",
+  "type": "Preview.Cpu",
+  "sources": ["Pair.msf"],
+  "exports": ["Pair", "SerialPair", "Sum"],
+  "clrImports": [
+    { "name": "Mix", "input": "int", "secondInput": "int", "output": "int", "effect": "pure" }
+  ]
+}

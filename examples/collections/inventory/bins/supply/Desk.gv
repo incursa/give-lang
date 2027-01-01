@@ -1,0 +1,10 @@
+namespace Desk;
+
+import Stock;
+
+read int Supplier(int number);
+
+public int main(int number) {
+    var arrived = false;
+    return WithDelivery(number, arrived, Supplier(number));
+}

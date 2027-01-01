@@ -1,0 +1,10 @@
+{
+  "assembly": "Baseline",
+  "type": "Benchmarks.Baseline",
+  "sources": ["Baseline.msf"],
+  "exports": ["ReadRate", "PriceJson", "LocalAdjustment", "ImportedAdjustment"],
+  "clrImports": [
+    { "name": "JsonRate", "input": "text", "output": "int", "effect": "pure" },
+    { "name": "Adjust", "input": "int", "output": "int", "effect": "pure" }
+  ]
+}

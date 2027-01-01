@@ -1,0 +1,23 @@
+namespace Instruments;
+
+public record Message {
+    int channel;
+    bytes payload;
+}
+
+// The channel fits in one byte. The length uses one to three groups
+// of seven bits, with the high bit marking another group.
+private bytes Size(int n) {
+    var first = Byte((n & 127) | 128);
+    var rest = n >> 7;
+    var tail = if (rest < 128) { Byte(rest) } else {
+        ConcatBytes(Byte((rest & 127) | 128), Byte(rest >> 7))
+    };
+    return if (n < 128) { Byte(n) } else { ConcatBytes(first, tail) };
+}
+
+public bytes main(Message m)
+    requires (m.channel >= 0 && m.channel < 128 && ByteCount(m.payload) <= 65536) {
+    var header = ConcatBytes(Byte(m.channel), Size(ByteCount(m.payload)));
+    return ConcatBytes(header, m.payload);
+}

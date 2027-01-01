@@ -1,0 +1,7 @@
+{"key":"job-42","id":"start-1","command":"Start","expectedVersion":0,"expectedAttempt":0}
+{"key":"job-42","id":"fail-1","command":"Fail","expectedVersion":1,"expectedAttempt":1}
+{"key":"job-42","id":"start-2","command":"Start","expectedVersion":2,"expectedAttempt":0}
+{"key":"job-42","id":"late-1","command":"Finish","expectedVersion":3,"expectedAttempt":1,"output":"stale"}
+{"key":"job-42","id":"finish-2","command":"Finish","expectedVersion":3,"expectedAttempt":2,"output":"report-42"}
+{"key":"job-42","id":"finish-2","command":"Finish","expectedVersion":3,"expectedAttempt":2,"output":"report-42"}
+{"key":"job-42","id":"late-2","command":"Fail","expectedVersion":4,"expectedAttempt":2}

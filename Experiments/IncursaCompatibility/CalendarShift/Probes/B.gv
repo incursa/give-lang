@@ -1,0 +1,7 @@
+namespace B;
+import A;
+public int Roll(int x) {
+    var n = x;
+    for (var i = 0; i < 2; i++) { n = Next(n); }
+    return n;
+}

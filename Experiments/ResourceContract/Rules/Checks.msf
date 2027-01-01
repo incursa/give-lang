@@ -1,0 +1,43 @@
+// Source order crosses a project boundary and a guard. Every callback value is unused.
+int Mix(int key)
+{
+    var left = Left(key);
+    var right = Right(key);
+    var foreign = Other(key);
+    var middle = Maybe(key);
+    var second = Both(key);
+    var hidden = Fetch(key);
+    var entry = Audit(key);
+    var last = Left(key);
+    var final = Audit(key);
+    return key;
+}
+
+// Independent groups on one receiver, and a case-sensitive group spelling.
+int Fork(int key)
+{
+    var first = Left(key);
+    var second = Right(key);
+    var third = Upper(key);
+    return key;
+}
+
+int Tail(int key)
+{
+    var value = Both(key);
+    return value;
+}
+
+serial int Sequence(int key)
+{
+    var first = Left(key);
+    var second = Right(key);
+    return key;
+}
+
+int Legacy(int key)
+{
+    var first = Audit(key);
+    var second = Audit(key);
+    return key;
+}

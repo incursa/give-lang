@@ -1,0 +1,9 @@
+namespace Layout;
+import Tokens;
+import Highlights;
+
+public int main(int n) {
+    var original = Sample(n);
+    var trimmed = TrimPlus(original);
+    return Width(original) - Width(trimmed);
+}

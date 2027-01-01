@@ -1,0 +1,44 @@
+{
+  "schema": "give.tests.v1",
+  "cases": [
+    {
+      "input": "{\"type\":\"Request\",\"fields\":{\"code\":\"0\",\"present\":\"AQAB\",\"amounts\":\"AAAq\"}}",
+      "value": {
+        "hasValue": true,
+        "value": "0"
+      }
+    },
+    {
+      "input": "{\"type\":\"Request\",\"fields\":{\"code\":\"1\",\"present\":\"AQAB\",\"amounts\":\"\"}}",
+      "value": {
+        "hasValue": false,
+        "value": null
+      }
+    },
+    {
+      "input": "{\"type\":\"Request\",\"fields\":{\"code\":\"2\",\"present\":\"AQAB\",\"amounts\":\"AAAq\"}}",
+      "value": {
+        "hasValue": true,
+        "value": "42"
+      }
+    },
+    {
+      "input": "{\"type\":\"Request\",\"fields\":{\"code\":\"2\",\"present\":\"AQAB\",\"amounts\":\"AA==\"}}",
+      "failure": "Bounds"
+    },
+    {
+      "input": "{\"type\":\"Request\",\"fields\":{\"code\":\"3\",\"present\":\"AQAB\",\"amounts\":\"\"}}",
+      "value": {
+        "hasValue": false,
+        "value": null
+      }
+    },
+    {
+      "input": "{\"type\":\"Request\",\"fields\":{\"code\":\"-2147483648\",\"present\":\"\",\"amounts\":\"\"}}",
+      "value": {
+        "hasValue": false,
+        "value": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "schema": "give.tests.v1",
+  "cases": [
+    {"input":"7","stdout":"Pencils: 42\n","exit":0},
+    {"input":"0","stdout":"Pencils: 0\n","exit":0}
+  ]
+}

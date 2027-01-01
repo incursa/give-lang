@@ -1,0 +1,18 @@
+{
+  "artifact_id": "VER-MSH-SCHED-0004",
+  "artifact_type": "verification",
+  "title": "Resolved provider policy",
+  "domain": "give",
+  "status": "planned",
+  "owner": "Incursa",
+  "verifies": [
+    "REQ-MSH-SCHED-0004"
+  ],
+  "scope": "Scheduling probe group 4",
+  "verification_method": "Offline CLI oracle",
+  "procedure": [
+    "Run bash Experiments/SpecAttest/Scheduling/run.sh with an absolute path to Apps.dll.",
+    "Require exit zero and inspect this group in the JSON snapshot."
+  ],
+  "expected_result": "Inspect the compiled policy. Both timer opt-out and omitted provider result in an observable supplier attempt even when retail releases its demand."
+}

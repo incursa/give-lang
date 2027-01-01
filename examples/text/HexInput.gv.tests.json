@@ -1,0 +1,12 @@
+{
+  "schema": "give.tests.v1",
+  "cases": [
+    {"input":"", "stdout":"\n", "exit":0},
+    {"input":"00AbFF", "stdout":"00abff\n", "exit":0},
+    {"input":"42", "stdout":"42\n", "exit":0},
+    {"input":"a", "stdout":"Expected pairs of hex digits.\n", "exit":1},
+    {"input":"0g", "stdout":"Expected pairs of hex digits.\n", "exit":1},
+    {"input":"🎸", "stdout":"Expected pairs of hex digits.\n", "exit":1},
+    {"input":"a b", "stdout":"Expected pairs of hex digits.\n", "exit":1}
+  ]
+}

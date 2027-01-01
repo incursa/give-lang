@@ -1,0 +1,23 @@
+namespace Inventory;
+
+// Slot zero holds unlabelled stock. A zero-unit request checks availability.
+public string Reserve(int slot, int units, bool empty) {
+    var names = string[]();
+    var stock = int[]();
+    if (!empty) {
+        names = Append(Append(Append(names, ""), "box"), "袋");
+        stock = Append(Append(Append(stock, 3), 8), 0);
+    }
+
+    var name = AtOr(names, slot, "missing");
+    var available = AtOr(stock, slot, -1);
+    if (available < 0) { return name; }
+
+    int left = available - Require(units >= 0 && units <= available, units);
+    var updated = Edit(stock, slot, left);
+    var total = 0;
+    foreach (var balance in updated) {
+        total = total + balance;
+    }
+    return $"[{name}] {available} to {left}, {total} total";
+}

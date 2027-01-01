@@ -1,0 +1,9 @@
+order_id,customer,sku,quantity,zone
+G201,Jamie,RICE,4,local
+G202,Sam,MILK,0,rural
+G203,María,PEARS,3,pickup
+G204,Arun,OATS,49,local
+G201,Jamie,RICE,4,local
+G205,Casey,OATS,12,unknown
+G206,"unclosed,APPLES,3,local
+G207,"Chen, Bo",APPLES,12,rural

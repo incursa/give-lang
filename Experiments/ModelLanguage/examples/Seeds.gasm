@@ -1,0 +1,23 @@
+give.model.0 checked.blocks.1
+type t0 = "iteration.locals.int.int"
+type t1 = "locals.int.int"
+
+private Seeds.Loop0(%1: t1, %2: i32) -> t0
+  %3: i32 = block.field 0(%1)
+  %4: i32 = block.field 1(%1)
+  %5: i32 = const 0
+  %6: bool = truth(%5)
+  %7: i32 = add.checked(%3, %4)
+  %8: t1 = block.state(%4, %7)
+  %9: t0 = block.result(%6, %8)
+  result %9
+end
+
+export Seeds.main(%1: i32) -> i32
+  %2: i32 = const 0
+  %3: i32 = const 1
+  %4: t1 = block.state(%2, %3)
+  %5: t1 = iterate.count Seeds.Loop0 pure(%1, %4)
+  %6: i32 = block.field 0(%5)
+  result %6
+end

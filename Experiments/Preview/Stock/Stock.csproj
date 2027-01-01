@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <GiveCompiler Condition="Exists('../Tools/Give.Library.dll')">$(MSBuildThisFileDirectory)../Tools/Give.Library.dll</GiveCompiler>
+  </PropertyGroup>
+  <ItemGroup>
+    <GiveProject Include="Rules/Stock.msproj.json" />
+  </ItemGroup>
+  <Import Project="../Tools/Give.targets" Condition="'$(GiveCompiler)' != ''" />
+  <Import Project="../../BuildIntegration/Give.targets" Condition="'$(GiveCompiler)' == ''" />
+</Project>

@@ -1,0 +1,14 @@
+{
+  "schema": "give.tests.v1",
+  "cases": [
+    {"input":"{\"type\":\"Aisle\",\"fields\":{\"first\":\"0\",\"until\":\"6\",\"gap\":\"3\",\"opening\":\"10\",\"workers\":\"3\"}}","value":"130"},
+    {"input":"{\"type\":\"Aisle\",\"fields\":{\"first\":\"0\",\"until\":\"7\",\"gap\":\"3\",\"opening\":\"10\",\"workers\":\"3\"}}","value":"170"},
+    {"input":"{\"type\":\"Aisle\",\"fields\":{\"first\":\"-2147483648\",\"until\":\"2147483647\",\"gap\":\"0\",\"opening\":\"7\",\"workers\":\"2\"}}","value":"487"},
+    {"input":"{\"type\":\"Aisle\",\"fields\":{\"first\":\"2147483646\",\"until\":\"2147483647\",\"gap\":\"1\",\"opening\":\"7\",\"workers\":\"3\"}}","value":"47"},
+    {"input":"{\"type\":\"Aisle\",\"fields\":{\"first\":\"5\",\"until\":\"4\",\"gap\":\"5\",\"opening\":\"12\",\"workers\":\"0\"}}","value":"12"},
+    {"input":"{\"type\":\"Aisle\",\"fields\":{\"first\":\"0\",\"until\":\"1\",\"gap\":\"0\",\"opening\":\"37\",\"workers\":\"0\"}}","value":"37"},
+    {"input":"{\"type\":\"Aisle\",\"fields\":{\"first\":\"0\",\"until\":\"1\",\"gap\":\"1\",\"opening\":\"37\",\"workers\":\"0\"}}","failure":"DivisionByZero"},
+    {"input":"{\"type\":\"Aisle\",\"fields\":{\"first\":\"0\",\"until\":\"3\",\"gap\":\"3\",\"opening\":\"2147483647\",\"workers\":\"2\"}}","failure":"Overflow"},
+    {"input":"{\"type\":\"Aisle\",\"fields\":{\"first\":\"-4\",\"until\":\"3\",\"gap\":\"-3\",\"opening\":\"0\",\"workers\":\"-7\"}}","value":"-68"}
+  ]
+}

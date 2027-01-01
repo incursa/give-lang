@@ -1,0 +1,30 @@
+int main()
+{
+    var quantity = read(input.units);
+    var supplierRate = read(input.remote);
+    var needsReview = read(input.review);
+    var rate = supplierRate + 1;
+
+    var price = Quote(quantity, rate);
+    var shown = write(output.total, price);
+
+    // The reviewer is a second consumer of the same rate.
+    // Even when the price is already visible, the review decision can be pending.
+    if audit(needsReview)
+    {
+        var saved = write(output.recorded, rate);
+    }
+    return shown;
+}
+
+int Quote(int units, int rate)
+{
+    if (units < 10)
+    {
+        return units * 12;
+    }
+    else
+    {
+        return units * rate;
+    }
+}

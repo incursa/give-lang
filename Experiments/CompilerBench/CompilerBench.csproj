@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <!-- Keep tier promotion out of the measured series and cold child processes. -->
+    <TieredCompilation>false</TieredCompilation>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../Compiler/Give.Compiler.csproj" />
+    <AssemblyMetadata Include="BuildSdk" Value="$(NETCoreSdkVersion)" />
+  </ItemGroup>
+</Project>

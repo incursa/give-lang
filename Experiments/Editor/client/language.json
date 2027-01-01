@@ -1,0 +1,9 @@
+{
+  "comments": {"lineComment":"//","blockComment":["/*","*/"]},
+  "brackets": [["{","}"],["(",")"],["[","]"]],
+  "indentationRules": {
+    "increaseIndentPattern": "^(?!\\s*(?://|/\\*)).*\\{\\s*(?://.*)?$",
+    "decreaseIndentPattern": "^\\s*\\}"
+  },
+  "autoClosingPairs": [{"open":"\"","close":"\"","notIn":["string","comment"]},{"open":"'","close":"'","notIn":["string","comment"]},["{","}"],["(",")"],["[","]"]]
+}

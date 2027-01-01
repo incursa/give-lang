@@ -1,0 +1,11 @@
+{"id":"check","entry":"Calendar.Api.Preview","args":["PT1S"]}
+{"id":"blank","entry":"Calendar.Api.Schedule","args":[" \n\t"],"policy":"allow"}
+{"id":"now","entry":"Calendar.Api.Schedule","args":["PT0S"],"header":"25","policy":"allow"}
+{"id":"later","entry":"Calendar.Api.Schedule","args":[" PT1S \nPT1S\n"],"header":"25","policy":"allow"}
+{"id":"mixed","entry":"Calendar.Api.Schedule","args":["PT1S\nPT2S"],"header":"unused","policy":"allow"}
+{"id":"past","entry":"Calendar.Api.Schedule","args":["PT-1S"],"policy":"allow"}
+{"id":"too-big","entry":"Calendar.Api.Schedule","args":["P999999999W"],"policy":"allow"}
+{"id":"no-start","entry":"Calendar.Api.Schedule","args":["P1D"],"policy":"allow"}
+{"id":"too-late","entry":"Calendar.Api.Schedule","args":["PT1S"],"header":"3155378975999999999","policy":"allow"}
+{"id":"no","entry":"Calendar.Api.Schedule","args":["P1M"],"policy":"deny"}
+{"id":"cancelled","entry":"Calendar.Api.Schedule","args":["PT1S"],"policy":"cancel"}

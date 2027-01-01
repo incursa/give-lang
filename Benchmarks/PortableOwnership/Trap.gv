@@ -1,0 +1,6 @@
+namespace Trap;
+
+private record Pair { int first; int second; }
+private Pair Step(Pair p, int i) { return Pair(p.first + 1, 100 / (3 - i)); }
+
+public int Run(int n) { return Fold(n, Pair(0, 0), Step).first; }

@@ -1,0 +1,13 @@
+namespace Planner;
+import Incursa.Time;
+
+// The old meeting still has to be valid when a proposed start is declined.
+public long Finish(long start, long end, long newStart, bool accept) {
+    var original = FromTicks(start, end);
+    var selected = if (accept) { Move(original, newStart) } else { original };
+    return selected.end.ticks;
+}
+
+public long Shared(long start, long end, long newStart) {
+    return main(Request(start, end, newStart)).shared;
+}

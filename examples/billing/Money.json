@@ -1,0 +1,51 @@
+{
+  "schema": "give.application.v1",
+  "parts": [
+    {
+      "name": "Money.Parse",
+      "source": "../../Experiments/RecordInputChecks/Parse.gv",
+      "library": "../give/Decimal.gv"
+    },
+    {
+      "name": "Money.Fee",
+      "source": "../../Experiments/RecordInputChecks/Fee.gv",
+      "library": "../give/Decimal.gv"
+    },
+    {
+      "name": "Money.Add",
+      "source": "../../Experiments/RecordInputChecks/Add.gv",
+      "library": "../give/Decimal.gv"
+    },
+    {
+      "name": "Money.Format",
+      "source": "../../Experiments/RecordInputChecks/Format.gv",
+      "library": "../give/Decimal.gv"
+    }
+  ],
+  "entries": [
+    {
+      "name": "Money.Parse",
+      "calls": [
+        "Money.Parse"
+      ]
+    },
+    {
+      "name": "Money.Fee",
+      "calls": [
+        "Money.Fee"
+      ]
+    },
+    {
+      "name": "Money.AddFee",
+      "calls": [
+        "Money.Add"
+      ]
+    },
+    {
+      "name": "Money.Format",
+      "calls": [
+        "Money.Format"
+      ]
+    }
+  ]
+}

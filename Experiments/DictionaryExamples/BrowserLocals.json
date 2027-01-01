@@ -1,0 +1,92 @@
+[
+  {
+    "source": "namespace LocalTest; public int main(int n){var x=n;{var y=x+1;x=y;}{var y=x+2;x+=y;}return x;}",
+    "accesses": [[0,0,0],[0,0,0],[1,1,0],[1,1,0],[2,2,0],[2,2,0],[1,1,1],[1,1,1],[2,3,0],[2,3,0],[1,1,2],[1,1,2]],
+    "runs": [[4,12],[-1,2],[2147483647,"Overflow"]]
+  },
+  {
+    "source": "namespace LocalTest; public int main(int n){var x=0;if(n>0){var y=n;x=y;}else{var y=1-n;x=y;}return x;}",
+    "accesses": [[0,0,0],[1,1,0],[0,0,0],[0,0,0],[2,2,0],[2,2,0],[1,1,1],[0,0,0],[2,3,0],[2,3,0],[1,1,2],[1,1,2]],
+    "runs": [[2,2],[-2,3],[0,1],[-2147483648,"Overflow"]]
+  },
+  {
+    "source": "namespace LocalTest; public int main(int n){{var y=n;}return y;}",
+    "errorAt": "y;}",
+    "diagnostic": "MS5105"
+  },
+  {
+    "source": "namespace LocalTest; public int main(int Aa){var BB=Aa;{var temp=BB;BB++;}return BB;}",
+    "accesses": [[0,0,0],[0,0,0],[1,1,0],[1,1,0],[2,2,0],[1,1,1],[1,1,1]],
+    "runs": [[5,6],[-2147483648,-2147483647],[2147483647,"Overflow"]]
+  },
+  {
+    "source": "namespace LocalTest; public int main(int n){var x=0;{var x=3;}return x;}",
+    "errorAt": "x=3",
+    "diagnostic": "MS5104"
+  },
+  {
+    "source": "namespace LocalTest; public int main(int n){var x=x+1;return n;}",
+    "errorAt": "x+1",
+    "diagnostic": "MS5105"
+  },
+  {
+    "source": "namespace LocalTest; public int main(int n){var x=1/n;{var y=4;x=y;}return x;}",
+    "accesses": [[0,0,0],[0,0,0],[1,1,0],[2,2,0],[2,2,0],[1,1,1],[1,1,1]],
+    "runs": [[0,4],[-1,4],[1,4]]
+  },
+  {
+    "source": "namespace LocalTest; public int main(int n){n=n+1;return n;}",
+    "errorAt": "n=n",
+    "diagnostic": "GV2043"
+  },
+  {
+    "source": "namespace LocalTest; public int main(int n){if(n>0){var y=2;}return y;}",
+    "errorAt": "y;}",
+    "diagnostic": "MS5105"
+  },
+  {
+    "source": "namespace LocalTest; public int main(int n){x=3;return n;}",
+    "errorAt": "x=3",
+    "diagnostic": "GV2043"
+  },
+  {
+    "source": "namespace LocalTest; public int main(int n,int n){return n;}",
+    "errorAt": "n){",
+    "diagnostic": "MS5104"
+  },
+  {
+    "source": "namespace LocalTest; public int main(int n){var v=0;for(var i=0;i<n;i++){{var copy=i;v+=copy;}v+=i;}return v;}",
+    "accesses": [[0,0,0],[1,1,0],[0,0,0],[2,2,0],[2,2,0],[3,3,0],[3,3,0],[1,1,1],[2,2,0],[1,1,2],[1,1,2]],
+    "runs": [[0,0],[3,6],[5,20]]
+  },
+  {
+    "source": "namespace LocalTest; public int main(int n){var x=0;for(var i=0;i<n;i++){x+=i;}return i+2;}",
+    "errorAt": "i+2",
+    "diagnostic": "MS5105"
+  },
+  {
+    "source": "namespace LocalTest; public int main(int n){var v=0;for(var i=0;i<n;i++){if(i==2){continue;}if(i>4){break;}v+=i;}for(var i=0;i<n;i++){v+=1;}return v;}",
+    "accesses": [[0,0,0],[1,1,0],[0,0,0],[2,2,0],[2,2,0],[2,2,0],[2,2,0],[1,1,1],[0,0,0],[2,3,0],[1,1,2],[1,1,2]],
+    "runs": [[0,0],[3,4],[6,14]]
+  },
+  {
+    "source": "namespace LocalTest; public int main(int n){var x=0;for(var i=0;i<n;i++){x+=i;i++;}return x;}",
+    "errorAt": "i++;",
+    "diagnostic": "GV2043"
+  },
+  {
+    "source": "namespace LocalTest; public int main(int n){var x=0;for(var i=0;i<n;i++){var x=2;}return x;}",
+    "errorAt": "x=2",
+    "diagnostic": "GV2035"
+  },
+  {
+    "source": "namespace LocalTest; public int main(int n){var s=0;for(var i=0;i<n;i++){for(var j=0;j<i;j++){s+=j;}}return s;}",
+    "accesses": [[0,0,0],[1,1,0],[0,0,0],[2,2,0],[2,2,0],[3,3,0],[3,3,0],[1,1,1],[1,1,1]],
+    "runs": [[0,0],[4,4],[5,10]]
+  },
+  {
+    "source": "namespace LocalTest; public int main(int n){var x=1;{var y=x;{var z=y+1;x+=z;}x+=y;}return x+n;}",
+    "accesses": [[0,0,0],[1,1,0],[1,1,0],[2,2,0],[2,2,0],[3,3,0],[3,3,0],[1,1,1],[2,2,0],[1,1,2],[1,1,2],[0,0,0]],
+    "runs": [[1,5],[0,4],[-4,0]]
+  }
+]

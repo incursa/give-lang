@@ -1,0 +1,16 @@
+namespace Give.Progressions;
+import Give.Predicates;
+
+public theorem DoubleRate(int[] rates, int x) proves rates[x] == x + x {
+    requires ForAll<int>(rates, (int row) => rates[row] == row + row);
+    requires InBounds<int>(rates, x);
+    by Instantiate(0, x, 1);
+    rewrite forward;
+}
+
+public theorem ShiftedRate(int[] rates, int x) proves rates[x] == x + 7 {
+    requires ForAll<int>(rates, (int row) => rates[row] == row + 7);
+    requires InBounds<int>(rates, x);
+    by Instantiate(0, x, 1);
+    rewrite forward;
+}

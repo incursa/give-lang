@@ -1,0 +1,18 @@
+{
+  "artifact_id": "VER-MSH-SCHED-0002",
+  "artifact_type": "verification",
+  "title": "Permission and failure",
+  "domain": "give",
+  "status": "planned",
+  "owner": "Incursa",
+  "verifies": [
+    "REQ-MSH-SCHED-0002"
+  ],
+  "scope": "Scheduling probe group 2",
+  "verification_method": "Offline CLI oracle",
+  "procedure": [
+    "Run bash Experiments/SpecAttest/Scheduling/run.sh with an absolute path to Apps.dll.",
+    "Require exit zero and inspect this group in the JSON snapshot."
+  ],
+  "expected_result": "All successful trips cost 550. Flight failure suppresses the total in both forms. Only the default form still reads both other prices."
+}

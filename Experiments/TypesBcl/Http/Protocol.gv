@@ -1,0 +1,50 @@
+namespace Give.Http;
+
+public record Response { int status; bool success; bytes body; HttpHeaders headers; }
+public record TextResponse { int status; bool success; string body; HttpHeaders headers; }
+
+public bool ValidRequest(string endpoint, int maximum) {
+    if (maximum < 0 || maximum > 1048574 || endpoint == "") { return false; }
+    var size = CodePointCount(endpoint);
+    if (size <= 128) { return true; }
+    // Long destinations are reserved for absolute HTTPS URLs. The host
+    // parses the entire address and verifies the actual origin grant.
+    if (size > 4096) { return false; }
+    var prefix = "https://";
+    for (var i = 0; i < 8; i++) {
+        if (Lower((int)endpoint[i]) != (int)prefix[i]) { return false; }
+    }
+    return true;
+}
+
+// Older replies have a two-byte unsigned big-endian status and a body.
+// V3 sets the high bit if a length-prefixed header block follows the status.
+private Response Unpack(bytes packet, int maximum, int status, int size, int start)
+    requires (maximum >= 0 && maximum <= 1048574 && status >= 200 && status <= 599 &&
+        (start == 2 || size > 0) && size <= 16384 && start + size <= ByteCount(packet) &&
+        ByteCount(packet) - start - size <= maximum) {
+    var headers = HttpHeaders(Retain(packet[start..start + size]));
+    return Publish(status, headers, size, Retain(packet[start + size..]));
+}
+
+// Force header validation even when the caller selects only the status.
+private Response Publish(int status, HttpHeaders headers, int size, bytes body)
+    requires (ByteCount(headers.data) == size) {
+    return Response(status, status < 300, body, headers);
+}
+
+public Response ReadResponse(bytes packet, int maximum) requires (ByteCount(packet) >= 2) {
+    var status = packet[0] * 256 + packet[1];
+    if (status < 32768) { return Unpack(packet, maximum, status, 0, 2); }
+    var checkedPacket = Require(ByteCount(packet) >= 4, packet);
+    var size = checkedPacket[2] * 256 + checkedPacket[3];
+    return Unpack(packet, maximum, status - 32768, size, 4);
+}
+
+public TextResponse AsText(Response response) {
+    return TextResponse(response.status, response.success, DecodeUtf8(response.body), response.headers);
+}
+
+public TextResponse ReadTextResponse(bytes packet, int maximum) {
+    return AsText(ReadResponse(packet, maximum));
+}

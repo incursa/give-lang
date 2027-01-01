@@ -1,0 +1,23 @@
+// Integers stand in for UI input and database fields in the model.
+int main()
+{
+    var input = read(textBox);
+    var saved = Save(input);
+    return saved;
+}
+
+serial int Save(int entry)
+{
+    var normalized = Normalize(entry);
+    var stored = write(database, normalized);
+    var marker = 1;
+    var logged = write(audit, marker);
+    return stored;
+}
+
+int Normalize(int entry)
+{
+    var offset = 1;
+    var result = add(entry, offset);
+    return result;
+}

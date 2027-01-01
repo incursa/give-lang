@@ -1,0 +1,29 @@
+namespace Monitoring;
+
+private record Sample { int route; int value; }
+private record Reading { int total; int highest; }
+
+private Reading Observe(Reading old, Sample sample) {
+    var high = if (old.highest > sample.value) { old.highest } else { sample.value };
+    return Reading(sample.value + old.total, high);
+}
+
+public bytes main(bytes data) requires(ByteCount(data) % 3 == 0) {
+    var readings = Reading[]();
+    for (var i = 0; i < 37; i++) {
+        readings = Append(readings, Reading(0, 0));
+    }
+    for (var i = 0; i < ByteCount(data) / 3; i++) {
+        var start = i * 3;
+        var sample = Sample((data[start] + data[start + 1]) % 37, data[start + 2]);
+        var key = sample.route;
+        readings = ReplaceAt(readings, key, Observe(readings[key], sample));
+    }
+    var output = Utf8("");
+    for (var i = 0; i < Count(readings); i++) {
+        var row = readings[i];
+        var pair = ConcatBytes(Byte(row.highest), Byte(row.total % 251));
+        output = ConcatBytes(output, pair);
+    }
+    return output;
+}

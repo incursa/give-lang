@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "nodes": [
+    {
+      "id": "main/flag", "function": "main", "location": "/functions/0/body/0",
+      "op": "const", "inputs": [], "value": 1, "resource": null,
+      "guards": [], "success": [], "order": []
+    },
+    {
+      "id": "main/s/choice/test", "function": "main", "location": "/functions/0/body/1/body/0/body/0",
+      "op": "read", "inputs": [], "value": null, "resource": "db",
+      "guards": [{"id": "main/flag", "nonzero": true}], "success": [], "order": []
+    },
+    {
+      "id": "main/s/choice/inner/save", "function": "main", "location": "/functions/0/body/1/body/0/body/1/body/0",
+      "op": "write", "inputs": ["main/flag"], "value": null, "resource": "db",
+      "guards": [{"id": "main/flag", "nonzero": true}, {"id": "main/s/choice/test", "nonzero": false}],
+      "success": [], "order": ["main/s/choice/test"]
+    },
+    {
+      "id": "main/s/choice/other", "function": "main", "location": "/functions/0/body/1/body/0/else/0",
+      "op": "read", "inputs": [], "value": null, "resource": "db",
+      "guards": [{"id": "main/flag", "nonzero": false}], "success": [],
+      "order": ["main/s/choice/test", "main/s/choice/inner/save"]
+    },
+    {
+      "id": "main/s/log", "function": "main", "location": "/functions/0/body/1/body/1",
+      "op": "write", "inputs": ["main/flag"], "value": null, "resource": "audit",
+      "guards": [], "success": ["main/s/choice/test", "main/s/choice/inner/save", "main/s/choice/other"],
+      "order": []
+    },
+    {
+      "id": "main/fence", "function": "main", "location": "/functions/0/body/2",
+      "op": "opaque", "inputs": ["main/flag"], "value": null, "resource": "*",
+      "guards": [], "success": [],
+      "order": ["main/s/choice/test", "main/s/choice/inner/save", "main/s/choice/other", "main/s/log"]
+    },
+    {
+      "id": "main/readback", "function": "main", "location": "/functions/0/body/3",
+      "op": "read", "inputs": [], "value": null, "resource": "audit",
+      "guards": [], "success": [], "order": ["main/s/log", "main/fence"]
+    }
+  ],
+  "outputs": { "logged": "main/s/log", "readback": "main/readback" }
+}

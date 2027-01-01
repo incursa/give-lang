@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Toolbox · Give</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+  <symbol id="layers" viewBox="0 0 32 28"><path d="M16 2 31 10 16 18 1 10Z M9 14l-8 4 15 8 15-8-8-4"/></symbol>
+  <symbol id="dropper" viewBox="0 0 24 24">
+    <path d="m9 6 9 9m-7-7 5-5a3.54 3.54 0 0 1 5 5l-5 5m-2 0-7 7-5 2 2-5 7-7"/>
+  </symbol>
+  <symbol id="controls" viewBox="0 0 24 24">
+    <path d="M2 5h4m5 0h11M2 12h12m5 0h3M2 19h2m5 0h13"/>
+    <circle cx="8.5" cy="5" r="2.5"/><circle cx="16.5" cy="12" r="2.5"/><circle cx="6.5" cy="19" r="2.5"/>
+  </symbol>
+  <symbol id="reset" viewBox="0 0 24 24">
+    <path d="M21 4v6h-6m6-1a9 9 0 0 0-16-3M3 20v-6h6m-6 1a9 9 0 0 0 16 3"/>
+  </symbol>
+  <symbol id="copy" viewBox="0 0 24 24">
+    <rect x="3" y="8" width="13" height="13" rx="2"/><path d="M8 8V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-3"/>
+  </symbol>
+</svg>
+<header>
+  <div class="brand"><svg aria-hidden="true"><use href="#layers"/></svg>Give</div>
+  <span class="runtime" id="runtime">Starting WebAssembly</span>
+</header>
+<main>
+  <h1>Toolbox</h1>
+  <p class="intro">Convert colors and edit Unix permissions locally.</p>
+  <noscript>Enable JavaScript and WebAssembly to use these tools.</noscript>
+  <p id="fatal" role="alert"></p>
+  <div class="panels" id="tools" inert>
+    <section aria-labelledby="color-title" data-tool="hex-rgb">
+      <div class="heading">
+        <svg aria-hidden="true"><use href="#dropper"/></svg>
+        <h2 id="color-title">Color converter</h2>
+        <button type="button" class="reset" aria-label="Reset color" title="Reset color" id="color-reset"><svg aria-hidden="true"><use href="#reset"/></svg></button>
+      </div>
+      <div id="preview" class="preview">
+        <label class="picker"><svg aria-hidden="true"><use href="#dropper"/></svg>Pick color<input type="color" id="picker"></label>
+      </div>
+      <div class="fields">
+        <div class="field">
+          <label for="hex-input">Hex</label>
+          <input id="hex-input" type="text" autocomplete="off" spellcheck="false" placeholder="#0ea5e9" aria-describedby="color-error">
+          <button type="button" aria-label="Copy hex" title="Copy hex"><svg aria-hidden="true"><use href="#copy"/></svg></button>
+        </div>
+        <div class="field">
+          <label for="rgb-input">RGB</label>
+          <input id="rgb-input" type="text" autocomplete="off" spellcheck="false" placeholder="14, 165, 233" aria-describedby="color-error">
+          <button type="button" aria-label="Copy RGB" title="Copy RGB"><svg aria-hidden="true"><use href="#copy"/></svg></button>
+        </div>
+      </div>
+      <p id="color-error" class="error" role="alert"></p>
+      <div id="palette" class="presets" role="group" aria-label="Color presets"></div>
+      <span role="status" class="sr" id="color-status"></span>
+    </section>
+    <section aria-labelledby="permission-title" data-tool="unix-permissions">
+      <div class="heading">
+        <svg aria-hidden="true"><use href="#controls"/></svg>
+        <h2 id="permission-title">Unix permissions</h2>
+        <button type="button" class="reset" aria-label="Reset permissions" title="Reset permissions" id="permission-reset"><svg aria-hidden="true"><use href="#reset"/></svg></button>
+      </div>
+      <table aria-label="Unix permissions">
+        <thead><tr><td></td><th scope="col">Read</th><th scope="col">Write</th><th scope="col">Execute</th></tr></thead>
+        <tbody id="permissions"></tbody>
+      </table>
+      <div class="fields">
+        <div class="field">
+          <label for="perm-octal">Octal</label>
+          <input id="perm-octal" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="644" aria-describedby="perm-error">
+          <button type="button" aria-label="Copy octal" title="Copy octal"><svg aria-hidden="true"><use href="#copy"/></svg></button>
+        </div>
+        <div class="field">
+          <label for="perm-symbolic">Symbolic</label>
+          <input id="perm-symbolic" type="text" autocomplete="off" spellcheck="false" placeholder="rw-r--r--" aria-describedby="perm-error">
+          <button type="button" aria-label="Copy symbolic" title="Copy symbolic"><svg aria-hidden="true"><use href="#copy"/></svg></button>
+        </div>
+      </div>
+      <p id="perm-error" class="error" role="alert"></p>
+      <div id="modes" class="presets" role="group" aria-label="Permission presets"></div>
+      <span role="status" class="sr" id="perm-status"></span>
+    </section>
+  </div>
+  <div id="feedback" role="status"></div>
+</main>
+<script id="packages" type="application/json">/*DATA*/</script>
+<script>/*HOST*/</script>
+<script>/*CLIENT*/</script>
+</body>
+</html>

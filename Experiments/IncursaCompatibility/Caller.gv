@@ -1,0 +1,47 @@
+namespace Catalog;
+import Incursa.Paths;
+
+private const VirtualPath Root = Parse(" /  assets // 2026 / ");
+public string Built() { return Root.canonical; }
+
+public record Summary {
+    bool accepted;
+    string path;
+    int count;
+    string rendered;
+    string leaf;
+    string stem;
+    string extension;
+    bool hasExtension;
+    string changed;
+    string removed;
+}
+
+public Summary Describe(string input, string extension, char separator) {
+    var path = Parse(input);
+    var file = Inspect(path);
+    return Summary(path.accepted, path.canonical, path.count, Render(path, separator),
+        path.leaf, file.stem, file.extension, file.hasExtension,
+        ChangeExtension(file, extension, false), ChangeExtension(file, "", true));
+}
+
+public record Pair { string combined; bool equal; int order; }
+public Pair Join(string first, string second) {
+    var a = Parse(first);
+    var b = Parse(second);
+    return Pair(Combine(a, b), a.canonical == b.canonical, ComparePaths(a, b));
+}
+
+public string Choose(bool useChild, string input) {
+    return if (useChild) { Combine(Root, Parse(input)) } else { Root.canonical };
+}
+
+// The same parser runs as a constant, in both argument positions, and in a loop.
+public string FoldPaths(string first, string second) {
+    var parent = Root;
+    for (var i = 0; i < 2; i++) {
+        var item = if (i == 0) { first } else { second };
+        parent = Parse(Combine(parent, Parse(item)));
+    }
+    return parent.canonical;
+}

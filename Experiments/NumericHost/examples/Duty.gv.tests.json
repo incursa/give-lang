@@ -1,0 +1,13 @@
+{
+  "schema": "give.tests.v1",
+  "cases": [
+    {"input":"{\"type\":\"Week\",\"fields\":{\"first\":\"2\",\"until\":\"6\",\"holiday\":\"4\",\"opening\":\"10\",\"workers\":\"3\"}}","value":"130"},
+    {"input":"{\"type\":\"Week\",\"fields\":{\"first\":\"-2147483648\",\"until\":\"2147483647\",\"holiday\":\"-1\",\"opening\":\"0\",\"workers\":\"2\"}}","value":"420"},
+    {"input":"{\"type\":\"Week\",\"fields\":{\"first\":\"0\",\"until\":\"1\",\"holiday\":\"0\",\"opening\":\"22\",\"workers\":\"0\"}}","value":"22"},
+    {"input":"{\"type\":\"Week\",\"fields\":{\"first\":\"6\",\"until\":\"-1\",\"holiday\":\"-1\",\"opening\":\"10\",\"workers\":\"0\"}}","value":"10"},
+    {"input":"{\"type\":\"Week\",\"fields\":{\"first\":\"2\",\"until\":\"4\",\"holiday\":\"2\",\"opening\":\"0\",\"workers\":\"0\"}}","failure":"DivisionByZero"},
+    {"input":"{\"type\":\"Week\",\"fields\":{\"first\":\"7\",\"until\":\"11\",\"holiday\":\"2\",\"opening\":\"2147483637\",\"workers\":\"3\"}}","failure":"Overflow"},
+    {"input":"{\"type\":\"Week\",\"fields\":{\"first\":\"2147483646\",\"until\":\"2147483647\",\"holiday\":\"-1\",\"opening\":\"10\",\"workers\":\"4\"}}","value":"40"},
+    {"input":"{\"type\":\"Week\",\"fields\":{\"first\":\"-3\",\"until\":\"1\",\"holiday\":\"0\",\"opening\":\"48\",\"workers\":\"-7\"}}","value":"-3"}
+  ]
+}

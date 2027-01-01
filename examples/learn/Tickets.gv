@@ -1,0 +1,15 @@
+namespace Tickets;
+
+// The first two tickets keep the early price.
+public int main(int guests) {
+    var price = 12;
+    var early = (int count) => {
+        if (count <= 0) { return 0; }
+        return count * price;
+    };
+
+    price = 15;
+    var regular = (int count) => count * price;
+    if (guests <= 2) { return early(guests); }
+    return early(2) + regular(guests - 2);
+}

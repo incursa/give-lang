@@ -1,0 +1,13 @@
+{
+  "assembly": "PlanChecks",
+  "type": "Preview.PlanChecks",
+  "sources": ["Exports.msf", "Helpers.msf"],
+  "exports": ["Route", "Verify", "Pause", "Finish", "Minimum"],
+  "clrImports": [
+    { "name": "Lookup", "input": "text", "output": "text", "effect": "read" },
+    { "name": "Audit", "input": "text", "output": "int", "effect": "ordered", "resource": "journal" },
+    { "name": "Decorate", "input": "text", "output": "text", "effect": "pure" },
+    { "name": "Capture", "input": "text", "output": "text", "effect": "ordered", "resource": "terminal" },
+    { "name": "Write", "input": "text", "output": "int", "effect": "ordered", "resource": "terminal" }
+  ]
+}

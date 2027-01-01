@@ -1,0 +1,4 @@
+# Keep hashed fixtures and scripts byte-identical on Windows and Unix.
+* text=auto eol=lf
+/give text eol=lf
+/Experiments/ConsoleChecks/Legacy.json text eol=lf

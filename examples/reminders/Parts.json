@@ -1,0 +1,7 @@
+{
+  "schema":"give.application.v1",
+  "parts":[
+    {"name":"Delay.Decode", "source":"ReadDelay.gv", "library":"../../Experiments/TypesBcl/Calendar.gv"}
+  ],
+  "entries":[{"name":"Reminders.ReadDelay","calls":["Delay.Decode"]}]
+}

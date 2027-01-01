@@ -1,0 +1,37 @@
+namespace Inventory;
+import Indexes;
+
+public record BinId {
+    int number;
+    equality(number);
+    ordinal(number);
+    requires Positive;
+}
+
+private bool Positive(int number) {
+    return number > 0;
+}
+
+public record Movement {
+    BinId bin;
+    int change;
+}
+
+public record Balance {
+    BinId bin;
+    int quantity;
+}
+
+public Balance[] CountStock(Movement[] changes) {
+    var stock = EmptyIndex<BinId, int>();
+    foreach (var movement in changes) {
+        var bin = movement.bin;
+        var previous = GetIndexedOr(stock, bin, 0);
+        stock = SetIndexed(stock, bin, previous + movement.change);
+    }
+    var result = Balance[]();
+    for (var i = 0; i < IndexSize(stock); i++) {
+        result = Append(result, Balance(IndexedKeyAt(stock, i), IndexedValueAt(stock, i)));
+    }
+    return result;
+}

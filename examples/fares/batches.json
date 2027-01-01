@@ -1,0 +1,34 @@
+{
+  "batches": [
+    {
+      "fixed": { "cost": "30", "rides": "3" },
+      "calls": [
+        { "eligible": false, "quantity": "2" },
+        { "eligible": true,  "quantity": "2" },
+        { "eligible": true,  "quantity": "4" }
+      ]
+    },
+    {
+      "fixed": { "cost": "30", "rides": "2" },
+      "calls": [
+        { "eligible": true, "quantity": "2" },
+        { "eligible": true, "quantity": "4" }
+      ]
+    },
+    {
+      "fixed": { "cost": "30" },
+      "calls": [
+        { "eligible": true, "rides": "3", "quantity": "2" },
+        { "eligible": true, "rides": "3", "quantity": "4" }
+      ]
+    },
+    {
+      "fixed": { "cost": "30", "rides": "0" },
+      "calls": [
+        { "eligible": false, "quantity": "2" },
+        { "eligible": true,  "quantity": "2" },
+        { "eligible": true,  "quantity": "4" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+# One price rule for the terminal, the debugger and the browser
+
+Twelve labels fit on a sheet. A sheet costs 80 cents. Thirteen labels need two sheets, so both callers should return **160**. Open **Compare prices.html** for an offline comparison of the original and edited WebAssembly programs.
+
+For a quick start, double-click **Try the shop.command**. It runs the supplied **Shop builds/aot/GiveApp**. Copy just that executable to another folder and try it again. The [CIL](Shop%20builds/cil/api.json), [Native AOT](Shop%20builds/aot/api.json) and [WebAssembly](Shop%20builds/wasm/api.json) manifests identify the same source plan.
+
+* [Rates.gv](Split/Rates.gv) owns the price rule. The division counts full sheets. A remainder adds one more. The precondition rejects negative quantities.
+* [Kiosk.gv](Split/Kiosk.gv) asks a person for a quantity and prints the result.
+* [Estimate.gv](Split/Estimate.gv) takes an integer and returns an integer. Use the same calculation in an HTTP request, a native row processor, a .NET app or a browser.
+
+## Start with a working copy
+
+Double-click **Open Give.command**. Choose an empty folder outside this kit, trust it if you control it and open **Terminal → New Terminal**. Run these commands there.
+
+```sh
+GIVE="$GIVE_HOME/give"
+cp -R "$GIVE_HOME/Split" PrintShop
+cd PrintShop
+"$GIVE" check --source Rates.gv Kiosk.gv
+"$GIVE" test --source Rates.gv Kiosk.gv
+printf '13\n' | "$GIVE" run --source Rates.gv Kiosk.gv
+```
+
+For a regular terminal, first change to the kit folder and run `export GIVE_HOME="$PWD"`. Then change to an empty working folder and use the same commands. Expect seven passing cases followed by a prompt and `Price 160 cents`. Omit the pipe and type the number yourself for an interactive run. The library path is explicit. Keep the project files beside their sources.
+
+The calculator has its own cases. These two commands work with the same library, even without VS Code. Expect ten passing cases and the number `160`.
+
+```sh
+"$GIVE" test --source Rates.gv Estimate.gv
+"$GIVE" run --source Rates.gv Estimate.gv 13
+```
+
+## Stop on the price
+
+1. In the copied folder, open **Rates.gv** and **Estimate.gv**. Keep both tabs open. Choose **Give: Bind Library Consumer** from **⇧⌘P** and select just those two files. The terminal caller uses Console I/O, so leave **Kiosk.gv** out of this selection.
+2. Select **Estimate.gv**. Choose **Give: Test Bound Cases**. The ten predictions include the last price that fits in a signed integer and the first that overflows.
+3. In **Rates.gv**, set a breakpoint beside `return sheets * CentsPerSheet;`. Return to **Estimate.gv** and choose **Give: Debug Local HTTP**. Find **Listening on** in the Debug Console.
+4. Click **Give HTTP** on the status bar. In the terminal, paste the copied curl command and change the input number to `13` before pressing Return. The HTTP response waits while you inspect the multiplication. In **Variables → Evaluated operands** look for `2` and `80`. The multiplication has produced 160. Choose **Continue** to let the same request finish.
+5. Try `322122541`. The multiplication overflows. Continue for an HTTP 422 reply. A new request for `12` still works and returns 80 after you continue. Stop the debug session when done.
+
+The debugger runs the checked calculation locally. The WebAssembly module and the two executable forms below are separate builds from the same sources. A breakpoint in the editor has no effect on a deployed app.
+
+## Export the calculation and deliver the app
+
+Use the same terminal in **PrintShop**.
+
+```sh
+"$GIVE" targets --source Rates.gv Estimate.gv CounterWeb
+"$GIVE" build --source Rates.gv Kiosk.gv CounterFolder
+printf '13\n' | ./CounterFolder/run
+```
+
+Double-click **Run in Browser.html** in the kit. Expand **Run a different Give program** and pick **CounterWeb/api.json** and **CounterWeb/GiveNumeric.wasm** together. Enter `13` and click **Run** for 160. Try `-1` for Contract. The integer program takes input from the page. No server is running. **CounterWeb/GiveNumeric.dll** is the managed library for a .NET host.
+
+The folder build includes a player and its runtime. Keep the whole folder together. With Apple's Command Line Tools or Xcode, each caller can also become one file.
+
+```sh
+"$GIVE" compile --target aot --source Rates.gv Kiosk.gv Counter
+printf '13\n' | ./Counter/GiveApp
+"$GIVE" compile --target aot --source Rates.gv Estimate.gv Estimate
+printf '13\n-1\n322122541\n12\n' | ./Estimate/GiveApp
+```
+
+**Counter** reads one order and prints `Price 160 cents`. Both apps compile through CIL and Native AOT. **Estimate** takes one input per line. Expect `0,160`, `4,0`, `1,0` and `0,80`. The first number is a status. Only zero means there is a usable result.
+
+You can [compile both files to CIL or WebAssembly](Native.md#inspect-the-generated-code). Use a fresh output name if you already have a Counter executable in the folder.
+
+## Change the rule once
+
+Change `CentsPerSheet = 80` to `CentsPerSheet = 90` in the copy of **Rates.gv** and save. Keep the callers and the tests unchanged.
+
+```sh
+"$GIVE" test --source Rates.gv Kiosk.gv
+printf '13\n' | "$GIVE" run --source Rates.gv Kiosk.gv
+printf '13\n' | ./CounterFolder/run
+"$GIVE" targets --source Rates.gv Estimate.gv NewWeb
+```
+
+The first command should fail. It still expects 80 cents for twelve labels. The changed program charges **180** for thirteen labels. The previously built folder charges **160**. Load the pair from **NewWeb** to try the new price in the browser. Rebind the same two files and test in the editor to see which prediction fails. Start a new debug session to inspect the new calculation.
+
+Rebuild the native shop from the edited library and compare it with the first executable.
+
+```sh
+"$GIVE" compile --target aot --source Rates.gv Kiosk.gv Revised
+printf '13\n' | ./Counter/GiveApp
+printf '13\n' | ./Revised/GiveApp
+```
+
+Expect 160 and 180 cents respectively. Share **Revised/GiveApp** with the [native app notices](Native.md#build-a-standalone-console-app).
+
+The largest successful quantity changes too. At 90 cents a sheet, `286331148` gives `2147483610`. One more label needs another sheet and overflows. Either update your expectations deliberately or restore the original price to pass the supplied tests.

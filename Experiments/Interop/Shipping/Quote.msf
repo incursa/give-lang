@@ -1,0 +1,32 @@
+/// Returns the order total at 12 credits per unit below 10 units or the supplied rate plus 1 per unit otherwise.
+int Price(int units, text rate)
+{
+    // Only the bulk branch demands this calculation, even though it is declared first.
+    var bulk = BulkPrice(units, rate);
+    if (units < 10)
+    {
+        var retail = units * 12;
+        return retail;
+    }
+    else
+    {
+        return bulk;
+    }
+}
+
+/// Returns the number of cartons needed for a nonnegative unit count and a positive capacity.
+int Cartons(int units, int capacity)
+{
+    // Round up without overflowing units + capacity - 1 on large orders.
+    var full = units / capacity;
+    var remaining = units % capacity;
+    if (remaining)
+    {
+        var count = full + 1;
+        return count;
+    }
+    else
+    {
+        return full;
+    }
+}

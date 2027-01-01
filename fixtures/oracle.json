@@ -1,0 +1,595 @@
+[
+  {
+    "name": "sample",
+    "source": {
+      "functions": [
+        {
+          "name": "main",
+          "parameters": [],
+          "body": [
+            {"id":"one","op":"const","value":1},
+            {"id":"delay","op":"read","resource":"db"},
+            {"id":"pair","op":"call","function":"split","args":["one","delay"]},
+            {
+              "id": "commit",
+              "op": "serial",
+              "body": [
+                {"id":"gate","op":"check","args":["pair.late"]},
+                {"id":"save","op":"write","resource":"audit","args":["pair.early"]}
+              ]
+            }
+          ],
+          "returns": {"early":"pair.early","late":"pair.late"}
+        },
+        {
+          "name": "split",
+          "parameters": ["x","y"],
+          "body": [{"id":"double","op":"add","args":["x","x"]}],
+          "returns": {"early":"double","late":"y"}
+        }
+      ]
+    },
+    "cases": [
+      {
+        "faults": [],
+        "expected": {
+          "values": {"early":2,"late":0},
+          "effects": [{"id":"main/delay","resource":"db","op":"read","value":0,"error":null}],
+          "failures": [{"id":"main/commit/gate","error":"validation"}],
+          "world": {}
+        }
+      },
+      {
+        "faults": ["main/delay","main/commit/save"],
+        "expected": {
+          "values": {"early":2},
+          "effects": [{"id":"main/delay","resource":"db","op":"read","value":null,"error":"injected"}],
+          "failures": [{"id":"main/delay","error":"injected"}],
+          "world": {}
+        }
+      }
+    ]
+  },
+  {
+    "name": "inline",
+    "source": {
+      "functions": [
+        {
+          "name": "main",
+          "parameters": [],
+          "body": [
+            {"id":"one","op":"const","value":1},
+            {"id":"delay","op":"read","resource":"db"},
+            {"id":"double","op":"add","args":["one","one"]},
+            {
+              "id": "commit",
+              "op": "serial",
+              "body": [
+                {"id":"gate","op":"check","args":["delay"]},
+                {"id":"save","op":"write","resource":"audit","args":["double"]}
+              ]
+            }
+          ],
+          "returns": {"early":"double","late":"delay"}
+        }
+      ]
+    },
+    "cases": [
+      {
+        "faults": [],
+        "expected": {
+          "values": {"early":2,"late":0},
+          "effects": [{"id":"main/delay","resource":"db","op":"read","value":0,"error":null}],
+          "failures": [{"id":"main/commit/gate","error":"validation"}],
+          "world": {}
+        }
+      },
+      {
+        "faults": ["main/delay","main/commit/save"],
+        "expected": {
+          "values": {"early":2},
+          "effects": [{"id":"main/delay","resource":"db","op":"read","value":null,"error":"injected"}],
+          "failures": [{"id":"main/delay","error":"injected"}],
+          "world": {}
+        }
+      }
+    ]
+  },
+  {
+    "name": "guardAndSerial",
+    "source": {
+      "functions": [
+        {
+          "name": "main",
+          "parameters": [],
+          "body": [
+            {"id":"zero","op":"const","value":0},
+            {"id":"one","op":"const","value":1},
+            {
+              "id": "s",
+              "op": "serial",
+              "body": [
+                {
+                  "id": "choose",
+                  "op": "if",
+                  "args": ["zero"],
+                  "body": [{"id":"unused","op":"opaque","args":["one"]},{"id":"never","op":"fail"}],
+                  "else": [{"id":"put","op":"write","resource":"db","args":["one"]}]
+                },
+                {"id":"after","op":"write","resource":"audit","args":["one"]}
+              ]
+            },
+            {"id":"readback","op":"read","resource":"db"}
+          ],
+          "returns": {"saved":"after","seen":"readback"}
+        }
+      ]
+    },
+    "cases": [
+      {
+        "faults": ["main/s/choose/unused"],
+        "expected": {
+          "values": {"saved":1,"seen":1},
+          "effects": [
+            {"id":"main/s/after","resource":"audit","op":"write","value":1,"error":null},
+            {"id":"main/s/choose/put","resource":"db","op":"write","value":1,"error":null},
+            {"id":"main/readback","resource":"db","op":"read","value":1,"error":null}
+          ],
+          "failures": [],
+          "world": {"db":1,"audit":1}
+        }
+      },
+      {
+        "faults": ["main/s/choose/put"],
+        "expected": {
+          "values": {"seen":0},
+          "effects": [
+            {"id":"main/s/choose/put","resource":"db","op":"write","value":null,"error":"injected"},
+            {"id":"main/readback","resource":"db","op":"read","value":0,"error":null}
+          ],
+          "failures": [{"id":"main/s/choose/put","error":"injected"}],
+          "world": {}
+        }
+      }
+    ]
+  },
+  {
+    "name": "attemptOrder",
+    "source": {
+      "functions": [
+        {
+          "name": "main",
+          "parameters": [],
+          "body": [
+            {"id":"x","op":"const","value":7},
+            {"id":"z","op":"write","resource":"Z","args":["x"]},
+            {"id":"a","op":"read","resource":"A"},
+            {"id":"z1","op":"read","resource":"Z"},
+            {"id":"z2","op":"read","resource":"Z"},
+            {"id":"barrier","op":"opaque","args":["x"]},
+            {"id":"b","op":"write","resource":"B","args":["x"]},
+            {"id":"aa","op":"write","resource":"A","args":["x"]}
+          ],
+          "returns": {"first":"z1","second":"z2","fence":"barrier","last":"aa"}
+        }
+      ]
+    },
+    "cases": [
+      {
+        "faults": [],
+        "expected": {
+          "values": {"first":7,"second":7,"fence":7,"last":7},
+          "effects": [
+            {"id":"main/a","resource":"A","op":"read","value":0,"error":null},
+            {"id":"main/z","resource":"Z","op":"write","value":7,"error":null},
+            {"id":"main/z1","resource":"Z","op":"read","value":7,"error":null},
+            {"id":"main/z2","resource":"Z","op":"read","value":7,"error":null},
+            {"id":"main/barrier","resource":"*","op":"opaque","value":7,"error":null},
+            {"id":"main/aa","resource":"A","op":"write","value":7,"error":null},
+            {"id":"main/b","resource":"B","op":"write","value":7,"error":null}
+          ],
+          "failures": [],
+          "world": {"Z":7,"A":7,"B":7}
+        }
+      },
+      {
+        "faults": ["main/z","main/barrier","main/aa"],
+        "expected": {
+          "values": {"first":0,"second":0},
+          "effects": [
+            {"id":"main/a","resource":"A","op":"read","value":0,"error":null},
+            {"id":"main/z","resource":"Z","op":"write","value":null,"error":"injected"},
+            {"id":"main/z1","resource":"Z","op":"read","value":0,"error":null},
+            {"id":"main/z2","resource":"Z","op":"read","value":0,"error":null},
+            {"id":"main/barrier","resource":"*","op":"opaque","value":null,"error":"injected"},
+            {"id":"main/aa","resource":"A","op":"write","value":null,"error":"injected"},
+            {"id":"main/b","resource":"B","op":"write","value":7,"error":null}
+          ],
+          "failures": [
+            {"id":"main/aa","error":"injected"},
+            {"id":"main/barrier","error":"injected"},
+            {"id":"main/z","error":"injected"}
+          ],
+          "world": {"B":7}
+        }
+      }
+    ]
+  },
+  {
+    "name": "sharing",
+    "source": {
+      "functions": [
+        {
+          "name": "main",
+          "parameters": [],
+          "body": [
+            {"id":"x","op":"const","value":4},
+            {
+              "id": "p",
+              "op": "par",
+              "body": [
+                {"id":"first","op":"call","function":"save","args":["x"]},
+                {"id":"twice","op":"add","args":["first.out","first.out"]}
+              ]
+            },
+            {"id":"second","op":"call","function":"save","args":["x"]}
+          ],
+          "returns": {"sum":"twice","copy":"first.echo","again":"second.out"}
+        },
+        {
+          "name": "save",
+          "parameters": ["v"],
+          "body": [{"id":"put","op":"write","resource":"key","args":["v"]}],
+          "returns": {"echo":"v","out":"put"}
+        }
+      ]
+    },
+    "cases": [
+      {
+        "faults": [],
+        "expected": {
+          "values": {"sum":8,"copy":4,"again":4},
+          "effects": [
+            {"id":"main/p/first/put","resource":"key","op":"write","value":4,"error":null},
+            {"id":"main/second/put","resource":"key","op":"write","value":4,"error":null}
+          ],
+          "failures": [],
+          "world": {"key":4}
+        }
+      },
+      {
+        "faults": ["main/p/first/put"],
+        "expected": {
+          "values": {"copy":4,"again":4},
+          "effects": [
+            {"id":"main/p/first/put","resource":"key","op":"write","value":null,"error":"injected"},
+            {"id":"main/second/put","resource":"key","op":"write","value":4,"error":null}
+          ],
+          "failures": [{"id":"main/p/first/put","error":"injected"}],
+          "world": {"key":4}
+        }
+      }
+    ]
+  },
+  {
+    "name": "partialCall",
+    "source": {
+      "functions": [
+        {
+          "name": "main",
+          "parameters": [],
+          "body": [
+            {"id":"x","op":"const","value":9},
+            {"id":"missing","op":"fail"},
+            {
+              "id": "s",
+              "op": "serial",
+              "body": [
+                {"id":"work","op":"call","function":"save","args":["x","missing"]},
+                {"id":"blocked","op":"write","resource":"audit","args":["x"]}
+              ]
+            },
+            {"id":"outside","op":"write","resource":"result","args":["work.ok"]}
+          ],
+          "returns": {"kept":"work.ok","lost":"work.bad","copy":"outside","after":"blocked"}
+        },
+        {
+          "name": "save",
+          "parameters": ["v","other"],
+          "body": [{"id":"put","op":"write","resource":"key","args":["v"]},{"id":"use","op":"check","args":["other"]}],
+          "returns": {"ok":"put","bad":"use"}
+        }
+      ]
+    },
+    "cases": [
+      {
+        "faults": [],
+        "expected": {
+          "values": {"kept":9,"copy":9},
+          "effects": [
+            {"id":"main/s/work/put","resource":"key","op":"write","value":9,"error":null},
+            {"id":"main/outside","resource":"result","op":"write","value":9,"error":null}
+          ],
+          "failures": [{"id":"main/missing","error":"explicit"}],
+          "world": {"key":9,"result":9}
+        }
+      }
+    ]
+  },
+  {
+    "name": "aliasAfterFailure",
+    "source": {
+      "functions": [
+        {
+          "name": "main",
+          "parameters": [],
+          "body": [
+            {"id":"x","op":"const","value":1},
+            {
+              "id": "s",
+              "op": "serial",
+              "body": [
+                {
+                  "id": "p",
+                  "op": "par",
+                  "body": [{"id":"stop","op":"fail"},{"id":"kept","op":"write","resource":"db","args":["x"]}]
+                },
+                {"id":"copy","op":"call","function":"echo","args":["x"]},
+                {"id":"after","op":"write","resource":"audit","args":["x"]}
+              ]
+            },
+            {"id":"publish","op":"write","resource":"log","args":["copy.out"]}
+          ],
+          "returns": {"alias":"copy.out","kept":"kept","lost":"after","log":"publish"}
+        },
+        {"name":"echo","parameters":["v"],"body":[],"returns":{"out":"v"}}
+      ]
+    },
+    "cases": [
+      {
+        "faults": [],
+        "expected": {
+          "values": {"kept":1},
+          "effects": [{"id":"main/s/p/kept","resource":"db","op":"write","value":1,"error":null}],
+          "failures": [{"id":"main/s/p/stop","error":"explicit"}],
+          "world": {"db":1}
+        }
+      }
+    ]
+  },
+  {
+    "name": "missingOuterGuard",
+    "source": {
+      "functions": [
+        {
+          "name": "main",
+          "parameters": [],
+          "body": [
+            {"id":"missing","op":"fail"},
+            {"id":"off","op":"const","value":0},
+            {
+              "id": "s",
+              "op": "serial",
+              "body": [
+                {
+                  "id": "outer",
+                  "op": "if",
+                  "args": ["missing"],
+                  "body": [{"id":"inner","op":"if","args":["off"],"body":[{"id":"unreachable","op":"read","resource":"db"}]}]
+                },
+                {"id":"after","op":"write","resource":"audit","args":["off"]}
+              ]
+            }
+          ],
+          "returns": {"lost":"after"}
+        }
+      ]
+    },
+    "cases": [
+      {
+        "faults": ["main/s/outer/inner/unreachable"],
+        "expected": {"values":{},"effects":[],"failures":[{"id":"main/missing","error":"explicit"}],"world":{}}
+      }
+    ]
+  },
+  {
+    "name": "overflowAndZero",
+    "source": {
+      "functions": [
+        {
+          "name": "main",
+          "parameters": [],
+          "body": [
+            {"id":"max","op":"const","value":2147483647},
+            {"id":"one","op":"const","value":1},
+            {"id":"wrapped","op":"add","args":["max","one"]},
+            {"id":"zero","op":"const","value":0},
+            {
+              "id": "choose",
+              "op": "if",
+              "args": ["wrapped"],
+              "body": [{"id":"set","op":"write","resource":"k","args":["zero"]}],
+              "else": [{"id":"unselected","op":"fail"}]
+            },
+            {"id":"seen","op":"read","resource":"k"}
+          ],
+          "returns": {"wrapped":"wrapped","seen":"seen"}
+        }
+      ]
+    },
+    "cases": [
+      {
+        "faults": [],
+        "expected": {
+          "values": {"wrapped":-2147483648,"seen":0},
+          "effects": [
+            {"id":"main/choose/set","resource":"k","op":"write","value":0,"error":null},
+            {"id":"main/seen","resource":"k","op":"read","value":0,"error":null}
+          ],
+          "failures": [],
+          "world": {"k":0}
+        }
+      }
+    ]
+  },
+  {
+    "name": "failedOverwrite",
+    "source": {
+      "functions": [
+        {
+          "name": "main",
+          "parameters": [],
+          "body": [
+            {"id":"old","op":"const","value":8},
+            {"id":"next","op":"const","value":3},
+            {"id":"seed","op":"write","resource":"db","args":["old"]},
+            {"id":"replace","op":"write","resource":"db","args":["next"]},
+            {"id":"latest","op":"read","resource":"db"},
+            {"id":"ok","op":"check","args":["latest"]}
+          ],
+          "returns": {"first":"seed","second":"replace","seen":"ok"}
+        }
+      ]
+    },
+    "cases": [
+      {
+        "faults": ["main/replace"],
+        "expected": {
+          "values": {"first":8,"seen":8},
+          "effects": [
+            {"id":"main/seed","resource":"db","op":"write","value":8,"error":null},
+            {"id":"main/replace","resource":"db","op":"write","value":null,"error":"injected"},
+            {"id":"main/latest","resource":"db","op":"read","value":8,"error":null}
+          ],
+          "failures": [{"id":"main/replace","error":"injected"}],
+          "world": {"db":8}
+        }
+      }
+    ]
+  },
+  {
+    "name": "missingForwardedPort",
+    "source": {
+      "functions": [
+        {
+          "name": "main",
+          "parameters": [],
+          "body": [
+            {"id":"x","op":"const","value":1},
+            {"id":"missing","op":"fail"},
+            {
+              "id": "s",
+              "op": "serial",
+              "body": [
+                {"id":"pair","op":"call","function":"split","args":["x","missing"]},
+                {"id":"after","op":"write","resource":"audit","args":["x"]}
+              ]
+            },
+            {"id":"publish","op":"write","resource":"log","args":["pair.early"]}
+          ],
+          "returns": {"early":"pair.early","late":"pair.late","after":"after","log":"publish"}
+        },
+        {
+          "name": "split",
+          "parameters": ["x","y"],
+          "body": [{"id":"double","op":"add","args":["x","x"]}],
+          "returns": {"early":"double","late":"y"}
+        }
+      ]
+    },
+    "cases": [
+      {
+        "faults": [],
+        "expected": {
+          "values": {"early":2,"log":2},
+          "effects": [{"id":"main/publish","resource":"log","op":"write","value":2,"error":null}],
+          "failures": [{"id":"main/missing","error":"explicit"}],
+          "world": {"log":2}
+        }
+      }
+    ]
+  },
+  {
+    "name": "emptyGuard",
+    "source": {
+      "functions": [
+        {
+          "name": "main",
+          "parameters": [],
+          "body": [
+            {"id":"x","op":"const","value":1},
+            {"id":"flag","op":"read","resource":"db"},
+            {
+              "id": "s",
+              "op": "serial",
+              "body": [
+                {"id":"choose","op":"if","args":["flag"],"body":[],"else":[]},
+                {"id":"after","op":"write","resource":"audit","args":["x"]}
+              ]
+            }
+          ],
+          "returns": {"after":"after"}
+        }
+      ]
+    },
+    "cases": [
+      {
+        "faults": [],
+        "expected": {
+          "values": {"after":1},
+          "effects": [
+            {"id":"main/s/after","resource":"audit","op":"write","value":1,"error":null},
+            {"id":"main/flag","resource":"db","op":"read","value":0,"error":null}
+          ],
+          "failures": [],
+          "world": {"audit":1}
+        }
+      },
+      {
+        "faults": ["main/flag"],
+        "expected": {
+          "values": {},
+          "effects": [{"id":"main/flag","resource":"db","op":"read","value":null,"error":"injected"}],
+          "failures": [{"id":"main/flag","error":"injected"}],
+          "world": {}
+        }
+      }
+    ]
+  },
+  {
+    "name": "unusedMissingArgument",
+    "source": {
+      "functions": [
+        {
+          "name": "main",
+          "parameters": [],
+          "body": [
+            {"id":"x","op":"const","value":1},
+            {"id":"missing","op":"fail"},
+            {
+              "id": "s",
+              "op": "serial",
+              "body": [
+                {"id":"pass","op":"call","function":"first","args":["x","missing"]},
+                {"id":"after","op":"write","resource":"audit","args":["pass.out"]}
+              ]
+            }
+          ],
+          "returns": {"copied":"pass.out","after":"after"}
+        },
+        {"name":"first","parameters":["v","unused"],"body":[],"returns":{"out":"v"}}
+      ]
+    },
+    "cases": [
+      {
+        "faults": [],
+        "expected": {
+          "values": {"copied":1,"after":1},
+          "effects": [{"id":"main/s/after","resource":"audit","op":"write","value":1,"error":null}],
+          "failures": [{"id":"main/missing","error":"explicit"}],
+          "world": {"audit":1}
+        }
+      }
+    ]
+  }
+]

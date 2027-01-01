@@ -1,0 +1,10 @@
+namespace Shared;
+import Collections;
+
+public int Newest(int n) {
+    var items = Start<int>();
+    for (var i = 0; i < n; i++) {
+        items = Push<int>(items, Count(items.values) * 3);
+    }
+    return Read<int>(items, Count(items.values) - 1, -1);
+}

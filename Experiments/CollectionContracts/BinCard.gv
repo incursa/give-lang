@@ -1,0 +1,26 @@
+namespace Cards;
+import Labels;
+
+private record Index<T> { Batch<T> rows; }
+private record Cell<T> { Lookup<T> match; }
+
+private Cell<T> ReadCell<T>(Index<T> index, int key, T fallback) {
+    return Cell<T>(Latest<T>(index.rows, key, fallback));
+}
+
+public string main(int bin) {
+    var bins = Append(Append(int[](), 4), 7);
+    var units = Append(Append(int[](), 8), 0);
+    // Bin 9 has no label. The final reading for bin 4 supersedes the first.
+    var keys = Append(Append(bins, 9), 4);
+    var amounts = Append(Append(units, 1), 3);
+    var quantities = Index<int>(FromColumns(keys, amounts));
+    var tags = Index<string>(FromColumns(bins, Append(Append(string[](), "袋"), "")));
+    var countCell = ReadCell(quantities, bin, 0);
+    var labelCell = ReadCell(tags, bin, "");
+    var count = countCell.match;
+    var label = labelCell.match;
+    if (!count.found) { return "missing"; }
+    if (!label.found) { return $"unlabelled x{count.value}"; }
+    return $"[{label.value}] x{count.value}";
+}

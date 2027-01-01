@@ -1,0 +1,10 @@
+namespace Receipts;
+
+public record Receipt {
+    string lines;
+    int total;
+}
+
+public Receipt Charge(string lines, int total, string label, int cents) {
+    return Receipt($"{lines}[{label}={cents}]", total + cents);
+}

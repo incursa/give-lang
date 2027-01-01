@@ -1,0 +1,16 @@
+namespace Admissions;
+
+private int Price(int age) {
+    return age * 3 + 25;
+}
+
+// The booking fee is charged once, even if nobody needs a ticket.
+public int main(bytes ages) {
+    var total = 7;
+    for (var i = 0; i < ByteCount(ages); i++) {
+        var age = ages[i];
+        if (age < 12) { continue; }
+        total = total + Price(age);
+    }
+    return total;
+}

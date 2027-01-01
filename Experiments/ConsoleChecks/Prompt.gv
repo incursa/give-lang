@@ -1,0 +1,13 @@
+namespace Lesson;
+import Give.Console;
+
+public serial int main() {
+    Console.Write("Name? ");
+    var name = Console.ReadLine();
+    Console.Write("Count? ");
+    var count = (byte)ParseInt(Console.ReadLine());
+    Console.Write(name);
+    Console.Write(": ");
+    Console.Write(count);
+    return 0;
+}

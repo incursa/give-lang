@@ -1,0 +1,11 @@
+{
+  "assembly": "CursorRules",
+  "type": "Preview.Cursors",
+  "sources": ["Cursors.msf"],
+  "exports": ["AdvanceBoth", "MoveLeft", "MoveRight", "Inspect", "MaybeMoveLeft"],
+  "clrImports": [
+    {"name":"AdvanceLeft", "input":"int", "output":"int", "effect":"ordered", "resource":"pair", "groups":["left"]},
+    {"name":"AdvanceRight", "input":"int", "output":"int", "effect":"ordered", "resource":"pair", "groups":["right"]},
+    {"name":"Snapshot", "input":"text", "secondInput":"text", "output":"text", "effect":"ordered", "resource":"pair", "groups":["left","right"]}
+  ]
+}

@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <CheckForOverflowUnderflow>true</CheckForOverflowUnderflow>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../Compiler/Give.Compiler.csproj" />
+    <Compile Include="../SyntaxGeneration/Seed.cs" Link="Seed.cs" />
+    <Compile Include="../SyntaxGeneration/FrontendComparison.cs" Link="FrontendComparison.cs" />
+    <Compile Include="../SyntaxGeneration/Oracle.cs" Link="Oracle.cs" />
+  </ItemGroup>
+  <PropertyGroup Condition="'$(BrowserBackend)' != ''">
+    <DefineConstants>$(DefineConstants);BROWSER_WASM</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(BrowserBackend)' != ''">
+    <Compile Include="$(BrowserBackend)/BrowserWasm*.cs" LinkBase="Backend" />
+    <Compile Include="$(BrowserBackend)/WasmEncoding.cs" LinkBase="Backend" />
+  </ItemGroup>
+</Project>

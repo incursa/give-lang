@@ -1,0 +1,53 @@
+namespace Give.Binary;
+
+// Each result owns a new version. The maximum includes headers and padding.
+public record ByteWriter { bytes data; int maximum; requires ValidWriter; }
+
+private bool ValidWriter(bytes data, int maximum) {
+    return ByteCount(data) <= maximum && maximum <= 1048576;
+}
+
+public ByteWriter BeginBytes(int maximum) {
+    return ByteWriter(Utf8(""), maximum);
+}
+
+public int RemainingBytes(ByteWriter writer) {
+    return writer.maximum - ByteCount(writer.data);
+}
+
+public ByteWriter PutBytes(ByteWriter writer, bytes value) {
+    return ByteWriter(AppendBytes(writer.data, value, writer.maximum), writer.maximum);
+}
+
+public ByteWriter PutByte(ByteWriter writer, int value) requires (value >= 0 && value < 256) {
+    return PutBytes(writer, Byte(value));
+}
+
+public ByteWriter PatchBytes(ByteWriter writer, int offset, bytes value) {
+    return ByteWriter(WriteBytesAt(writer.data, offset, value), writer.maximum);
+}
+
+// Fill a gap in logarithmically many steps. Check the entire reservation
+// before constructing a block, and never double beyond the requested size.
+public ByteWriter FillBytes(ByteWriter writer, int count, int value)
+    requires (count >= 0 && count <= RemainingBytes(writer) && value >= 0 && value < 256) {
+    if (count == 0) { return writer; }
+    return PutBytes(writer, RepeatByte(value, count));
+}
+
+public ByteWriter AlignBytes(ByteWriter writer, int alignment, int value)
+    requires (alignment > 0) {
+    var remainder = ByteCount(writer.data) % alignment;
+    var count = if (remainder == 0) { 0 } else { alignment - remainder };
+    return FillBytes(writer, count, value);
+}
+
+// Write a minimal unsigned length and the payload as one bounded field.
+public ByteWriter PutFrame(ByteWriter writer, bytes payload) {
+    var header = WriteLebSize(ByteCount(payload));
+    return PutBytes(PutBytes(writer, header), payload);
+}
+
+public ByteWriter PutTaggedFrame(ByteWriter writer, int tag, bytes payload) {
+    return PutFrame(PutByte(writer, tag), payload);
+}

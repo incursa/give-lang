@@ -1,0 +1,109 @@
+namespace Incursa.Ids;
+
+// TryParse exposes the success bit and the representation the .NET type prints.
+// A failed parse returns the default value (0, "0").
+public record ParsedId {
+    bool ok;
+    long value;
+    string encoded;
+}
+
+private record Number {
+    bool ok;
+    long value;
+}
+
+public ParsedId TryParse(string input) {
+    var decimal = ReadDecimal(Utf8(input));
+    if (decimal.ok) { return ParsedId(true, decimal.value, Encode(decimal.value)); }
+    return TryDecode(input);
+}
+
+// Use this when the input is known to be an encoded ID, even if all digits.
+public ParsedId TryDecode(string input) {
+    // The C# length check precedes trimming. Preserve the original spelling.
+    if (Length(input) > 13) { return ParsedId(false, 0, "0"); }
+    return ReadEncoded(input);
+}
+
+// Invariant .NET integer parsing allows ASCII whitespace, a sign and trailing
+// NULs. Accumulate negative digits so the signed minimum needs no exception.
+private bool Space(int c) { return c == 32 || (c >= 9 && c <= 13); }
+
+// Largest prefix to which a final decimal digit could be appended.
+private const long PrefixLimit = -922337203685477580;
+
+private Number ReadDecimal(bytes data) {
+    var valid = true;
+    var negative = false;
+    var total = Widen(0);
+    var digits = false;
+    // 0 leading, 1 signed or digits, 2 trailing spaces, 3 trailing NULs
+    var phase = 0;
+    foreach (var c in data) {
+        if (phase == 0 && Space(c)) { continue; }
+        if (phase == 0 && (c == 43 || c == 45)) {
+            negative = c == 45;
+            phase = 1;
+            continue;
+        }
+        if (digits && c == 0) { phase = 3; continue; }
+        if (digits && phase < 3 && Space(c)) { phase = 2; continue; }
+        if (phase >= 2 || c < 48 || c > 57) { valid = false; break; }
+        phase = 1;
+        digits = true;
+        var digit = c - 48;
+        if (total < PrefixLimit || (total == PrefixLimit &&
+            (digit > 8 || (digit == 8 && !negative)))) { valid = false; break; }
+        total = total * 10 - digit;
+    }
+    return Number(valid && digits, if (negative) { total } else { -total });
+}
+
+private bool TrimSpace(int c) {
+    return Space(c) || c == 133 || c == 160 || c == 5760 ||
+        (c >= 8192 && c <= 8202) || c == 8232 || c == 8233 ||
+        c == 8239 || c == 8287 || c == 12288;
+}
+
+private int Upper(int c) {
+    return if (c >= 97 && c <= 122) { c - 32 } else { c };
+}
+
+private int Digit(int c) {
+    if (c == 79) { return 0; }
+    if (c == 73 || c == 76) { return 1; }
+    if (c >= 48 && c <= 57) { return c - 48; }
+    if (c < 65 || c > 90 || c == 85) { return -1; }
+    // Letters skipped by the alphabet are I, L, O and U.
+    if (c < 73) { return c - 55; }
+    if (c < 76) { return c - 56; }
+    if (c < 79) { return c - 57; }
+    if (c < 85) { return c - 58; }
+    return c - 59;
+}
+
+private ParsedId ReadEncoded(string input) {
+    var bits = Widen(0);
+    var spelling = "";
+    var digits = false;
+    var ended = false;
+    var valid = true;
+    for (var i = 0; i < CodePointCount(input); i++) {
+        var c = Upper(CodePointAt(input, i));
+        spelling = spelling + CodePoint(c);
+        if (TrimSpace(c)) {
+            if (digits) { ended = true; }
+            continue;
+        }
+        var digit = Digit(c);
+        if (ended || digit < 0 || (bits >>> 59) != 0) {
+            valid = false;
+            break;
+        }
+        digits = true;
+        bits = (bits << 5) | digit;
+    }
+    if (valid && digits) { return ParsedId(true, Shuffle(bits), spelling); }
+    return ParsedId(false, 0, "0");
+}

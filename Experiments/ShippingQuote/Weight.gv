@@ -1,0 +1,8 @@
+namespace Shipping;
+
+public int Fee(int grams, int rate)
+    requires (grams >= 1 && grams <= 30000 && rate >= 0)
+{
+    var units = (grams + 499) / 500;
+    return units * rate;
+}

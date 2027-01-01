@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Give · CPU trace explorer</title>
+<style>{{style.css}}</style>
+</head>
+<body>
+<header><div class="wrap bar">
+  <div class="brand"><svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#314ede"/><path d="M9 9h10M14 18h13M9 27h8" fill="none" stroke="white" stroke-width="4" stroke-linecap="round"/><path d="M24 9h3M22 27h5" stroke="#67ebd6" stroke-width="4" stroke-linecap="round"/></svg>Give</div>
+  <span class="subtitle">CPU trace explorer</span>
+  <div class="tools">
+    <select id="files" aria-label="Choose a loaded trace" hidden></select>
+    <input type="file" accept=".json,application/json" id="upload" hidden multiple>
+    <button class="primary" id="load"><svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 12v4h14v-4M10 12V3m-4 4 4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Load trace</button>
+  </div>
+</div></header>
+<main class="wrap">
+  <div id="alert" role="alert" hidden></div>
+  <section id="empty"><h1>Open a CPU trace</h1><p>Drop a trace JSON file here or choose <b>Load trace</b>. Files stay on this device.</p></section>
+  <div id="workspace" hidden>
+    <div class="intro"><div><div id="category" class="eyebrow"></div><h1 id="name"></h1><p id="meta"></p></div>
+    <div class="status" id="status"></div></div>
+    <div class="panel metrics" id="metrics"></div>
+    <div class="layout">
+      <div class="plots">
+        <section class="panel">
+          <div class="sectionTitle"><h2>Execution timeline</h2>
+            <div class="legend"><span class="available">Available</span><span class="running">Running</span><span class="limit">Worker limit</span></div>
+          </div>
+          <div id="timeline"></div>
+          <div id="scrub"><div class="cursorStats" id="cursorStats"></div>
+            <div class="slider"><button id="prev" aria-label="Previous transition" title="Previous transition">‹</button>
+            <input type="range" id="time" aria-label="Inspect a timeline boundary" min="0" max="1" value="0">
+            <button id="next" aria-label="Next transition" title="Next transition">›</button></div>
+          </div>
+          <div id="activity"></div>
+          <p class="hint" id="interpretation"></p>
+        </section>
+        <section class="panel">
+          <div class="sectionTitle"><h2>Dependencies</h2><div class="tabs" role="group" aria-label="Dependency display">
+            <button id="diagram" aria-pressed="true">Graph</button><button id="table" aria-pressed="false">Tasks</button>
+          </div></div>
+          <div id="graphKey" class="legend"><span class="critical">Critical path</span><span class="other">Other task</span><span class="skipped">Skipped</span></div>
+          <div class="scroll" id="graph"></div>
+          <p class="hint" id="graphNote"></p>
+        </section>
+      </div>
+      <aside class="panel">
+        <div class="sectionTitle"><h2>Task inspector</h2><select aria-label="Select a task" id="tasks"></select></div>
+        <div id="detail"></div>
+      </aside>
+    </div>
+    <details class="panel" id="notes"><summary>Measurement notes</summary><div id="notesBody"></div></details>
+  </div>
+</main>
+<footer class="wrap">Offline viewer <span>·</span> Local files only <span>·</span> Drop JSON anywhere to open</footer>
+<script type="application/json" id="evidence">{{evidence}}</script>
+<script>{{model.js}}</script>
+<script>{{viewer.js}}</script>
+</body>
+</html>

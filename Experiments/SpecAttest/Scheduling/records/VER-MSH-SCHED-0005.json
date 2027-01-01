@@ -1,0 +1,18 @@
+{
+  "artifact_id": "VER-MSH-SCHED-0005",
+  "artifact_type": "verification",
+  "title": "Invalid read limits",
+  "domain": "give",
+  "status": "planned",
+  "owner": "Incursa",
+  "verifies": [
+    "REQ-MSH-SCHED-0005"
+  ],
+  "scope": "Scheduling probe group 5",
+  "verification_method": "Offline CLI oracle",
+  "procedure": [
+    "Run bash Experiments/SpecAttest/Scheduling/run.sh with an absolute path to Apps.dll.",
+    "Require exit zero and inspect this group in the JSON snapshot."
+  ],
+  "expected_result": "Zero, minus one, 257, a fraction, a missing value and a duplicate option each exit 1 without a JSON execution report."
+}

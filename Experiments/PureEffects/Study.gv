@@ -1,0 +1,74 @@
+namespace Study;
+read int ReadFee(int key);
+ordered journal int Log(string message);
+
+// Scalar observations of a two-element lazy map.
+public int Both(int a, int b) { return a+b; }
+public int First(int a, int b) { return a; }
+public int Neither(int a, int b) { return 0; }
+public int Add(int element, int captured) { return element+captured; }
+public int Refresh(int element, int captured) { return ReadFee(element); }
+public int Ignore(int element, int captured) { return element; }
+
+public int Shared(int key) {
+    var fee=ReadFee(key);
+    var map=(int x)=>Add(x,fee);
+    return Both(map(key),map(key+1));
+}
+public int Repeated(int key) {
+    var fee=ReadFee(key);
+    var map=(int x)=>ReadFee(x);
+    return Both(map(key),map(key+1));
+}
+public int Ignored(int key) {
+    var fee=ReadFee(key);
+    var map=(int x)=>Ignore(x,fee);
+    return Both(map(key),map(key+1));
+}
+public int Select(int key) {
+    var map=(int x)=>ReadFee(x);
+    return First(map(key),map(key+1));
+}
+public int Skip(int key) {
+    var map=(int x)=>ReadFee(x);
+    return Neither(map(key),map(key+1));
+}
+public int Notify(int element, int captured) { var sent=Log("applied"); return element; }
+public int DroppedFault(int key) { return First(key,10/key); }
+public int Actual(int key) { return Add(ReadFee(key),0); }
+public int Forced(int key) { var logged=Log("entered"); return First(key,logged); }
+
+private record Pair { int value; int spare; }
+private record Validated { int value; int spare; requires Valid; }
+private bool Valid(int value, int spare) { return spare>0; }
+public int Project(int key) { return Pair(key,ReadFee(key)).value; }
+public int Check(int key) { return Validated(key,ReadFee(key)).value; }
+
+private record Report { int square; string message; }
+private Report Build(int n) { return Report(n*n,"square "+FormatInt(n*n)); }
+private const Report Saved=Build(7);
+public int Result() { return Saved.square; }
+public string Message() { return Saved.message; }
+public int Publish() { var logged=Log(Saved.message); return Saved.square; }
+
+public int Divide(int n) { return 10/n; }
+public int Triangular(int n) {
+    var total=0;
+    for(var i=0;i<n;i++){total=total+i;}
+    return total;
+}
+
+public int AliasedInputs(int key) {
+    var price=ReadFee(key);
+    var map=(int x)=>Ignore(x,0);
+    return Both(map(price),map(price));
+}
+public int DistinctInputs(int key) {
+    var map=(int x)=>Ignore(x,0);
+    return Both(map(ReadFee(key)),map(ReadFee(key)));
+}
+
+// One transition for the bounded cycle witness.
+public int Advance(int n) {
+    return if(n<2){10/n}else{if(n==2){3}else{2}};
+}

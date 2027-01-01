@@ -1,0 +1,23 @@
+namespace Incursa.FastDigits;
+import Collections;
+import Incursa.Encoding;
+
+// The encoder's order determines each value. Add rejects duplicate keys.
+private Dictionary<char,int> Build(string keys) {
+    var table = Empty<char,int>();
+    var position = 0;
+    foreach (var key in Require(Length(keys) == 32, keys)) {
+        var digit = key >= '0' && key <= '9';
+        var letter = key >= 'A' && key <= 'Z' && key != 'I' && key != 'L' && key != 'O' && key != 'U';
+        table = Add<char,int>(table, Require(digit || letter, key), position);
+        position = position + 1;
+    }
+    return table;
+}
+
+private const Dictionary<char,int> Positions = Build(EncodingAlphabet());
+
+public int Digit(char c) {
+    var key = if (c == 'O') { '0' } else { if (c == 'I' || c == 'L') { '1' } else { c } };
+    return GetOr<char,int>(Positions, key, -1);
+}

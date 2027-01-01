@@ -1,0 +1,18 @@
+namespace Lesson;
+import Give.Console;
+
+public serial int main() {
+    Console.WriteStyled("Name? ", "bold cyan");
+    if (Console.HasLine()) {
+        var name = Console.ReadLine();
+        Console.WriteLineStyled(name, "green");
+        Console.Write("Characters: ");
+        Console.WriteLine(Console.GraphemeCount(name));
+        Console.Write("Cells: ");
+        Console.WriteLine(Console.DisplayWidth(name));
+        return 0;
+    } else {
+        Console.WriteLineStyled("No input", "yellow");
+        return 1;
+    }
+}

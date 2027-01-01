@@ -1,0 +1,4 @@
+int main(text raw) {
+    var parsed = TryParseFixed(raw);
+    return parsed.error;
+}

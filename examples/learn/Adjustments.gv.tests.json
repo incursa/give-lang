@@ -1,0 +1,10 @@
+{
+  "schema": "give.tests.v1",
+  "cases": [
+    {"input": "0", "value": "Before 700, after 700, standard 625"},
+    {"input": "50", "value": "Before 700, after 650, standard 625"},
+    {"input": "700", "value": "Before 700, after 0, standard 625"},
+    {"input": "701", "failure": "Contract"},
+    {"input": "-2147483648", "failure": "Overflow"}
+  ]
+}

@@ -1,0 +1,61 @@
+// A scale-three input projects to one common rounding contract.
+interface Thousandths {
+    long units;
+    operation long ToCents()
+        ensures (Correct(self.units, result))
+        default Complement;
+}
+
+record Standard implements Thousandths { long units; }
+record Alternate implements Thousandths {
+    long units;
+    override ToCents = Halves;
+}
+
+// Check the result using the signed residual. Midpoints must be even.
+// Comparing to the truncated quotient avoids overflowing result * 10.
+int Correct(long units, long cents) {
+    var q = units / 10;
+    var close = if (cents < q - 1) { 0 } else { if (q + 1 < cents) { 0 } else { 1 } };
+    return if (close) { Residual(units, cents, cents - q) } else { 0 };
+}
+
+int Residual(long units, long cents, long change) {
+    var residual = units % 10 - 10 * change;
+    var distance = if (residual < 0) { 0 - residual } else { residual };
+    if (distance < 5) { return 1; }
+    else { return if (distance - 5) { 0 } else { if (cents & 1) { 0 } else { 1 } }; }
+}
+
+long Complement(Thousandths amount) {
+    var q = amount.units / 10;
+    var r = amount.units % 10;
+    var mag = if (r < 0) { 0 - r } else { r };
+    var rest = 10 - mag;
+    var up = if (mag < rest) { 0 } else { if (rest < mag) { 1 } else { Narrow(q & 1) } };
+    return if (r < 0) { q - up } else { q + up };
+}
+
+long Halves(Thousandths amount) {
+    var q = amount.units / 10;
+    var r = amount.units % 10;
+    var mag = if (r < 0) { 0 - r } else { r };
+    var up = if (mag < 5) { 0 } else { if (5 < mag) { 1 } else { Narrow(q & 1) } };
+    return if (r < 0) { q - up } else { q + up };
+}
+
+Thousandths Choose(int alternate, long units) {
+    if (alternate) { return Alternate(units); }
+    else { return Standard(units); }
+}
+
+long Word(long word, int octet) { return (word << 8) | octet; }
+
+// First byte selects the provider. Eight more hold a signed big-endian value.
+long main(bytes input) requires (Nine(input)) {
+    var units = FoldBytes(Retain(Slice(input, 1, 8)), Widen(0), Word);
+    var price = Choose(ByteAt(input, 0), units);
+    return price.ToCents();
+}
+
+int Nine(bytes input) { return if (ByteCount(input) - 9) { 0 } else { 1 }; }

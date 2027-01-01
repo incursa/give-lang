@@ -1,0 +1,67 @@
+namespace Give.Binary;
+
+// The low seven bits are data. A signed word ends when the remaining
+// bits all agree with bit six of this group.
+public int SignedLebDigit(int value) {
+    var bits = value & 127;
+    return if (value >= -64 && value <= 63) { bits } else { bits | 128 };
+}
+
+// Keep the 32-bit path independent of wider and unsigned arithmetic.
+private bytes WriteGroups(int value, bool signed) {
+    var result = Utf8("");
+    var current = value;
+    for (var i = 0; i < 5; i++) {
+        var digit = if (signed) { SignedLebDigit(current) }
+                    else { if (current < 128) { current } else { (current & 127) | 128 } };
+        result = ConcatBytes(result, Byte(digit));
+        if (digit < 128) { break; }
+        current = current >> 7;
+    }
+    return result;
+}
+
+public bytes WriteSignedLeb32(int value) { return WriteGroups(value, true); }
+
+public bytes WriteLebSize(int count) requires (count >= 0) {
+    return WriteGroups(count, false);
+}
+
+// The header needs only a count. Check its own space before joining it
+// to a completed payload, including for an empty field.
+private bytes FieldHeader(bytes prefix, int size) {
+    var header = ConcatBytes(prefix, WriteLebSize(size));
+    return Require(size <= 1048576 - ByteCount(header), header);
+}
+
+private bytes SizedField(bytes prefix, bytes payload) {
+    var header = FieldHeader(prefix, ByteCount(payload));
+    return ConcatBytes(header, payload);
+}
+
+public bytes WriteSizedBytes(bytes payload) {
+    return SizedField(Utf8(""), payload);
+}
+
+public bytes WriteTaggedFrame(int tag, bytes payload) requires (tag >= 0 && tag <= 255) {
+    return SizedField(Byte(tag), payload);
+}
+
+public bytes WriteSizedText(string text) {
+    return WriteSizedBytes(Utf8(text));
+}
+
+// Double a block only while another bit of count remains.
+public bytes RepeatByte(int value, int count)
+    requires (value >= 0 && value <= 255 && count >= 0 && count <= 1048576) {
+    var result = Utf8("");
+    var block = Byte(value);
+    var remaining = count;
+    for (var i = 0; i < count; i++) {
+        if ((remaining & 1) != 0) { result = ConcatBytes(result, block); }
+        remaining = remaining >> 1;
+        if (remaining == 0) { break; }
+        block = ConcatBytes(block, block);
+    }
+    return result;
+}

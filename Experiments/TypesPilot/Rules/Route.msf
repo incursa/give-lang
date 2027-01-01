@@ -1,0 +1,24 @@
+/// Render a UTF-8 dispatch sheet with one entry per destination and an optional charge.
+bytes Render(lines destinations, int includeCharge, text currency, int minorUnits)
+{
+    var trimmed = TrimLines(destinations);
+    var stops = NonEmpty(trimmed);
+    var codes = CountryCodes(stops);
+    var route = Distinct(codes);
+    var price = Charge(currency, minorUnits);
+    var rows = Sheet(includeCharge, price, route);
+    var content = JoinLines(rows);
+    var payload = Utf8(content);
+    return payload;
+}
+
+lines Sheet(int show, text price, lines route)
+{
+    if (show)
+    {
+        var header = SplitLines(price);
+        var rows = AppendLines(header, route);
+        return rows;
+    }
+    else { return route; }
+}

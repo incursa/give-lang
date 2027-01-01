@@ -1,0 +1,15 @@
+namespace NestedFind;
+import Give.Text;
+
+public record Query { string text; string needle; int start; }
+public record Request { string tag; Query query; }
+public record Matches { int firstFromStart; bool present; int last; }
+public record Reply { string tag; Matches matches; }
+
+public Reply main(Request request) {
+    var query = request.query;
+    return Reply(request.tag,
+                 Matches(IndexOfFrom(query.text, query.needle, query.start),
+                         ContainsText(query.text, query.needle),
+                         LastIndexOf(query.text, query.needle)));
+}

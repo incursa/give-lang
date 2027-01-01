@@ -1,0 +1,12 @@
+{"schema":"give.tests.v1","cases":[
+  {"input":"Aa","value":"3"},
+  {"input":"BB","value":"2"},
+  {"input":"","value":"1"},
+  {"input":"Å","value":"1"},
+  {"input":"Å","value":"1"},
+  {"input":"total","value":"1"},
+  {"input":"Total","value":"1"},
+  {"input":"𐐷","value":"1"},
+  {"input":"TOTAL","value":"0"},
+  {"input":"other","value":"0"}
+]}

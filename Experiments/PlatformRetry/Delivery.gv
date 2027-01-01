@@ -1,0 +1,16 @@
+namespace Delivery;
+
+ordered journal long Sequence(string job);
+ordered journal long TryFinish(string job, string request, long version, long attempt,
+                               string output, long observed);
+
+// Zero is a storage conflict. A signed receipt settles the logical request.
+// Refresh the receipt cursor only. The worker's version and attempt stay fixed.
+public long Finish(string job, string request, long version, long attempt, string output) {
+    for (var i = 0; i < 3; i++) {
+        var observed = Sequence(job);
+        var receipt = TryFinish(job, request, version, attempt, output, observed);
+        if (receipt != 0) { return receipt; }
+    }
+    return 0L;
+}

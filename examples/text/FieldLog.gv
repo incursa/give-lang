@@ -1,0 +1,16 @@
+namespace FieldLog;
+
+// List the non-space characters with their start offsets in UTF-16.
+// The original line stays available while the output grows.
+public string main(string line) {
+    var log = "";
+    var index = 0;
+    foreach (var symbol in line) {
+        var first = index;
+        index = index + 1;
+        if (symbol == ' ') { continue; }
+        var offset = Length(line[..first]);
+        log = log + '[' + FormatInt(offset) + "] " + line[first..index] + '\n';
+    }
+    return log;
+}

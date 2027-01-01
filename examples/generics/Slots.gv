@@ -1,0 +1,25 @@
+namespace Tickets;
+
+private record Slots<T> { T first; T second; }
+
+private T At<T>(Slots<T> items, int i, T fallback) {
+    return if (i == 0) { items.first } else {
+        if (i == 1) { items.second } else { fallback }
+    };
+}
+
+private Slots<T> With<T>(Slots<T> items, int i, T value) {
+    return Slots<T>(
+        if (i == 0) { value } else { items.first },
+        if (i == 1) { value } else { items.second });
+}
+
+private const Slots<string> Zones = Slots<string>("local", "express");
+private const Slots<int> Prices = With<int>(Slots<int>(30, 40), 1, 42);
+
+public int main(int zone) {
+    var name = At<string>(Zones, zone, "unknown");
+    var sale = With<int>(Prices, zone, 25);
+    var today = if (name == "local") { sale } else { Prices };
+    return At<int>(today, zone, -1);
+}

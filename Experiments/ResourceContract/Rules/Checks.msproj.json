@@ -1,0 +1,16 @@
+{
+  "assembly": "AccessChecks",
+  "type": "Test.AccessChecks",
+  "imports": ["Shared/Helpers.msproj.json"],
+  "sources": ["Checks.msf"],
+  "exports": ["Mix", "Fork", "Tail", "Sequence", "Legacy"],
+  "clrImports": [
+    {"name":"Left",  "input":"int", "output":"int", "effect":"ordered", "resource":"pair", "groups":["left"]},
+    {"name":"Right", "input":"int", "output":"int", "effect":"ordered", "resource":"pair", "groups":["right"]},
+    {"name":"Both",  "input":"int", "output":"int", "effect":"ordered", "resource":"pair", "groups":["right", "left"]},
+    {"name":"Other", "input":"int", "output":"int", "effect":"ordered", "resource":"Pair", "groups":["left"]},
+    {"name":"Upper", "input":"int", "output":"int", "effect":"ordered", "resource":"pair", "groups":["Left"]},
+    {"name":"Audit", "input":"int", "output":"int", "effect":"ordered", "resource":"journal"},
+    {"name":"Fetch", "input":"int", "output":"int", "effect":"read"}
+  ]
+}

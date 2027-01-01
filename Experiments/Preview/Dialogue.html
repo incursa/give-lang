@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A conversation in parallel · Give</title>
+<style>
+:root{--paper:#f9f7f5;--ink:#101011;--night:#0d1726;--mint:#80f5c4;--green:#009e7e;--blue:#1546dc;--unit:clamp(16px,1.67vw,26.5px)}
+*{box-sizing:border-box}
+body{margin:0 auto;padding:0 3%;max-width:1600px;background:var(--paper);color:var(--ink);font:var(--unit)/1.4 ui-monospace,Menlo,Consolas,monospace}
+header,.heading,form,label,button,summary{display:flex;align-items:center;gap:.7em}
+header,.heading{justify-content:space-between;border-bottom:1.6px solid;padding:.36em 0}
+header{font-weight:600}
+button,input{font:.92em/1.25 ui-monospace,Menlo,Consolas,monospace;color:inherit;border:.08em solid;border-radius:.38em;padding:.38em .9em;background:none;min-height:2.15em}
+button,summary,label{cursor:pointer}
+svg{height:1em;width:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+button:hover{background:#e7e6e4}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+h1,h2{font-family:Arial,Helvetica,sans-serif;margin:0;letter-spacing:-.022em;line-height:1.1}
+h1{margin:.49em 0 .09em;font-size:2.89em;color:#050505}
+p{margin:0;font-size:1.04em}
+main{display:grid;grid-template-columns:1.12fr 1fr;gap:2.8%;margin:1.63em 0}
+.terminal{display:flex;flex-direction:column;background:var(--night);border-radius:.83em;padding:.66em 1.1em 1.08em;color:#f4f7fb;min-width:0}
+.terminal h2{font:bold 1.16em/1.4 ui-monospace,Menlo,Consolas,monospace;letter-spacing:0;border-bottom:1.5px solid;padding-bottom:.48em}
+#log{margin-top:.84em;flex:1 0 11em;max-height:15em;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+.answer{color:#52e3c2;font-weight:bold;margin:.24em 0 .86em;min-height:1em}
+#cursor{color:#52e3c2;align-items:center;gap:.56em;margin-top:.3em;display:flex}
+#cursor:after{content:"";background:white;width:.52em;height:1em}
+[hidden]{display:none!important}
+form{gap:.6em;margin-top:1em}
+form input{width:0;flex:auto;background:#172333}
+input::placeholder{color:#d9dce3}
+input:focus-visible{outline-color:var(--mint)}
+form button{background:var(--mint);border-color:transparent;color:var(--night);font-weight:600}
+form button:hover{background:#abffda}
+button:disabled{opacity:.55;cursor:default}
+.heading{padding:.4em 0 .7em}
+h2{font-size:1.55em}
+label{font-size:.91em}
+#hold{appearance:none;cursor:pointer;font-size:1em;margin:0;min-height:0;height:1.23em;width:2.3em;border-radius:1em;border:1px solid #7e7e7e;padding:0;background:#dbdbda}
+#hold:before{content:"";display:block;border-radius:50%;width:1.04em;height:1.04em;background:white;margin:.05em;box-shadow:0 1px 3px #0004}
+#hold:checked{background:var(--blue)}
+#hold:checked:before{transform:translateX(1.05em)}
+h3{font-size:1em;letter-spacing:.04em;text-transform:uppercase;margin:.64em 0 .47em}
+#independent{border-top:1.5px solid;margin-top:1.3em}
+ol{margin:0;padding:0;list-style:none}
+li{display:flex;align-items:center;padding:0 1.6em 0 .65em;min-height:2em;gap:1.18em;position:relative}
+li .status{margin-left:auto}
+.dot{width:1.13em;height:1.13em;border-radius:50%;background:#d8d8d8;display:grid;place-items:center;position:relative}
+li:not(:last-child):before{content:"";position:absolute;height:1.75em;width:2px;left:1.18em;top:50%;background:#c1c1c1}
+.dot svg{display:none;color:white;width:.85em;stroke-width:3}
+li[data-state=ok] .dot{background:var(--green)}
+li[data-state=ok] svg{display:block}
+li[data-state=start] .dot{background:var(--paper);border:.16em solid var(--blue)}
+li[data-state=failed] .dot{background:#ba3333}
+details{border-top:1.6px solid}
+summary{list-style:none;width:fit-content;padding:.6em 0}
+summary::-webkit-details-marker{display:none}
+details[open] summary svg{transform:rotate(90deg)}
+pre{font:.82em/1.6 ui-monospace,Menlo,monospace;overflow:auto;padding:1em 0;margin:0}
+@media(min-width:831px){.terminal{min-height:22.2em}h2{letter-spacing:0}.heading{padding-bottom:.55em}}
+@media(max-width:830px){
+body{padding:0 5% 2em}
+header{font-size:.83em;padding:.7em 0}
+header button{padding:.45em}
+h1{font-size:clamp(32px,6.4vw,45px)}
+main{display:flex;flex-direction:column;gap:1.3em}
+.terminal{padding:1em}
+.heading{flex-wrap:wrap}
+h2{font-size:1.28em}
+label{font-size:.85em}
+li{padding-right:.5em;gap:.65em}
+#log{flex-basis:9em}
+}
+</style>
+<header>Give / Execution lab<button id="restart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10a9 9 0 1 1 1.3 7M3 4v6h6"/></svg>Restart</button></header>
+<h1>A conversation in parallel</h1>
+<p>Answer both prompts. The greeting can finish while the terminal waits.</p>
+<main>
+<section class="terminal">
+<h2>Terminal</h2>
+<div id="log" role="log"><div id="cursor" hidden><svg viewBox="0 0 24 24"><path d="m5 6 13 6-13 6"/></svg></div></div>
+<form><input aria-label="Your answer" placeholder="Type your answer" maxlength="160" autocomplete="off" disabled><button disabled>Send</button></form>
+</section>
+<section>
+<div class="heading"><h2>Execution order</h2><label><span>Hold lookup</span><input type="checkbox" id="hold"></label></div>
+<h3>Terminal</h3><ol id="ordered"></ol>
+<div id="independent"><h3>Independent</h3><ol></ol></div>
+</section>
+</main>
+<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 7 7-7 7"/></svg>View source</summary>
+<pre>__SOURCE__</pre></details>
+<details id="notices"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 7 7-7 7"/></svg>License and notices</summary>
+<pre><code>__LICENSE__</code></pre><pre><code>__NOTICE__</code></pre></details>
+<template id="row"><li><span class="dot"><svg viewBox="0 0 24 24"><path d="m5 12 4 4 10-10"/></svg></span><span></span><span class="status">Queued</span></li></template>
+<script>__TEXT__</script>
+<script>__HOST__</script>
+<script>
+"use strict";
+const program = __PLAN__;
+const wasm = Uint8Array.from(atob("__WASM__"), c => c.charCodeAt(0));
+const select = s => document.querySelector(s);
+const hold = select("#hold"), label = select("label span"), log = select("#log"), cursor = select("#cursor");
+const form = select("form"), [field, send] = form.elements;
+const rows = new Map();
+for (const {activity:a} of program.exports.find(e=>e.name==="Meet").plan.steps) {
+    if (!a.name.startsWith("host.")) continue;
+    const row = select("#row").content.firstElementChild.cloneNode(true);
+    row.children[1].textContent = String(a.id).padStart(2,"0")+" "+a.name.slice(5);
+    select(a.resource==="terminal" ? "#ordered" : "#independent ol").append(row);
+    rows.set(a.id, row);
+}
+
+let session;
+function write(text, answer=false) {
+    const line = document.createElement("div");
+    line.textContent = text;
+    if (answer) line.className = "answer";
+    log.insertBefore(line, cursor);
+    log.scrollTop = log.scrollHeight;
+}
+function prompt(enabled, message) {
+    send.disabled = field.disabled = cursor.hidden = !enabled;
+    field.placeholder = message;
+    if (enabled) field.focus({preventScroll:true});
+    log.scrollTop = log.scrollHeight;
+}
+form.onsubmit = event => {
+    event.preventDefault();
+    if (!session.answer) return;
+    const value = field.value;
+    field.value = "";
+    write(value, true);
+    prompt(false, "Waiting for greeting");
+    session.answer(value);
+    session.answer = null;
+};
+hold.onchange = () => {
+    label.textContent = hold.checked && session.done ? "Hold on restart" : "Hold lookup";
+    if (!hold.checked) session.release?.();
+};
+async function start() {
+    session?.stop.abort();
+    const state = session = {stop:new AbortController()};
+    const signal = state.stop.signal;
+    log.replaceChildren(cursor);
+    label.textContent = "Hold lookup";
+    field.value = "";
+    prompt(false,"Waiting for prompt");
+    for (const row of rows.values()) {
+        row.dataset.state = "";
+        row.lastElementChild.textContent = "Queued";
+    }
+    function wait(key) {
+        return new Promise((resolve,reject)=>{
+            signal.throwIfAborted();
+            state[key] = resolve;
+            signal.addEventListener("abort",()=>reject(signal.reason),{once:true});
+        });
+    }
+    function observe(event) {
+        const row = rows.get(event.id);
+        if (!row || signal.aborted || event.kind === "drain") return;
+        row.dataset.state = event.kind;
+        row.lastElementChild.textContent = event.kind==="start" && event.name==="host.Greeting"
+            ? "Running" : ({start:"Waiting",ok:"Done",failed:"Failed",blocked:"Blocked",skipped:"Skipped"})[event.kind];
+    }
+    try {
+        const report = await runPlan(program, wasm, "Meet", ["What is your name?", "Which city are you in?", "stdin", "en", " from "], {
+            WriteLine(text) { signal.throwIfAborted(); write(text); return 1; },
+            ReadLine() { signal.throwIfAborted(); prompt(true, "Type your answer"); return wait("answer"); },
+            async Greeting() {
+                signal.throwIfAborted();
+                await new Promise(resolve=>setTimeout(resolve,2000));
+                signal.throwIfAborted();
+                if (hold.checked) await wait("release");
+                state.done = true;
+                return "Hello, ";
+            }
+        }, {observe});
+        if (signal.aborted) return;
+        if (!report.success) throw new Error("Conversation failed");
+        prompt(false, "Complete");
+    } catch {
+        if (!signal.aborted) { write("Unable to finish. Restart to try again."); prompt(false,"Stopped"); }
+    }
+}
+select("#restart").onclick = start;
+start();
+</script>
+</html>

@@ -1,0 +1,31 @@
+interface Amount {
+    operation Self Plus(Self other);
+}
+
+record Cents implements Amount {
+    long units;
+    override Plus = AddCents;
+}
+
+record Millis implements Amount {
+    int whole;
+    int fraction;
+    override Plus = AddMillis;
+}
+
+Cents AddCents(Cents left, Cents right) {
+    return Cents(left.units + right.units);
+}
+
+Millis AddMillis(Millis left, Millis right) {
+    var sum = left.fraction + right.fraction;
+    return Millis(left.whole + right.whole + sum / 1000, sum % 1000);
+}
+
+long main(int n) {
+    var price = Cents(n);
+    var total = price.Plus(Cents(25));
+    var a = Millis(1, 900);
+    var b = a.Plus(Millis(0, 200));
+    return total.units * 10 + b.whole * 1000 + b.fraction;
+}

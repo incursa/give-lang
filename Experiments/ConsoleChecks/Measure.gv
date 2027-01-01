@@ -1,0 +1,6 @@
+namespace Lesson;
+import Give.Console;
+
+public int main(text value) {
+    return Console.DisplayWidth(value);
+}

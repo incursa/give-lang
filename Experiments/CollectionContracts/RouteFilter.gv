@@ -1,0 +1,37 @@
+namespace Dispatch;
+import Collections;
+
+private record Ticket { string route; int number; }
+
+// Keep all matching tickets, in arrival order, including repeats.
+private Series<int> FilterByKey(Series<Ticket> source, string key) {
+    var selected = Start<int>();
+    foreach (Ticket ticket in source.values) {
+        if (ticket.route == key) {
+            selected = Push<int>(selected, ticket.number);
+        }
+    }
+    return selected;
+}
+
+private Series<Ticket> Arrivals(bool empty) {
+    var tickets = Start<Ticket>();
+    if (empty) { return tickets; }
+    tickets = Push<Ticket>(tickets, Ticket("dock", 17));
+    tickets = Push<Ticket>(tickets, Ticket("🎸", 54));
+    tickets = Push<Ticket>(tickets, Ticket("dock", 0));
+    tickets = Push<Ticket>(tickets, Ticket("", 8));
+    tickets = Push<Ticket>(tickets, Ticket("dock", 17));
+    tickets = Push<Ticket>(tickets, Ticket("🎸", 9));
+    return tickets;
+}
+
+public string Manifest(string key, bool empty) {
+    var tickets = Arrivals(empty);
+    var matches = FilterByKey(tickets, key);
+    var result = "";
+    foreach (var number in matches.values) {
+        result = result + $"[{number}]";
+    }
+    return result;
+}

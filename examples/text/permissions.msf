@@ -1,0 +1,11 @@
+fn main() {
+    let v = 7;
+    serial steps {
+        let auth = write(auth, v);
+        let publish = write(public, v);
+    }
+    let snapshot = read(public);
+    let notify = opaque(snapshot);
+    let audit = read(auth);
+    return { seen = snapshot, authorization = audit };
+}

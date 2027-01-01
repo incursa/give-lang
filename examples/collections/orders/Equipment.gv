@@ -1,0 +1,47 @@
+namespace Equipment;
+
+public record Holding {
+    int site;
+    int asset;
+    int quantity;
+    int price;
+}
+
+public record Balance {
+    int holdings;
+    int units;
+    int value;
+    int largest;
+}
+
+// Retain 97 percent of the previous value, rounding to the nearest
+// whole unit once a month. A tie rounds up.
+private int Month(int value) {
+    return (value * 97 + 50) / 100;
+}
+
+private int Quarter(int value) {
+    return Month(Month(Month(value)));
+}
+
+private int Year(int value) {
+    return Quarter(Quarter(Quarter(Quarter(value))));
+}
+
+private Balance AddHolding(Balance prior, Holding item) {
+    var current = Year(item.quantity * item.price);
+    var largest = if (current > prior.largest) { current } else { prior.largest };
+    return Balance(prior.holdings + 1, prior.units + item.quantity, prior.value + current, largest);
+}
+
+public Balance[] Close(Holding[] holdings) {
+    var balances = Balance[]();
+    for (var i = 0; i < 16; i++) {
+        balances = Append(balances, Balance(0, 0, 0, 0));
+    }
+    foreach (var item in holdings) {
+        var site = item.site;
+        balances = ReplaceAt(balances, site, AddHolding(balances[site], item));
+    }
+    return balances;
+}

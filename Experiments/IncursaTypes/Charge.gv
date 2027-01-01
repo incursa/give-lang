@@ -1,0 +1,8 @@
+record Normalized { long cents; long tenThousandths; }
+record Charge { long cents; long tenThousandths; long chargeCents; }
+
+Charge main(Normalized quote) {
+    var price = Decimal(quote.cents, 2);
+    var product = price.MultiplyTo(Decimal(quote.tenThousandths, 4), 2);
+    return Charge(quote.cents, quote.tenThousandths, product.coefficient);
+}

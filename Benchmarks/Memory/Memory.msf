@@ -1,0 +1,59 @@
+int Sum(int a, int b)
+{
+    var sum = a + b;
+    return sum;
+}
+
+int Pair(int a, int b)
+{
+    var left = Work(a);
+    var right = Work(b);
+    var result = Sum(left, right);
+    return result;
+}
+
+int PairRead(int a, int b)
+{
+    var left = Fetch(a);
+    var right = Fetch(b);
+    var result = Sum(left, right);
+    return result;
+}
+
+int Shared(int x, int enabled)
+{
+    var value = Fetch(x);
+    if (enabled) { return Sum(value, value); }
+    else { return x; }
+}
+
+int ReadSize(bytes data)
+{
+    var size = ByteCount(data);
+    var result = Fetch(size);
+    return result;
+}
+
+int ReadScalar(int size)
+{
+    var result = Fetch(size);
+    return result;
+}
+
+bytes Echo(bytes data)
+{
+    var result = Transform(data);
+    return result;
+}
+
+bytes Digest(int enabled, bytes data, bytes skipped)
+{
+    if (enabled) { return Transform(data); }
+    else { return skipped; }
+}
+
+bytes DigestAt(int enabled, int index, bytes skipped)
+{
+    if (enabled) { return HashBlock(index); }
+    else { return skipped; }
+}

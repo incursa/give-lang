@@ -1,0 +1,31 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Blob stream in a worker</title>
+<pre id="result">Reading…</pre>
+<script>
+// Open the identical document from a file and an HTTP(S) origin.
+// Both reads should produce one byte with value 42. No compiler is needed.
+const script = new Blob([`
+    const bytes = Uint8Array.of(42);
+    async function read(stream) {
+        try {
+            return Array.from(new Uint8Array(await new Response(stream).arrayBuffer()));
+        } catch (error) {
+            return {name: error.name, message: error.message};
+        }
+    }
+    (async () => postMessage({
+        blob: await read(new Blob([bytes]).stream()),
+        response: await read(new Response(bytes).body)
+    }))();
+`], {type: "text/javascript"});
+const url = URL.createObjectURL(script);
+const worker = new Worker(url);
+function finish(value) {
+    document.getElementById("result").textContent = JSON.stringify(value);
+    worker.terminate();
+    URL.revokeObjectURL(url);
+}
+worker.onmessage = event => finish(event.data);
+worker.onerror = event => finish({error: event.message});
+</script>

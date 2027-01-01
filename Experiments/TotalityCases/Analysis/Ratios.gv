@@ -1,0 +1,34 @@
+namespace Ratios;
+
+private int Quotient(int x, int y) requires (y != 0 && (x != (-2147483647 - 1) || y != -1)) {
+    return x / y;
+}
+
+public int Local(int x, int y) {
+    var zero = y == 0;
+    var overflow = x == (-2147483647 - 1) && y == -1;
+    var denied = zero || overflow;
+    return if (denied) { 0 } else { Quotient(x, y) };
+}
+
+public int Almost(int x, int y) {
+    return if (y == 0) { 0 } else { x / y };
+}
+
+public int Forward(int x, int y) { return Quotient(x, y); }
+
+private int First(int first, int second) { return first; }
+public int Ignore(int x, int y) { return First(x, Quotient(x, y)); }
+
+public int Positive(int x, int y) {
+    if (y <= 0) { return 0; }
+    return x / y;
+}
+
+public int Offset(int x, int y) {
+    var divisor = y - 1;
+    if (divisor == 0) { return 0; }
+    return x / divisor;
+}
+
+public int Unsupported(int x) { return x * x; }

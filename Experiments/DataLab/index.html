@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Data Lab · Give</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<header>
+  <svg aria-hidden="true" viewBox="0 0 40 28" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round">
+    <path d="M14 2 26 14 14 26 2 14Z M26 2 38 14 26 26 14 14Z"/>
+  </svg>
+  <strong>Give</strong><h1>Data Lab</h1>
+  <span id="runtime">Starting WebAssembly</span>
+</header>
+<main>
+  <noscript>Enable JavaScript and WebAssembly to run Data Lab.</noscript>
+  <form id="controls">
+    <fieldset id="settings" disabled>
+      <label>Example
+        <select id="example">
+          <option value="quote">Quote · Parallel</option>
+          <option value="outside">Quote · Parse outside</option>
+          <option value="serial">Quote · Serial</option>
+          <option value="postage">Postage · Two suppliers</option>
+          <option value="inventory">Inventory</option>
+          <option value="hex">UTF-8 · Hex</option>
+        </select>
+      </label>
+      <label>Demand
+        <select id="demand" aria-describedby="policy">
+          <option value="deferred">Deferred</option>
+          <option value="prefetch">Prefetch</option>
+          <option value="eager">Eager</option>
+        </select>
+      </label>
+      <label>Source<textarea rows="1" id="input" spellcheck="false" autocapitalize="off" autocorrect="off">4</textarea></label>
+      <label>Rate<input id="rate" type="text" value="13" spellcheck="false"></label>
+      <label>Delay (ms)<input id="delay" type="number" required min="0" max="60000" value="900"></label>
+      <label>Fail read<input id="fail" type="checkbox"></label>
+      <button id="run" type="submit"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 2 18 10 4 18Z"/></svg>Run</button>
+    </fieldset>
+  </form>
+  <div class="policy-bar">
+    <p id="policy"></p>
+    <button id="json" aria-haspopup="dialog" disabled>Run JSON</button>
+  </div>
+  <aside id="outside" hidden>Try Source 4 with Rate bad. Only the bulk calculation uses the parsed rate. Compare Deferred and Eager, then try Source 10.</aside>
+  <aside id="postage" hidden>
+    <span>Both reads use Rate. Two distinct destinations need only <b>baseFee</b>. Add Tokyo on a new line and run again to use <b>bulkRate</b> too.</span>
+    <button id="show-cancel" hidden>Show cancellation</button>
+  </aside>
+  <p id="error" role="alert"></p>
+  <div class="workspace">
+    <div class="summary">
+      <span id="history" hidden>History</span>
+      <strong id="status" role="status">Ready</strong>
+      <span class="result">Result <output id="result" tabindex="0">—</output></span>
+      <span id="phase"></span>
+      <span class="memory" title="Retained values at this event and highest count so far">Live <b id="live">0</b> <span>·</span> Peak <b id="peak">0</b></span>
+    </div>
+    <nav aria-label="Execution history">
+      <div class="buttons">
+        <button id="first" aria-label="First event" title="First event"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M3 3h3v14H3z M17 3 6 10 17 17Z"/></svg></button>
+        <button id="prev" aria-label="Previous event" title="Previous event"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M16 3 4 10 16 17Z"/></svg></button>
+        <button id="play" aria-label="Play history" title="Play history"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 2 18 10 4 18Z"/></svg></button>
+        <button id="next" aria-label="Next event" title="Next event"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 3 16 10 4 17Z"/></svg></button>
+        <button id="last" aria-label="Latest event" title="Follow latest event"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M14 3h3v14h-3z M3 3 14 10 3 17Z"/></svg></button>
+      </div>
+      <input id="timeline" type="range" min="0" max="0" value="0" aria-label="History position">
+      <span id="counter">Event —</span>
+      <select id="events" aria-label="Go to event"></select>
+    </nav>
+    <div class="panels">
+      <section aria-labelledby="source-title">
+        <h2 id="source-title">Source <span id="filename"></span></h2>
+        <div class="scroll" id="source" tabindex="0" aria-label="Program source"></div>
+      </section>
+      <section aria-labelledby="graph-title">
+        <h2 id="graph-title">Dependency graph</h2>
+        <div class="scroll" id="graph" tabindex="0">
+          <table aria-labelledby="graph-title">
+            <thead><tr><th>#</th><th>Operation</th><th>Inputs</th><th>State</th><th>Preview</th></tr></thead>
+            <tbody id="nodes"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+    <section class="inspector" aria-label="Selected node">
+      <div id="details"></div>
+      <div id="explain"></div>
+      <div id="why"></div>
+    </section>
+  </div>
+  <details id="guide">
+    <summary>How to debug a run</summary>
+    <p>Compare the three quotes with source 4 and then 10. Under 10, only the serial result must wait for the supplier. Eager still observes independent work after publication. Turn on Fail read to see which results depend on it. Inventory counts distinct cleaned lines. Hex prints the UTF-8 byte count and encoded bytes.</p>
+    <p>Try Postage with Prefetch and a nonzero delay. Both reads start together and the base fee is still in flight when the bulk rate read is canceled. Select Show cancellation to step back to that event.</p>
+    <p>Changing the example or demand policy runs it. After editing inputs, press Run. Replacing a run hides its updates while its local timers finish. Run JSON shows the complete execution after drain, even when viewing history. The slider, arrows and event menu inspect recorded history. Play replays events without rerunning code. Latest follows a live run. Selecting an operation shows its inputs, guards, success requirements and events.</p>
+    <p>Teal marks the selected expression. Lavender marks its call sites, outermost first. Positions use one-based lines and UTF-16 columns. Use the line and column buttons to scroll to the expression. Click a source expression to inspect its nodes.</p>
+    <p>Live counts values still held at that event. Peak is the highest count so far. Previews are recorded summaries and can outlast the values. A published result may appear before drain, when all outstanding work finishes.</p>
+  </details>
+  <dialog aria-labelledby="trace-title">
+    <div class="dialog-bar">
+      <h2 id="trace-title">Run JSON</h2>
+      <button id="close" autofocus>Close</button>
+    </div>
+    <p>Complete execution, including source, inputs in previews and the published result. Check for private data before sharing.</p>
+    <textarea id="trace" readonly spellcheck="false" aria-labelledby="trace-title" wrap="off"></textarea>
+    <div class="dialog-bar">
+      <span id="feedback" role="status"></span>
+      <button id="copy" type="button">Copy JSON</button>
+    </div>
+  </dialog>
+</main>
+<script id="packages" type="application/json">/*DATA*/</script>
+<script>/*TEXT*/</script>
+<script>/*HOST*/</script>
+<script>/*SOURCE*/</script>
+<script>/*EXPLAIN*/</script>
+<script>/*CLIENT*/</script>
+</body>
+</html>

@@ -1,0 +1,249 @@
+namespace Pilot;
+import Give.Stacks;
+
+private Token After(string text, string trivia) {
+    return Token("", "", text, trivia, false, "");
+}
+
+private Stored[] BrowserBlock(Stored[] tree, int previous, int value) {
+    var keyword = Token("\n    ", "", "return", " ", false, "");
+    var next = Build(tree, MakeReturn(ReturnSyntax(keyword, value, Plain(";"))));
+    var result = Count(next) - 1;
+    var statements = if (previous < 0) { OnlyIndex(result) } else { Path(previous, result) };
+    return Build(next, MakeBlock(BlockSyntax(Before(" ", "{"), statements, Before("\n", "}"))));
+}
+
+// Every gap is authored so a preview and a completed document have the
+// same token boundaries, even while a child is missing.
+private Stored[] BrowserEntry(Stored[] input) {
+    var tree = Build(input, AccessToken("\r\n/* 🧮 */ ", "public"));
+    var access = Count(tree) - 1;
+    tree = Build(tree, TypeToken(" ", "int"));
+    var result = Count(tree) - 1;
+    tree = Build(tree, TypeToken("", "int"));
+    var parameterType = Count(tree) - 1;
+    tree = Build(tree, MakeParameter(ParameterSyntax(parameterType, Before(" ", "x"))));
+    tree = Build(tree, MakeParameter(ParameterSyntax(parameterType, Before(" ", "y"))));
+    var parameters = Path(Count(tree) - 2, Count(tree) - 1);
+    var commas = Append(Token[](), After(",", " "));
+
+    tree = Build(tree, Name("Inputs"));
+    tree = Build(tree, Name("x"));
+    tree = Build(tree, Name("y"));
+    tree = Build(tree, Invoke(Count(tree) - 3, Path(Count(tree) - 2, Count(tree) - 1), commas));
+    tree = Build(tree, TypeToken("\n    ", "var"));
+    tree = Build(tree, MakeLocal(LocalSyntax(Count(tree) - 1, Before(" ", "data"),
+        Spaced("="), Count(tree) - 2, Plain(";"))));
+    var local = Count(tree) - 1;
+    tree = Build(tree, Name("Compute"));
+    tree = Build(tree, Name("data"));
+    tree = Build(tree, ApplyOne(Count(tree) - 2, Count(tree) - 1));
+    tree = BrowserBlock(tree, local, Count(tree) - 1);
+    return Build(tree, MakeFunction(FunctionSyntax(access, result, Before(" ", "main"), -1,
+        Plain("("), parameters, commas, Plain(")"), Count(tree) - 1)));
+}
+
+private Stored[] BrowserInputs(Stored[] input) {
+    var tree = Build(input, TypeToken(" ", "int"));
+    var type = Count(tree) - 1;
+    tree = Build(tree, MakeField(FieldSyntax(type, Before(" ", "x"), Plain(";"))));
+    tree = Build(tree, MakeField(FieldSyntax(type, Before(" ", "y"), Plain(";"))));
+    return Build(tree, MakeRecord(RecordSyntax(-1, Before("\n\n", "record"), Before(" ", "Inputs"),
+        -1, Before(" ", "{"), Path(Count(tree) - 2, Count(tree) - 1), Before(" ", "}"))));
+}
+
+private bool Gap(char c) {
+    return c == ' ' || c == '\r' || c == '\n' || c == '\t';
+}
+
+private int Operand(Stack<int> values) requires (Depth(values) > 0) {
+    return Peek(values);
+}
+
+private int SingleValue(Stack<int> values) requires (Depth(values) == 1) {
+    return Peek(values);
+}
+
+// Steps are editor actions in postorder. Only a validated decimal can
+// supply literal text. Reuse each field node for all its occurrences.
+private Stored[] BrowserDocument(string steps) {
+    var tree = BrowserEntry(StartUnit("Sample"));
+    var entry = Count(tree) - 1;
+    var needsTotal = false;
+    var needsEnvelope = false;
+    var needsUnwrap = false;
+    var needsIdentity = false;
+    var needsBox = false;
+    var needsDuo = false;
+    tree = Build(tree, Name("p"));
+    var receiver = Count(tree) - 1;
+    tree = Build(tree, MemberAccess(receiver, "x"));
+    tree = Build(tree, MemberAccess(receiver, "y"));
+    var x = Count(tree) - 2;
+    var y = Count(tree) - 1;
+    var values = Empty<int>();
+    var begin = 0;
+    var size = CodePointCount(steps);
+    for (var i = 0; i < size + 1; i++) {
+        if (i < size && !Gap(steps[i])) { continue; }
+        var action = steps[begin..i];
+        begin = i + 1;
+        if (action == "") { continue; }
+        if (action == "x" || action == "y") {
+            values = Push(values, if (action == "x") { x } else { y });
+            continue;
+        }
+        if (action == "+" || action == "-" || action == "*") {
+            var right = Operand(values);
+            values = Pop(values);
+            tree = Build(tree, Binary(Operand(values), action, right));
+            values = Pop(values);
+        } else if (action == "total" || action == "pair") {
+            var second = Operand(values);
+            values = Pop(values);
+            tree = Build(tree, Name(if (action == "total") { "Total" } else { "Inputs" }));
+            tree = Build(tree, CallTwo(Count(tree) - 1, Operand(values), second));
+            values = Pop(values);
+            needsTotal = needsTotal || action == "total";
+        } else if (action == "wrap" || action == "unwrap") {
+            tree = Build(tree, Name(if (action == "wrap") { "Envelope" } else { "Unwrap" }));
+            tree = Build(tree, ApplyOne(Count(tree) - 1, Operand(values)));
+            values = Pop(values);
+            needsEnvelope = true;
+            needsUnwrap = needsUnwrap || action == "unwrap";
+        } else if (action == "payload" || action == "left" || action == "right") {
+            var name = if (action == "payload") { "payload" } else { if (action == "left") { "x" } else { "y" } };
+            tree = Build(tree, MemberAccess(Operand(values), name));
+            values = Pop(values);
+        } else if (action == "int" || action == "inputs") {
+            tree = Build(tree, TypeToken("", if (action == "int") { "int" } else { "Inputs" }));
+        } else if (action == "type?" || action == "type@") {
+            var badType = if (action == "type?") {
+                Token("/* type */", "", "", "", true, "missing type")
+            } else {
+                Token("", "@", "int", "", false, "skipped character")
+            };
+            tree = Store(tree, MakeTypeName(TypeNameSyntax(badType)));
+        } else if (action == "arrayType") {
+            tree = Build(tree, MakeArrayType(ArrayTypeSyntax(Operand(values), Plain("["), Plain("]"))));
+            values = Pop(values);
+        } else if (action == "boxType") {
+            tree = Build(tree, BoxType(tree, Operand(values)));
+            needsBox = true;
+            values = Pop(values);
+        } else if (action == "id" || action == "box") {
+            var type = Operand(values);
+            values = Pop(values);
+            var function = if (action == "id") { "Id" } else { "Box" };
+            tree = Build(tree, ExplicitCall(tree, function, type, Operand(values)));
+            values = Pop(values);
+            needsIdentity = needsIdentity || action == "id";
+            needsBox = needsBox || action == "box";
+        } else if (action == "copy") {
+            tree = Build(tree, Name("Id"));
+            tree = Build(tree, ApplyOne(Count(tree) - 1, Operand(values)));
+            values = Pop(values);
+            needsIdentity = true;
+        } else if (action == "duo") {
+            var lastType = Operand(values);
+            values = Pop(values);
+            var firstType = Operand(values);
+            values = Pop(values);
+            var last = Operand(values);
+            values = Pop(values);
+            tree = Build(tree, DuoCall(tree, Operand(values), last, firstType, lastType));
+            values = Pop(values);
+            needsDuo = true;
+        } else if (action == "value" || action == "first" || action == "second") {
+            tree = Build(tree, MemberAccess(Operand(values), action));
+            values = Pop(values);
+        } else if (action == "empty") {
+            var element = Operand(values);
+            tree = Build(tree, MakeArrayCreation(ArrayCreationSyntax(
+                Require(tree[element].node.kind != "ArrayType", element), Plain("["), Plain("]"),
+                Plain("("), Plain(")"))));
+            values = Pop(values);
+        } else if (action == "count") {
+            tree = Build(tree, Name("Count"));
+            tree = Build(tree, ApplyOne(Count(tree) - 1, Operand(values)));
+            values = Pop(values);
+        } else if (action == "append" || action == "at") {
+            var argument = Operand(values);
+            values = Pop(values);
+            if (action == "append") {
+                tree = Build(tree, Name("Append"));
+                tree = Build(tree, CallTwo(Count(tree) - 1, Operand(values), argument));
+            } else {
+                tree = Build(tree, MakeIndex(IndexSyntax(Operand(values), Plain("["), argument, Plain("]"))));
+            }
+            values = Pop(values);
+        } else if (action == "replace") {
+            var item = Operand(values);
+            values = Pop(values);
+            var index = Operand(values);
+            values = Pop(values);
+            tree = Build(tree, Name("ReplaceAt"));
+            tree = Build(tree, ReplaceItem(Count(tree) - 1, Operand(values), index, item));
+            values = Pop(values);
+        } else if (action == "group") {
+            tree = Build(tree, MakeGroup(GroupSyntax(Plain("("), Operand(values), Plain(")"))));
+            values = Pop(values);
+        } else if (action == "?") {
+            var hole = Token("/* value */", "", "", "", true, "missing operand");
+            tree = Store(tree, MakeInteger(IntegerSyntax(hole)));
+        } else if (action == "@") {
+            var damaged = Token("", "@", "0", "", false, "skipped character");
+            tree = Store(tree, MakeInteger(IntegerSyntax(damaged)));
+        } else {
+            tree = Build(tree, Integer(action));
+        }
+        values = Push(values, Count(tree) - 1);
+    }
+    tree = BrowserBlock(tree, -1, SingleValue(values));
+    var block = Count(tree) - 1;
+    tree = Build(tree, TypeToken("\n\n", "int"));
+    var result = Count(tree) - 1;
+    tree = Build(tree, TypeToken("", "Inputs"));
+    tree = Build(tree, MakeParameter(ParameterSyntax(Count(tree) - 1, Before(" ", "p"))));
+    tree = Build(tree, MakeFunction(FunctionSyntax(-1, result, Before(" ", "Compute"), -1,
+        Plain("("), OnlyIndex(Count(tree) - 1), Token[](), Plain(")"), block)));
+
+    var declarations = Path(entry, Count(tree) - 1);
+    tree = BrowserInputs(tree);
+    declarations = Append(declarations, Count(tree) - 1);
+    if (needsTotal) {
+        tree = BrowserTotal(tree);
+        declarations = Append(declarations, Count(tree) - 1);
+    }
+    if (needsEnvelope) {
+        tree = BrowserEnvelope(tree);
+        declarations = Append(declarations, Count(tree) - 1);
+    }
+    if (needsUnwrap) {
+        tree = BrowserUnwrap(tree);
+        declarations = Append(declarations, Count(tree) - 1);
+    }
+    if (needsBox) {
+        tree = BrowserBox(tree);
+        declarations = Append(declarations, Count(tree) - 1);
+    }
+    if (needsDuo) {
+        tree = BrowserDuo(tree);
+        declarations = Append(declarations, Count(tree) - 1);
+    }
+    if (needsIdentity) {
+        tree = BrowserIdentity(tree);
+        declarations = Append(declarations, Count(tree) - 1);
+    }
+    return FinishUnit(tree, int[](), declarations, "\r\n");
+}
+
+public string BrowserSource(string steps) {
+    var tree = BrowserDocument(steps);
+    return Print(Visit(tree, Count(tree) - 1, true));
+}
+
+public string BrowserPreview(string steps) {
+    var tree = BrowserDocument(steps);
+    return Observe(Visit(tree, Count(tree) - 1, false));
+}

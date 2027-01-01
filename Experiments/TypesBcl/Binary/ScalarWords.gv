@@ -1,0 +1,36 @@
+namespace Give.Binary;
+
+// Select bytes after shifting so negative words retain their bit pattern.
+public ByteSequence AddInt32LE(ByteSequence sequence, int word)
+    requires (sequence.maximum - sequence.length >= 4) {
+    var low = ConcatBytes(Byte(word & 255), Byte((word >> 8) & 255));
+    var high = ConcatBytes(Byte((word >> 16) & 255), Byte((word >> 24) & 255));
+    return AddBytePart(sequence, ConcatBytes(low, high));
+}
+
+public record Utf32Progress { ByteSequence output; int next; bool complete; }
+
+// Stop before a partial word. A caller can resume at the first unwritten
+// scalar, even when the remaining byte budget is not a multiple of four.
+public Utf32Progress AddUtf32LEPrefix(ByteSequence sequence, string text, int first)
+    requires (first >= 0 && first <= CodePointCount(text)) {
+    var output = sequence;
+    var input = if (first == 0) { text } else { text[first..] };
+    foreach (var symbol in input) {
+        if (output.maximum - output.length < 4) { break; }
+        output = AddInt32LE(output, (int)symbol);
+    }
+    var next = first + ((output.length - sequence.length) >> 2);
+    return Utf32Progress(output, next, next == CodePointCount(text));
+}
+
+// Check the whole field before starting. The quotient avoids multiplying
+// an untrusted length by four.
+public ByteSequence AddUtf32LE(ByteSequence sequence, string text)
+    requires (CodePointCount(text) <= ((sequence.maximum - sequence.length) >> 2)) {
+    return AddUtf32LEPrefix(sequence, text, 0).output;
+}
+
+public bytes WriteUtf32LE(string text) {
+    return FinishBytes(AddUtf32LE(BeginByteSequence(1048576), text));
+}

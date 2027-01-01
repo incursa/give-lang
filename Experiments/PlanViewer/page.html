@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Give · Plan viewer</title>
+<style>{{style.css}}</style>
+<header><div class="wrap bar">
+  <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#324ad5"/><path d="M9 10h5l6 7h6M9 24h5l6-7" stroke="white" stroke-width="2" fill="none"/><g fill="#87ffdc"><circle cx="9" cy="10" r="3"/><circle cx="9" cy="24" r="3"/><circle cx="25" cy="17" r="3"/></g></svg>
+  <strong>Give</strong><span class="brand">Plan viewer</span>
+  <label>Export <select id="exports"></select></label>
+</div></header>
+<main class="wrap">
+  <div class="intro">
+    <div><div class="kicker" id="schema"></div><h1 id="name"></h1><p id="summary"></p></div>
+    <div id="roots"></div>
+  </div>
+  <section class="panel" id="target"></section>
+  <section class="panel" id="recording" hidden>
+    <div class="heading">
+      <div class="row"><h2>Measured stream</h2><b id="coverage"></b></div>
+      <div class="stepper">
+        <button id="earlier" aria-label="Previous ordinal">‹</button>
+        <label>Ordinal <input id="ordinal" type="number" min="0" step="1" value="0"></label>
+        <span id="total"></span>
+        <button id="later" aria-label="Next ordinal">›</button>
+      </div>
+    </div>
+    <div id="stats"></div>
+    <div id="observations">
+      <div>
+        <div class="legend">
+          <span class="project">Project</span><span class="decide">Decide</span>
+          <span class="transform">Transform</span><span class="commit">Commit</span>
+          <span class="skip">Skip</span>
+        </div>
+        <div id="lanes"></div>
+        <p id="window"></p>
+      </div>
+      <div>
+        <h3 id="ordinalTitle"></h3>
+        <div id="events"></div>
+      </div>
+    </div>
+    <p id="traceNote"></p>
+  </section>
+  <div class="layout">
+    <aside class="panel"><div class="heading"><h2>Slots</h2><span id="count"></span></div>
+      <input id="search" type="search" placeholder="Find a slot or resource" aria-label="Filter slots">
+      <nav id="slots" aria-label="Plan slots"></nav>
+    </aside>
+    <div class="body">
+      <section class="panel">
+        <div class="heading"><h2>Dependency map</h2><div id="move"><button id="prev" aria-label="Previous slot">‹</button><button id="next" aria-label="Next slot">›</button></div></div>
+        <div class="flow">
+          <div><h3>Requires</h3><div id="in"></div></div>
+          <div id="focus" aria-live="polite"></div>
+          <div><h3>Used by</h3><div id="out"></div></div>
+        </div>
+        <div id="explain"></div>
+      </section>
+      <section class="panel" id="source">
+        <div class="heading"><h2>Source</h2><span id="position"></span></div>
+        <div id="sites"></div>
+        <pre id="code" tabindex="0" aria-label="Source excerpt"></pre>
+        <div id="raw">Source and backend annotations are unavailable in this source-free plan. Build from an inspection document to include them.</div>
+      </section>
+    </div>
+  </div>
+  <footer>Static compiler information only. No tasks have been executed by this viewer. No runtime timings or observed order are available.</footer>
+</main>
+<script type="application/json" id="data">{{plan}}</script>
+<script type="application/json" id="traceData">{{trace}}</script>
+<script>{{trace.js}}</script>
+<script>{{viewer.js}}</script>
+</html>

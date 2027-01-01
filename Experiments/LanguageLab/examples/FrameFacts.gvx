@@ -1,0 +1,15 @@
+namespace FrameFacts;
+
+public shape Identified {
+    long StreamId { get; }
+}
+
+public shape Progress {
+    bool IsFin { get; }
+    int StreamDataLength { get; }
+    int ConsumedLength { get; }
+}
+
+public shape Summary = Identified & Progress;
+
+public projection Snapshot<T> = T.Select<Summary>();

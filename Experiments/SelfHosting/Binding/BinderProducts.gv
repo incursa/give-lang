@@ -1,0 +1,146 @@
+namespace Frontend.Binding;
+
+// Scalar products are built-in types. Their names are source spellings,
+// never synthetic declarations or keys into a host-owned symbol table.
+private record ScalarFamily {
+    string scalar;
+    string optionType;
+    string resultType;
+}
+
+private ScalarFamily Family(string type) {
+    var name = Canonical(type);
+    if (name == "int" || name == "IntOption" || name == "IntResult") {
+        return ScalarFamily("int","IntOption","IntResult");
+    }
+    if (name == "bool" || name == "BoolOption" || name == "BoolResult") {
+        return ScalarFamily("bool","BoolOption","BoolResult");
+    }
+    if (name == "long" || name == "LongOption" || name == "LongResult") {
+        return ScalarFamily("long","LongOption","LongResult");
+    }
+    if (name == "text" || name == "TextOption" || name == "TextResult") {
+        return ScalarFamily("text","TextOption","TextResult");
+    }
+    if (name == "bytes" || name == "BytesOption" || name == "BytesResult") {
+        return ScalarFamily("bytes","BytesOption","BytesResult");
+    }
+    if (name == "lines" || name == "LinesOption" || name == "LinesResult") {
+        return ScalarFamily("lines","LinesOption","LinesResult");
+    }
+    if (name == "sbyte" || name == "SByteOption" || name == "SByteResult") {
+        return ScalarFamily("sbyte","SByteOption","SByteResult");
+    }
+    if (name == "byte" || name == "ByteOption" || name == "ByteResult") {
+        return ScalarFamily("byte","ByteOption","ByteResult");
+    }
+    if (name == "short" || name == "ShortOption" || name == "ShortResult") {
+        return ScalarFamily("short","ShortOption","ShortResult");
+    }
+    if (name == "ushort" || name == "UShortOption" || name == "UShortResult") {
+        return ScalarFamily("ushort","UShortOption","UShortResult");
+    }
+    if (name == "uint" || name == "UIntOption" || name == "UIntResult") {
+        return ScalarFamily("uint","UIntOption","UIntResult");
+    }
+    if (name == "ulong" || name == "ULongOption" || name == "ULongResult") {
+        return ScalarFamily("ulong","ULongOption","ULongResult");
+    }
+    if (name == "bit" || name == "BitOption" || name == "BitResult") {
+        return ScalarFamily("bit","BitOption","BitResult");
+    }
+    if (name == "char" || name == "CharOption" || name == "CharResult") {
+        return ScalarFamily("char","CharOption","CharResult");
+    }
+    return ScalarFamily("","","");
+}
+
+private bool IsProduct(string name) {
+    var family = Family(name);
+    return name != "" && (family.optionType == name || family.resultType == name);
+}
+
+private ValueType ProductField(ValueType type, string field) {
+    var family = Family(type.name);
+    if (field == "value") { return Scalar(family.scalar); }
+    if (type.name == family.optionType) {
+        if (field == "hasValue") { return Scalar("int"); }
+    } else if (field == "ok" || field == "error") { return Scalar("int"); }
+    return Scalar("");
+}
+
+private bool ProductCall(string name) {
+    return name == "Resolve" || name == "Optional" || name == "Attempt" || IsProduct(name);
+}
+
+private IssueCode ResolutionError() {
+    return IssueCode.Semantic(SemanticCode.GV2013());
+}
+
+private bool FunctionName(Form form) {
+    return form switch {
+        Function() => true, Record() => false, Union() => false, Variant() => false, Constant() => false,
+        Reader() => false, Ordered() => false, Method() => false
+    };
+}
+
+private int FindHandler(Scope scope, Symbol caller, Spelling name) {
+    var index = Lookup(scope,caller.owner,name.text);
+    if (index < 0 || !FunctionName(scope.symbols[index].form)) { return -1; }
+    var declaration = Definition(scope,scope.symbols[index].id);
+    if (Count(declaration.generics) > 0) { return -1; }
+    for (var i = 0; i < Count(declaration.parameters); i++) {
+        if (WritableSlot(declaration.parameters[i])) { return -1; }
+    }
+    return index;
+}
+
+private bool Accepts(Slot[] parameters, string payload) {
+    if (payload == "") { return Count(parameters) == 0; }
+    if (Count(parameters) != 1) { return false; }
+    var input = parameters[0].type;
+    return !input.array && Count(input.arguments) == 0 && Canonical(input.head.text) == payload;
+}
+
+private Application ResolveProduct(Scope scope, Symbol caller, Step step, Operand[] args) {
+    if (Count(args) != 1 || Count(step.names) != 2) { return BadCall(ResolutionError(),step.site); }
+    var some = FindHandler(scope,caller,step.names[0]);
+    var other = FindHandler(scope,caller,step.names[1]);
+    if (some < 0 || other < 0) { return BadCall(ResolutionError(),step.site); }
+    var source = args[0];
+    var type = source.type;
+    if (type.array || type.owner != "" || !IsProduct(type.name)) {
+        return BadCall(ResolutionError(),source.site);
+    }
+    var family = Family(type.name);
+    var missing = if (type.name == family.optionType) { "" } else { "int" };
+    var onValue = scope.symbols[some];
+    var onOther = scope.symbols[other];
+    var yes = Definition(scope,onValue.id);
+    var no = Definition(scope,onOther.id);
+    if (!Accepts(yes.parameters,family.scalar) || !Accepts(no.parameters,missing)) {
+        return BadCall(ResolutionError(),step.site);
+    }
+    var left = DeclaredValue(scope,onValue.owner,yes.result);
+    var right = DeclaredValue(scope,onOther.owner,no.result);
+    if (yes.result.head.text != no.result.head.text || !SameType(left,right)) {
+        return BadCall(ResolutionError(),step.site);
+    }
+    return Application(left,TypeArgument[](),false,Clean());
+}
+
+private Application ConstructProduct(Step step, Operand[] args) {
+    var name = step.word.text;
+    if (IsProduct(name)) { return BadCall(IssueCode.GV2004(),step.site); }
+    var optional = name == "Optional";
+    var count = if (optional) { 2 } else { 1 };
+    if (Count(args) != count) { return BadCall(IssueCode.MS5107(),step.word.site); }
+    var payload = args[0];
+    if (payload.type.array || payload.type.owner != "" || !Primitive(payload.type.name)) {
+        if (!optional) { return BadCall(IssueCode.Unsupported(),payload.site); }
+        return BadCall(IssueCode.MS5108(),payload.site);
+    }
+    var family = Family(payload.type.name);
+    var type = if (optional) { family.optionType } else { family.resultType };
+    return Application(Scalar(type),TypeArgument[](),false,Clean());
+}

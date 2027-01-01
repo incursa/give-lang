@@ -1,0 +1,24 @@
+namespace Samples;
+
+private const int[] Empty = int[]();
+private const int[] First = Append(Empty, 0);
+private const int[] Pair = Append(First, 7);
+private const int[] Saved = Append(Pair, 11);
+private const int[] Revised = ReplaceAt(Saved, 1, 9);
+
+public int SavedSize(int version) {
+    if (version == 0) { return Count(Empty); }
+    if (version == 1) { return Count(First); }
+    if (version == 2) { return Count(Pair); }
+    return Count(Saved);
+}
+
+public int FromEnd(int offset) {
+    return Revised[^offset];
+}
+
+public int Difference(int value) {
+    var prior = Saved;
+    var updated = ReplaceAt(prior, 1, value);
+    return Require(Count(updated) == Count(prior), updated[1] - prior[1]);
+}

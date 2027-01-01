@@ -1,0 +1,7 @@
+namespace Bookshop.Desk;
+import Bookshop.Shelf;
+
+public int Order(int shelf)
+{
+    return Restock(shelf);
+}

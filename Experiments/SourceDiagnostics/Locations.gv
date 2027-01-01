@@ -1,0 +1,55 @@
+namespace Frontend.Diagnostics;
+import Give.Text;
+
+public record LinePosition { int line; int column; }
+
+private record LineStart { int line; int units; int scalar; }
+
+// Give indexes text by scalar. Source offsets and columns count UTF-16 units.
+// An offset inside CRLF still belongs to the preceding line.
+private LineStart StartOfLine(string source, int offset) {
+    var count = CodePointCount(source);
+    var position = 0;
+    var line = 0;
+    var start = 0;
+    var first = 0;
+    for (var i = 0; i < count; i++) {
+        if (position >= offset) { break; }
+        var symbol = source[i];
+        position = position + Utf16Width(symbol);
+        if (symbol == '\n' || (symbol == '\r' && (i + 1 == count || source[i + 1] != '\n'))) {
+            line = line + 1;
+            start = position;
+            first = i + 1;
+        }
+    }
+    return LineStart(line, start, first);
+}
+
+public LinePosition Locate(string source, int offset)
+    requires (offset >= 0 && offset <= Length(source)) {
+    var start = StartOfLine(source, offset);
+    return LinePosition(start.line, offset - start.units);
+}
+
+// Scalar result ports let the browser host use the same calculation.
+public int DiagnosticLine(string source, int offset) {
+    return Locate(source, offset).line;
+}
+
+public int DiagnosticColumn(string source, int offset) {
+    return Locate(source, offset).column;
+}
+
+// Preserve the original line, excluding the line break. Slice only at scalar boundaries.
+public string DiagnosticLineText(string source, int offset)
+    requires (offset >= 0 && offset <= Length(source)) {
+    var first = StartOfLine(source, offset).scalar;
+    var count = CodePointCount(source);
+    var remaining = count - first;
+    for (var i = 0; i < remaining; i++) {
+        var at = first + i;
+        if (source[at] == '\r' || source[at] == '\n') { return source[first..at]; }
+    }
+    return source[first..count];
+}

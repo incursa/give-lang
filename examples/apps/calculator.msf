@@ -1,0 +1,87 @@
+int main()
+{
+    var first = read(input.left);
+    var operation = read(input.op);
+    var second = read(input.right);
+    var result = calculate(first, operation, second);
+    var shown = write(output.answer, result);
+    return shown;
+}
+
+int calculate(int left, int op, int right)
+{
+    if (op < 1)
+    {
+        return fail();
+    }
+    else
+    {
+        return positiveop(left, op, right);
+    }
+}
+
+int positiveop(int left, int op, int right)
+{
+    if (op < 3)
+    {
+        return additive(left, op, right);
+    }
+    else
+    {
+        return multiplicative(left, op, right);
+    }
+}
+
+int additive(int left, int op, int right)
+{
+    if (op < 2)
+    {
+        var sum = left + right;
+        return sum;
+    }
+    else
+    {
+        var difference = left - right;
+        return difference;
+    }
+}
+
+int multiplicative(int left, int op, int right)
+{
+    if (op < 4)
+    {
+        var product = left * right;
+        return product;
+    }
+    else
+    {
+        return division(left, op, right);
+    }
+}
+
+// Only the selected operation may attempt division, even when right is zero.
+int division(int left, int op, int right)
+{
+    if (op < 5)
+    {
+        var quotient = left / right;
+        return quotient;
+    }
+    else
+    {
+        return remainder(left, op, right);
+    }
+}
+
+int remainder(int left, int op, int right)
+{
+    if (op < 6)
+    {
+        var rest = left % right;
+        return rest;
+    }
+    else
+    {
+        return fail();
+    }
+}

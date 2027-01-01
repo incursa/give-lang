@@ -1,0 +1,60 @@
+int main() {
+    var raw = read(input.mode);
+    var mode = ValidateMode(raw);
+    var owner = mode / 100;
+    var group = mode / 10 % 10;
+    var other = mode % 10;
+
+    var ownerRead = ReadBit(owner);
+    var ownerR = write(output.ownerRead, ownerRead);
+    var ownerWrite = WriteBit(owner);
+    var ownerW = write(output.ownerWrite, ownerWrite);
+    var ownerExecute = ExecuteBit(owner);
+    var ownerX = write(output.ownerExecute, ownerExecute);
+
+    var groupRead = ReadBit(group);
+    var groupR = write(output.groupRead, groupRead);
+    var groupWrite = WriteBit(group);
+    var groupW = write(output.groupWrite, groupWrite);
+    var groupExecute = ExecuteBit(group);
+    var groupX = write(output.groupExecute, groupExecute);
+
+    var otherRead = ReadBit(other);
+    var otherR = write(output.otherRead, otherRead);
+    var otherWrite = WriteBit(other);
+    var otherW = write(output.otherWrite, otherWrite);
+    var otherExecute = ExecuteBit(other);
+    var otherX = write(output.otherExecute, otherExecute);
+    return mode;
+}
+
+// All nine outputs depend on a complete, valid three-digit mode.
+int ValidateMode(int mode) {
+    if (mode < 0) {
+        return fail();
+    } else {
+        return OctalDigits(mode);
+    }
+}
+
+int OctalDigits(int mode) {
+    var hundreds = mode / 100;
+    var tens = mode / 10 % 10;
+    var ones = mode % 10;
+    var owner = Digit(hundreds);
+    var group = Digit(tens);
+    var other = Digit(ones);
+    return owner * 100 + group * 10 + other;
+}
+
+int Digit(int digit) {
+    if (digit < 8) {
+        return digit;
+    } else {
+        return fail();
+    }
+}
+
+int ReadBit(int digit) { return digit / 4; }
+int WriteBit(int digit) { return digit / 2 % 2; }
+int ExecuteBit(int digit) { return digit % 2; }

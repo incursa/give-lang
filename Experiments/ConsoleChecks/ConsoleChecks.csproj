@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../Compiler/Give.Compiler.csproj" />
+    <ProjectReference Include="../MapExecution/Give.MapExecution.csproj" />
+    <None Include="../ConsolePortable/vectors.json" Link="vectors.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Welcome.gv;Details.gv" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Style.gv" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Legacy.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

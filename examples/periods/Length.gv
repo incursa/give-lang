@@ -1,0 +1,6 @@
+namespace Calendar.Tools;
+import Incursa.Time;
+
+public long main(Period window) {
+    return window.end.ticks - window.start.ticks;
+}

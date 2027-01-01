@@ -1,0 +1,345 @@
+namespace Frontend.Binding;
+
+// Offsets belong to the original file, in UTF-16 code units. An identifier
+// can move without changing which declaration it names.
+public record Site {
+    int start;
+    int width;
+}
+
+public record Spelling {
+    string text;
+    Site site;
+}
+
+public union Access {
+    Public();
+    Internal();
+    Private();
+}
+
+public union Form {
+    Function();
+    Record();
+    Union();
+    Variant();
+    Method();
+    Constant();
+    Reader();
+    Ordered();
+}
+
+public record TypeUse {
+    Spelling head;
+    Spelling[] arguments;
+    bool array;
+    int width;
+}
+
+// A field can be private. Only a parameter can be writable or a
+// callback. For a callback the head is the result and the arguments
+// are its input types. Both remain addressable in the source.
+public union SlotKind {
+    Value();
+    PrivateField();
+    Writable();
+    Callback();
+}
+
+public record Slot {
+    Spelling name;
+    TypeUse type;
+    SlotKind kind;
+}
+
+private bool WritableSlot(Slot slot) {
+    return slot.kind switch { Value() => false, PrivateField() => false, Writable() => true, Callback() => false };
+}
+
+private bool IsConstant(Form form) {
+    return form switch {
+        Constant() => true, Function() => false, Method() => false,
+        Variant() => false, Record() => false, Union() => false, Reader() => false, Ordered() => false
+    };
+}
+
+public union ControlKind {
+    Condition();
+    Postcondition();
+    Loop();
+    Each();
+    Leave();
+    Assign();
+    Jump();
+}
+
+// A callee precedes its arguments for lookup. Postorder calls consume their
+// arguments and a method also consumes the receiver. A store ends a local
+// initializer, so that a local isn't in scope during its own initializer.
+public union StepKind {
+    Variable();
+    Qualifier();
+    Pattern();
+    Select();
+    Integer();
+    NegativeInteger();
+    Boolean();
+    Text();
+    Hole();
+    Character();
+    Callee();
+    Call();
+    Method();
+    Field();
+    Group();
+    Add();
+    Arithmetic();
+    Compare();
+    Equality();
+    Logical();
+    UnaryNumber();
+    Not();
+    Cast();
+    Index();
+    Slice();
+    Choice();
+    EmptyArray();
+    Flow(ControlKind action);
+    Store(bool array);
+    Return();
+}
+
+public record Step {
+    StepKind kind;
+    Spelling word;
+    int count;
+    Spelling typeArgument;
+    Site site;
+    // A call carries its explicit type arguments or named handlers.
+    // A pattern or selection carries its original bindings or variants.
+    Spelling[] names;
+}
+
+public record Body {
+    bool supported;
+    Step[] steps;
+}
+
+private record BodyRange {
+    int clauses;
+    int first;
+    int end;
+    bool supported;
+}
+
+public record RecordKey {
+    Spelling word;
+    bool ordinal;
+}
+
+public record Declaration {
+    Form form;
+    string parent;
+    Spelling name;
+    Access access;
+    Spelling[] generics;
+    TypeUse result;
+    Slot[] parameters;
+    bool isSerial;
+    RecordKey[] keys;
+}
+
+// A parser refusal is distinct from both a language diagnostic and a
+// successful declaration table with a body outside the expression subset.
+public union SourceCode {
+    MS1001();
+    MS1002();
+    MS1003();
+    GV2070();
+    GV2020();
+    GV2027();
+    GV2025();
+    GV2026();
+    MS2001();
+    MS2002();
+    MS2004();
+    MS2005();
+    MS2011();
+    GV2030();
+    GV2033();
+}
+
+public union SemanticCode {
+    GV2013();
+    GV2072();
+    GV2082();
+    GV2083();
+    GV2084();
+    GV2085();
+    GV2089();
+    GV2090();
+    GV2091();
+    GV2131();
+    GV2132();
+    GV4013();
+    MS3058();
+}
+
+public union IssueCode {
+    Clean();
+    Unsupported();
+    Source(SourceCode detail);
+    Semantic(SemanticCode detail);
+    GV2011();
+    GV2031();
+    GV2032();
+    GV2034();
+    GV2035();
+    GV2042();
+    GV2043();
+    GV2071();
+    MS5100();
+    MS5103();
+    MS5104();
+    MS5105();
+    MS5106();
+    MS5107();
+    MS5108();
+    MS5109();
+    MS5116();
+    MS5299();
+    GV2004();
+    GV2029();
+    GV2135();
+    GV2136();
+    GV2137();
+    GV4001();
+    GV4002();
+    GV4004();
+    GV4011();
+    GV4014();
+}
+
+public record BindingIssue {
+    IssueCode code;
+    Site site;
+}
+
+public record FileSyntax {
+    string owner;
+    Spelling[] imports;
+    Declaration[] declarations;
+    Body[] bodies;
+    Site end;
+    BindingIssue[] problems;
+}
+
+public record Document {
+    FileSyntax syntax;
+    bool pinned;
+}
+
+// Indices address a particular immutable set of documents. The semantic
+// key is the namespace, containing type (if any) and declared name.
+public record SymbolId {
+    int file;
+    int index;
+}
+
+public record Symbol {
+    SymbolId id;
+    string owner;
+    string parent;
+    string name;
+    Form form;
+    Access access;
+    bool pinned;
+}
+
+public union TypeKind {
+    Builtin();
+    Parameter();
+    Nominal();
+}
+
+public record TypeBinding {
+    SymbolId source;
+    Site site;
+    TypeKind kind;
+    SymbolId target;
+}
+
+// Type arguments are ordered by the declaring template's parameters.
+// Array storage belongs to the enclosing use rather than the substituted name.
+public record TypeArgument {
+    string owner;
+    string name;
+}
+
+public record ValueType {
+    string owner;
+    string name;
+    bool array;
+    TypeArgument[] arguments;
+}
+
+public record CallBinding {
+    SymbolId source;
+    Site site;
+    SymbolId target;
+    ValueType result;
+    TypeArgument[] substitutions;
+    bool inferred;
+}
+
+public record FileIssue {
+    int file;
+    BindingIssue problem;
+}
+
+public record Analysis {
+    Symbol[] symbols;
+    TypeBinding[] types;
+    CallBinding[] calls;
+    FileIssue[] diagnostics;
+    SymbolId[] unsupportedBodies;
+}
+
+// A failed batch is a transport error, separate from language diagnostics.
+// An accepted batch advances both the file and its first symbol together.
+public record ProjectState {
+    Analysis facts;
+    int nextFile;
+    int firstSymbol;
+    bool valid;
+}
+
+public record FileBatch {
+    Document[] files;
+    ProjectState state;
+    int file;
+}
+
+private BindingIssue Clean() {
+    return BindingIssue(IssueCode.Clean(),Site(0,0));
+}
+
+private bool HasProblem(BindingIssue problem) {
+    return IsDiagnostic(problem,true);
+}
+
+// Parser and body coverage refusals stop the current pass. Only an
+// actual language diagnostic can be compared to a reference error.
+private bool IsDiagnostic(BindingIssue problem, bool includeUnsupported) {
+    return problem.code switch {
+        Clean() => false, Unsupported() => includeUnsupported, Source(detail) => true, Semantic(detail) => true,
+        GV2011() => true, GV2031() => true, GV2032() => true, GV2071() => true,
+        GV2034() => true, GV2035() => true, GV2042() => true, GV2043() => true,
+        MS5100() => true, MS5103() => true, MS5104() => true,
+        MS5105() => true, MS5106() => true, MS5107() => true,
+        MS5108() => true, MS5109() => true, MS5116() => true,
+        MS5299() => true, GV2004() => true, GV2029() => true,
+        GV2135() => true, GV2136() => true, GV2137() => true, GV4001() => true, GV4002() => true,
+        GV4004() => true, GV4011() => true, GV4014() => true
+    };
+}

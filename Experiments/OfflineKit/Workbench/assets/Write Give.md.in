@@ -1,0 +1,59 @@
+# Write a Give program
+
+These exercises use an editable copy of one example at a time. The toolchain stays in its own folder.
+
+If you start from **Open Give.command**, choose a working folder you control, open its terminal and run `GIVE="$GIVE_HOME/give"`. In a regular terminal, set `GIVE` to the absolute path of the kit’s `give` launcher. Copy the examples into a fresh working folder.
+
+```sh
+cp -R "$(dirname "$GIVE")/DayPass" .
+cp -R "$(dirname "$GIVE")/Invoice" .
+```
+
+## Price a day of travel
+
+```sh
+"$GIVE" test DayPass/DayPass.gv
+"$GIVE" run DayPass/DayPass.gv
+```
+
+Enter `João` on the first line and `2` on the second. Expect `João owes 550 cents`. Try three rides. The total stops at 800 cents.
+
+Open [DayPass.gv](DayPass/DayPass.gv) in your copy. Each part of the program answers a specific question.
+
+* **What does the program already know?** `private const int DailyLimit = 8 * 100;` computes the cap when the program is built. The number of rides comes from the terminal at run time.
+* **Which inputs are allowed?** `requires(rides >= 0)` rejects a negative number before the fare loop starts. A word like `three` fails earlier, when `ParseInt` reads it.
+* **When can the work stop?** The loop adds 275 cents per ride. When the next addition would reach the cap, it sets the total to 800 and uses `break`. The test for 2147483647 rides still owes only 800 cents.
+* **Which output is already visible on failure?** The `serial` entry orders the prompts and input statements. The two failure cases check that both prompts appeared and no fare was printed.
+
+Change `8 * 100` to `9 * 100` in your copy, save and test again. The third ride now costs 825 cents in total. The fourth reaches 900. Update the [saved cases](DayPass/DayPass.gv.tests.json) for three rides, four rides and the largest input. Restore the original files to reproduce the example below.
+
+## Give a record rules and operations
+
+[Invoice.gv](Invoice/Invoice.gv) takes its quantity as an integer argument. A `Line` groups the quantity and unit price. Its `Nonnegative` rule checks both fields. `IsFree()` and `Total()` are operations on that record.
+
+```sh
+"$GIVE" test Invoice/Invoice.gv
+"$GIVE" run Invoice/Invoice.gv 0
+"$GIVE" run Invoice/Invoice.gv 3
+"$GIVE" run Invoice/Invoice.gv 17179870
+```
+
+Expect `Invoice 0 cents (free)`, then `Invoice 375 cents`. The last command reports `Overflow` before writing an invoice. [The cases](Invoice/Invoice.gv.tests.json) check both the largest successful quantity and that first failure.
+
+## Make a handoff
+
+Build the day pass into a folder with the checked Give player and run that copy.
+
+```sh
+"$GIVE" build DayPass/DayPass.gv Travel
+printf 'João\n3\n' | ./Travel/run
+```
+
+With Apple's Command Line Tools or Xcode available, compile the fare loop and the Console operations to machine code. The executable reads the same two lines and needs no Give player or .NET installation.
+
+```sh
+"$GIVE" compile --target aot DayPass/DayPass.gv Journey
+printf 'João\n3\n' | ./Journey/GiveApp
+```
+
+Use a new output name after an edit. Your first executable keeps its original rules. For a numeric function compiled with Native AOT, [try the converter](Native.md#compile-the-saved-units-library-and-caller).

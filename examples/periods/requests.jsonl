@@ -1,0 +1,7 @@
+{"id":"overlap","entry":"Calendar.Api.Overlap","args":["2","12","5","14"]}
+{"id":"edge","entry":"Calendar.Api.Contains","args":["2","12","12"]}
+{"id":"length","entry":"Calendar.Api.Duration","args":["2","12"]}
+{"id":"accepted","entry":"Calendar.Api.Book","args":["2","12","5","14"],"policy":"allow"}
+{"id":"bad-range","entry":"Calendar.Api.Book","args":["12","2","5","14"],"policy":"allow"}
+{"id":"denied","entry":"Calendar.Api.Book","args":["12","2","5","14"],"policy":"deny"}
+{"id":"cancelled","entry":"Calendar.Api.Book","args":["2","12","5","14"],"policy":"cancel"}

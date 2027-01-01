@@ -1,0 +1,80 @@
+namespace SequenceUse;
+import Give.Binary;
+
+private ByteSequence Emit(int count, int maximum) requires (count >= 0) {
+    var state = BeginByteSequence(maximum);
+    for (var i = 0; i < count; i++) {
+        state = AddBytePart(state, WriteLebSize(i));
+        if (i % 3 == 0) { state = AddBytePart(state, Utf8("")); }
+    }
+    return state;
+}
+
+public bytes Build(int count, int limit) {
+    return FinishBytes(Emit(count, limit));
+}
+
+public int Parts(int count) {
+    return Emit(count, 1048576).count;
+}
+
+public int AddedLength(int maximum, bytes head, bytes tail) {
+    var prefix = AddBytePart(BeginByteSequence(maximum), head);
+    return AddBytePart(prefix, tail).length;
+}
+
+// Branch from one immutable prefix and read it again after both appends.
+public bytes Branch(int count, bytes left, bytes right) {
+    var prefix = Emit(count, 1048576);
+    var one = FinishBytes(AddBytePart(prefix, left));
+    var two = FinishBytes(AddBytePart(prefix, right));
+    return ConcatBytes(ConcatBytes(one, two), FinishBytes(prefix));
+}
+
+// Project a scalar so invalid construction cannot hide behind an unused field.
+public int FromRuns(bytes low, bytes high, int count, int length, int maximum) {
+    var empty = Utf8("");
+    return ByteSequence(low, high, empty, empty, empty, count, length, maximum).length;
+}
+
+// Start one byte before each carry, including the final legal append.
+// Each part of the synthetic prefix is a single byte.
+public bytes Carry(int count, int maximum, bytes part) requires (count >= 0 && count <= 1048576) {
+    var before = ByteSequence(RepeatByte(1, count & 15), RepeatByte(2, count & 240),
+                              RepeatByte(3, count & 3840), RepeatByte(4, count & 61440),
+                              RepeatByte(5, count - (count & 65535)), count, count, maximum);
+    return FinishBytes(AddBytePart(before, part));
+}
+
+public bytes Word(int value) {
+    return FinishBytes(AddInt32LE(BeginByteSequence(4), value));
+}
+
+public bytes Scalars(string text) { return WriteUtf32LE(text); }
+
+public bytes WithPrefix(int maximum, int word, string text) {
+    var header = AddInt32LE(BeginByteSequence(maximum), word);
+    return FinishBytes(AddUtf32LE(header, text));
+}
+
+public record Admission { bool ok; bytes output; int count; }
+
+public Admission TryPart(int maximum, bytes head, bytes part) {
+    var start = AddBytePart(BeginByteSequence(maximum), head);
+    var result = TryAddBytePart(start, part);
+    return Admission(result.ok, FinishBytes(result.output), result.output.count);
+}
+
+public record Progress { bytes data; int next; bool complete; }
+
+public Progress Prefix(bytes head, int maximum, string text, int first) {
+    var start = AddBytePart(BeginByteSequence(maximum), head);
+    var step = AddUtf32LEPrefix(start, text, first);
+    return Progress(FinishBytes(step.output), step.next, step.complete);
+}
+
+public bytes Resume(string text, int budget) {
+    var first = AddUtf32LEPrefix(BeginByteSequence(budget), text, 0);
+    var second = AddUtf32LEPrefix(BeginByteSequence(1048576), text, first.next);
+    return ConcatBytes(FinishBytes(first.output), FinishBytes(second.output));
+}

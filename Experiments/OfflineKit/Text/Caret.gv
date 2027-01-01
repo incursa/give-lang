@@ -1,0 +1,14 @@
+namespace Caret;
+import Give.Console;
+import Give.Text;
+
+// An editor supplies a line and a zero-based UTF-16 offset.
+public serial int main() {
+    var line = Console.ReadLine();
+    int offset = ParseInt(Console.ReadLine());
+    int position = Utf16ToScalarOffset(line, offset);
+    int bytesBefore = ScalarToUtf8Offset(line, position);
+    Console.WriteLine($"Scalar {position}, byte {bytesBefore}");
+    Console.WriteLine($"{line[..position]}|{line[position..]}");
+    return 0;
+}

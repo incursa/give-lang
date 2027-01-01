@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="AsyncCases" HintPath="$(ChecksDir)/AsyncCases.dll" />
+    <Reference Include="Give.Runtime" HintPath="$(ChecksDir)/Give.Runtime.dll" />
+    <Reference Include="Quoting" HintPath="$(QuoteDir)/Quoting.dll" />
+    <Reference Include="MatchedFlows" HintPath="$(BalanceDir)/MatchedFlows.dll" />
+  </ItemGroup>
+</Project>

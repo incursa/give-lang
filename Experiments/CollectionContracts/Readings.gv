@@ -1,0 +1,38 @@
+namespace Readings;
+
+// A reading belongs to one station. Only this module constructs both columns.
+public record Journal<T> {
+    private int[] keys;
+    private T[] values;
+}
+
+public Journal<T> Start<T>() {
+    return Journal<T>(int[](), T[]());
+}
+
+public Journal<T> Log<T>(Journal<T> rows, int station, T value) {
+    return Journal<T>(Append(rows.keys, station), Append(rows.values, value));
+}
+
+public Journal<T> CorrectAt<T>(Journal<T> rows, int index, T value) {
+    return Journal<T>(rows.keys, ReplaceAt(rows.values, index, value));
+}
+
+// Sequence numbers start at 1. Sequence 0 means the lookup missed.
+public record Lookup<T> { int visited; int sequence; T value; }
+
+public bool Found<T>(Lookup<T> result) {
+    return result.sequence > 0;
+}
+
+public Lookup<T> Latest<T>(Journal<T> rows, int station, T fallback) {
+    var hit = Lookup<T>(0, 0, fallback);
+    foreach (T value in rows.values) {
+        if (rows.keys[hit.visited] == station) {
+            hit = Lookup<T>(hit.visited + 1, hit.visited + 1, value);
+        } else {
+            hit = Lookup<T>(hit.visited + 1, hit.sequence, hit.value);
+        }
+    }
+    return hit;
+}

@@ -1,0 +1,97 @@
+int Once(int key) {
+    var value = Supply(key);
+    return value;
+}
+
+int Shared(int key) {
+    var value = Supply(key);
+    var pair = value + value;
+    return pair;
+}
+
+int Pair(int a, int b) {
+    // Declaration order deliberately opposes the addition operands.
+    var right = Supply(b);
+    var left = Supply(a);
+    var pair = left + right;
+    return pair;
+}
+
+int Join(int a, int b) {
+    var key = Pair(a, b);
+    var value = Supply(key);
+    return value;
+}
+
+int Diamond(int a, int b, int c) {
+    var left = Supply(a);
+    var middle = Supply(b);
+    var right = Supply(c);
+    var x = left + middle;
+    var y = middle + right;
+    var pair = x + y;
+    return pair;
+}
+
+int Guarded(int key) {
+    var flag = Supply(key);
+    if (flag) {
+        var one = 1; var yes = Supply(one);
+        return yes;
+    } else {
+        var two = 2; var no = Supply(two);
+        return no;
+    }
+}
+
+int Deferred(int key) {
+    var candidate = Supply(key);
+    var zero = 0;
+    var flag = Supply(zero);
+    if (flag) { return candidate; }
+    else { return key; }
+}
+
+serial int Ordered(int a, int b) {
+    var first = Supply(a);
+    var last = Supply(b);
+    return last;
+}
+
+// 255 sequential provider calls plus one parameter fill the 256-slot limit.
+int Four(int n) {
+    var v0 = Supply(n);
+    var v1 = Supply(v0);
+    var v2 = Supply(v1);
+    var v3 = Supply(v2);
+    return v3;
+}
+int Sixteen(int n) {
+    var v0 = Four(n);
+    var v1 = Four(v0);
+    var v2 = Four(v1);
+    var v3 = Four(v2);
+    return v3;
+}
+int SixtyFour(int n) {
+    var v0 = Sixteen(n);
+    var v1 = Sixteen(v0);
+    var v2 = Sixteen(v1);
+    var v3 = Sixteen(v2);
+    return v3;
+}
+int Deep(int n) {
+    var v0 = SixtyFour(n);
+    var v1 = SixtyFour(v0);
+    var v2 = SixtyFour(v1);
+    var v3 = Sixteen(v2);
+    var v4 = Sixteen(v3);
+    var v5 = Sixteen(v4);
+    var v6 = Four(v5);
+    var v7 = Four(v6);
+    var v8 = Four(v7);
+    var v9 = Supply(v8);
+    var v10 = Supply(v9);
+    var v11 = Supply(v10);
+    return v11;
+}

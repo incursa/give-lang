@@ -1,0 +1,12 @@
+namespace Direct;
+
+private record Pair { int first; int second; }
+
+private Pair Step(Pair p, int i) {
+    return Pair(p.second, p.first + i + 1);
+}
+
+public int Run(int n) {
+    var result = Fold(n, Pair(2, 7), Step);
+    return result.first * 1009 + result.second;
+}

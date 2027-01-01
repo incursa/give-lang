@@ -1,0 +1,81 @@
+#!/bin/zsh -f
+# Give for Mac. Only the disposable VS Code window gets these tools and settings.
+emulate -R zsh
+set -euo pipefail
+unset CDPATH UNZIP UNZIPOPT ZIPINFO ZIPINFOOPT DOTNET_ROOT DOTNET_ROOT_ARM64 DOTNET_ADDITIONAL_DEPS DOTNET_SHARED_STORE DOTNET_STARTUP_HOOKS DOTNET_ROLL_FORWARD
+umask 077
+kit=${0:A:h}
+code='/Applications/Visual Studio Code.app/Contents/MacOS/Code'
+runtime="$kit/editor/runtime/dotnet"
+archive="$kit/editor/Give.vsix"
+expected=__SHA256__
+
+give_fail() { print -ru2 -- "$1"; exit 1; }
+if (( $# > 1 )); then give_fail 'Choose one Give folder.'; fi
+if [[ ${1-} == --help ]]; then
+  print -r -- 'Open Give.command [FOLDER]'
+  print -r -- 'Choose an existing project folder or create one in the picker. The editor uses a private profile.'
+  exit 0
+fi
+[[ -x "$code" ]] || give_fail 'Open the CLI guide, or put Visual Studio Code in Applications to use the editor.'
+[[ -x "$kit/give" && -x "$runtime" && -f "$archive" && ! -L "$archive" ]] || give_fail 'Keep the complete Give for Mac folder together. Extract a fresh copy.'
+digest=$(/usr/bin/openssl dgst -sha256 -r < "$archive")
+[[ ${digest%% *} == "$expected" ]] || give_fail 'The Give editor package has changed. Extract a fresh copy.'
+
+if (( $# == 0 )); then
+  selected=$(/usr/bin/osascript <<'GIVE_PICK'
+try
+    return POSIX path of (choose folder with prompt "Choose a Give project or click New Folder outside the tool folder.")
+on error number -128
+    return ""
+end try
+GIVE_PICK
+)
+  [[ -n "$selected" ]] || exit 0
+else
+  selected=$1
+fi
+[[ -d "$selected" ]] || give_fail 'Choose an existing local folder.'
+project=${selected:A}
+[[ "$project" != / && "$kit/" != "$project/"* && "$project/" != "$kit/"* && "$code" != "$project/"* ]] || give_fail 'Choose a project folder separate from Give and VS Code.'
+
+# Keep the UNIX socket paths used by Code short even for an unusually long TMPDIR.
+box=$(/usr/bin/mktemp -d /private/tmp/GiveWindow.XXXXXXXX)
+box=${box:A}
+stamp=$(/usr/bin/stat -f '%d.%i' "$box")
+give_clean_window() {
+  if [[ -d "$box" && ! -L "$box" && ${box:t} == GiveWindow.???????? && $(/usr/bin/stat -f '%d.%i' "$box") == "$stamp" ]]; then
+    /usr/bin/find -x "$box" -depth -delete || print -ru2 -- "Private session files remain in $box"
+  fi
+}
+trap give_clean_window EXIT
+[[ "$box/" != "$project/"* ]] || give_fail 'Keep your project outside the temporary profile.'
+export TMPDIR="$box/temp/" TEMP="$box/temp" TMP="$box/temp"
+export GIVE_HOME="$kit" DOTNET_PROCESSOR_COUNT=1 DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_MULTILEVEL_LOOKUP=0
+/bin/mkdir -p "$box/temp" "$box/extensions" "$box/profile/User"
+/usr/bin/unzip -qo "$archive" -d "$box/expanded"
+extension="$box/extensions/incursa.give-research-__VERSION__"
+/bin/mv "$box/expanded/extension" "$extension"
+config="$box/folder.plist"
+/usr/bin/plutil -create xml1 "$config"
+/usr/bin/plutil -insert schema -string give.folder.v1 "$config"
+/usr/bin/plutil -insert root -string "$project" "$config"
+/usr/bin/plutil -insert runtime -string "$runtime" "$config"
+/usr/bin/plutil -convert json -o "$extension/give-folder.json" "$config"
+/bin/cat > "$box/profile/User/settings.json" <<'GIVE_SETTINGS'
+{
+  "extensions.autoUpdate": false,
+  "extensions.autoCheckUpdates": false,
+  "telemetry.telemetryLevel": "off",
+  "workbench.startupEditor": "none",
+  "files.associations": {"*.gv": "give"},
+  "task.allowAutomaticTasks": "off",
+  "security.workspace.trust.enabled": true,
+  "terminal.integrated.env.osx": {"GIVE_HOME": "${env:GIVE_HOME}", "PATH": "${env:GIVE_HOME}:${env:PATH}"}
+}
+GIVE_SETTINGS
+print -r -- "Give | $project"
+print -r -- 'In the VS Code terminal, use "$GIVE_HOME/give" --help.'
+print -r -- 'Keep this terminal open. Save your files and quit the private VS Code app with Command-Q when finished.'
+cd "$box"
+"$code" --new-window --use-inmemory-secretstorage --user-data-dir="$box/profile" --extensions-dir="$box/extensions" --skip-welcome --skip-release-notes --disable-updates "$project"

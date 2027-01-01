@@ -1,0 +1,6 @@
+text main(text input) {
+    var price = ParseDecimal(input);
+    var fee = price.MultiplyTo(Decimal(75, 3), 2);
+    var total = price.Add(fee);
+    return FormatDecimal(total);
+}

@@ -1,0 +1,10 @@
+text main(text source)
+{
+    var rows = SplitLines(source);
+    var trimmed = TrimLines(rows);
+    var items = NonEmpty(trimmed);
+    var unique = Distinct(items);
+    var count = Count(unique);
+    var result = FormatInt(count);
+    return result;
+}

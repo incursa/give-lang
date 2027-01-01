@@ -1,0 +1,24 @@
+namespace Browser;
+import Playground;
+import Give.Binary;
+import Give.Text;
+
+// A test client of the compiler. The image remains byte-for-byte intact.
+// A rejection carries its UTF-16 location, original line and first scalar.
+private bytes Rejection(string source, int offset) {
+    var site = TryTextWindow(source, offset, 0);
+    if (!site.ok) { return Utf8(""); }
+    var spelling = if (offset == Length(source)) { "" } else { source[site.first..site.first + 1] };
+    var parts = AddBytePart(BeginByteSequence(1048576), WriteLebSize(offset));
+    parts = AddBytePart(parts, WriteLebSize(site.line));
+    parts = AddBytePart(parts, WriteLebSize(site.column));
+    parts = AddBytePart(parts, WriteSizedText(site.row));
+    parts = AddBytePart(parts, WriteSizedText(spelling));
+    return WriteTaggedFrame(0, FinishBytes(parts));
+}
+
+public bytes main(string source) {
+    var image = Compile(source);
+    if (ByteCount(image) > 0) { return WriteTaggedFrame(1, image); }
+    return Rejection(source, ErrorOffset(source));
+}

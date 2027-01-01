@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="GiveWriter" HintPath="$(WriterDir)/GiveWriter.dll" />
+    <Reference Include="GiveRecords" HintPath="$(ReaderDir)/GiveRecords.dll" />
+  </ItemGroup>
+  <Target Name="CheckKernels" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="!Exists('$(WriterDir)/GiveWriter.dll') Or !Exists('$(ReaderDir)/GiveRecords.dll')"
+           Text="Set WriterDir and ReaderDir to the build-writer and build-record output directories." />
+  </Target>
+</Project>

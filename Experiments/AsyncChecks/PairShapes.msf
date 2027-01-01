@@ -1,0 +1,37 @@
+int GuardedPair(int flag, int key) {
+    if (flag) {
+        var left = Supply(key);
+        var right = Supply(key);
+        return left + right;
+    } else { return 0; }
+}
+
+serial int SerialPair(int key) {
+    var left = Supply(key);
+    var right = Supply(key);
+    return left + right;
+}
+
+int ExtraRoot(int key) {
+    var left = Supply(key);
+    var right = Supply(key);
+    var extra = Supply(key);
+    return left + right;
+}
+
+int SeparateInputs(int leftKey, int rightKey) {
+    var left = Supply(leftKey);
+    var right = Supply(rightKey);
+    return left - right;
+}
+
+int ReversedSlots(int leftKey, int rightKey) {
+    var right = Supply(rightKey);
+    var left = Supply(leftKey);
+    return left - right;
+}
+
+int SharedRead(int key) {
+    var value = Supply(key);
+    return value + value;
+}

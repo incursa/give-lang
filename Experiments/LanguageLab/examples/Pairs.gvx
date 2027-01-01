@@ -1,0 +1,21 @@
+namespace Pairs;
+
+public record Pair<T> {
+    public T First { get; init; }
+    public T Second { get; init; }
+    public int Count { get { return 2; } }
+}
+
+public T AtOr<T>(Pair<T> items, int index, T fallback) {
+    return if (index == 0) { items.First } else {
+        if (index == 1) { items.Second } else { fallback }
+    };
+}
+
+public shape Counted {
+    int Count { get; }
+}
+
+public int Size<T>(T items) where T : Counted {
+    return items.Count;
+}

@@ -1,0 +1,63 @@
+namespace Give.Binary;
+
+// The name specifies both the operation and the unsigned result width.
+// Widen the operands before arithmetic. Even the full 32 by 32 bit product
+// fits in a ulong. Add one modulus before subtracting to avoid underflow.
+public byte WrappingAdd8(byte a, byte b) {
+    return (byte)(((ulong)a + (ulong)b) & 255UL);
+}
+public byte WrappingSubtract8(byte a, byte b) {
+    return (byte)((256UL + (ulong)a - (ulong)b) & 255UL);
+}
+public byte WrappingMultiply8(byte a, byte b) {
+    return (byte)(((ulong)a * (ulong)b) & 255UL);
+}
+
+public ushort WrappingAdd16(ushort a, ushort b) {
+    return (ushort)(((ulong)a + (ulong)b) & 65535UL);
+}
+public ushort WrappingSubtract16(ushort a, ushort b) {
+    return (ushort)((65536UL + (ulong)a - (ulong)b) & 65535UL);
+}
+public ushort WrappingMultiply16(ushort a, ushort b) {
+    return (ushort)(((ulong)a * (ulong)b) & 65535UL);
+}
+
+public uint WrappingAdd32(uint a, uint b) {
+    return (uint)(((ulong)a + (ulong)b) & 4294967295UL);
+}
+public uint WrappingSubtract32(uint a, uint b) {
+    return (uint)((4294967296UL + (ulong)a - (ulong)b) & 4294967295UL);
+}
+public uint WrappingMultiply32(uint a, uint b) {
+    return (uint)(((ulong)a * (ulong)b) & 4294967295UL);
+}
+
+// A full-width operation uses 32-bit halves. A shift left by 32 discards
+// the excess high bits. All intermediate sums and products fit in ulong.
+public ulong WrappingAdd64(ulong a, ulong b) {
+    var mask = 4294967295UL;
+    var low = (a & mask) + (b & mask);
+    var high = (a >>> 32) + (b >>> 32) + (low >>> 32);
+    return (low & mask) | (high << 32);
+}
+
+public ulong WrappingSubtract64(ulong a, ulong b) {
+    var mask = 4294967295UL;
+    var base = 4294967296UL;
+    var low = base + (a & mask) - (b & mask);
+    var borrow = 1UL - (low >>> 32);
+    var high = base + (a >>> 32) - (b >>> 32) - borrow;
+    return (low & mask) | (high << 32);
+}
+
+public ulong WrappingMultiply64(ulong a, ulong b) {
+    var mask = 4294967295UL;
+    var x = a & mask;
+    var y = b & mask;
+    var low = x * y;
+    var first = (a >>> 32) * y;
+    var second = x * (b >>> 32);
+    var high = (low >>> 32) + (first & mask) + (second & mask);
+    return (low & mask) | (high << 32);
+}

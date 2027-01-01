@@ -1,0 +1,18 @@
+namespace Calendar.Api;
+import Incursa.Time;
+
+// The CLI and this service use exactly the same Instant and Period definitions.
+public long Overlap(long start, long end, long otherStart, long otherEnd) {
+    var booked = FromTicks(start, end);
+    var available = FromTicks(otherStart, otherEnd);
+    return booked.SharedTicks(available);
+}
+
+public bool Contains(long start, long end, long tick) {
+    return FromTicks(start, end).Contains(Instant(tick));
+}
+
+public long Duration(long start, long end) {
+    var window = Period(Instant(start), Instant(end));
+    return window.end.ticks - window.start.ticks;
+}

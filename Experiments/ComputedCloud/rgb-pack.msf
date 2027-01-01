@@ -1,0 +1,28 @@
+int main() {
+    var r = read(input.red);
+    var g = read(input.green);
+    var b = read(input.blue);
+
+    var red = Channel(r);
+    var green = Channel(g);
+    var blue = Channel(b);
+    var color = red * 65536 + green * 256 + blue;
+    var shown = write(output.packed, color);
+    return shown;
+}
+
+int Channel(int component) {
+    if (component < 0) {
+        return fail();
+    } else {
+        return ByteValue(component);
+    }
+}
+
+int ByteValue(int component) {
+    if (component < 256) {
+        return component;
+    } else {
+        return fail();
+    }
+}

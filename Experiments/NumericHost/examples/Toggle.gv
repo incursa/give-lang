@@ -1,0 +1,11 @@
+namespace Flags;
+
+record Edit { ulong original; int index; bit toggle; }
+
+public ulong main(Edit edit) {
+    var value = edit.original;
+    if (edit.toggle == 1) {
+        value[edit.index] = ~value[edit.index];
+    }
+    return value;
+}

@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <CheckForOverflowUnderflow>true</CheckForOverflowUnderflow>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Protocol.gv;Request.gv;Headers.gv;Http.gv;Example.gv;Inspect.gv;Depot.gv" LogicalName="Http.%(Filename).gv"/>
+    <ProjectReference Include="../../../Compiler/Give.Compiler.csproj"/>
+    <ProjectReference Include="../../MapExecution/Give.MapExecution.csproj"/>
+  </ItemGroup>
+</Project>

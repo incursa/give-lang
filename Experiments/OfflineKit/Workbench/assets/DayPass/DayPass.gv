@@ -1,0 +1,29 @@
+namespace DayPass;
+import Give.Console;
+
+private const int CentsPerRide = 275;
+private const int DailyLimit = 8 * 100;
+
+private int Fare(int rides)
+    requires(rides >= 0)
+{
+    var total = 0;
+    for (var i = 0; i < rides; i++) {
+        if (total + CentsPerRide >= DailyLimit) {
+            total = DailyLimit;
+            break;
+        }
+        total = total + CentsPerRide;
+    }
+    return total;
+}
+
+public serial int main() {
+    Console.WriteLine("Passenger name?");
+    var name = Console.ReadLine();
+    Console.WriteLine("Number of rides?");
+    int rides = ParseInt(Console.ReadLine());
+    int cents = Fare(rides);
+    Console.WriteLine(name + " owes " + cents + " cents");
+    return 0;
+}

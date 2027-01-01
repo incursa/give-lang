@@ -1,0 +1,13 @@
+{
+  "schema": "give.tests.v1",
+  "cases": [
+    {"input":"", "value":{"type":"Size","fields":{"utf16Units":"0","scalars":"0","utf8Bytes":"0"}}},
+    {"input":"A", "value":{"type":"Size","fields":{"utf16Units":"1","scalars":"1","utf8Bytes":"1"}}},
+    {"input":"é", "value":{"type":"Size","fields":{"utf16Units":"1","scalars":"1","utf8Bytes":"2"}}},
+    {"input":"e\u0301", "value":{"type":"Size","fields":{"utf16Units":"2","scalars":"2","utf8Bytes":"3"}}},
+    {"input":"🎸", "value":{"type":"Size","fields":{"utf16Units":"2","scalars":"1","utf8Bytes":"4"}}},
+    {"input":"👩\u200d💻", "value":{"type":"Size","fields":{"utf16Units":"5","scalars":"3","utf8Bytes":"11"}}},
+    {"input":"\r\n", "value":{"type":"Size","fields":{"utf16Units":"2","scalars":"2","utf8Bytes":"2"}}},
+    {"input":"A\u0000🎸", "value":{"type":"Size","fields":{"utf16Units":"4","scalars":"3","utf8Bytes":"6"}}}
+  ]
+}

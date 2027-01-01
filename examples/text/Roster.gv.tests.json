@@ -1,0 +1,11 @@
+{
+  "schema": "give.tests.v1",
+  "cases": [
+    {"input": "", "value": "Jo\nAna\nÉva"},
+    {"input": "  Ana\r\nJo \nSam\n", "value": "Jo\nAna\nÉva\nSam"},
+    {"input": "\r\n \n\t", "value": "Jo\nAna\nÉva"},
+    {"input": "Jo\njo\nJo", "value": "Jo\nAna\nÉva\njo"},
+    {"input": "Éva\nE\u0301va", "value": "Jo\nAna\nÉva\nE\u0301va"},
+    {"input": "Mo\n🎸\nMo", "value": "Jo\nAna\nÉva\nMo\n🎸"}
+  ]
+}

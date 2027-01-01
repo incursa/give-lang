@@ -1,0 +1,11 @@
+{
+  "schema": "give.read-table.v1",
+  "name": "host.Bookshop.Shelf.OnHand",
+  "rows": [
+    {"input": 2, "value": 12},
+    {"input": 3, "value": 5},
+    {"input": 4, "value": 0},
+    {"input": 5, "value": 18},
+    {"input": 6, "value": -1}
+  ]
+}

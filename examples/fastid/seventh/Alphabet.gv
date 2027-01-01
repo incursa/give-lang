@@ -1,0 +1,88 @@
+namespace Incursa.FastDigits;
+
+private record Page<T> {
+    T a; T b; T c; T d;
+    T e; T f; T g; T h;
+}
+
+private T At<T>(Page<T> items, int i, T fallback) {
+    return if (i < 4) {
+        if (i < 2) {
+            if (i == 0) { items.a } else { if (i == 1) { items.b } else { fallback } }
+        } else {
+            if (i == 2) { items.c } else { items.d }
+        }
+    } else {
+        if (i < 6) {
+            if (i == 4) { items.e } else { items.f }
+        } else {
+            if (i == 6) { items.g } else { if (i == 7) { items.h } else { fallback } }
+        }
+    };
+}
+
+private Page<T> With<T>(Page<T> items, int i, T replacement) {
+    return Page<T>(
+        if (i == 0) { replacement } else { items.a },
+        if (i == 1) { replacement } else { items.b },
+        if (i == 2) { replacement } else { items.c },
+        if (i == 3) { replacement } else { items.d },
+        if (i == 4) { replacement } else { items.e },
+        if (i == 5) { replacement } else { items.f },
+        if (i == 6) { replacement } else { items.g },
+        if (i == 7) { replacement } else { items.h });
+}
+
+// Dense addresses put letters first. The encoder's order supplies the values.
+private int Address(char c) {
+    if (c >= '0' && c <= '9') { return 22 + (int)c - (int)'0'; }
+    if (c < 'A' || c > 'Z' || c == 'I' || c == 'L' || c == 'O' || c == 'U') { return -1; }
+    var index = (int)c - (int)'A';
+    if (c > 'I') { index = index - 1; }
+    if (c > 'L') { index = index - 1; }
+    if (c > 'O') { index = index - 1; }
+    if (c > 'U') { index = index - 1; }
+    return index;
+}
+
+// A missing address (including one displaced by a duplicate) fails the build.
+private int Position(string keys, int address) {
+    var n = 0;
+    foreach (var key in keys) {
+        if (Address(key) == address) { return n; }
+        n = n + 1;
+    }
+    return -1;
+}
+
+private int Checked(string keys, int address) {
+    var position = Position(keys, address);
+    return Require(Length(keys) == 32 && position >= 0, position);
+}
+
+private Page<int> Build(string keys, int first) {
+    var empty = Page<int>(-1, -1, -1, -1, -1, -1, -1, -1);
+    var a = With<int>(empty, 0, Checked(keys, first));
+    var b = With<int>(a, 1, Checked(keys, first + 1));
+    var c = With<int>(b, 2, Checked(keys, first + 2));
+    var d = With<int>(c, 3, Checked(keys, first + 3));
+    var e = With<int>(d, 4, Checked(keys, first + 4));
+    var f = With<int>(e, 5, Checked(keys, first + 5));
+    var g = With<int>(f, 6, Checked(keys, first + 6));
+    return With<int>(g, 7, Checked(keys, first + 7));
+}
+
+private const string Alphabet = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+private const Page<int> First  = Build(Alphabet, 0);
+private const Page<int> Second = Build(Alphabet, 8);
+private const Page<int> Third  = Build(Alphabet, 16);
+private const Page<int> Fourth = Build(Alphabet, 24);
+
+public int Digit(char c) {
+    var key = if (c == 'O') { '0' } else { if (c == 'I' || c == 'L') { '1' } else { c } };
+    var i = Address(key);
+    if (i < 8) { return At<int>(First, i, -1); }
+    if (i < 16) { return At<int>(Second, i - 8, -1); }
+    if (i < 24) { return At<int>(Third, i - 16, -1); }
+    return At<int>(Fourth, i - 24, -1);
+}

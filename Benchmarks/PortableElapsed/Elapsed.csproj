@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="Give.Runtime" HintPath="$(Pinned)/Give.Runtime.dll" />
+    <Reference Include="Give.Computation" HintPath="$(Pinned)/Give.Computation.dll" />
+    <Reference Include="Give.MapExecution" HintPath="$(Pinned)/Give.MapExecution.dll" />
+  </ItemGroup>
+</Project>

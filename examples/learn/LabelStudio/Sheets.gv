@@ -1,0 +1,30 @@
+namespace Studio.Sheets;
+
+public record Estimate
+{
+    int sheets;
+    int cents;
+}
+
+private int AddInk(int paperCents)
+{
+    return paperCents + 20;
+}
+
+private const int SheetCents = AddInk(60);
+
+private int SheetsFor(int labels)
+{
+    int whole = labels / 12;
+    if (labels % 12 == 0)
+    {
+        return whole;
+    }
+    return whole + 1;
+}
+
+public Estimate Quote(int labels) requires (labels >= 0)
+{
+    int sheets = SheetsFor(labels);
+    return Estimate(sheets, sheets * SheetCents);
+}

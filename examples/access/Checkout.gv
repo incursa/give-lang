@@ -1,0 +1,8 @@
+namespace Shop;
+import Prices;
+
+public int main(int cents) {
+    var tag = Tag(cents);
+    var discount = tag.Saving();
+    return tag.Original() - discount.cents + Tax(cents);
+}

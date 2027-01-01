@@ -1,0 +1,9 @@
+rule generate
+  command = "$$BENCH_PYTHON" -I -S -B multi_action.py $out -- $in
+  restat = 1
+
+build high low: generate number | multi_action.py
+build tens: generate high | multi_action.py
+build ones: generate low | multi_action.py
+build result: generate tens ones | multi_action.py
+default result

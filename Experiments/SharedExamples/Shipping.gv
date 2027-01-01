@@ -1,0 +1,42 @@
+namespace Shipping;
+import Give.Collections;
+
+private record Rate {
+    int cents;
+    int days;
+    requires ValidRate;
+}
+
+private bool ValidRate(int cents, int days) {
+    return cents >= 0 && days > 0;
+}
+
+private const Page<string> Names = Page<string>(
+    "pickup", "ground", "rail", "air", "boat", "courier", "bike", "overnight");
+private const Page<Rate> Prices = Page<Rate>(
+    Rate(0, 1), Rate(120, 7), Rate(230, 4), Rate(590, 1),
+    Rate(90, 12), Rate(415, 2), Rate(65, 1), Rate(820, 1));
+
+private const Page<string> Services = With<string>(Names, 2, "train");
+private const Page<Rate> Current = With<Rate>(Prices, 2, Rate(270, 3));
+
+private int Index(string key) {
+    var names = Services;
+    if (key == names.a) { return 0; }
+    if (key == names.b) { return 1; }
+    if (key == names.c) { return 2; }
+    if (key == names.d) { return 3; }
+    if (key == names.e) { return 4; }
+    if (key == names.f) { return 5; }
+    if (key == names.g) { return 6; }
+    if (key == names.h) { return 7; }
+    return -1;
+}
+
+public int Quote(string key) {
+    // Honor the old name at the original price.
+    if (key == At<string>(Names, 2, "")) { return Prices.c.cents; }
+    var index = Index(key);
+    if (index < 0) { return -1; }
+    return At<Rate>(Current, index, Rate(0, 1)).cents;
+}

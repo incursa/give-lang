@@ -1,0 +1,5 @@
+namespace Handling;
+
+public int PickMinutes(int setup, int perUnit, int units) {
+    return setup + perUnit * units;
+}

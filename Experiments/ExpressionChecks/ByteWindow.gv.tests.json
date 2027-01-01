@@ -1,0 +1,25 @@
+{
+  "schema": "give.tests.v1",
+  "cases": [
+    {
+      "input": "{\"type\":\"Request\",\"fields\":{\"source\":\"QUJDRA==\",\"start\":{\"type\":\"Endpoint\",\"fields\":{\"distance\":\"1\",\"fromEnd\":false}},\"end\":{\"type\":\"Endpoint\",\"fields\":{\"distance\":\"1\",\"fromEnd\":true}}}}",
+      "value": "QkM="
+    },
+    {
+      "input": "{\"type\":\"Request\",\"fields\":{\"source\":\"QUJDRA==\",\"start\":{\"type\":\"Endpoint\",\"fields\":{\"distance\":\"0\",\"fromEnd\":true}},\"end\":{\"type\":\"Endpoint\",\"fields\":{\"distance\":\"0\",\"fromEnd\":true}}}}",
+      "value": ""
+    },
+    {
+      "input": "{\"type\":\"Request\",\"fields\":{\"source\":\"QUJDRA==\",\"start\":{\"type\":\"Endpoint\",\"fields\":{\"distance\":\"4\",\"fromEnd\":true}},\"end\":{\"type\":\"Endpoint\",\"fields\":{\"distance\":\"4\",\"fromEnd\":false}}}}",
+      "value": "QUJDRA=="
+    },
+    {
+      "input": "{\"type\":\"Request\",\"fields\":{\"source\":\"QUJDRA==\",\"start\":{\"type\":\"Endpoint\",\"fields\":{\"distance\":\"3\",\"fromEnd\":false}},\"end\":{\"type\":\"Endpoint\",\"fields\":{\"distance\":\"1\",\"fromEnd\":false}}}}",
+      "failure": "Bounds"
+    },
+    {
+      "input": "{\"type\":\"Request\",\"fields\":{\"source\":\"QUJDRA==\",\"start\":{\"type\":\"Endpoint\",\"fields\":{\"distance\":\"-2147483648\",\"fromEnd\":true}},\"end\":{\"type\":\"Endpoint\",\"fields\":{\"distance\":\"4\",\"fromEnd\":false}}}}",
+      "failure": "Bounds"
+    }
+  ]
+}

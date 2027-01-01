@@ -1,0 +1,4 @@
+namespace Projections;
+
+public projection Pick<T, Keys> = T { Keys };
+public projection Omit<T, Keys> = T { * - Keys };

@@ -1,0 +1,175 @@
+{
+  "schema": "give.computation.v1",
+  "exports": [
+    {
+      "name": "Encode",
+      "plan": {
+        "steps": [
+          {
+            "activity": {
+              "id": 1,
+              "form": "argument",
+              "name": "Parameter",
+              "type": "bytes",
+              "inputs": [],
+              "guards": [],
+              "after": [],
+              "effect": "pure",
+              "resource": null,
+              "literal": 0
+            },
+            "previous": null
+          },
+          {
+            "activity": {
+              "id": 2,
+              "form": "apply",
+              "name": "host.ShaOne",
+              "type": "bytes",
+              "inputs": [
+                1
+              ],
+              "guards": [],
+              "after": [],
+              "effect": "pure",
+              "resource": null,
+              "literal": null
+            },
+            "previous": null
+          },
+          {
+            "activity": {
+              "id": 3,
+              "form": "apply",
+              "name": "host.Remember",
+              "type": "int",
+              "inputs": [
+                2
+              ],
+              "guards": [],
+              "after": [],
+              "effect": "ordered",
+              "resource": "seen",
+              "literal": null
+            },
+            "previous": null
+          },
+          {
+            "activity": {
+              "id": 4,
+              "form": "constant",
+              "name": "Const",
+              "type": "int",
+              "inputs": [],
+              "guards": [
+                3
+              ],
+              "after": [],
+              "effect": "pure",
+              "resource": null,
+              "literal": 0
+            },
+            "previous": null
+          },
+          {
+            "activity": {
+              "id": 5,
+              "form": "constant",
+              "name": "Const",
+              "type": "int",
+              "inputs": [],
+              "guards": [
+                -3
+              ],
+              "after": [],
+              "effect": "pure",
+              "resource": null,
+              "literal": 1
+            },
+            "previous": null
+          },
+          {
+            "activity": {
+              "id": 6,
+              "form": "select",
+              "name": "Select",
+              "type": "int",
+              "inputs": [
+                3,
+                4,
+                5
+              ],
+              "guards": [],
+              "after": [],
+              "effect": "pure",
+              "resource": null,
+              "literal": null
+            },
+            "previous": null
+          },
+          {
+            "activity": {
+              "id": 7,
+              "form": "apply",
+              "name": "host.Deflate",
+              "type": "bytes",
+              "inputs": [
+                1
+              ],
+              "guards": [
+                6
+              ],
+              "after": [],
+              "effect": "pure",
+              "resource": null,
+              "literal": null
+            },
+            "previous": null
+          },
+          {
+            "activity": {
+              "id": 8,
+              "form": "select",
+              "name": "Select",
+              "type": "bytes",
+              "inputs": [
+                6,
+                7,
+                2
+              ],
+              "guards": [],
+              "after": [],
+              "effect": "pure",
+              "resource": null,
+              "literal": null
+            },
+            "previous": null
+          },
+          {
+            "activity": {
+              "id": 9,
+              "form": "apply",
+              "name": "host.Append",
+              "type": "int",
+              "inputs": [
+                6,
+                8
+              ],
+              "guards": [],
+              "after": [],
+              "effect": "ordered",
+              "resource": "output",
+              "literal": null
+            },
+            "previous": null
+          }
+        ],
+        "result": 9,
+        "roots": [
+          9,
+          3
+        ]
+      }
+    }
+  ]
+}

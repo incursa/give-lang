@@ -1,0 +1,5 @@
+namespace Store.Limits;
+
+public int Increase(int n) requires (n < 1000) {
+    return n + 5;
+}

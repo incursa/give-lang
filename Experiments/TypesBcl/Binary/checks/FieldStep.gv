@@ -1,0 +1,7 @@
+namespace FieldStep;
+import Give.Binary;
+
+// A scalar entry suitable for the integer Console target.
+public int main(int value) {
+    return SignedLebDigit(value);
+}

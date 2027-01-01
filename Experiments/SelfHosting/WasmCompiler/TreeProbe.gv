@@ -1,0 +1,12 @@
+namespace TreeProbe;
+import Frontend.Lexer;
+import Frontend.Assemble;
+import Frontend.Parser;
+
+// Isolate demand for the parser before any byte construction.
+public int main(int n) {
+    var source = "int main(){return " + FormatInt(n) + ";}";
+    return Parse(Tokens(source)) switch {
+        Tree(nodes) => Count(nodes), Error(problem) => -1
+    };
+}

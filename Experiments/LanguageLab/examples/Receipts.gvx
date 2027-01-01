@@ -1,0 +1,36 @@
+namespace Receipts;
+import Projections;
+import Billing;
+
+public shape Printable = Numbered & HasAmount;
+
+public record Receipt = Pick<Invoice, Number, Total>;
+public record AddressedReceipt = Pick<Receipt, Number, Total> & Pick<Customer, Name>;
+
+string Print<T>(T item) where T : Printable {
+    return item.Number + " / " + FormatInt(item.Total) + " cents";
+}
+
+Invoice Order(int quantity) {
+    return Invoice("A17", quantity, 125, "for staff only");
+}
+
+public string Original(int quantity) {
+    return Print(Order(quantity));
+}
+
+public string Summary(int quantity) {
+    var receipt = Receipt.From(Order(quantity));
+    return Print(receipt);
+}
+
+public string Addressed(int quantity) {
+    var receipt = Receipt.From(Order(quantity));
+    var customer = Customer("Ada", "ada@example.com");
+    var addressed = AddressedReceipt.From(receipt, customer);
+    return addressed.Name + ": " + Print(addressed);
+}
+
+public string NumberOnly(int quantity) {
+    return Receipt.From(Order(quantity)).Number;
+}

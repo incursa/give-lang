@@ -1,0 +1,29 @@
+namespace Station;
+import Transit;
+
+public record Shifts { int cost; int rides; int spendingLimit; int maxQuantity; bytes morning; bytes evening; }
+
+public int main(Shifts day) {
+    var rate = day.cost / day.rides;
+    var spent = 0;
+    foreach (var quantity in day.morning) {
+        if (spent >= day.spendingLimit) { break; }
+        if (quantity == 255) { break; }
+        if (quantity > day.maxQuantity) { continue; }
+        if (quantity == 0) { continue; }
+        var charge = rate * quantity;
+        if (charge > day.spendingLimit - spent) { break; }
+        spent = spent + charge;
+    }
+    if (spent >= day.spendingLimit) { return spent; }
+    foreach (var quantity in day.evening) {
+        if (spent >= day.spendingLimit) { break; }
+        if (quantity == 255) { break; }
+        if (quantity > day.maxQuantity) { continue; }
+        if (quantity == 0) { continue; }
+        var charge = rate * quantity;
+        if (charge > day.spendingLimit - spent) { break; }
+        spent = spent + charge;
+    }
+    return spent;
+}

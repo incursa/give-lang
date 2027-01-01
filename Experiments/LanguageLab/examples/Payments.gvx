@@ -1,0 +1,26 @@
+namespace Payments;
+
+public union PaymentResult {
+    Accepted(string confirmation);
+    Declined(string reason);
+    Pending(long retryAfter);
+}
+
+public PaymentResult Decide(int status) {
+    return if (status == 0) { PaymentResult.Accepted("A17") } else {
+        if (status < 0) { PaymentResult.Declined("expired") }
+        else { PaymentResult.Pending(Widen(status)) }
+    };
+}
+
+public union Option<T> {
+    Some(T value);
+    None();
+}
+
+public T Or<T>(Option<T> item, T fallback) {
+    return item switch {
+        Some(value) => value,
+        None() => fallback
+    };
+}

@@ -1,0 +1,37 @@
+10.0.16
+System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1+DebugFinalizableAsyncStateMachineBox`1[TResult,TStateMachine]
+System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1+AsyncStateMachineBox`1[TResult,TStateMachine]
+Job+<ChainReference>d__28
+Job+<PairReference>d__29
+Job+<Reference>d__27
+Quoting.Service+<Quote>Sequence
+Matched.Flows+<Directory>Sequence
+Monad.Runtime.IAsyncSequence
+Monad.Runtime.AsyncSequence
+Monad.Runtime.AsyncSequence+<Invoke>d__8
+Monad.Runtime.AsyncSequence+<Run>d__4`1[T]
+System.Threading.Tasks.Task`1[System.Int32]: 72
+System.Threading.Tasks.TaskCompletionSource`1[System.Int32]: 24
+System.Object: 24
+Monad.Runtime.AsyncSequence+<Invoke>d__8 box 168 bytes
+Int32 <>1__state, AsyncValueTaskMethodBuilder`1 <>t__builder, AsyncSequence <>4__this, Int32 slot, String name, Func`3 one, Int32 x, Func`4 two, Int32 y, ConfiguredTaskAwaiter <>u__1
+Job+<Reference>d__27 box 136 bytes
+Int32 <>1__state, AsyncTaskMethodBuilder`1 <>t__builder, Func`3 gate, Func`3 lookup, Func`3 publish, CancellationToken token, Int32 id, ConfiguredTaskAwaiter <>u__1
+Monad.Runtime.AsyncSequence+<Run>d__4`1[Quoting.Service+<Quote>Sequence] box 184 bytes
+Int32 <>1__state, AsyncTaskMethodBuilder`1 <>t__builder, CancellationToken token, String export, <Quote>Sequence state, AsyncSequence <call>5__2, ConfiguredValueTaskAwaiter <>u__1
+Quote delta 184+168-136 = 216
+Job+<ChainReference>d__28 box 136 bytes
+Int32 <>1__state, AsyncTaskMethodBuilder`1 <>t__builder, Func`3 resolve, Func`3 fetch, Func`3 badge, CancellationToken token, Int32 id, ConfiguredTaskAwaiter <>u__1
+Monad.Runtime.AsyncSequence+<Run>d__4`1[Matched.Flows+<Directory>Sequence] box 176 bytes
+Int32 <>1__state, AsyncTaskMethodBuilder`1 <>t__builder, CancellationToken token, String export, <Directory>Sequence state, AsyncSequence <call>5__2, ConfiguredValueTaskAwaiter <>u__1
+Directory delta 176+168-136 = 208
+live Reference System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1+AsyncStateMachineBox`1[System.Int32,Job+<Reference>d__27] 136
+live Reference total 136
+live ChainReference System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1+AsyncStateMachineBox`1[System.Int32,Job+<ChainReference>d__28] 136
+live ChainReference total 136
+live Quote System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1+AsyncStateMachineBox`1[System.Int32,Monad.Runtime.AsyncSequence+<Invoke>d__8] 168
+live Quote System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1+AsyncStateMachineBox`1[System.Int32,Monad.Runtime.AsyncSequence+<Run>d__4`1[Quoting.Service+<Quote>Sequence]] 184
+live Quote total 352
+live Directory System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1+AsyncStateMachineBox`1[System.Int32,Monad.Runtime.AsyncSequence+<Invoke>d__8] 168
+live Directory System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1+AsyncStateMachineBox`1[System.Int32,Monad.Runtime.AsyncSequence+<Run>d__4`1[Matched.Flows+<Directory>Sequence]] 176
+live Directory total 344

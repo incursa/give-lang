@@ -1,0 +1,12 @@
+record Query { long front; long opacity; long back; long coverage; }
+
+bool Channel(long x) { return x >= 0 && x <= 255; }
+long main(Query q) {
+    var valid = Channel(q.front) && Channel(q.opacity) && Channel(q.back) && Channel(q.coverage);
+    var weight = q.opacity * 255;
+    var behind = q.coverage * (255 - q.opacity);
+    var total = weight + behind;
+    return Require(valid, if (total == 0) { Widen(0) } else {
+        (q.front * weight + q.back * behind + total / 2) / total
+    });
+}

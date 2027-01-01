@@ -1,0 +1,245 @@
+{
+  "schema": "give.more.v1",
+  "revision": "8c23050fee40cbcdc9744336b7badf5eb8dc5639",
+  "cpu": "Apple M4 Pro",
+  "rows": [
+    {
+      "family": "ripgrep-exists",
+      "case": "first",
+      "clock": "Process",
+      "workers": 1,
+      "reference": "ripgrep",
+      "input_sha256": "89f2d8a5f38b092cb23094b8c5f820375bd329616a62f395de26549f2d24abd8",
+      "work": {
+        "files": 128,
+        "input_bytes": 8388608,
+        "matches": 128,
+        "give_first": 128,
+        "give_second": 0,
+        "give_skipped": 128,
+        "give_bytes_read": 4194304
+      },
+      "note": "rg -j1 -F -l vs Give guarded 32 KiB reads and C# literal search. Only Give read counts are known. Warm filesystem, fresh processes.",
+      "ref": [
+        8.947583,
+        8.710416,
+        8.038292,
+        8.623042,
+        8.492875,
+        8.77275,
+        8.534042,
+        9.250042,
+        8.913709
+      ],
+      "jit": [
+        34.594709,
+        34.525125,
+        33.916292,
+        35.173,
+        33.3685,
+        34.1755,
+        34.933417,
+        34.1505,
+        33.788917
+      ],
+      "aot": [
+        9.128083,
+        8.847542,
+        8.99675,
+        9.367084,
+        9.038375,
+        9.306167,
+        9.748875,
+        9.129708,
+        9.317334
+      ]
+    },
+    {
+      "family": "ripgrep-exists",
+      "case": "last",
+      "clock": "Process",
+      "workers": 1,
+      "reference": "ripgrep",
+      "input_sha256": "9a74ed5967fb496f120fbba3de5389f89c68d46febed7750ea3eb8061d361013",
+      "work": {
+        "files": 128,
+        "input_bytes": 8388608,
+        "matches": 128,
+        "give_first": 128,
+        "give_second": 128,
+        "give_skipped": 0,
+        "give_bytes_read": 8388608
+      },
+      "note": "rg -j1 -F -l vs Give guarded 32 KiB reads and C# literal search. Only Give read counts are known. Warm filesystem, fresh processes.",
+      "ref": [
+        8.841959,
+        8.779583,
+        8.5915,
+        9.275917,
+        9.265458,
+        8.76425,
+        9.36675,
+        9.051,
+        9.004208
+      ],
+      "jit": [
+        34.471541,
+        35.065667,
+        34.715792,
+        34.779208,
+        34.385875,
+        35.767209,
+        35.517167,
+        36.148042,
+        35.302625
+      ],
+      "aot": [
+        10.214166,
+        9.778167,
+        9.800459,
+        9.699833,
+        10.03925,
+        9.675958,
+        11.73375,
+        9.60075,
+        10.208667
+      ]
+    },
+    {
+      "family": "ripgrep-exists",
+      "case": "missing",
+      "clock": "Process",
+      "workers": 1,
+      "reference": "ripgrep",
+      "input_sha256": "b46f2205d1cec4cab509cdb9af81271bcb1b3b0cfc053e958f25fbf7fd5189f1",
+      "work": {
+        "files": 128,
+        "input_bytes": 8388608,
+        "matches": 0,
+        "give_first": 128,
+        "give_second": 128,
+        "give_skipped": 0,
+        "give_bytes_read": 8388608
+      },
+      "note": "rg -j1 -F -l vs Give guarded 32 KiB reads and C# literal search. Only Give read counts are known. Warm filesystem, fresh processes.",
+      "ref": [
+        6.365625,
+        6.690083,
+        6.819583,
+        6.58475,
+        7.376709,
+        6.4865,
+        6.477375,
+        6.766083,
+        7.027458
+      ],
+      "jit": [
+        34.198416,
+        33.730917,
+        34.268041,
+        33.44775,
+        32.150834,
+        33.87325,
+        33.579958,
+        34.81725,
+        36.193042
+      ],
+      "aot": [
+        8.773917,
+        9.099667,
+        9.555333,
+        8.971459,
+        9.820958,
+        9.156417,
+        9.432208,
+        9.509292,
+        9.688625
+      ]
+    }
+  ],
+  "provenance": {
+    "raw": "tmp/ripgrep/evidence.json",
+    "raw_sha256": "d0b398aef6a7335fee3fc3e1fd90939e360517aa2fef624c12d45367410a31d5",
+    "sdk": "10.0.302",
+    "runtime": {
+      "jit": "10.0.16 1 True",
+      "aot": "10.0.16 1 False"
+    },
+    "reference": "ripgrep 16.0.0 (rev 669cb4c755)",
+    "seed": 3521,
+    "direct_control_ms": {
+      "first": {
+        "jit-direct": [
+          29.281833,
+          30.277667,
+          30.091334,
+          28.793125,
+          29.474625,
+          30.916959,
+          29.632667,
+          29.220208,
+          30.550167
+        ],
+        "aot-direct": [
+          9.05275,
+          9.120166,
+          8.534833,
+          8.812292,
+          9.30225,
+          8.918542,
+          8.943209,
+          8.788459,
+          8.5575
+        ]
+      },
+      "last": {
+        "jit-direct": [
+          30.528792,
+          29.205417,
+          30.493792,
+          29.502834,
+          28.851625,
+          30.796458,
+          31.4095,
+          29.394625,
+          30.253792
+        ],
+        "aot-direct": [
+          8.935667,
+          9.224167,
+          9.53925,
+          9.64425,
+          9.35675,
+          9.28775,
+          9.9045,
+          9.358708,
+          9.697125
+        ]
+      },
+      "missing": {
+        "jit-direct": [
+          28.111125,
+          28.494792,
+          28.604,
+          27.553458,
+          29.509417,
+          28.50025,
+          32.852,
+          27.840625,
+          29.841709
+        ],
+        "aot-direct": [
+          8.7235,
+          9.159042,
+          8.360458,
+          8.149375,
+          8.376375,
+          8.334042,
+          9.768125,
+          8.305042,
+          9.048625
+        ]
+      }
+    }
+  }
+}

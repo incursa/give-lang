@@ -1,0 +1,26 @@
+namespace Give.Binary;
+
+// Offsets and sizes count bytes. Validate the window without adding
+// two potentially large integers. Decode exactly the selected range.
+public string Utf8Field(bytes data, int offset, int size)
+    requires (offset >= 0 && size >= 0 && offset <= ByteCount(data) - size) {
+    return DecodeUtf8(Retain(Slice(data, offset, size)));
+}
+
+public string HexField(bytes data, int offset, int size)
+    requires (offset >= 0 && size >= 0 && offset <= ByteCount(data) - size) {
+    return Hex(Retain(Slice(data, offset, size)));
+}
+
+public string Base64Field(bytes data, int offset, int size)
+    requires (offset >= 0 && size >= 0 && offset <= ByteCount(data) - size) {
+    return Base64(Retain(Slice(data, offset, size)));
+}
+
+// A short field has a one-byte UTF-8 length, followed by the encoded text.
+public bytes AppendShortText(bytes prefix, string value) {
+    var payload = Utf8(value);
+    var size = ByteCount(payload);
+    var length = Byte(Require(size <= 255, size));
+    return ConcatBytes(ConcatBytes(prefix, length), payload);
+}

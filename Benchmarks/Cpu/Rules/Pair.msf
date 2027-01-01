@@ -1,0 +1,18 @@
+int Pair(int left, int right, int rounds)
+{
+    var a = Mix(left, rounds);
+    var b = Mix(right, rounds);
+    return a + b;
+}
+
+serial int SerialPair(int left, int right, int rounds)
+{
+    var a = Mix(left, rounds);
+    var b = Mix(right, rounds);
+    return a + b;
+}
+
+int Sum(int left, int right)
+{
+    return left + right;
+}

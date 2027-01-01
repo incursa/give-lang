@@ -1,0 +1,13 @@
+namespace Learn;
+import Give.Console;
+
+public int main(int boxes) {
+    Console.WriteLine("Pencil order");
+    if (boxes > 0) {
+        Console.WriteLine("Pencils: " + FormatInt(boxes * 6));
+        return 0;
+    } else {
+        Console.WriteLine("Enter a positive box count.");
+        return 3;
+    }
+}

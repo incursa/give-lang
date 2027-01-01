@@ -1,0 +1,26 @@
+/// Publish a summary unless the service's history calls for a detailed incident.
+int Route(bytes packet)
+{
+    var summary = Summarize(packet);
+    var tag = Category(summary);
+    var body = Report(packet, summary, tag);
+    var receipt = Publish(tag, body);
+    return receipt;
+}
+
+int Category(bytes summary)
+{
+    var incident = Escalate(summary);
+    if (incident) { return 1; }
+    else { return 0; }
+}
+
+bytes Report(bytes packet, bytes summary, int tag)
+{
+    if (tag)
+    {
+        var detail = Detail(packet);
+        return detail;
+    }
+    else { return summary; }
+}

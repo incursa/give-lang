@@ -1,0 +1,24 @@
+namespace Readings;
+
+private record Reading {
+    int minute;
+    int value;
+}
+
+private Reading MostRecent(int incoming) {
+    var saved = Push<Reading>(Start<Reading>(), Reading(15, 42));
+    var samples = if (incoming < 0) {
+        saved
+    } else {
+        Push<Reading>(saved, Reading(30, incoming))
+    };
+    return LastOr<Reading>(samples, Reading(0, 0));
+}
+
+public int Latest(int incoming) {
+    return MostRecent(incoming).value;
+}
+
+public int Minute(int incoming) {
+    return MostRecent(incoming).minute;
+}

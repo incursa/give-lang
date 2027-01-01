@@ -1,0 +1,28 @@
+namespace Parts;
+
+public record PartId {
+    int number;
+    requires Positive;
+}
+
+private bool Positive(int number) {
+    return number > 0;
+}
+
+public union Part {
+    Piece(int cents);
+    Pair(PartId left, PartId right);
+    Pack(PartId item, int copies);
+}
+
+public record Bill {
+    Part[] parts;
+}
+
+public Bill Sample(int price) requires(price >= 0) {
+    var items = Append(Part[](), Part.Piece(price));
+    items = Append(items, Part.Pack(PartId(1), 2));
+    items = Append(items, Part.Pair(PartId(1), PartId(2)));
+    items = Append(items, Part.Piece(10));
+    return Bill(Append(items, Part.Pair(PartId(3), PartId(4))));
+}

@@ -1,0 +1,29 @@
+// A cart carries at most eight crates. Fill pairs of adjacent stations,
+// using a single station at either end of a run. Never cross the gap.
+record Aisle {
+    int first;
+    int until;
+    int gap;
+    int opening;
+    int workers;
+}
+
+int main(Aisle aisle) {
+    var position = aisle.first;
+    var crates = 0;
+    while (position < aisle.until && crates < 8) {
+        if (position == aisle.gap) {
+            position++;
+            continue;
+        }
+        if (position == aisle.until - 1 || position + 1 == aisle.gap) {
+            position++;
+        } else {
+            position += 2;
+        }
+        crates++;
+    }
+
+    if (crates == 0) { return aisle.opening; }
+    return aisle.opening + crates * (120 / aisle.workers);
+}

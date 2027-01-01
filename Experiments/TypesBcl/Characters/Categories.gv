@@ -1,0 +1,44 @@
+namespace Give.Characters;
+
+// Find the last start at or before the scalar. The table begins at U+0000.
+// Low bits select other (0), letter (1), mark (2) or decimal digit (3).
+private int ClassEntry(char symbol) {
+    var count = ByteCount(ClassRanges) / 3;
+    var low = 0;
+    var high = count;
+    for (var i = 0; i < count; i++) {
+        if (high - low <= 1) { break; }
+        var middle = (low + high) / 2;
+        var entry = ReadClass(middle);
+        if ((entry >> 2) <= (int)symbol) { low = middle; }
+        else { high = middle; }
+    }
+    return ReadClass(low);
+}
+
+private int ReadClass(int index) {
+    var at = index * 3;
+    return (ClassRanges[at] << 16) | (ClassRanges[at + 1] << 8) | ClassRanges[at + 2];
+}
+
+public bool IsLetter(char symbol) {
+    if ((int)symbol < 128) { return IsAsciiLetter(symbol); }
+    return (ClassEntry(symbol) & 3) == 1;
+}
+
+public bool IsMark(char symbol) {
+    if ((int)symbol < 128) { return false; }
+    return (ClassEntry(symbol) & 3) == 2;
+}
+
+public int DecimalDigitValue(char symbol) {
+    if ((int)symbol < 128) {
+        return if (IsAsciiDigit(symbol)) { (int)symbol - 48 } else { -1 };
+    }
+    var entry = ClassEntry(symbol);
+    return if ((entry & 3) == 3) { (int)symbol - (entry >> 2) } else { -1 };
+}
+
+public bool IsDecimalDigit(char symbol) {
+    return DecimalDigitValue(symbol) >= 0;
+}

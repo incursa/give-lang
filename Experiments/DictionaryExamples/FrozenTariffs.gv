@@ -1,0 +1,100 @@
+namespace FrozenTariffs;
+import FrozenCollections;
+
+private record Tariff {
+    int cents;
+    int days;
+    requires Valid;
+}
+
+private bool Valid(int cents, int days) {
+    return cents >= 0 && days > 0;
+}
+
+// The insertion position and the numeric order deliberately differ.
+private FrozenDictionary<int, Tariff> Build(int low, int middle, int high, int fee) {
+    var first = AddFrozen<int, Tariff>(StartFrozen<int, Tariff>(), high, Tariff(0, 1));
+    var second = AddFrozen<int, Tariff>(first, low, Tariff(fee, 3));
+    var third = AddFrozen<int, Tariff>(second, middle, Tariff(70, 2));
+    return Freeze<int, Tariff>(third);
+}
+
+private const FrozenDictionary<int, Tariff> City = Build(40, 41, 43, 125);
+private const FrozenDictionary<int, Tariff> Local = Build(-3, -1, 0, 225);
+private const FrozenDictionary<int, Tariff> Ground = Build(0, 2, 5, 15);
+private const FrozenDictionary<int, Tariff> Remote = Build(-2147483648, 0, 2147483647, 325);
+
+private int Quote(FrozenDictionary<int, Tariff> routes, int key, int fallback) {
+    return FrozenGetOr<int, Tariff>(routes, key, Tariff(fallback, 1)).cents;
+}
+
+public int CityQuote(int key, int fallback) {
+    return Quote(City, key, fallback);
+}
+
+public int LocalQuote(int key, int fallback) {
+    return Quote(Local, key, fallback);
+}
+
+public int GroundQuote(int key, int fallback) {
+    return Quote(Ground, key, fallback);
+}
+
+public int RemoteQuote(int key, int fallback) {
+    return Quote(Remote, key, fallback);
+}
+
+public int RuntimeQuote(int low, int middle, int high, int fee, int key, int fallback) {
+    return Quote(Build(low, middle, high, fee), key, fallback);
+}
+
+public int Position(int key) {
+    return FrozenFind<int, Tariff>(City, key);
+}
+
+public int RemotePosition(int key) {
+    return FrozenFind<int, Tariff>(Remote, key);
+}
+
+public int Key(int index) {
+    return FrozenKeyAt<int, Tariff>(City, index);
+}
+
+public int Days(int index) {
+    return FrozenValueAt<int, Tariff>(City, index).days;
+}
+
+private string Schedule(FrozenDictionary<int, Tariff> routes) {
+    var result = "";
+    for (var i = 0; i < FrozenSize<int, Tariff>(routes); i++) {
+        var key = FrozenKeyAt<int, Tariff>(routes, i);
+        var rate = FrozenValueAt<int, Tariff>(routes, i);
+        result = $"{result}[{key}] {rate.cents}c {rate.days}d\n";
+    }
+    return result;
+}
+
+public string RemoteSchedule() {
+    return Schedule(Remote);
+}
+
+public int RevisedQuote(int key, int cents, int days) {
+    var next = ReplaceFrozen<int, Tariff>(City, key, Tariff(cents, days));
+    return Quote(next, key, -1);
+}
+
+public int NewQuote(int key, int cents) {
+    var more = AddFrozen<int, Tariff>(City, key, Tariff(cents, 3));
+    return Quote(more, key, -1);
+}
+
+public string Extend(int key, int cents, int days) {
+    var more = AddFrozen<int, Tariff>(City, key, Tariff(cents, days));
+    return Schedule(Freeze<int, Tariff>(more));
+}
+
+public string Reprice(int key, int cents, int days) {
+    var next = ReplaceFrozen<int, Tariff>(City, key, Tariff(cents, days));
+    var snapshot = Freeze<int, Tariff>(next);
+    return $"{Schedule(City)}=>\n{Schedule(snapshot)}";
+}

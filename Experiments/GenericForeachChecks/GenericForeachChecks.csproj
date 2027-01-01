@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <CheckForOverflowUnderflow>true</CheckForOverflowUnderflow>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../Compiler/Give.Compiler.csproj" />
+    <EmbeddedResource Include="../../examples/collections/Page.gv" LogicalName="Page.gv" />
+    <EmbeddedResource Include="../../examples/collections/inventory/Length.gv" LogicalName="Length.gv" />
+    <EmbeddedResource Include="../../examples/collections/inventory/Stock.gv" LogicalName="Stock.gv" />
+    <EmbeddedResource Include="../../examples/collections/inventory/Stock.gv.tests.json" LogicalName="Stock.gv.tests.json" />
+    <EmbeddedResource Include="../../examples/collections/inventory/reuse/Stock.gv" LogicalName="reuse.Stock.gv" />
+    <EmbeddedResource Include="../../examples/collections/inventory/reuse/Desk.gv" LogicalName="reuse.Desk.gv" />
+    <EmbeddedResource Include="../../examples/collections/inventory/reuse/Counter.gv" LogicalName="reuse.Counter.gv" />
+    <EmbeddedResource Include="../../examples/collections/inventory/reuse/Counter.gv.tests.json" LogicalName="reuse.Counter.gv.tests.json" />
+    <EmbeddedResource Include="../ArrayExamples/Series.gv" LogicalName="Series.gv" />
+    <EmbeddedResource Include="../../examples/collections/inventory/grow/Stock.gv" LogicalName="grow.Stock.gv" />
+    <EmbeddedResource Include="../../examples/collections/inventory/grow/Stock.gv.tests.json" LogicalName="grow.Stock.gv.tests.json" />
+    <EmbeddedResource Include="../../examples/collections/Dictionary.gv" LogicalName="Dictionary.gv" />
+    <EmbeddedResource Include="../../examples/collections/sets/*.gv" LogicalName="sets.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../../examples/collections/sets/Picking.gv.tests.json" LogicalName="sets.Picking.gv.tests.json" />
+    <EmbeddedResource Include="../../examples/collections/inventory/bins/Locations.gv" LogicalName="bins.Locations.gv" />
+    <EmbeddedResource Include="../../examples/collections/inventory/bins/Stock.gv" LogicalName="bins.Stock.gv" />
+    <EmbeddedResource Include="../../examples/collections/inventory/bins/Desk.gv" LogicalName="bins.Desk.gv" />
+    <EmbeddedResource Include="../../examples/collections/inventory/bins/Desk.gv.tests.json" LogicalName="bins.Desk.gv.tests.json" />
+    <EmbeddedResource Include="../../examples/collections/inventory/bins/typed/*.gv" LogicalName="typed.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../../examples/collections/inventory/bins/typed/Counter.gv.tests.json" LogicalName="typed.Counter.gv.tests.json" />
+    <EmbeddedResource Include="../../examples/collections/FrozenDictionary.gv" LogicalName="FrozenDictionary.gv" />
+    <EmbeddedResource Include="../../examples/collections/inventory/bins/frozen/Stock.gv" LogicalName="frozen.Stock.gv" />
+    <EmbeddedResource Include="../../examples/collections/inventory/bins/typed/frozen/*.gv" LogicalName="indexed.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../../examples/collections/inventory/bins/supply/Desk.gv" LogicalName="supply.Desk.gv" />
+    <EmbeddedResource Include="../../examples/collections/inventory/bins/supply/order/Order.gv" LogicalName="supply.Order.gv" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>Measure</AssemblyName>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <IlcTreatWarningsAsErrors>true</IlcTreatWarningsAsErrors>
+    <IlcSingleThreaded>true</IlcSingleThreaded>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <PublishAot>true</PublishAot>
+    <DefineConstants>$(DefineConstants);COMPILED;$(Transport)</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../Host/Program.cs" Link="Program.cs" />
+    <DirectPInvoke Include="matched_leaf" />
+    <NativeLibrary Include="$(ObjectFile)" />
+  </ItemGroup>
+</Project>

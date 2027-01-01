@@ -1,0 +1,253 @@
+namespace Pilot;
+
+// The seed fixtures retain the original entry and five-field Token.
+// The caller supplies only the line ending.
+private Stored[] AddImport(Stored[] input, string line, string part) {
+    var tree = Build(input, MakePart(PartSyntax(Plain(part))));
+    var parts = Path(0, Count(tree) - 1);
+    return Build(tree, MakeImport(ImportSyntax(Before(line, "import"), parts,
+        Append(Token[](), Plain(".")), Plain(";"))));
+}
+
+private Stored[] EntryFunction(Stored[] input, string line, bool scanner) {
+    var tree = Build(input, AccessToken(line + line, "public"));
+    var access = Count(tree) - 1;
+    tree = Build(tree, TypeToken("", "string"));
+    var type = Count(tree) - 1;
+    tree = Build(tree, MakeParameter(ParameterSyntax(type, Plain("source"))));
+    var parameter = Count(tree) - 1;
+    tree = Build(tree, Name("source"));
+    var value = Count(tree) - 1;
+    if (!scanner) {
+        tree = Build(tree, Name("Tokens"));
+        tree = Build(tree, ApplyOne(Count(tree) - 1, value));
+        value = Count(tree) - 1;
+    }
+    var target = if (scanner) { "Inspect" } else { "Parse" };
+    var name = if (scanner) { "Lex" } else { "main" };
+    tree = Build(tree, Name(target));
+    tree = Build(tree, ApplyOne(Count(tree) - 1, value));
+    tree = ReturnBlock(tree, Count(tree) - 1, line + "    ", line);
+    return Build(tree, MakeFunction(FunctionSyntax(access, type, Plain(name), -1,
+        Plain("("), OnlyIndex(parameter), Token[](), Plain(")"), Count(tree) - 1)));
+}
+
+private Stored[] FrontendUnit(string line) {
+    var tree = AddImport(StartUnit("Frontend"), line, "Assemble");
+    var first = Count(tree) - 1;
+    tree = AddImport(tree, line, "Parser");
+    var imports = Path(first, Count(tree) - 1);
+    tree = EntryFunction(tree, line, true);
+    var lex = Count(tree) - 1;
+    tree = EntryFunction(tree, line, false);
+    return FinishUnit(tree, imports, Path(lex, Count(tree) - 1), line);
+}
+
+// Keep a complete entry and a record declaration from the live compiler
+// alongside the original entry and repair cases.
+private Stored[] BrowserUnit(string line) {
+    var tree = Build(StartUnit("Browser"), MakePart(PartSyntax(Before(" ", "Playground"))));
+    tree = Build(tree, MakeImport(ImportSyntax(Before(line, "import"), OnlyIndex(Count(tree) - 1),
+        Token[](), Plain(";"))));
+    var imports = OnlyIndex(Count(tree) - 1);
+    tree = Build(tree, AccessToken(line + line, "public"));
+    var access = Count(tree) - 1;
+    tree = Build(tree, TypeToken(" ", "bytes"));
+    var result = Count(tree) - 1;
+    tree = Build(tree, TypeToken("", "string"));
+    tree = Build(tree, MakeParameter(ParameterSyntax(Count(tree) - 1, Before(" ", "source"))));
+    var parameter = Count(tree) - 1;
+    tree = Build(tree, Name("Compile"));
+    tree = Build(tree, Name("source"));
+    tree = Build(tree, ApplyOne(Count(tree) - 2, Count(tree) - 1));
+    tree = ReturnBlock(tree, Count(tree) - 1, " ", " ");
+    tree = Build(tree, MakeFunction(FunctionSyntax(access, result, Before(" ", "main"), -1, Plain("("),
+        OnlyIndex(parameter), Token[](), Plain(")"), Count(tree) - 1)));
+    return FinishUnit(tree, imports, OnlyIndex(Count(tree) - 1), line);
+}
+
+private Stored[] LexerUnit(string line) {
+    var tree = Build(Stored[](), MakePart(PartSyntax(Before(" ", "Frontend"))));
+    tree = Build(tree, MakePart(PartSyntax(Plain("Lexer"))));
+    tree = Build(tree, MakeNamespace(NamespaceSyntax(Plain("namespace"), Path(0, 1),
+        Append(Token[](), Plain(".")), Plain(";"))));
+    var header = Count(tree) - 1;
+    tree = Build(tree, AccessToken(line + line, "public"));
+    var access = Count(tree) - 1;
+    var names = Append(Append(Append(string[](), "kind"), "text"), "start");
+    names = Append(Append(Append(names, "width"), "leading"), "fragment");
+    var types = Append(Append(Append(string[](), "Kind"), "string"), "int");
+    types = Append(Append(Append(types, "int"), "Trivia"), "Fragment");
+    var members = int[]();
+    for (var i = 0; i < Count(names); i++) {
+        tree = Build(tree, TypeToken(line + "    ", types[i]));
+        if (names[i] == "leading") {
+            tree = Build(tree, MakeArrayType(ArrayTypeSyntax(Count(tree) - 1, Plain("["), Plain("]"))));
+        }
+        tree = Build(tree, MakeField(FieldSyntax(Count(tree) - 1, Before(" ", names[i]), Plain(";"))));
+        members = Append(members, Count(tree) - 1);
+    }
+    tree = Build(tree, MakeRecord(RecordSyntax(access, Before(" ", "record"), Before(" ", "Token"), -1,
+        Before(" ", "{"), members, Before(line, "}"))));
+    return Build(tree, MakeUnit(UnitSyntax(header, int[](), OnlyIndex(Count(tree) - 1), Before(line, ""))));
+}
+
+private Stored[] TokenRecord(Stored[] input, string line) {
+    var tree = Build(input, AccessToken(line + line, "public"));
+    var access = Count(tree) - 1;
+    tree = Build(tree, TypeToken(line + "    ", "string"));
+    var text = Count(tree) - 1;
+    tree = Build(tree, TypeToken(line + "    ", "int"));
+    var number = Count(tree) - 1;
+    var names = Append(Append(string[](), "kind"), "text");
+    names = Append(Append(Append(names, "leadingStart"), "start"), "width");
+    var members = int[]();
+    for (var i = 0; i < Count(names); i++) {
+        var type = if (i < 2) { text } else { number };
+        tree = Build(tree, MakeField(FieldSyntax(type, Before(" ", names[i]), Plain(";"))));
+        members = Append(members, Count(tree) - 1);
+    }
+    return Build(tree, MakeRecord(RecordSyntax(access, Before(" ", "record"), Before(" ", "Token"), -1,
+        Before(" ", "{"), members, Before(line, "}"))));
+}
+
+// A second declaration exercises typed parameters, a local, indexing and
+// two distinct uses of the same receiver. Spell the gaps even in edit mode.
+private Stored[] EndBody(Stored[] input) {
+    var tree = Build(input, TypeToken("\n    ", "var"));
+    var inferred = Count(tree) - 1;
+    tree = Build(tree, Name("tokens"));
+    tree = Build(tree, Name("i"));
+    tree = Build(tree, MakeIndex(IndexSyntax(Count(tree) - 2, Plain("["), Count(tree) - 1, Plain("]"))));
+    tree = Build(tree, MakeLocal(LocalSyntax(inferred, Before(" ", "token"), Spaced("="), Count(tree) - 1, Plain(";"))));
+    var local = Count(tree) - 1;
+    tree = Build(tree, Name("token"));
+    var receiver = Count(tree) - 1;
+    tree = Build(tree, MemberAccess(receiver, "start"));
+    tree = Build(tree, MemberAccess(receiver, "width"));
+    tree = Build(tree, Binary(Count(tree) - 2, "+", Count(tree) - 1));
+    var keyword = Token("\r\n    ", "", "return", " ", false, "");
+    tree = Build(tree, MakeReturn(ReturnSyntax(keyword, Count(tree) - 1, Plain(";"))));
+    return Build(tree, MakeBlock(BlockSyntax(Before(" ", "{"), Path(local, Count(tree) - 1), Before("\n", "}"))));
+}
+
+private Stored[] EndFunction(Stored[] input) {
+    var tree = Build(input, AccessToken("\n\n", "private"));
+    var access = Count(tree) - 1;
+    tree = Build(tree, TypeToken(" ", "int"));
+    var result = Count(tree) - 1;
+    tree = Build(tree, TypeToken("", "Token"));
+    tree = Build(tree, MakeArrayType(ArrayTypeSyntax(Count(tree) - 1, Plain("["), Plain("]"))));
+    tree = Build(tree, MakeParameter(ParameterSyntax(Count(tree) - 1, Before(" ", "tokens"))));
+    var first = Count(tree) - 1;
+    tree = Build(tree, TypeToken(" /*🎸*/ ", "int"));
+    tree = Build(tree, MakeParameter(ParameterSyntax(Count(tree) - 1, Before(" ", "i"))));
+    var parameters = Path(first, Count(tree) - 1);
+    tree = EndBody(tree);
+    return Build(tree, MakeFunction(FunctionSyntax(access, result, Before(" ", "End"), -1,
+        Plain("("), parameters, Append(Token[](), Plain(",")), Plain(")"), Count(tree) - 1)));
+}
+
+private Stored[] TokenUnit(string line) {
+    var tree = Build(Stored[](), MakePart(PartSyntax(Before(" ", "Frontend"))));
+    tree = Build(tree, MakePart(PartSyntax(Plain("Assemble"))));
+    tree = Build(tree, MakeNamespace(NamespaceSyntax(Plain("namespace"), Path(0, 1),
+        Append(Token[](), Plain(".")), Plain(";"))));
+    var header = Count(tree) - 1;
+    tree = TokenRecord(tree, line);
+    var recordIndex = Count(tree) - 1;
+    tree = EndFunction(tree);
+    return Build(tree, MakeUnit(UnitSyntax(header, int[](), Path(recordIndex, Count(tree) - 1),
+        Before("\r\n// final", ""))));
+}
+
+private Stored[] BrokenField(Stored[] tree) {
+    var missing = Token("", "@", "", "", true, "missing semicolon");
+    return Rewrite(tree, Count(tree) - 1, Append(Path(1, 7), 2), TokenChild("", missing));
+}
+
+private Stored[] BrokenMember(Stored[] tree) {
+    var path = Append(Append(Path(2, 8), 2), 1);
+    var missing = Token("", "", "", "", true, "missing member");
+    return Rewrite(tree, Count(tree) - 1, Append(Append(path, 2), 2), TokenChild("", missing));
+}
+
+// A record template with two slots and nested use in an unrelated type.
+// The two consecutive generic closers must stay distinct lexer tokens.
+private Stored[] PairDeclaration(Stored[] input) {
+    var tree = Build(input, MakePart(PartSyntax(Plain("L"))));
+    tree = Build(tree, MakePart(PartSyntax(Before(" ", "R"))));
+    var names = Path(Count(tree) - 2, Count(tree) - 1);
+    tree = Build(tree, MakeTypeParameters(TypeParametersSyntax(Plain("<"), names,
+        Append(Token[](), Plain(",")), Plain(">"))));
+    var parameters = Count(tree) - 1;
+    tree = Build(tree, TypeToken(" ", "L"));
+    tree = Build(tree, MakeField(FieldSyntax(Count(tree) - 1, Plain("left"), Plain(";"))));
+    var first = Count(tree) - 1;
+    tree = Build(tree, TypeToken(" ", "R"));
+    tree = Build(tree, MakeField(FieldSyntax(Count(tree) - 1, Plain("right"), Plain(";"))));
+    return Build(tree, MakeRecord(RecordSyntax(-1, Before("\n", "record"), Plain("Pair"),
+        parameters, Before(" ", "{"), Path(first, Count(tree) - 1), Before(" ", "}"))));
+}
+
+private Stored[] ShelfDeclaration(Stored[] input) {
+    var tree = Build(input, TypeToken("", "int"));
+    var number = Count(tree) - 1;
+    var commas = Append(Token[](), Token("", "", ",", " ", false, ""));
+    tree = Build(tree, MakeGenericType(GenericTypeSyntax(Plain("Pair"), Plain("<"), Path(number, number),
+        commas, Plain(">"))));
+    tree = Build(tree, MakeGenericType(GenericTypeSyntax(Before(" ", "Pair"), Plain("<"),
+        Path(number, Count(tree) - 1), commas, Plain(">"))));
+    tree = Build(tree, MakeArrayType(ArrayTypeSyntax(Count(tree) - 1, Plain("["), Plain("]"))));
+    tree = Build(tree, MakeField(FieldSyntax(Count(tree) - 1, Before(" ", "rows"), Plain(";"))));
+    return Build(tree, MakeRecord(RecordSyntax(-1, Before("\n", "record"), Plain("Shelf"), -1,
+        Before(" ", "{"), OnlyIndex(Count(tree) - 1), Before(" ", "}"))));
+}
+
+public string ShelfDocument() {
+    var tree = PairDeclaration(StartUnit("Library"));
+    var pair = Count(tree) - 1;
+    tree = ShelfDeclaration(tree);
+    var shelf = Count(tree) - 1;
+    tree = Build(tree, AccessToken("\n", "private"));
+    var access = Count(tree) - 1;
+    tree = Build(tree, TypeToken("", "int"));
+    var result = Count(tree) - 1;
+    tree = Build(tree, TypeToken("\r\n    ", "Shelf"));
+    tree = Build(tree, MakeParameter(ParameterSyntax(Count(tree) - 1, Plain("s"))));
+    var parameter = Count(tree) - 1;
+    tree = Build(tree, Name("s"));
+    tree = Build(tree, MemberAccess(Count(tree) - 1, "rows"));
+    tree = Build(tree, Integer("0"));
+    tree = Build(tree, MakeIndex(IndexSyntax(Count(tree) - 2, Plain("["), Count(tree) - 1, Plain("]"))));
+    tree = Build(tree, MemberAccess(Count(tree) - 1, "right"));
+    tree = Build(tree, MemberAccess(Count(tree) - 1, "left"));
+    tree = ReturnBlock(tree, Count(tree) - 1, " ", " ");
+    tree = Build(tree, MakeFunction(FunctionSyntax(access, result, Plain("Read"), -1,
+        Plain("("), OnlyIndex(parameter), Append(Token[](), Plain(",")), Plain(")"), Count(tree) - 1)));
+    tree = FinishUnit(tree, int[](), Append(Path(pair, shelf), Count(tree) - 1), "\n");
+    return Observe(Visit(tree, Count(tree) - 1, true));
+}
+
+public string Fixture(int example, string line) {
+    if (example == 0) {
+        var entry = FrontendUnit(line);
+        return Observe(Visit(entry, Count(entry) - 1, true));
+    }
+    if (example == 6) {
+        var browser = BrowserUnit(line);
+        return Observe(Visit(browser, Count(browser) - 1, true));
+    }
+    if (example == 7) {
+        var lexer = LexerUnit(line);
+        return Observe(Visit(lexer, Count(lexer) - 1, true));
+    }
+    var tree = TokenUnit(line);
+    if (example == 2 || example == 3 || example == 5) { tree = BrokenField(tree); }
+    if (example == 3) {
+        tree = Rewrite(tree, Count(tree) - 1, Append(Path(1, 7), 2), TokenChild("", Plain(";")));
+    }
+    if (example == 4) { tree = BrokenMember(tree); }
+    if (example == 5) { tree = RewriteText(tree, Count(tree) - 1, Append(Path(1, 8), 1), "extent"); }
+    return Observe(Visit(tree, Count(tree) - 1, example == 1 || example == 3));
+}

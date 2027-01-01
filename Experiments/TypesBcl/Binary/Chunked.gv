@@ -1,0 +1,61 @@
+namespace Give.Binary;
+
+// Pass pending alone to the next call, with a new chunk and offset.
+// next always refers to this chunk, never to the concatenated input.
+public record VarUIntStep {
+    bool complete;
+    bool end;
+    ulong value;
+    bytes pending;
+    int next;
+}
+
+private bool ValidCarry(bytes pending, int width) {
+    if (ByteCount(pending) >= width) { return false; }
+    for (var i = 0; i < ByteCount(pending); i++) {
+        if (pending[i] < 128) { return false; }
+    }
+    return true;
+}
+
+private VarUIntStep Feed(bytes pending, bytes chunk, int offset, bool final, int width)
+    requires (offset >= 0 && offset <= ByteCount(chunk) && ValidCarry(pending, width)) {
+    var next = offset;
+    var done = false;
+    for (var i = 0; i < width - ByteCount(pending); i++) {
+        if (next == ByteCount(chunk)) { break; }
+        var octet = chunk[next];
+        next = next + 1;
+        if (octet < 128) { done = true; break; }
+    }
+    // Copy only the prefix through this word, at most ten bytes total.
+    var bytesRead = ConcatBytes(pending, Retain(Slice(chunk, offset, next - offset)));
+    if (done) {
+        // Reuse the canonical decoder, including its final-group overflow
+        // and minimal-encoding checks. Gate every published field on it.
+        if (width == 5) {
+            var small = ReadVarUInt32(bytesRead, 0);
+            return CompleteWord(small.value, next, small.next, ByteCount(bytesRead));
+        }
+        var large = ReadVarUInt64(bytesRead, 0);
+        return CompleteWord(large.value, next, large.next, ByteCount(bytesRead));
+    }
+    return PendingWord(bytesRead, next, final, width);
+}
+
+private VarUIntStep CompleteWord(ulong value, int next, int decoded, int size)
+    requires (decoded == size) {
+    return VarUIntStep(true, false, value, Utf8(""), next);
+}
+
+private VarUIntStep PendingWord(bytes pending, int next, bool final, int width)
+    requires (ByteCount(pending) < width && (!final || ByteCount(pending) == 0)) {
+    return VarUIntStep(false, final, 0UL, pending, next);
+}
+
+public VarUIntStep FeedVarUInt32(bytes pending, bytes chunk, int offset, bool final) {
+    return Feed(pending, chunk, offset, final, 5);
+}
+public VarUIntStep FeedVarUInt64(bytes pending, bytes chunk, int offset, bool final) {
+    return Feed(pending, chunk, offset, final, 10);
+}

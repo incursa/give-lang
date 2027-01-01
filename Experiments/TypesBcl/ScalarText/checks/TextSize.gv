@@ -1,0 +1,8 @@
+namespace TextSize;
+import Give.Text;
+
+public record Counts { int scalars; int utf16Units; int utf8Bytes; }
+
+public Counts main(string text) {
+    return Counts(CodePointCount(text), Utf16CodeUnitCount(text), Utf8ByteCount(text));
+}

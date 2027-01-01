@@ -1,0 +1,52 @@
+namespace StockRooms;
+import Give.SlotMaps;
+
+// A station may bring its own stock for a product. Picks for every
+// other product draw from the common pool and affect later stations.
+public record Supply { int product; int units; }
+public record Pick { int product; int quantity; int ticket; }
+public record Station { Supply[] supplies; Pick[] picks; }
+public record Request { int[] pool; Station[] stations; }
+public record Stock { int units; int[] tickets; }
+public record Remainder { Stock[] local; }
+public record Report { Stock[] before; Remainder[] stations; Stock[] after; }
+
+private Stock Full(int units) {
+    return Stock(Require(units >= 0, units), int[]());
+}
+
+private Stock[] Inventory(SlotMap<Stock> table) {
+    var result = Stock[]();
+    for (var i = 0; i < SlotCount(table); i++) {
+        result = Append(result, SlotValue(table, i));
+    }
+    return result;
+}
+
+public Report Allocate(Request request) {
+    var table = NewSlotMap<Stock>();
+    foreach (var units in request.pool) {
+        table = BindSlot(RegisterSlot(table), SlotCount(table), Full(units));
+    }
+    var initial = Inventory(table);
+    var closed = Remainder[]();
+    foreach (var station in request.stations) {
+        var local = EnterSlots(table);
+        foreach (var supply in station.supplies) {
+            local = BindSlot(local, supply.product, Full(supply.units));
+        }
+        foreach (var pick in station.picks) {
+            var old = SlotValue(local, pick.product);
+            var quantity = Require(pick.quantity > 0 && pick.quantity <= old.units, pick.quantity);
+            var reduced = Stock(old.units - quantity, Append(old.tickets, pick.ticket));
+            local = AssignSlot(local, pick.product, reduced);
+        }
+        var remaining = Stock[]();
+        foreach (var own in station.supplies) {
+            remaining = Append(remaining, SlotValue(local, own.product));
+        }
+        closed = Append(closed, Remainder(remaining));
+        table = LeaveSlots(local);
+    }
+    return Report(initial, closed, Inventory(table));
+}

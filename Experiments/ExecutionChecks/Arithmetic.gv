@@ -1,0 +1,15 @@
+int Calculate(int kind, int x, int y, int z) {
+    if (kind == 0) { return x + y; }
+    if (kind == 1) { return x - y; }
+    if (kind == 2) { return x * y; }
+    if (kind == 3) { return x / y; }
+    if (kind == 4) { return x % y; }
+    if (kind == 5) { return x >>> y; }
+    if (kind == 6) { return Require(x >= 0, x / y); }
+    if (kind == 7) { return if (y != 0 && x / y > 0) { 11 } else { -17 }; }
+    if (kind == 8) { return (x + y) + z; }
+    if (kind == 9) { return x + (y + z); }
+    if (kind == 10) { return (x + 1) + (18 / y); }
+    if (kind == 11) { return Narrow(Widen(x) * Widen(y) + Widen(z)); }
+    return Require(kind == 12, if (y == 0 || x / y > 0) { x } else { y });
+}

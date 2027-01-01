@@ -1,0 +1,11 @@
+{
+  "assembly": "DuplicateRules",
+  "type": "Fclones.Rules",
+  "sources": ["Duplicates.msf"],
+  "exports": ["Discover", "Keep"],
+  "clrImports": [
+    {"name":"Prefix", "input":"int", "secondInput":"int", "output":"int", "effect":"ordered", "resource":"bucket"},
+    {"name":"Suffix", "input":"int", "secondInput":"int", "output":"int", "effect":"ordered", "resource":"bucket"},
+    {"name":"Contents", "input":"int", "output":"int", "effect":"ordered", "resource":"bucket"}
+  ]
+}

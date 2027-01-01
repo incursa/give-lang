@@ -1,0 +1,39 @@
+{
+  "functions": [
+    {
+      "name": "main",
+      "parameters": [],
+      "body": [
+        { "id": "ticket", "op": "const", "value": 7 },
+        { "id": "flag", "op": "read", "resource": "config" },
+        {
+          "id": "commit", "op": "serial",
+          "body": [
+            {
+              "id": "route", "op": "if", "args": ["flag"],
+              "body": [
+                { "id": "reject", "op": "fail" },
+                { "id": "record", "op": "write", "resource": "log", "args": ["ticket"] }
+              ],
+              "else": [
+                { "id": "audit", "op": "call", "function": "stamp", "args": ["ticket"] }
+              ]
+            },
+            { "id": "save", "op": "write", "resource": "orders", "args": ["ticket"] }
+          ]
+        },
+        { "id": "external", "op": "opaque", "args": ["ticket"] },
+        { "id": "observe", "op": "read", "resource": "orders" }
+      ],
+      "returns": { "saved": "save", "observed": "observe" }
+    },
+    {
+      "name": "stamp",
+      "parameters": ["value"],
+      "body": [
+        { "id": "record", "op": "write", "resource": "log", "args": ["value"] }
+      ],
+      "returns": {}
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+namespace TextCursor;
+import Give.Text;
+
+public record Cursor { string text; int offset; bool fromUtf16; }
+
+public int Convert(string text, int offset, bool fromUtf16) {
+    if (fromUtf16) { return Utf16ToScalarOffset(text, offset); }
+    return ScalarToUtf16Offset(text, offset);
+}
+
+public int main(Cursor cursor) {
+    return Convert(cursor.text, cursor.offset, cursor.fromUtf16);
+}

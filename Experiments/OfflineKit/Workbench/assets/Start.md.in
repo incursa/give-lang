@@ -1,0 +1,73 @@
+# Give for Mac
+
+Unzip the folder on an Apple silicon Mac. Keep its contents together. There's no installer and no change to your usual editor or shell. The developer tools include their runtime. You can work offline without a Give checkout, C# project, .NET install, Python, Node or Homebrew.
+
+**Check your setup.** Double-click **Check this Mac.command**. It creates a temporary project, runs its tests and exports two libraries. It checks for VS Code and Apple’s developer tools without installing them. A missing optional tool won’t prevent you from running Give.
+
+**Try a program.** Double-click **Try the shop.command**, enter `13` and press Return. Two sheets cost 160 cents. This runs **Shop builds/aot/GiveApp**, the Native AOT build. You can copy just that file to another folder and run it. See [the caller](Split/Kiosk.gv), [the price rule](Split/Rates.gv), [seven saved cases](Split/Kiosk.gv.tests.json) and [the CIL build manifest](Shop%20builds/cil/api.json).
+
+**Try WebAssembly.** Open **Run in Browser.html**. Try `-1` and `8454661`, then `12` again.
+
+## Start your own app
+
+1. Install VS Code in Applications if you want the editor. Double-click **Open Give.command**, click **New Folder** and choose an empty folder outside this kit. Keep the launching terminal open. Trust only a folder you control.
+2. In the private VS Code window choose **Terminal → New Terminal**. Paste the following commands.
+
+```sh
+GIVE="$GIVE_HOME/give"
+"$GIVE" new .
+"$GIVE" run Hello.gv
+"$GIVE" test Price.gv
+"$GIVE" run Price.gv 4
+```
+
+Expect `Hello, Give!`, four passing price cases and `100`. Change `return 25;` in Price.gv to `return 30;`, save it and rerun the last two commands. The test catches the change and the program prints `120`. Restore `25` before following the other examples. In a new terminal set `GIVE="$GIVE_HOME/give"` again.
+
+Prefer your own editor? [Use Terminal directly](CLI.md#start-in-an-empty-folder). To try the interactive shop in either terminal, run `"$GIVE" test "$(dirname "$GIVE")/Kiosk/Kiosk.gv"` and then `"$GIVE" run "$(dirname "$GIVE")/Kiosk/Kiosk.gv"`.
+
+## Use one library in two applications
+
+Open **Compare prices.html** for a quick look at two compiled versions of the same rule. Then [share that rule](Shop.md) between an interactive kiosk and a calculator. Set a breakpoint on the calculation during a real HTTP request. Try the same library in your browser, then change one price and check which apps see the edit.
+
+## Test a whole collection
+
+[Route print tickets to three queues](Inventory.md#test-a-function-that-returns-whole-queues)
+in the **Queues** example. The test checks a list of tickets inside each
+station and pinpoints a wrong 64-bit ticket ID.
+
+## Use a 64-bit value
+
+[Reserve one of 64 seats](CLI.md#reserve-a-seat-with-a-64-bit-mask).
+The sample uses a bit per seat and a Give library to count reservations.
+This example runs in the checked player. See the [compiled subset](Native.md#check-what-the-compiler-can-handle) before choosing a target.
+
+## Step through a real request
+
+Copy the **Units** folder outside the kit. Open that copy with **Open Give.command**. Keep Length.gv and Bench.gv open. Choose **Give: Bind Library Consumer** from the Command Palette and select both files. From Bench.gv, choose **Give: Test Bound Cases** for six cases. Follow [the breakpoint exercise](Units.md#stop-inside-a-real-post) for the local HTTP server.
+
+To learn the syntax, [price a day pass and validate an invoice](Write%20Give.md). The examples use checked arithmetic, a compile-time constant, a loop, a record and its operations. For a larger app, [try Inventory](Inventory.md). Run a saved input, inspect a failure in a library and step backward. The [bitset example](CLI.md#count-bits-with-two-source-files) uses the terminal and calculates its checksum entirely in Give.
+
+## Send someone the result
+
+The table lists what runs. Keep the [applicable notices](CLI.md#share-a-build)
+with your distribution. For a native app, follow the
+[copying instructions](Native.md#build-a-standalone-console-app).
+The editor extension includes its own notices. The editor's .NET host
+includes `LICENSE.txt` and `ThirdPartyNotices.txt` in `editor/runtime`.
+
+| Goal | Command from the project folder | Files to run |
+| --- | --- | --- |
+| Run the greeting on another Apple silicon Mac | `"$GIVE" build Hello.gv Greeting` | The whole Greeting folder. Use `./Greeting/run`. |
+| Build a native greeting | `"$GIVE" compile --target aot Hello.gv Hello` | Hello/GiveApp. The native program uses macOS system services. |
+| Make a standalone native converter | `"$GIVE" compile --target aot --source Length.gv Bench.gv Convert` | Convert/GiveApp. Try `printf '12\n' \| ./Convert/GiveApp` for `0,3048`. |
+| Use the same converter in another program | `"$GIVE" targets --source Length.gv Bench.gv Export` | The managed DLL for a .NET host or the Wasm module for a WebAssembly host. Include api.json. |
+
+Run the greeting commands from your starter project and the converter commands from your copy of Units. Use a fresh output name each time. Only the [native build](Native.md) requires Apple's Command Line Tools or Xcode. The recipient doesn't need those tools or a .NET installation. You choose the target for both Console and numeric apps. Check [which Console operations compile directly](Native.md#check-what-the-compiler-can-handle).
+
+Open **Run in Browser.html**, expand **Run a different Give program**, and select **api.json** and **GiveNumeric.wasm** from Export together. Press **Run**. The example and your build should agree on `3048` for `12`. Change the library factor to `250`, save and export to a new directory. Load that pair for `3000`. The built-in example stays at `3048`.
+
+## Finish
+
+The private editor keeps credentials in memory for the session. Save your files and quit the private VS Code app with **⌘Q**. Its temporary profile is removed on exit. Keep projects outside the tool folder so you can replace the kit independently. The included compiler and runtime still use .NET internally.
+
+This is a local development preview for Apple silicon. It hasn't been signed with a Developer ID or notarized for download. macOS may prevent a downloaded copy from launching. [Read the verification notes](Checks.md) for the tested versions and limits.

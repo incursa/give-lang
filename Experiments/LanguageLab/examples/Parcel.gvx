@@ -1,0 +1,40 @@
+namespace Mail;
+
+record Parcel<T> {
+    public int Revision { get; init; }
+    public T Item { get; init; }
+    requires Revision > 0;
+
+    public T Contents { get { return this.Item; } }
+}
+
+record Address {
+    public int Number { get; init; }
+    public int Backup { get; init; }
+    requires Number >= 0;
+}
+
+shape HasAddress {
+    Address Contents { get; }
+}
+
+int House<T>(T parcel) where T : HasAddress {
+    return parcel.Contents.Number;
+}
+
+extension (Parcel<Address> parcel) {
+    Address Default { get { return Address(42, 1 / 0); } }
+}
+
+public int Read(int revision, int number) {
+    var parcel = Parcel(revision, Address(number, 1 / 0));
+    return House(parcel);
+}
+
+public int DefaultNumber(int revision, int number) {
+    return Parcel(revision, Address(number, 1 / 0)).Default.Number;
+}
+
+public int ReadBackup(int revision, int number) {
+    return Parcel(revision, Address(number, 1 / 0)).Contents.Backup;
+}

@@ -1,0 +1,9 @@
+{
+  "schema": "give.tests.v1",
+  "cases": [
+    {"input":"👩‍💻é\r\n","stdout":"Name? 👩‍💻é\nCharacters: 2\nCells: 3\n","exit":0},
+    {"input":"\n","stdout":"Name? \nCharacters: 0\nCells: 0\n","exit":0},
+    {"input":"","stdout":"Name? No input\n","exit":1},
+    {"input":"\u001b[2J","stdout":"Name? ","failure":"InvalidValue"}
+  ]
+}

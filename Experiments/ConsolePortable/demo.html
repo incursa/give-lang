@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Give.Console · Unicode in WebAssembly</title>
+<style>
+:root { color-scheme:dark; font: 16px/1.55 system-ui; color:#f3f5ff; background:#161a22 }
+body { max-width:46rem; margin:auto; padding:clamp(1rem,5vw,4rem) 1.2rem }
+h1 { font-size:clamp(2rem,5vw,3.4rem); letter-spacing:-.05em; line-height:1.1; margin:.45em 0 }
+p,summary,label { color:#c7d1e1 }
+small { font: bold .8rem monospace; color:#7cdac0; letter-spacing:.08em }
+pre { padding:1.4rem; white-space:pre-wrap; overflow-wrap:anywhere; border-radius:.8rem; background:#0a1017; font:1rem/1.6 monospace }
+#log.plain span { color: inherit !important }
+#log { min-height:6.4rem; border:1px solid #354052 }
+form { display:flex; flex-wrap:wrap; gap:.5rem; margin:1rem 0 }
+input,button { padding:.65rem .9rem; border-radius:.5rem; font:inherit; border:1px solid #506073; background:#212a36 }
+input[type=text] {flex:1; min-width:8rem}
+button,summary {cursor:pointer}
+button[type=submit] {background:#83e1c6;color:#101f27;font-weight:650}
+button:disabled {opacity:.62}
+button:focus-visible,input:focus-visible,summary:focus-visible {outline:2px solid #83e1c6;outline-offset:3px}
+@media (max-width:30rem) {
+    input[type=text] {flex-basis:100%}
+    form button {flex:1; padding-inline:.6rem}
+}
+details {margin-top:1.5rem}
+</style>
+<main>
+<small>GIVE.CONSOLE &nbsp; / &nbsp; WEBASSEMBLY</small>
+<h1>How long is a name?</h1>
+<p>Enter a name to count graphemes and estimate terminal cells. Try a combining accent, a family emoji or a name in another script.</p>
+<noscript>The embedded WebAssembly program needs JavaScript to supply its console.</noscript>
+<pre id="log" aria-live="polite" aria-label="Console output"></pre>
+<form>
+<input aria-label="Name" id="name" type="text" value="👩🏽‍💻é" autocomplete="off">
+<button type="submit">Send line</button>
+<button type="button" id="end" title="Send end of input without a line">End input</button>
+</form>
+<label><input id="color" type="checkbox" checked> Color</label> &nbsp;
+<button id="again" disabled>Run again</button>
+<p id="status" role="status"></p>
+<details><summary>View the complete Give program</summary><pre id="source"></pre></details>
+</main>
+<script>
+/* HOST */
+</script>
+<script>
+"use strict";
+const bundle = /* DATA */;
+const el = id => document.getElementById(id);
+const wasm = Uint8Array.from(atob(bundle.wasm), c => c.charCodeAt(0));
+el("source").textContent = bundle.source;
+const form = document.querySelector("form");
+function accept(enabled) {
+    for (const element of form.elements) element.disabled = !enabled;
+}
+async function start() {
+    accept(false);
+    el("again").disabled = true;
+    el("log").textContent = "";
+    el("status").textContent = "";
+    const answer = new Promise(resolve => {
+        form.onsubmit = event => {
+            event.preventDefault();
+            resolve(new TextEncoder().encode(el("name").value + "\n"));
+        };
+        el("end").onclick = () => resolve(null);
+    });
+    let sent = false;
+    const host = GiveConsole.browser(el("log"), async () => {
+        if (sent) return null;
+        sent = true;
+        accept(true);
+        el("name").focus();
+        el("name").select();
+        const data = await answer;
+        accept(false);
+        return data;
+    }, {interactive:true});
+    try {
+        const result = await GiveConsole.run(bundle.app, wasm, bundle.ranges, host);
+        el("status").textContent = result.success ? "Program exited with status " + result.result :
+            result.failures.map(f => f.error).join(", ");
+    } catch (error) { el("status").textContent = error.message; }
+    finally {
+        accept(false);
+        el("again").disabled = false;
+        if (document.activeElement === document.body) el("again").focus({preventScroll:true});
+    }
+}
+el("again").onclick = start;
+el("color").onchange = () => el("log").classList.toggle("plain", !el("color").checked);
+start();
+</script>
+</html>

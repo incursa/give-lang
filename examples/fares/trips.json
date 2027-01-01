@@ -1,0 +1,8 @@
+{
+  "fixed": { "cost": "30", "rides": "3" },
+  "calls": [
+    { "eligible": false, "quantity": "2" },
+    { "eligible": true,  "quantity": "2" },
+    { "eligible": true,  "quantity": "4" }
+  ]
+}

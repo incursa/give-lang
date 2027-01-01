@@ -1,0 +1,19 @@
+namespace Words;
+import Indexes;
+
+public record Word { string text; }
+public record Usage { Word word; int count; }
+
+public Usage[] CountWords(Word[] words) {
+    var table = EmptyIndex<string,int>();
+    foreach (var word in words) {
+        var count = GetNameOr(table, word.text, 0);
+        table = SetName(table, word.text, count + 1);
+    }
+    var result = Usage[]();
+    for (var i = 0; i < IndexSize(table); i++) {
+        var word = Word(IndexedKeyAt(table, i));
+        result = Append(result, Usage(word, IndexedValueAt(table, i)));
+    }
+    return result;
+}

@@ -1,0 +1,35 @@
+/// Uses one supplier response to price two orders that differ by one unit.
+int Shared(int units)
+{
+    var json = Fetch(units);
+    var next = units + 1;
+    var first = PriceJson(units, json);
+    var second = PriceJson(next, json);
+    var total = first + second;
+    return total;
+}
+
+int RateFor(int units)
+{
+    var json = Fetch(units);
+    var rate = JsonRate(json);
+    return rate;
+}
+
+/// Sums two supplier rates whose requests may overlap.
+int Pair(int first, int second)
+{
+    var left = RateFor(first);
+    var right = RateFor(second);
+    var total = left + right;
+    return total;
+}
+
+/// Requests the second rate only after the first lookup and parse succeed.
+serial int SerialPair(int first, int second)
+{
+    var left = RateFor(first);
+    var right = RateFor(second);
+    var total = left + right;
+    return total;
+}

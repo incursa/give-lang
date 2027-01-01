@@ -1,0 +1,23 @@
+indexed main(bytes input)
+{
+    var packets = Packets(input, 256);
+    var fields = Slice(packets, 4, 32);
+    var totals = CountWhere(fields, High);
+    var alerts = Filter(totals, Alert);
+    var scores = CheckedMap(alerts, Scale);
+    return Indexed(Take(scores, 128));
+}
+
+int High(int value)
+{
+    if (value < 224) { return 0; }
+    else { return 1; }
+}
+
+int Alert(int count)
+{
+    if (count < 5) { return 0; }
+    else { return 1; }
+}
+
+int Scale(int count) { return count * 3; }

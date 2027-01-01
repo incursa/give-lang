@@ -1,0 +1,12 @@
+{
+  "folders": [{ "name": "Give", "path": "../.." }],
+  "settings": {
+    "files.associations": { "*.gv": "give" },
+    "workbench.startupEditor": "none",
+    "[give]": {
+      "editor.tabSize": 4,
+      "editor.insertSpaces": true,
+      "editor.quickSuggestions": { "other": "on", "comments": "off", "strings": "off" }
+    }
+  }
+}

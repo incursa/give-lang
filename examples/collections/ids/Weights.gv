@@ -1,0 +1,20 @@
+namespace Weights;
+import Indexes;
+
+// Scanners supply the full unsigned label. A missing parcel weighs -1
+// in this display. A stored zero is a genuine reading.
+private record Reading { int grams; }
+
+public int main(ulong label) {
+    var weights = EmptyIndex<ulong,Reading>();
+    weights = AddWord(weights, 0UL, Reading(0));
+    weights = AddWord(weights, 2147483647UL, Reading(4));
+    weights = AddWord(weights, 4294967294UL, Reading(5));
+    weights = AddWord(weights, 3UL, Reading(6));
+    weights = AddWord(weights, 18446744073709551615UL, Reading(7));
+    weights = SetWord(weights, 9007199254740992UL, Reading(8));
+    weights = SetWord(weights, 9007199254740993UL, Reading(9));
+    weights = SetWord(weights, 9223372036854775808UL, Reading(10));
+    var corrected = ReplaceWord(weights, 2147483647UL, Reading(44));
+    return GetWordOr(corrected, label, Reading(-1)).grams;
+}

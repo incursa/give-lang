@@ -1,0 +1,18 @@
+namespace Seats;
+import Give.Console;
+import Give.Binary;
+
+// The first and last seats are reserved. The input names one of 64 seats.
+public serial int main() {
+    Console.WriteLine("Seat (0 to 63)?");
+    int seat = ParseInt(Console.ReadLine());
+    var reserved = 9223372036854775809UL;
+    if ((int)reserved[seat] == 1) {
+        Console.WriteLine("Already reserved");
+        return 1;
+    }
+    var updated = reserved.WithBit(seat, 1);
+    Console.WriteLine($"Reserved {PopCount64(updated)} of 64");
+    Console.WriteLine($"Mask {updated}");
+    return 0;
+}

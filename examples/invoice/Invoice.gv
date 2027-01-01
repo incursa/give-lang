@@ -1,0 +1,34 @@
+namespace Store;
+import Give.Console;
+
+public int main(int quantity) {
+    var line = Line(quantity, 125);
+    Console.WriteLine("Invoice " + Describe(line));
+    return 0;
+}
+
+string Describe(Line item) {
+    if (item.IsFree()) {
+        return "0 cents (free)";
+    } else {
+        return FormatInt(item.Total()) + " cents";
+    }
+}
+
+record Line {
+    int Quantity;
+    int UnitPrice;
+    requires Nonnegative;
+
+    operation int Total() {
+        return self.Quantity * self.UnitPrice;
+    }
+
+    operation bool IsFree() {
+        return self.Total() == 0;
+    }
+}
+
+bool Nonnegative(int quantity, int unitPrice) {
+    return quantity >= 0 && unitPrice >= 0;
+}

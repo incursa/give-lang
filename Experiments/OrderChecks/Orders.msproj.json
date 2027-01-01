@@ -1,0 +1,13 @@
+{
+  "assembly": "OrderProbe",
+  "type": "Probe.Cases",
+  "sources": ["Helpers.msf", "Orders.msf"],
+  "exports": ["Branch", "Tail", "Trigger", "Split", "Serial", "Shared", "Arguments", "Discard", "Forward", "Sole", "Burst"],
+  "clrImports": [
+    {"name":"Ask","input":"int","output":"int","effect":"ordered","resource":"terminal"},
+    {"name":"Give","input":"int","output":"int","effect":"ordered","resource":"terminal"},
+    {"name":"Merge","input":"int","secondInput":"int","output":"int","effect":"ordered","resource":"terminal"},
+    {"name":"Audit","input":"int","output":"int","effect":"ordered","resource":"ledger"},
+    {"name":"Fetch","input":"int","output":"int","effect":"read"}
+  ]
+}

@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <IlcTreatWarningsAsErrors>true</IlcTreatWarningsAsErrors>
+    <IlcSingleThreaded>true</IlcSingleThreaded>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <DefineConstants Condition="'$(KernelDir)' != ''">$(DefineConstants);COMPILED</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(KernelDir)' != ''">
+    <Reference Include="GiveNumeric" HintPath="$(KernelDir)/GiveNumeric.dll" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(KernelDir)' == ''">
+    <ProjectReference Include="$(ArchiveRoot)/Experiments/MapExecution/Give.MapExecution.csproj" />
+  </ItemGroup>
+</Project>

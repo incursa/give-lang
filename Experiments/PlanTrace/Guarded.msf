@@ -1,0 +1,19 @@
+// The skipped joint snapshot must not hide the right move from the next left move.
+int Continue(int dx, int dy, int enabled, text x, text y)
+{
+    var a = AdvanceLeft(dx);
+    var b = AdvanceRight(dy);
+    var maybe = Joint(enabled, x, y);
+    var position = AdvanceLeft(dx);
+    return position;
+}
+
+text Joint(int enabled, text x, text y)
+{
+    if (enabled)
+    {
+        var snapshot = Snapshot(x, y);
+        return snapshot;
+    }
+    else { return x; }
+}

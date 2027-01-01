@@ -1,0 +1,25 @@
+namespace Browser;
+import Give.Binary;
+import Give.Text;
+
+// A batch of signed telemetry changes, separated by vertical bars.
+// A rejected batch carries only the first bad position.
+public bytes main(string source) {
+    var batch = BeginByteSequence(1048572);
+    var first = 0;
+    var end = CodePointCount(source);
+    if (end == 0) { return WriteTaggedFrame(42, Utf8("")); }
+    for (var i = 0; i < end + 1; i++) {
+        if (i == end || source[i] == '|') {
+            var negative = first < i && source[first] == '-';
+            var digits = if (negative) { first + 1 } else { first };
+            var sample = ParseDecimalDigits(source[digits..i], negative);
+            if (!sample.ok) { return WriteTaggedFrame(0, WriteLebSize(digits + sample.stop)); }
+            var appended = TryAddBytePart(batch, WriteSignedLeb32(sample.value));
+            if (!appended.ok) { return WriteTaggedFrame(0, WriteLebSize(first)); }
+            batch = appended.output;
+            first = i + 1;
+        }
+    }
+    return WriteTaggedFrame(42, FinishBytes(batch));
+}

@@ -1,0 +1,19 @@
+Load Avg: 5.21, 3.99, 3.24
+CPU usage: 17.28% user, 10.93% sys, 71.78% idle
+Load Avg: 5.21, 3.99, 3.24
+CPU usage: 15.51% user, 6.50% sys, 77.97% idle
+exclusive lock acquired
+idle 78.71
+idle 83.59
+idle 73.56
+idle 77.5
+idle 81.65
+idle 78.98
+not quiet
+exclusive lock acquired
+idle 75.98
+active builds/benchmarks [] background [('112.1', 'mediaanalysisd'), ('100.0', 'Finder'), ('3.8', 'mdworker_shared'), ('3.6', 'mdworker_shared'), ('3.1', 'RustDesk')]
+PASS check 36
+PASS A 8
+PASS B 8
+lock released

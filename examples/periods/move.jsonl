@@ -1,0 +1,7 @@
+{"id":"move","entry":"Planner.Finish","args":["2","5","8",true]}
+{"id":"overlap","entry":"Planner.Shared","args":["2","5","4"]}
+{"id":"empty","entry":"Planner.Shared","args":["3","3","10"]}
+{"id":"decline","entry":"Planner.Finish","args":["2","5","-1",false]}
+{"id":"accept","entry":"Planner.Finish","args":["2","5","-1",true]}
+{"id":"inverted","entry":"Planner.Finish","args":["5","2","8",false]}
+{"id":"past-limit","entry":"Planner.Finish","args":["2","5","3155378975999999997",true]}

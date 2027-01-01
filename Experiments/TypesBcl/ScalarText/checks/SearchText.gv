@@ -1,0 +1,14 @@
+namespace SearchText;
+import Give.Text;
+
+public int First(string text, string needle, int start) {
+    return IndexOfFrom(text, needle, start);
+}
+
+public bool Has(string text, string needle) {
+    return ContainsText(text, needle);
+}
+
+public int Last(string text, string needle) {
+    return LastIndexOf(text, needle);
+}

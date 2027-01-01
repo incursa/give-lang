@@ -1,0 +1,18 @@
+{
+  "artifact_id": "VER-MSH-APPS-0002",
+  "artifact_type": "verification",
+  "title": "Calculator values",
+  "domain": "give",
+  "status": "planned",
+  "owner": "Incursa",
+  "verifies": [
+    "REQ-MSH-APPS-0002"
+  ],
+  "scope": "Apps CLI probe group 2",
+  "verification_method": "Offline CLI oracle",
+  "procedure": [
+    "Run bash Experiments/SpecAttest/Apps/run.sh with an absolute path to Apps.dll.",
+    "Require exit zero and inspect this group in the JSON snapshot."
+  ],
+  "expected_result": "The fixed vectors agree including MIN divided by -1 and console subtraction in manifest order."
+}

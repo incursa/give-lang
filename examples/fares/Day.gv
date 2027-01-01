@@ -1,0 +1,14 @@
+namespace Station;
+import Transit;
+
+public record Day { int cost; int rides; bytes quantities; }
+
+public int main(Day day) {
+    var total = 0;
+    foreach (var quantity in day.quantities) {
+        if (quantity == 255) { break; }
+        if (quantity == 0) { continue; }
+        total = total + Fare(day.cost, day.rides, quantity);
+    }
+    return total;
+}

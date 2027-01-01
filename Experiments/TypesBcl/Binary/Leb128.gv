@@ -1,0 +1,101 @@
+namespace Give.Binary;
+
+// Unsigned words use WriteVarUInt32 and WriteVarUInt64. A signed word
+// ends when the remaining bits all agree with bit six of the last group.
+public bytes WriteSignedLeb64(long value) {
+    var result = Utf8("");
+    var remaining = value;
+    for (var i = 0; i < 10; i++) {
+        var payload = (int)(remaining & 127L);
+        remaining = remaining >> 7;
+        var done = if (payload < 64) { remaining == 0L } else { remaining == -1L };
+        var octet = if (done) { payload } else { payload | 128 };
+        result = ConcatBytes(result, Byte(octet));
+        if (done) { break; }
+    }
+    return result;
+}
+
+// In the last possible byte only four bits (32) or one bit (64) remain.
+// Unused payload bits must be zero or copies of the sign bit.
+private bool ValidTail(int octet, int width, bool signed) {
+    if (octet >= 128) { return false; }
+    if (width == 5) {
+        return if (signed) { octet < 8 || octet >= 120 } else { octet < 16 };
+    }
+    return if (signed) { octet == 0 || octet == 127 } else { octet <= 1 };
+}
+
+// Allow padding within the declared word width. Check the terminator
+// before exposing either the value or the following absolute offset.
+private VarUInt64 ReadLeb(bytes data, int offset, int width, bool signed)
+    requires (offset >= 0 && offset < ByteCount(data)) {
+    var bits = 0UL;
+    var next = offset;
+    var done = false;
+    for (var i = 0; i < width; i++) {
+        if (next == ByteCount(data)) { break; }
+        var octet = data[next];
+        if (i == width - 1 && !ValidTail(octet, width, signed)) { break; }
+        bits = bits | ((ulong)(octet & 127) << (i * 7));
+        next++;
+        if (octet < 128) {
+            if (signed && octet >= 64 && i < 9) {
+                bits = bits | (~0UL << ((i + 1) * 7));
+            }
+            done = true;
+            break;
+        }
+    }
+    return VarUInt64(Require(done, bits), Require(done, next));
+}
+
+public VarInt32 ReadSignedLeb32(bytes data, int offset) {
+    var word = ReadLeb(data, offset, 5, true);
+    return VarInt32((int)ReinterpretInt64(word.value), word.next);
+}
+
+public VarInt64 ReadSignedLeb64(bytes data, int offset) {
+    var word = ReadLeb(data, offset, 10, true);
+    return VarInt64(ReinterpretInt64(word.value), word.next);
+}
+
+public VarUInt32 ReadUnsignedLeb32(bytes data, int offset) {
+    var word = ReadLeb(data, offset, 5, false);
+    return VarUInt32((uint)word.value, word.next);
+}
+
+public VarUInt64 ReadUnsignedLeb64(bytes data, int offset) {
+    return ReadLeb(data, offset, 10, false);
+}
+
+// Extend a minimal encoding to fill a reserved field without moving
+// later bytes. Only the last group of the original word needs changing.
+private bytes ExtendLeb(bytes word, int width, bool negative)
+    requires (width >= ByteCount(word)) {
+    var length = ByteCount(word);
+    if (width == length) { return word; }
+    var last = length - 1;
+    var result = ReplaceByte(word, last, word[last] | 128);
+    var fill = if (negative) { 127 } else { 0 };
+    for (var i = 0; i < width - length - 1; i++) {
+        result = ConcatBytes(result, Byte(fill | 128));
+    }
+    return ConcatBytes(result, Byte(fill));
+}
+
+public bytes WriteSignedLeb32Width(int value, int width) requires (width >= 1 && width <= 5) {
+    return ExtendLeb(WriteSignedLeb32(value), width, value < 0);
+}
+
+public bytes WriteSignedLeb64Width(long value, int width) requires (width >= 1 && width <= 10) {
+    return ExtendLeb(WriteSignedLeb64(value), width, value < 0L);
+}
+
+public bytes WriteUnsignedLeb32Width(uint value, int width) requires (width >= 1 && width <= 5) {
+    return ExtendLeb(WriteVarUInt32(value), width, false);
+}
+
+public bytes WriteUnsignedLeb64Width(ulong value, int width) requires (width >= 1 && width <= 10) {
+    return ExtendLeb(WriteVarUInt64(value), width, false);
+}

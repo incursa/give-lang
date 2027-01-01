@@ -1,0 +1,27 @@
+{
+  "functions": [
+    {
+      "name": "main",
+      "parameters": [],
+      "body": [
+        {
+          "id": "copies", "op": "par",
+          "body": [
+            { "id": "first", "op": "call", "function": "fetch" },
+            { "id": "second", "op": "call", "function": "fetch" }
+          ]
+        },
+        { "id": "double", "op": "add", "args": ["first.item", "first.item"] }
+      ],
+      "returns": { "shared": "double", "repeated": "second.item" }
+    },
+    {
+      "name": "fetch",
+      "parameters": [],
+      "body": [
+        { "id": "load", "op": "read", "resource": "db" }
+      ],
+      "returns": { "item": "load" }
+    }
+  ]
+}

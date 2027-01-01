@@ -1,0 +1,13 @@
+namespace Letters;
+
+// Count Unicode scalars before the first exclamation mark. A dash by
+// itself means that the label was omitted.
+public int main(string label) {
+    if (label == "-") { return 0; }
+    var count = 0;
+    foreach (var letter in label) {
+        if (letter == '!') { break; }
+        count = count + 1;
+    }
+    return count;
+}

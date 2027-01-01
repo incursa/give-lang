@@ -1,0 +1,55 @@
+namespace Highlight;
+import Frontend.Lexer;
+import Give.Text;
+
+// Use the same diagnostic codes as Frontend.Describe for the scanner's
+// typed problems. The highlighter only needs the code and the source span.
+private string Code(Problem problem) {
+    return problem switch {
+        Unexpected(symbol) => "MS1001",
+        UnclosedComment() => "MS1002",
+        UnclosedQuote() => "MS1003",
+        InvalidCharacter() => "GV2070",
+        InvalidEscape() => "GV2020",
+        Indentation() => "GV2027",
+        MissingQuote() => "GV2025",
+        MultipleDollars() => "GV2025",
+        Nesting() => "GV2025",
+        ClosingLine() => "GV2025",
+        UnclosedInterpolation() => "GV2025",
+        UnmatchedBrace() => "GV2026",
+        BraceRun() => "GV2026",
+        FormatSuffix() => "GV2026",
+        UnclosedHole(braces) => "GV2026",
+        QuoteCount(quotes) => "GV2025",
+        UnclosedRaw(quotes) => "GV2025",
+        BraceCount(braces) => "GV2026"
+    };
+}
+
+// A report consumes no text and can refer back to an opening delimiter.
+// Its diagnostic supplies both UTF-16 coordinates.
+private string Describe(string source, Diagnostic issue) {
+    var start = AtUtf16(source, issue.start);
+    var number = LineNumber(start);
+    var column = Utf16Column(start);
+    var selected = SpanFromUtf16(source, issue.start, issue.width);
+    var code = Code(issue.problem);
+    var title = $"{code} ({number + 1},{column + 1})";
+    var rows = Append(TextSpan[](), WholeText(title));
+    rows = Append(rows, LineSpan(source, number));
+    rows = Append(rows, selected);
+    return JoinText(rows, "\n");
+}
+
+public string FirstIssue(string source) {
+    var events = Scan(source, Hint[]());
+    foreach (var event in events) {
+        var message = event.item switch {
+            Report(issue) => Describe(source, issue),
+            Token(kind) => "", Trivia(kind) => "", BrokenEnd() => "", Abort() => ""
+        };
+        if (message != "") { return message; }
+    }
+    return "";
+}

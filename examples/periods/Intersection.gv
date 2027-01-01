@@ -1,0 +1,10 @@
+namespace Calendar.Tools;
+import Incursa.Time;
+
+record Query { long start; long end; long otherStart; long otherEnd; }
+
+public long main(Query q) {
+    var booked = FromTicks(q.start, q.end);
+    var available = FromTicks(q.otherStart, q.otherEnd);
+    return booked.SharedTicks(available);
+}

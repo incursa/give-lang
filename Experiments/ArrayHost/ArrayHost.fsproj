@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>GiveArraysApp</AssemblyName>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <IlcTreatWarningsAsErrors>true</IlcTreatWarningsAsErrors>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <OptimizationPreference>Speed</OptimizationPreference>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The SDK may link unused libraries from the local Homebrew installation. -->
+    <LinkerArg Include="-Wl,-dead_strip_dylibs" Condition="'$(RuntimeIdentifier)' == 'osx-arm64' Or '$(RuntimeIdentifier)' == 'osx-x64'" />
+    <Compile Include="Program.fs" />
+    <Reference Include="GiveArrays" HintPath="$(KernelDir)/GiveArrays.dll" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,8 @@
+namespace Fulfillment.Numeric;
+import Fulfillment.Orders;
+
+public record QuoteInput { int units; int stock; int price; }
+
+public int main(QuoteInput input) {
+    return Charge(input.units, input.stock, input.price);
+}

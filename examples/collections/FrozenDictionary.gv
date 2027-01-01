@@ -1,0 +1,127 @@
+namespace FrozenCollections;
+
+// Keys and values stay in insertion order. An empty index selects a scan.
+// Otherwise slots hold one plus the row number, with zero for a gap.
+// Ordered bounds select direct indexing. Reversed bounds select hashing.
+public record FrozenDictionary<K, V> {
+    private K[] keys;
+    private V[] values;
+    private int[] offsets;
+    private int low;
+    private int high;
+}
+
+public FrozenDictionary<K, V> StartFrozen<K, V>() {
+    return FrozenDictionary<K, V>(K[](), V[](), int[](), 0, 0);
+}
+
+public int FrozenSize<K, V>(FrozenDictionary<K, V> d) {
+    return Count(d.keys);
+}
+
+public int FrozenFind<K, V>(FrozenDictionary<K, V> d, K key) {
+    var code = (int)key;
+    var found = -1;
+    var width = Count(d.offsets);
+    if (width > 0) {
+        if (d.low <= d.high) {
+            if (code < d.low || code > d.high) { return -1; }
+            return d.offsets[code - d.low] - 1;
+        }
+        // Normalize the remainder without negating the minimum integer.
+        var remainder = code % width;
+        var start = if (remainder < 0) { remainder + width } else { remainder };
+        var probes = Count(d.keys) + 1;
+        for (var p = 0; p < probes; p++) {
+            var slot = (start + p) % width;
+            var row = d.offsets[slot] - 1;
+            if (row < 0) { break; }
+            if ((int)d.keys[row] == code) {
+                found = row;
+                break;
+            }
+        }
+        return found;
+    }
+    for (var i = 0; i < Count(d.keys); i++) {
+        if ((int)d.keys[i] == code) {
+            found = i;
+            break;
+        }
+    }
+    return found;
+}
+
+public V FrozenGetOr<K, V>(FrozenDictionary<K, V> d, K key, V fallback) {
+    var index = FrozenFind<K, V>(d, key);
+    return if (index < 0) { fallback } else { d.values[index] };
+}
+
+// A new key invalidates the index. Replacing a value preserves every position.
+public FrozenDictionary<K, V> AddFrozen<K, V>(FrozenDictionary<K, V> d, K key, V item) {
+    return if (Require(FrozenFind<K, V>(d, key) < 0, true)) {
+        FrozenDictionary<K, V>(Append(d.keys, key), Append(d.values, item), int[](), 0, 0)
+    } else { d };
+}
+
+public FrozenDictionary<K, V> ReplaceFrozen<K, V>(FrozenDictionary<K, V> d, K key, V item) {
+    var index = FrozenFind<K, V>(d, key);
+    return if (Require(index >= 0, true)) {
+        FrozenDictionary<K, V>(d.keys, ReplaceAt(d.values, index, item), d.offsets, d.low, d.high)
+    } else { d };
+}
+
+public FrozenDictionary<K, V> Freeze<K, V>(FrozenDictionary<K, V> d) {
+    var n = Count(d.keys);
+    if (n == 0 || Count(d.offsets) > 0) { return d; }
+    var low = (int)d.keys[0];
+    var high = low;
+    for (var i = 0; i < n; i++) {
+        var code = (int)d.keys[i];
+        if (code < low) { low = code; }
+        if (code > high) { high = code; }
+    }
+
+    // A same-sign difference always fits. Bound a mixed-sign range first.
+    var dense = !(low < 0 && high >= 0 && (low < -255 || high > 255));
+    if (dense) {
+        var span = high - low;
+        dense = span < 256 && span < n + n;
+    }
+    // Keep scans for small dictionaries and bound the index to 513 slots.
+    if (!dense && (n < 8 || n > 256)) { return d; }
+    var width = if (dense) { high - low + 1 } else { n + n + 1 };
+    var offsets = int[]();
+    for (var j = 0; j < width; j++) {
+        offsets = Append(offsets, 0);
+    }
+    if (!dense) {
+        // At most n slots are occupied. Every n+1 consecutive slots
+        // include a gap, including a cluster wrapping through slot zero.
+        var probes = n + 1;
+        for (var h = 0; h < n; h++) {
+            var home = (int)d.keys[h] % width;
+            if (home < 0) { home = home + width; }
+            for (var p = 0; p < probes; p++) {
+                if (offsets[home] == 0) { break; }
+                home = home + 1;
+                if (home == width) { home = 0; }
+            }
+            offsets = ReplaceAt(offsets, home, h + 1);
+        }
+        return FrozenDictionary<K, V>(d.keys, d.values, offsets, 1, 0);
+    }
+    for (var k = 0; k < n; k++) {
+        var slot = (int)d.keys[k] - low;
+        offsets = ReplaceAt(offsets, slot, k + 1);
+    }
+    return FrozenDictionary<K, V>(d.keys, d.values, offsets, low, high);
+}
+
+public K FrozenKeyAt<K, V>(FrozenDictionary<K, V> d, int index) {
+    return d.keys[index];
+}
+
+public V FrozenValueAt<K, V>(FrozenDictionary<K, V> d, int index) {
+    return d.values[index];
+}

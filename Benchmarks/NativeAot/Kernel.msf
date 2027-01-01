@@ -1,0 +1,19 @@
+int Pair(int left, int right, int rounds)
+{
+    var a = Spin(left, rounds);
+    var b = Spin(right, rounds);
+    return a + b;
+}
+
+int Shared(int seed, int rounds)
+{
+    var valueA = Spin(seed, rounds);
+    return valueA + valueA;
+}
+
+int Choose(int enabled, int seed, int rounds)
+{
+    var valueA = Spin(seed, rounds);
+    if (enabled) { return valueA; }
+    else { return seed; }
+}

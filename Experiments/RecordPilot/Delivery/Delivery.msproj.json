@@ -1,0 +1,9 @@
+{
+  "assembly": "DeliveryRules",
+  "type": "Pilot.DeliveryRules",
+  "sources": ["Delivery.msf"],
+  "exports": ["Offer"],
+  "clrImports": [
+    { "name": "LookupRate", "input": "text", "output": "int", "effect": "read" }
+  ]
+}

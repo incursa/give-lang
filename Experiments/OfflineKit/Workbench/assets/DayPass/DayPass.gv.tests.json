@@ -1,0 +1,13 @@
+{
+  "schema": "give.tests.v1",
+  "cases": [
+    {"input":"Ari\n0\n","stdout":"Passenger name?\nNumber of rides?\nAri owes 0 cents\n","exit":0},
+    {"input":"Kai\n1\n","stdout":"Passenger name?\nNumber of rides?\nKai owes 275 cents\n","exit":0},
+    {"input":"João\r\n2\r\n","stdout":"Passenger name?\nNumber of rides?\nJoão owes 550 cents\n","exit":0},
+    {"input":"Lee\n3\n","stdout":"Passenger name?\nNumber of rides?\nLee owes 800 cents\n","exit":0},
+    {"input":"Sam\n4\n","stdout":"Passenger name?\nNumber of rides?\nSam owes 800 cents\n","exit":0},
+    {"input":"Noa\n2147483647\n","stdout":"Passenger name?\nNumber of rides?\nNoa owes 800 cents\n","exit":0},
+    {"input":"Ana\n-1\n","stdout":"Passenger name?\nNumber of rides?\n","failure":"Contract"},
+    {"input":"Max\nthree\n","stdout":"Passenger name?\nNumber of rides?\n","failure":"InvalidValue"}
+  ]
+}

@@ -1,0 +1,13 @@
+# Reading the CLR comparisons
+
+The timed services cross a CLR delegate boundary. AsyncLocal values, ExecutionContext flow and SynchronizationContext changes are CLR interoperability concerns only. The cost of isolating these ambient values depends on the CLR calling convention, implementation and runtime. The measurements do not establish a cost for the Give computation model itself, the meaning of a Give function or delivery through a different host. Native AOT here still runs the .NET host contract.
+
+The direct handwritten reference invokes CLR providers with no additional provider boundary. Synchronous changes to ambient state can reach its next callback. It does not implement the runtime's trace recording or foreign-cancellation translation. Matched C# adds an ordinary compiler-generated async boundary around each provider and applies the tested CLR checks. Give calls the real emitted export and matching runtime. All three use the same cooperative providers when timed. Adversarial context changes, thrown errors, cancellation and active tracing are preflight checks only. Matching these checks does not prove complete semantic equivalence.
+
+The difference between direct and matched C# includes their whole implementations. It cannot isolate the time of an AsyncLocal read, the price of a synchronization context switch or the cost of a single instruction. The held lookup is actually pending when returned, but completing it can resume the caller inline. Suspension does not imply an operating-system thread switch.
+
+## Slot 07
+
+[Trace specialization evidence](Slot07.md) compares seq with the trace07 overlay alone. The compiler selects traced or untraced code once. The candidate's independent compiler checks decoded a single choice and no trace name or slot loads in the untraced methods. All 8,192 Quote cases, Directory reentry and pending binary fault/cancellation checks passed. Reproduce them with Experiments/SequenceTraceChecks in the matching compiler extraction.
+
+Five of six Give cells met the predeclared 5% improvement flag. Held JIT improved 1.45%, below the flag. No Give order group reversed direction. The matched AOT controls moved +2.36% for skip and −1.50% for held. Examine the underlying intervals before interpreting the ratios. On ready AOT, the candidate's Give-to-matched interval spans equality. Held Give allocation fell by about 72 bytes per request to 448 bytes, 16 below matched C# and 144 above direct C# after common runtime fractions. No live layout was inspected here. Changes to tracing and provider code are bundled within this candidate. This comparison cannot separate their effects or estimate an interaction with a different candidate.

@@ -1,0 +1,16 @@
+text main(text source)
+{
+    var rows = Clean(source);
+    var unique = Distinct(rows);
+    var ordered = Sort(unique);
+    var output = JoinLines(ordered);
+    return output;
+}
+
+lines Clean(text source)
+{
+    var rows = SplitLines(source);
+    var trimmed = TrimLines(rows);
+    var kept = NonEmpty(trimmed);
+    return kept;
+}

@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="../../examples/learn/Orders.gv;../LanguageChecks/columns/Bins.gv;../../examples/bitset/Bitsets.gv;../../examples/bitset/LICENSE-Anomaly.txt;../BatchCodec/Single.gv"
+          Link="loops/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../TypesBcl/Binary/BitOperations.gv;../TypesBcl/Binary/Endian.gv;../TypesBcl/Binary/TypedEndian.gv;../TypesBcl/Binary/Reinterpret.gv;../TypesBcl/Binary/VarInt.gv"
+          Link="loops/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../examples/collections/orders/Sales.gv" Link="orders/Sales.gv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../examples/fares/Day.gv;../../examples/fares/Shifts.gv;../../examples/fares/NamedShifts.gv;../../examples/fares/Tariff.gv;../../examples/fares/ConditionalShifts.gv;../../examples/fares/ConditionalFares.gv"
+          Link="fares/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../examples/fares/LimitedShifts.gv;../../examples/fares/LimitedFares.gv;../../examples/fares/BudgetShifts.gv;../../examples/fares/BudgetFares.gv"
+          Link="fares/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../examples/fares/SharedShifts.gv;../../examples/fares/SharedFares.gv"
+          Link="fares/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../examples/fares/FilteredShifts.gv;../../examples/fares/FilteredFares.gv"
+          Link="fares/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../examples/fares/RuntimeShifts.gv;../../examples/fares/RuntimeFares.gv"
+          Link="fares/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../examples/warehouse/Handling.gv;../../examples/warehouse/Queues.gv;../../examples/warehouse/Constrained.gv"
+          Link="warehouse/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../examples/warehouse/RepairPolicy.gv;../../examples/warehouse/Allowance.gv"
+          Link="warehouse/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../examples/warehouse/Limits.gv;../../examples/warehouse/NamedLimits.gv;../../examples/warehouse/HelperLimits.gv;../../examples/warehouse/WithDelays.gv;../../examples/warehouse/Report.gv;../../examples/warehouse/Adjusted.gv;../../examples/warehouse/Workshop.gv;../../examples/warehouse/Spare.gv;../../examples/warehouse/Minimum.gv"
+          Link="warehouse/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../TypesBcl/Binary/Pages.gv;../TypesBcl/ScalarText/Cursor.gv;../TypesBcl/ScalarText/checks/FirstField.gv;../../examples/text/FieldLog.gv"
+          Link="text/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <ProjectReference Include="../../Compiler/Give.Compiler.csproj" />
+    <ProjectReference Include="../MapExecution/Give.MapExecution.csproj" />
+  </ItemGroup>
+</Project>

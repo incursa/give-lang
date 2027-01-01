@@ -1,0 +1,24 @@
+namespace Tally;
+import Words;
+
+// Look up one spelling in a batch with collisions and a resize.
+public int main(string query) {
+    var words = Word[]();
+    words = Append(words, Word("Aa"));
+    words = Append(words, Word("BB"));
+    words = Append(words, Word("Aa"));
+    words = Append(words, Word(""));
+    words = Append(words, Word("Å"));
+    words = Append(words, Word("Å"));
+    words = Append(words, Word("total"));
+    words = Append(words, Word("Total"));
+    words = Append(words, Word("𐐷"));
+    words = Append(words, Word("BB"));
+    words = Append(words, Word("Aa"));
+
+    var rows = CountWords(words);
+    foreach (var row in rows) {
+        if (row.word.text == query) { return row.count; }
+    }
+    return 0;
+}

@@ -1,0 +1,22 @@
+namespace Give.Text;
+
+public record DecimalWord { bool ok; int value; int stop; }
+
+// The sign is independent of the spelling of the digits. Report the
+// first bad scalar, including the first digit that exceeds the range.
+public DecimalWord ParseDecimalDigits(string digits, bool negative) {
+    var last = if (negative) { 8 } else { 7 };
+    var count = 0;
+    var value = 0;
+    foreach (var c in digits) {
+        if (c < '0' || c > '9') { return DecimalWord(false, 0, count); }
+        var digit = (int)c - (int)'0';
+        if (value < -214748364 || (value == -214748364 && digit > last)) {
+            return DecimalWord(false, 0, count);
+        }
+        // Accumulate below zero so the signed minimum never needs negation.
+        value = value * 10 - digit;
+        count++;
+    }
+    return DecimalWord(count > 0, if (negative) { value } else { 0 - value }, count);
+}

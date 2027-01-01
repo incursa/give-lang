@@ -1,0 +1,87 @@
+namespace Give.Reachability;
+import Give.Queues;
+
+// Node IDs are positions in the adjacency array. Keep each row in
+// caller order to break ties between paths with the same number of edges.
+public record NodeId { int value; }
+public record Neighbors { NodeId[] targets; }
+public record Visit { int id; int parent; int distance; }
+public record Discovery { int position; }
+public record Traversal { Visit[] visits; Discovery[] discoveries; }
+
+public Traversal Traverse(Neighbors[] graph, NodeId[] roots) {
+    var discoveries = Discovery[]();
+    for (var i = 0; i < Count(graph); i++) {
+        discoveries = Append(discoveries, Discovery(-1));
+    }
+    var pending = NewQueue<Visit>();
+    foreach (var root in roots) {
+        if (discoveries[root.value].position < 0) {
+            discoveries = ReplaceAt(discoveries, root.value, Discovery(QueueCount(pending)));
+            pending = Enqueue(pending, Visit(root.value, -1, 0));
+        }
+    }
+    var visits = Visit[]();
+    // Mark on arrival so each node occupies at most one queue position,
+    // even when several incoming edges reach it before it leaves the queue.
+    for (var step = 0; step < Count(graph); step++) {
+        if (QueueCount(pending) == 0) { break; }
+        var here = Front(pending);
+        pending = Dequeue(pending);
+        visits = Append(visits, here);
+        foreach (var next in graph[here.id].targets) {
+            if (discoveries[next.value].position < 0) {
+                var at = Count(visits) + QueueCount(pending);
+                discoveries = ReplaceAt(discoveries, next.value, Discovery(at));
+                pending = Enqueue(pending, Visit(next.value, here.id, here.distance + 1));
+            }
+        }
+    }
+    // Completing the walk also demands the last row's outgoing edges
+    // when a caller observes only the order of the visits.
+    return Require(QueueCount(pending) == 0, Traversal(visits, discoveries));
+}
+
+public int VisitCount(Traversal walk) {
+    return Count(walk.visits);
+}
+
+public Visit VisitAt(Traversal walk, int position) {
+    return walk.visits[position];
+}
+
+public int VisitPosition(Traversal walk, int id) {
+    var position = walk.discoveries[id].position;
+    return Require(position == -1 || (position >= 0 && position < VisitCount(walk)
+        && VisitAt(walk, position).id == id), position);
+}
+
+public int DistanceTo(Traversal walk, int id) {
+    var position = VisitPosition(walk, id);
+    if (position < 0) { return -1; }
+    var distance = VisitAt(walk, position).distance;
+    return Require(distance >= 0 && distance <= position, distance);
+}
+
+// Include both endpoints. An unreachable destination has no path.
+public NodeId[] PathTo(Traversal walk, int id) {
+    var distance = DistanceTo(walk, id);
+    var reverse = int[]();
+    var next = id;
+    var before = VisitCount(walk);
+    for (var i = 0; i < distance + 1; i++) {
+        var position = VisitPosition(walk, next);
+        var row = VisitAt(walk, Require(position >= 0 && position < before, position));
+        var valid = row.distance == distance - i && if (i == distance) {
+            row.parent == -1
+        } else { row.parent >= 0 && row.parent < Count(walk.discoveries) };
+        reverse = Append(reverse, Require(valid, next));
+        before = position;
+        next = row.parent;
+    }
+    var path = NodeId[]();
+    for (var j = 0; j < Count(reverse); j++) {
+        path = Append(path, NodeId(reverse[distance - j]));
+    }
+    return path;
+}

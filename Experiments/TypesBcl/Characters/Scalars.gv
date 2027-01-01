@@ -1,0 +1,34 @@
+namespace Give.Characters;
+
+public bool IsHighSurrogate(int unit) {
+    return unit >= 0xD800 && unit <= 0xDBFF;
+}
+
+public bool IsLowSurrogate(int unit) {
+    return unit >= 0xDC00 && unit <= 0xDFFF;
+}
+
+public bool IsUnicodeScalar(int value) {
+    return value >= 0 && value <= 0x10FFFF && !IsHighSurrogate(value) && !IsLowSurrogate(value);
+}
+
+public bool IsSupplementary(char symbol) {
+    return (int)symbol >= 0x10000;
+}
+
+// Unicode general category Cc, including DEL and the C1 controls.
+public bool IsControl(char symbol) {
+    return (int)symbol < 32 || ((int)symbol >= 127 && (int)symbol <= 159);
+}
+
+public bool IsAsciiLetter(char symbol) {
+    return (symbol >= 'a' && symbol <= 'z') || (symbol >= 'A' && symbol <= 'Z');
+}
+
+public bool IsAsciiDigit(char symbol) {
+    return symbol >= '0' && symbol <= '9';
+}
+
+public bool IsAsciiHexDigit(char symbol) {
+    return IsAsciiDigit(symbol) || (symbol >= 'a' && symbol <= 'f') || (symbol >= 'A' && symbol <= 'F');
+}

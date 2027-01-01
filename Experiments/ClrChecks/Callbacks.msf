@@ -1,0 +1,106 @@
+int Plain(int n) { return n + 1; }
+
+text Show(int n)
+{
+    var a = Stamp(n);
+    var b = Print(a);
+    var c = Mirror(b);
+    return c;
+}
+
+int Candidate(int n)
+{
+    var body = Left(n);
+    var parsed = Lift(body);
+    return parsed;
+}
+
+int Conditional(int flag, int n)
+{
+    var candidate = Candidate(n);
+    var answer = Choose(flag, candidate);
+    return answer;
+}
+
+int Pending(int n)
+{
+    var candidate = Candidate(n);
+    var flag = Probe(n);
+    var answer = Choose(flag, candidate);
+    return answer;
+}
+
+int Choose(int flag, int candidate)
+{
+    if (flag) { return candidate; }
+    else { return 23; }
+}
+
+int Together(int n, text key)
+{
+    var a = Left(n);
+    var b = Right(key);
+    var c = Lift(a);
+    return c - b;
+}
+
+serial int Ordered(int n, text key)
+{
+    var a = Left(n);
+    var b = Right(key);
+    var c = Lift(a);
+    return c - b;
+}
+
+int Shared(int n)
+{
+    var one = Probe(n);
+    var twice = DoubleIt(one);
+    return twice + one;
+}
+
+int DoubleIt(int item) { return item + item; }
+
+int Repeated(int n)
+{
+    var a = Probe(n);
+    var b = Probe(n);
+    return a + b;
+}
+
+int Dead(int n)
+{
+    var ignored = Probe(n);
+    return n;
+}
+
+text Echoed(text message)
+{
+    var result = Echo(message);
+    return result;
+}
+
+serial bytes Freeze(bytes data, lines rows)
+{
+    var acquired = Blend(data, rows);
+    var inspected = Inspect(acquired, acquired);
+    var combined = ConcatBytes(data, acquired);
+    return combined;
+}
+
+serial lines FreezeRows(lines rows, bytes data)
+{
+    var acquired = Collect(rows, data);
+    var inspected = InspectRows(acquired, acquired);
+    var combined = AppendLines(rows, acquired);
+    return combined;
+}
+
+lines Paired(int flag, int n, text key)
+{
+    var payload = GetData(n);
+    var items = GetRows(key);
+    var response = Collect(items, payload);
+    if (flag) { return response; }
+    else { var fallback = SplitLines(key); return fallback; }
+}

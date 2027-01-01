@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="Common.props" />
+  <ItemGroup>
+    <Compile Include="Dense.cs" />
+    <Reference Include="NativeRules" HintPath="$(LibraryDir)/NativeRules.dll" />
+    <Reference Include="Give.Runtime" HintPath="$(LibraryDir)/Give.Runtime.dll" />
+  </ItemGroup>
+</Project>

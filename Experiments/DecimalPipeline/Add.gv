@@ -1,0 +1,31 @@
+record WireAmount { long coefficient; bytes buffer; }
+
+// Signed two's complement, independent of host byte order.
+long ReadOctet(long word, int octet) { return (word << 8) | octet; }
+
+Decimal AmountAt(bytes input, int offset) {
+    var data = Retain(Slice(input, offset + 1, 8));
+    var coefficient = FoldBytes(data, Widen(0), ReadOctet);
+    return Decimal(coefficient, ByteAt(input, offset));
+}
+
+// Start with the scale, then append eight coefficient octets, most significant first.
+WireAmount AppendOctet(WireAmount state, int index) {
+    var octet = Byte(Narrow((state.coefficient >>> (56 - 8 * index)) & 255));
+    return WireAmount(state.coefficient, ConcatBytes(state.buffer, octet));
+}
+
+bytes Encode(Decimal amount) {
+    var seed = WireAmount(amount.coefficient, Byte(amount.scale));
+    return Fold(8, seed, AppendOctet).buffer;
+}
+
+int ValidPair(bytes input) {
+    return if (ByteCount(input) - 18) { 0 } else { EqualInt(ByteAt(input, 9), 2) };
+}
+
+bytes main(bytes input) requires (ValidPair(input)) {
+    var price = AmountAt(input, 0);
+    var fee = AmountAt(input, 9);
+    return Encode(price.Add(fee));
+}

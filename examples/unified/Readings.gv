@@ -1,0 +1,16 @@
+long main(lines input) {
+    var values = Decode(input, Numbers.Int32);
+    return Sum(FirstTwo(values));
+}
+
+ints FirstTwo(ints values) {
+    return Take(Map(Filter(values, Positive), Adjust), Narrow(Widen(2)));
+}
+
+int Positive(int n) {
+    return if (n < 1) { 0 } else { 1 };
+}
+
+int Adjust(int n) {
+    return n + 1;
+}

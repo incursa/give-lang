@@ -1,0 +1,9 @@
+{
+  "assembly": "WideAvailability",
+  "type": "Preview.Wide",
+  "sources": ["Cache.msf"],
+  "exports": ["Current"],
+  "clrImports": [
+    { "name": "CompareTicks", "input": "text", "secondInput": "text", "output": "int", "effect": "pure" }
+  ]
+}

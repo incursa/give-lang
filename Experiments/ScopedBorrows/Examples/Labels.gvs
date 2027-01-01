@@ -1,0 +1,49 @@
+namespace Labels;
+
+// A label and a borrowed window into the same input.
+scoped record Label {
+    int number;
+    view value;
+    requires Valid;
+}
+
+bool Valid(int number, view value) {
+    return number < 100;
+}
+
+view Window(view source, int length) {
+    return Slice(source, 1, length);
+}
+
+Label Read(view source, int length) {
+    return Label(ByteAt(source, 0), Window(source, length));
+}
+
+int Measure(Label label, bool detail) {
+    return if (detail) { ByteCount(label.value) } else { label.number };
+}
+
+int Inspect(view source, int length, bool detail) {
+    var label = Read(source, length);
+    return Measure(label, detail);
+}
+
+int First(view source, int length) {
+    var label = Read(source, length);
+    var get = (int i) => ByteAt(label.value, i);
+    return get(0);
+}
+
+int Later(view source, int length) {
+    var label = Read(source, length);
+    var bytesToKeep = Retain(label.value);
+    var get = (int i) => ByteAt(bytesToKeep, i);
+    return get(0);
+}
+
+int DeferredNumber(view source, int length) {
+    var label = Read(source, length);
+    var number = label.number;
+    var add = (int extra) => number + extra;
+    return add(1);
+}

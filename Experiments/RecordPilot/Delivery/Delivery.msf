@@ -1,0 +1,47 @@
+/// Returns status, zone, parcel count, override presence, rate and total as six cells.
+lines Offer(text zone, int parcels, int hasOverride, int overrideCents)
+{
+    var supplier = LookupRate(zone);
+    var rate = ChooseRate(hasOverride, overrideCents, supplier);
+    var total = parcels * rate;
+    var status = Review(total);
+    var response = Receipt(status, zone, parcels, hasOverride, rate, total);
+    return response;
+}
+
+// The unselected supplier input remains dormant, including for an override of zero.
+int ChooseRate(int present, int supplied, int supplier)
+{
+    if (present) { return supplied; }
+    else { return supplier; }
+}
+
+// Quotes through 500.00 are eligible for automatic approval.
+int Review(int total)
+{
+    if (total < 50001) { return 0; }
+    else { return 1; }
+}
+
+lines Cell(int number)
+{
+    var digits = FormatInt(number);
+    var field = SplitLines(digits);
+    return field;
+}
+
+lines Receipt(int status, text zone, int parcels, int present, int rate, int total)
+{
+    var decision = Cell(status);
+    var area = SplitLines(zone);
+    var quantity = Cell(parcels);
+    var flag = Cell(present);
+    var unit = Cell(rate);
+    var amount = Cell(total);
+    var header = AppendLines(decision, area);
+    var request = AppendLines(quantity, flag);
+    var price = AppendLines(unit, amount);
+    var details = AppendLines(request, price);
+    var response = AppendLines(header, details);
+    return response;
+}

@@ -1,0 +1,6 @@
+namespace Handling;
+
+public int RepairMinimum(int baseMinutes, int crew, int tools) {
+    var allowance = if (crew > tools) { crew } else { tools };
+    return baseMinutes + allowance;
+}

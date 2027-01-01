@@ -1,0 +1,18 @@
+{
+  "artifact_id": "VER-MSH-APPS-0005",
+  "artifact_type": "verification",
+  "title": "Retained and ordinary inputs",
+  "domain": "give",
+  "status": "planned",
+  "owner": "Incursa",
+  "verifies": [
+    "REQ-MSH-APPS-0005"
+  ],
+  "scope": "Apps CLI probe group 5",
+  "verification_method": "Offline CLI oracle",
+  "procedure": [
+    "Run bash Experiments/SpecAttest/Apps/run.sh with an absolute path to Apps.dll.",
+    "Require exit zero and inspect this group in the JSON snapshot."
+  ],
+  "expected_result": "Ten and eleven use the remote value, its failure prevents a required result, a second consumer retains the rate, a review fault preserves the local price and an ordinary read drains after publication."
+}

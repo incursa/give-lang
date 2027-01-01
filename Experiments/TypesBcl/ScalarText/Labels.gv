@@ -1,0 +1,12 @@
+namespace Labels;
+import Give.Text;
+
+// Accept an optional tag: prefix and trailing semicolon, then split once.
+public record Label { bool assigned; string key; string value; }
+
+public Label Parse(string line, int maximum)
+    requires (maximum >= 0 && CodePointCount(line) <= maximum) {
+    var body = StripPrefix(TrimWhiteSpace(line), "tag:");
+    var fields = SplitFirst(StripSuffix(body, ";"), '=');
+    return Label(fields.found, TrimWhiteSpace(fields.before), TrimWhiteSpace(fields.after));
+}

@@ -1,0 +1,55 @@
+DynamicCodeCompiled=False
+   at ContextBoundaryChecks.Route.<>c__DisplayClass3_0.<Verify>b__1(Int32, CancellationToken) + 0x28
+   at Monad.Runtime.AsyncSequence.<AwaitOneUntraced>d__16.MoveNext() + 0xac
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&) + 0x48
+   at Monad.Runtime.AsyncSequence.AwaitOneUntraced(Func`3, Int32, CancellationToken) + 0x40
+   at Quoting.Service.<Quote>Sequence.AdvanceUntraced(CancellationToken, Int32&, ValueTask`1&) + 0x64
+   at Monad.Runtime.AsyncSequence.<RunUntraced>d__9`1.MoveNext() + 0x8c
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&) + 0x48
+   at Quoting.Service.Quote(Int32, Func`3, Func`3, Func`3, CancellationToken) + 0xf0
+   at ContextBoundaryChecks.Route.Verify() + 0x13c
+   at ContextBoundaryChecks.Program.<Main>d__16.MoveNext() + 0x488
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&) + 0x48
+   at ContextBoundaryChecks.Program.Main() + 0x30
+   at ContextBoundaryChecks.Program.<Main>() + 0xc
+
+   at ContextBoundaryChecks.Route.<>c__DisplayClass3_0.<Verify>b__2(Int32, CancellationToken) + 0x28
+   at Monad.Runtime.AsyncSequence.<AwaitOneUntraced>d__16.MoveNext() + 0xac
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&) + 0x48
+   at Monad.Runtime.AsyncSequence.AwaitOneUntraced(Func`3, Int32, CancellationToken) + 0x40
+   at Quoting.Service.<Quote>Sequence.AdvanceUntraced(CancellationToken, Int32&, ValueTask`1&) + 0x148
+   at Monad.Runtime.AsyncSequence.<RunUntraced>d__9`1.MoveNext() + 0x8c
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&) + 0x48
+   at Quoting.Service.Quote(Int32, Func`3, Func`3, Func`3, CancellationToken) + 0xf0
+   at ContextBoundaryChecks.Route.Verify() + 0x13c
+   at ContextBoundaryChecks.Program.<Main>d__16.MoveNext() + 0x488
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&) + 0x48
+   at ContextBoundaryChecks.Program.Main() + 0x30
+   at ContextBoundaryChecks.Program.<Main>() + 0xc
+
+   at ContextBoundaryChecks.Route.<>c__DisplayClass3_0.<Verify>b__3(Int32, CancellationToken) + 0x30
+   at Monad.Runtime.AsyncSequence.<AwaitOneUntraced>d__16.MoveNext() + 0xac
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&) + 0x48
+   at Monad.Runtime.AsyncSequence.AwaitOneUntraced(Func`3, Int32, CancellationToken) + 0x40
+   at Quoting.Service.<Quote>Sequence.AdvanceUntraced(CancellationToken, Int32&, ValueTask`1&) + 0x240
+   at Monad.Runtime.AsyncSequence.<RunUntraced>d__9`1.MoveNext() + 0x8c
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&) + 0x48
+   at Quoting.Service.Quote(Int32, Func`3, Func`3, Func`3, CancellationToken) + 0xf0
+   at ContextBoundaryChecks.Route.Verify() + 0x13c
+   at ContextBoundaryChecks.Program.<Main>d__16.MoveNext() + 0x488
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&) + 0x48
+   at ContextBoundaryChecks.Program.Main() + 0x30
+   at ContextBoundaryChecks.Program.<Main>() + 0xc
+
+   at ContextBoundaryChecks.Route.<>c__DisplayClass3_0.<Verify>b__4(Int32, Int32, CancellationToken) + 0x34
+   at Monad.Runtime.AsyncSequence.<AwaitTwoUntraced>d__17.MoveNext() + 0xac
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&) + 0x48
+   at Monad.Runtime.AsyncSequence.AwaitTwoUntraced(Func`4, Int32, Int32, CancellationToken) + 0x3c
+   at ContextBoundaryChecks.Route.Verify() + 0x16c
+   at ContextBoundaryChecks.Program.<Main>d__16.MoveNext() + 0x488
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine&) + 0x48
+   at ContextBoundaryChecks.Program.Main() + 0x30
+   at ContextBoundaryChecks.Program.<Main>() + 0xc
+
+PASS untraced=50, traced=42
+PASS provider isolation, reentry, restoration, suspension, error identity and controls

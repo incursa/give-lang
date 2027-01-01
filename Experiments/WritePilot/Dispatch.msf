@@ -1,0 +1,11 @@
+/// Plan one UTF-8 dispatch list in order of first appearance.
+bytes Pack(text destinations)
+{
+    var rows = SplitLines(destinations);
+    var trimmed = TrimLines(rows);
+    var filled = NonEmpty(trimmed);
+    var stops = Distinct(filled);
+    var manifest = JoinLines(stops);
+    var payload = Utf8(manifest);
+    return payload;
+}

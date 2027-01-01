@@ -1,0 +1,10 @@
+{
+  "schema": "give.tests.v1",
+  "cases": [
+    {"input":"-2147483648","stdout":"Enter a nonnegative box count.\n","exit":1},
+    {"input":"0","stdout":"No boxes.\n","exit":0},
+    {"input":"1","stdout":"One box holds 6 pencils.\n","exit":0},
+    {"input":"7","stdout":"7 boxes hold 42 pencils.\n","exit":0},
+    {"input":"2147483647","stdout":"","failure":"Overflow"}
+  ]
+}

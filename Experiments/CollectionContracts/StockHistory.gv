@@ -1,0 +1,36 @@
+namespace Audit;
+import Labels;
+
+private record Catalog {
+    Batch<int> amounts;
+    Batch<string> names;
+}
+
+private record Snapshot {
+    int bin;
+    Lookup<int> stock;
+    Lookup<string> label;
+}
+
+private Snapshot Capture(Catalog book, int bin) {
+    return Snapshot(bin, Latest(book.amounts, bin, 0), Latest(book.names, bin, ""));
+}
+
+private string Describe(Snapshot entry) {
+    var stock = entry.stock;
+    var label = entry.label;
+    if (!stock.found) { return $"#{entry.bin} missing"; }
+    if (!label.found) { return $"#{entry.bin} unlabelled x{stock.value}"; }
+    return $"#{entry.bin} [{label.value}] x{stock.value}";
+}
+
+// Version 0 is the original count. Version 1 includes the latest observation.
+public string Inspect(int bin, int observed, int units, int version) {
+    var keys = Append(Append(int[](), 4), 7);
+    var amounts = Append(Append(int[](), 8), 0);
+    var names = FromColumns(keys, Append(Append(string[](), "袋"), ""));
+    var before = Catalog(FromColumns(keys, amounts), names);
+    var after = Catalog(FromColumns(Append(keys, observed), Append(amounts, units)), names);
+    var history = Append(Append(Snapshot[](), Capture(before, bin)), Capture(after, bin));
+    return Describe(history[version]);
+}

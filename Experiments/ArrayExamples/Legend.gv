@@ -1,0 +1,17 @@
+namespace Legend;
+import Collections;
+
+private const Series<char> Marks = Push<char>(Push<char>(Start<char>(), '🚆'), 'A');
+private const Series<string> Labels = Push<string>(Push<string>(Start<string>(), "rail\nplatform"), "arrival\r\n");
+
+// The first label owns its symbol, even if a later entry repeats it.
+public string Label(char symbol) {
+    var marks = Push<char>(Push<char>(Marks, '🚆'), 'B');
+    var labels = Push<string>(Push<string>(Labels, "duplicate"), "bus\rstop");
+    for (var i = 0; i < Count(marks.values); i++) {
+        if (Read<char>(marks, i, '?') == symbol) {
+            return Read<string>(labels, i, "");
+        }
+    }
+    return "unknown";
+}

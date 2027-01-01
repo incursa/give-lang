@@ -1,0 +1,9 @@
+{
+  "schema": "give.tests.v1",
+  "cases": [
+    {"input":"7","stdout":"Pencil order\nPencils: 42\n","exit":0},
+    {"input":"0","stdout":"Pencil order\nEnter a positive box count.\n","exit":3},
+    {"input":"-2147483648","stdout":"Pencil order\nEnter a positive box count.\n","exit":3},
+    {"input":"2147483647","stdout":"Pencil order\n","failure":"Overflow"}
+  ]
+}

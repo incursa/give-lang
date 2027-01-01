@@ -1,0 +1,34 @@
+namespace Dispatch;
+import Handling;
+
+public record Worklist {
+    bytes local;
+    int maxLocal;
+    int minutes;
+    int setup;
+    bytes remote;
+    int maxRemote;
+    int perUnit;
+}
+
+public int main(Worklist jobs) {
+    var used = 0;
+    foreach (var count in jobs.local) {
+        if (used >= jobs.minutes) { break; }
+        if (count > jobs.maxLocal) { continue; }
+        if (count == 0) { continue; }
+        var duration = PickMinutes(jobs.setup, jobs.perUnit, count);
+        if (duration > jobs.minutes - used) { break; }
+        used = used + duration;
+    }
+    if (used >= jobs.minutes) { return used; }
+    foreach (var count in jobs.remote) {
+        if (used >= jobs.minutes) { break; }
+        if (count > jobs.maxRemote) { continue; }
+        if (count == 0) { continue; }
+        var duration = PickMinutes(jobs.setup, jobs.perUnit, count);
+        if (duration > jobs.minutes - used) { break; }
+        used = used + duration;
+    }
+    return used;
+}

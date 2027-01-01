@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Text Lab · Give</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="layers" viewBox="0 0 32 28"><path d="M16 2 31 10 16 18 1 10Z M9 14l-8 4 15 8 15-8-8-4"/></symbol>
+  <symbol id="code" viewBox="0 0 24 24"><path d="m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18"/></symbol>
+  <symbol id="copy" viewBox="0 0 24 24"><rect x="3" y="8" width="13" height="13" rx="2"/><path d="M8 8V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-3"/></symbol>
+  <symbol id="sample" viewBox="0 0 24 24"><path d="M5 2h9l5 5v15H5z M13 2v6h6"/></symbol>
+  <symbol id="trash" viewBox="0 0 24 24"><path d="M2 6h20M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></symbol>
+  <symbol id="return" viewBox="0 0 24 24"><path d="M21 5v5a4 4 0 0 1-4 4H3m5-5-5 5 5 5"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h18m-8-8 8 8-8 8"/></symbol>
+  <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 11v6m0-10v.5"/></symbol>
+  <symbol id="sort" viewBox="0 0 24 24"><path d="M6 21V3m-4 4 4-4 4 4M18 3v18m-4-4 4 4 4-4"/></symbol>
+</svg>
+<header>
+  <div class="brand"><svg aria-hidden="true"><use href="#layers"/></svg>Give</div>
+  <span id="runtime">Starting WebAssembly</span>
+</header>
+<main>
+  <div class="intro">
+    <div>
+      <h1>Text Lab</h1>
+      <p>Choose a program, then type or paste text to see the result.</p>
+    </div>
+    <button id="view" aria-haspopup="dialog" disabled><svg aria-hidden="true"><use href="#code"/></svg>View source</button>
+  </div>
+  <noscript>Enable JavaScript and WebAssembly to run the programs locally.</noscript>
+  <p id="fatal" role="alert"></p>
+  <div class="lab" id="lab" inert>
+    <div class="toolbar">
+      <label for="program">Program</label>
+      <div class="choice">
+        <svg aria-hidden="true"><use id="operation" href="#sort"/></svg>
+        <select id="program" aria-describedby="description hint">
+          <optgroup label="Lines">
+            <option value="sort">Sort &amp; deduplicate</option>
+            <option value="clean">Clean lines</option>
+            <option value="unique">Keep unique lines</option>
+            <option value="sort-all">Sort all lines</option>
+            <option value="reverse">Reverse lines</option>
+          </optgroup>
+          <optgroup label="UTF-8 text">
+            <option value="hex">Text → Hex</option>
+            <option value="unhex">Hex → Text</option>
+            <option value="base64">Text → Base64</option>
+            <option value="unbase64">Base64 → Text</option>
+          </optgroup>
+          <optgroup label="Raw bytes">
+            <option value="hex-to-base64">Hex → Base64</option>
+            <option value="base64-to-hex">Base64 → Hex</option>
+          </optgroup>
+        </select>
+      </div>
+      <p id="description"></p>
+    </div>
+    <div class="editors">
+      <section aria-label="Input">
+        <div class="bar">
+          <label for="input">Input</label>
+          <button class="link" id="load"><svg aria-hidden="true"><use href="#sample"/></svg>Load sample</button>
+          <button class="link" id="clear"><svg aria-hidden="true"><use href="#trash"/></svg>Clear</button>
+        </div>
+        <textarea id="input" aria-describedby="error input-count" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" placeholder="Type or paste text here"></textarea>
+        <div class="summary"><span id="input-count"></span></div>
+      </section>
+      <div class="divider"><svg aria-hidden="true"><use href="#arrow"/></svg></div>
+      <section aria-label="Output">
+        <div class="bar">
+          <label for="output">Output</label>
+          <button class="primary" id="copy-output" disabled><svg aria-hidden="true"><use href="#copy"/></svg>Copy</button>
+        </div>
+        <div class="result">
+          <p id="error" role="alert"></p>
+          <textarea id="output" readonly spellcheck="false" aria-describedby="output-count" placeholder="Your result will appear here"></textarea>
+        </div>
+        <div class="summary">
+          <span id="output-count" role="status"></span>
+          <button id="reuse" disabled><svg aria-hidden="true"><use href="#return"/></svg>Use as input</button>
+        </div>
+      </section>
+    </div>
+  </div>
+  <p class="hint"><svg aria-hidden="true"><use href="#info"/></svg><span id="hint"></span></p>
+  <dialog aria-labelledby="filename">
+    <div class="bar">
+      <h2 id="filename"></h2>
+      <button id="close" aria-label="Close source" autofocus><svg aria-hidden="true"><path d="M5 5 19 19M19 5 5 19"/></svg></button>
+    </div>
+    <textarea id="source" aria-labelledby="filename" readonly spellcheck="false" wrap="off"></textarea>
+    <div class="summary"><span>Compiled operations</span><button id="copy-source"><svg aria-hidden="true"><use href="#copy"/></svg>Copy source</button></div>
+    <p id="steps"></p>
+    <div id="source-feedback" role="status"></div>
+  </dialog>
+  <div id="feedback" role="status"></div>
+</main>
+<script id="packages" type="application/json">/*DATA*/</script>
+<script>/*HOST*/</script>
+<script>/*CLIENT*/</script>
+</body>
+</html>

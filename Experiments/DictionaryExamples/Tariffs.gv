@@ -1,0 +1,62 @@
+namespace Tariffs;
+import Collections;
+
+private record Rate {
+    int cents;
+    int days;
+    requires Valid;
+}
+
+private bool Valid(int cents, int days) {
+    return cents >= 0 && days > 0;
+}
+
+private Dictionary<string, Rate> Standard() {
+    var first = Add<string, Rate>(Empty<string, Rate>(), "pickup", Rate(0, 1));
+    var second = Add<string, Rate>(first, "dock\nA", Rate(120, 3));
+    return Add<string, Rate>(second, "dock\r\nA", Rate(140, 2));
+}
+
+private const Dictionary<string, Rate> Routes = Standard();
+
+// A free pickup is a real quote. Only a missing route returns -1.
+public int Quote(string key) {
+    if (ContainsKey<string, Rate>(Routes, key)) {
+        return GetOr<string, Rate>(Routes, key, Rate(0, 1)).cents;
+    }
+    return -1;
+}
+
+public int TransitDays(string key, int defaultDays) {
+    return GetOr<string, Rate>(Routes, key, Rate(0, defaultDays)).days;
+}
+
+public int Position(string key) {
+    return Find<string, Rate>(Routes, key);
+}
+
+private string Manifest(Dictionary<string, Rate> routes) {
+    var count = Size<string, Rate>(routes);
+    var result = "";
+    for (var i = 0; i < count; i++) {
+        var key = KeyAt<string, Rate>(routes, i);
+        var rate = ValueAt<string, Rate>(routes, i);
+        result = $"{result}[{key}] {rate.cents}c {rate.days}d\n";
+    }
+    return result;
+}
+
+public string Current() {
+    return Manifest(Routes);
+}
+
+public string AddRoute(string key, int cents, int days) {
+    var next = Add<string, Rate>(Routes, key, Rate(cents, days));
+    return Manifest(next);
+}
+
+public string Reprice(string key, int cents, int days) {
+    var before = Routes;
+    var after = Replace<string, Rate>(before, key, Rate(cents, days));
+    return $"{Manifest(before)}=>\n{Manifest(after)}";
+}

@@ -1,0 +1,17 @@
+namespace Learn;
+import Give.Console;
+import Lesson.Steps;
+
+public int main()
+{
+    Console.WriteLine("Starting program...");
+    Console.WriteLine("Hello!");
+
+    int x = 5;
+    Console.WriteLine("Value of x: " + x);
+
+    x = Advance(x);
+    Console.WriteLine("New value of x: " + x);
+
+    return 0;
+}

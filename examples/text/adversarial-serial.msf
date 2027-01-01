@@ -1,0 +1,13 @@
+fn main() {
+    serial s {
+        let work = call work();
+        let publish = write(audit, work.result);
+    }
+    return { available = work.result, published = publish };
+}
+
+fn work() {
+    let v = 7;
+    let load = read(db);
+    return { result = v };
+}

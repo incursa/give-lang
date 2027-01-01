@@ -1,0 +1,50 @@
+{
+  "schema": "give.application.v1",
+  "parts": [
+    {
+      "name": "Money.Parse",
+      "source": "Parse.gv",
+      "library": "../../examples/give/Decimal.gv"
+    },
+    {
+      "name": "Money.Fee",
+      "source": "Fee.gv",
+      "library": "../../examples/give/Decimal.gv"
+    },
+    {
+      "name": "Money.Add",
+      "source": "Add.gv",
+      "library": "../../examples/give/Decimal.gv"
+    },
+    {
+      "name": "Money.Format",
+      "source": "Format.gv",
+      "library": "../../examples/give/Decimal.gv"
+    }
+  ],
+  "entries": [
+    {
+      "name": "Api.Total",
+      "calls": [
+        "Money.Parse",
+        "Money.Fee",
+        "Money.Add",
+        "Money.Format"
+      ]
+    },
+    {
+      "name": "Api.Normalize",
+      "calls": [
+        "Money.Parse",
+        "Money.Format"
+      ]
+    },
+    {
+      "name": "Api.FromPair",
+      "calls": [
+        "Money.Add",
+        "Money.Format"
+      ]
+    }
+  ]
+}

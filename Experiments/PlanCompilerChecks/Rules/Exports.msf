@@ -1,0 +1,31 @@
+text Route(int requested, int stocked, text key) {
+    var opened = Write(key);
+    var logged = Audit(key);
+    /* 🧭 */ var first = Choose(requested, stocked, key); var next = Choose(stocked, requested, key);
+    var joined = Concat(first, next);
+    var closed = Write(joined);
+    return joined;
+}
+
+serial text Verify(text key) {
+    var opened = Write(key);
+    var unused = Pair(key);
+    var logged = Audit(key);
+    return key;
+}
+
+int Pause(text key) {
+    var prompt = Write(key);
+    var ignored = Capture(key);
+    var unused = Lookup(key);
+    return 1;
+}
+
+int Finish(text key) {
+    var written = Write(key);
+    return written;
+}
+
+int Minimum() {
+    return -2147483648;
+}

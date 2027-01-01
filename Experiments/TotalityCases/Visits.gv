@@ -1,0 +1,23 @@
+namespace Calendar.Api;
+
+ordered calendar bool Admit();
+read long Header();
+ordered calendar long Publish(long ticks);
+
+private long Price(bool extra, long charge) {
+    return if (extra) { charge } else { 7L };
+}
+
+public long Book(bool extra, int visits) {
+    if (Admit()) {
+        var next = (long total) => total + Header();
+        var amount = 0L;
+        for (var i = 0; i < visits; i++) {
+            amount = next(amount);
+        }
+        var ticks = Price(extra, amount);
+        var receipt = Publish(ticks);
+        return ticks;
+    }
+    return -1L;
+}

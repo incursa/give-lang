@@ -1,0 +1,1 @@
+{"assembly":"AccessLog","type":"AccessLog.Rules","sources":["Status.msf"],"exports":["Category"]}

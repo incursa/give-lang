@@ -1,0 +1,5 @@
+serial text ValidateNumber(text raw)
+{
+    var parsed = ParseInt(raw);
+    return raw;
+}

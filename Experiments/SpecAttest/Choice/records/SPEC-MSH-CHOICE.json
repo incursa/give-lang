@@ -1,0 +1,89 @@
+{
+  "artifact_id": "SPEC-MSH-CHOICE",
+  "artifact_type": "specification",
+  "title": "Provisional choice and partial results",
+  "domain": "give",
+  "capability": "Conditional results",
+  "status": "draft",
+  "owner": "Incursa",
+  "purpose": "Exercise terminal scalar choice and partial observations offline.",
+  "requirements": [
+    {
+      "id": "REQ-MSH-CHOICE-0001",
+      "revision": 1,
+      "title": "Signed threshold",
+      "statement": "The less operation MUST yield 1 exactly when the left signed 32-bit operand is smaller than the right, and 0 otherwise.",
+      "trace": {
+        "verified_by": [
+          "VER-MSH-CHOICE-0001"
+        ]
+      }
+    },
+    {
+      "id": "REQ-MSH-CHOICE-0002",
+      "revision": 1,
+      "title": "Selected demand",
+      "statement": "A permitted select MUST publish the selected ready operand without waiting for its unselected operand.",
+      "trace": {
+        "verified_by": [
+          "VER-MSH-CHOICE-0002"
+        ]
+      }
+    },
+    {
+      "id": "REQ-MSH-CHOICE-0003",
+      "revision": 1,
+      "title": "Producer failure",
+      "statement": "An independent upstream failure MUST remain observable even if its value is unnecessary to the selected result.",
+      "trace": {
+        "verified_by": [
+          "VER-MSH-CHOICE-0003"
+        ]
+      }
+    },
+    {
+      "id": "REQ-MSH-CHOICE-0004",
+      "revision": 1,
+      "title": "Serial permission",
+      "statement": "A later serial sibling MUST require successful completion of the selected work including any required result.",
+      "trace": {
+        "verified_by": [
+          "VER-MSH-CHOICE-0004"
+        ]
+      }
+    },
+    {
+      "id": "REQ-MSH-CHOICE-0005",
+      "revision": 1,
+      "title": "Guarded attempts",
+      "statement": "An unselected or disabled arm MUST issue no effect attempt.",
+      "trace": {
+        "verified_by": [
+          "VER-MSH-CHOICE-0005"
+        ]
+      }
+    },
+    {
+      "id": "REQ-MSH-CHOICE-0006",
+      "revision": 1,
+      "title": "Branch scope",
+      "statement": "Each choose result reference MUST resolve in its own arm with outer bindings visible and sibling locals private.",
+      "trace": {
+        "verified_by": [
+          "VER-MSH-CHOICE-0006"
+        ]
+      }
+    },
+    {
+      "id": "REQ-MSH-CHOICE-0007",
+      "revision": 1,
+      "title": "Select lowering",
+      "statement": "A choose MUST lower to one select with condition, then and else producers in that order under the outer guard prefix.",
+      "trace": {
+        "verified_by": [
+          "VER-MSH-CHOICE-0007"
+        ]
+      }
+    }
+  ]
+}

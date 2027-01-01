@@ -1,0 +1,21 @@
+// Try 1, 9, 10 and 11. Hold the remote read while following the result.
+int main()
+{
+    var number = 1;
+    var second = read(remote);
+    var answer = Decide(number, second);
+    return answer;
+}
+
+int Decide(int number, int second)
+{
+    if (number < 10)
+    {
+        return 1;
+    }
+    else
+    {
+        var validated = check(second);
+        return validated;
+    }
+}

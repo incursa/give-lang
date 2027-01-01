@@ -1,0 +1,7 @@
+// Internal helper. Bulk pricing includes one unit of handling per item.
+int BulkPrice(int units, text rate)
+{
+    var baseRate = ParseInt(rate);
+    var total = units * (baseRate + 1);
+    return total;
+}

@@ -1,0 +1,14 @@
+namespace Learn;
+
+private int Square(int n)
+{
+    return n * n;
+}
+
+private const int Baseline = Square(5);
+
+public int main(int input)
+{
+    var live = Square(input);
+    return Baseline + live;
+}

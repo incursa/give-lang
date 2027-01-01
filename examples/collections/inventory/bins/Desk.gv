@@ -1,0 +1,7 @@
+namespace Desk;
+
+import Stock;
+
+public int main(int number) {
+    return Cut(number);
+}

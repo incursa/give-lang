@@ -1,0 +1,7 @@
+namespace TileShop.Till;
+import TileShop.Packing;
+
+// Charge 725 cents per box.
+public int main(int tiles) {
+    return BoxesFor(tiles) * 725;
+}

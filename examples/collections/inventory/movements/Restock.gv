@@ -1,0 +1,16 @@
+namespace Restock;
+import Inventory;
+
+// Return the first short bin in posting order. Zero means no balances are negative.
+public int main(int topUp) requires(topUp >= 0) {
+    var changes = Append(Movement[](), Movement(BinId(7), 2));
+    changes = Append(changes, Movement(BinId(1), 3));
+    changes = Append(changes, Movement(BinId(7), -5));
+    changes = Append(changes, Movement(BinId(7), topUp));
+    changes = Append(changes, Movement(BinId(1), -8));
+    changes = Append(changes, Movement(BinId(1), topUp));
+    foreach (var balance in CountStock(changes)) {
+        if (balance.quantity < 0) { return balance.bin.number; }
+    }
+    return 0;
+}

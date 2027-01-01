@@ -1,0 +1,36 @@
+int UseLeft(int n) { var v = Left(n); return v; }
+int UseRight(int n) { var v = Right(n); return v; }
+int UseBoth(int n) { var v = Both(n); return v; }
+
+// Both waits for two distinct predecessors. The next Both sees one shared tail.
+int Join(int n)
+{
+    var a = Left(n);
+    var b = Right(n);
+    var c = Both(n);
+    var d = Both(n);
+    return n + 1;
+}
+
+int Maybe(int flag)
+{
+    var enabled = Probe(flag);
+    if (enabled) { var v = Both(flag); return v; }
+    else { return flag; }
+}
+
+// A failed Left blocks the compound step before its guard, and thus also Right.
+int Guarded(int flag)
+{
+    var a = Left(flag);
+    var b = Maybe(flag);
+    var c = Right(flag);
+    return flag;
+}
+
+int Separate(int n)
+{
+    var a = Left(n);
+    var b = Other(n);
+    return a + b;
+}

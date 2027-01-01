@@ -1,0 +1,182 @@
+{
+  "name": "give-research",
+  "displayName": "Give",
+  "description": "Write Give with IntelliSense, follow data dependencies and step through compiled apps.",
+  "version": "0.14.40",
+  "publisher": "incursa",
+  "license": "Apache-2.0",
+  "repository": "https://github.com/incursa/give-lang.git",
+  "scripts": {
+    "vscode:prepublish": "node ../stage_notices.cjs"
+  },
+  "icon": "icon.png",
+  "private": true,
+  "engines": { "vscode": "^1.85.0" },
+  "main": "./extension.js",
+  "categories": ["Programming Languages", "Debuggers"],
+  "activationEvents": ["onDebugResolve:give", "onDebugInitialConfigurations"],
+  "contributes": {
+    "configuration": {
+      "title": "Give",
+      "properties": {
+        "give.embeddedLanguages.enabled": {
+          "type": "boolean",
+          "default": true,
+          "scope": "window",
+          "description": "Show local syntax warnings and fixes for Give string arguments marked by a library. Does not affect build or Run."
+        }
+      }
+    },
+    "languages": [{
+      "id": "give",
+      "aliases": ["Give"],
+      "extensions": [".gv", ".give", ".msf"],
+      "configuration": "./language.json"
+    }, {
+      "id": "give-pinned",
+      "aliases": ["Give library (read only)"]
+    }],
+    "grammars": [
+      {"language":"give","scopeName":"source.give","path":"./grammar.json"},
+      {"language":"give-pinned","scopeName":"source.give-pinned","path":"./pinnedGrammar.json"}
+    ],
+    "views": {
+      "explorer": [
+        {"id":"give.boundWork","name":"Give · Bound Work","when":"give.boundWork.active"},
+        {"id":"give.dataTrace","name":"Mixed data trace","when":"give.dataTrace.active"}],
+      "debug": [{"id":"give.execution","name":"Parallel execution","when":"debugType == give"}]
+    },
+    "viewsWelcome": [
+      {"view":"give.execution","contents":"Pause to inspect active work. Select a recorded event to see its source and values."}
+    ],
+    "breakpoints": [{"language":"give"},{"language":"give-pinned"}],
+    "debuggers": [{
+      "type": "give",
+      "label": "Give",
+      "languages": ["give"],
+      "configurationAttributes": {
+        "launch": {
+          "required": ["program"],
+          "properties": {
+            "program": {"type":"string","default":"${file}","description":"Saved .gv file with an adjacent .app.json manifest."},
+            "record": {"type":"boolean","default":false,"description":"Run once without debugger pauses, then inspect recorded events."},
+            "stopOnEntry": {"type":"boolean","default":true,"description":"Pause at the first scheduler event."},
+            "inputs": {"type":"object","additionalProperties":{"type":"integer","minimum":-2147483648,"maximum":2147483647},"description":"Override named input values from the manifest."},
+            "maxReads": {"type":"integer","minimum":1,"maximum":256,"default":256,"description":"Maximum concurrent delayed reads."},
+            "fail": {"type":"string","description":"Inject failure at a named resource."},
+            "ignoreCancel": {"type":"string","description":"Simulate an input that ignores cancellation."}
+          }
+        }
+      },
+      "initialConfigurations": [
+        {"name":"Debug Give app","type":"give","request":"launch","program":"${file}","stopOnEntry":true}
+      ]
+    }, {
+      "type": "give-http",
+      "label": "Give local HTTP",
+      "when": "give.folderSession && isWorkspaceTrusted"
+    }, {
+      "type": "give-replay",
+      "label": "Give replay"
+    }, {
+      "type": "give-local-request",
+      "label": "Give local request"
+    }],
+    "commands": [
+      {"command":"give.boundWork.clear","title":"Give: Clear Bound Work","icon":"$(close)","enablement":"give.boundWork.active"},
+      {"command":"give.inspectGiveWork","title":"Give: Inspect Bound Work","enablement":"isWorkspaceTrusted && !remoteName && resourcePath in give.libraryFiles"},
+      {"command":"give.runGiveWork","title":"Give: Run Bound Work","enablement":"isWorkspaceTrusted && !remoteName && resourcePath in give.libraryFiles"},
+      {"command":"give.testGiveComponent","title":"Give: Test Component","enablement":"isWorkspaceTrusted && give.folderSession && resourcePath in give.caseFiles"},
+      {"command":"give.testGiveBound","title":"Give: Test Bound Cases","enablement":"isWorkspaceTrusted && give.folderSession && resourcePath in give.caseFiles"},
+      {"command":"give.runGiveInput","title":"Give: Run With Input","enablement":"isWorkspaceTrusted && give.folderSession && resourcePath in give.caseFiles"},
+      {"command":"give.debugGiveHttp","title":"Give: Debug Local HTTP","icon":"$(debug-start)","enablement":"isWorkspaceTrusted && give.folderSession && resourcePath in give.libraryFiles"},
+      {"command":"give.copyGiveHttpRequest","title":"Give: Copy HTTP Debug Request","enablement":"isWorkspaceTrusted && give.folderSession && debugType == give-http"},
+      {"command":"give.suggest","title":"Give: Show Suggestions","icon":"$(lightbulb)","enablement":"editorLangId == give"},
+      {"command":"give.createProject","title":"Give: Create or Save as Give Project","icon":"$(new-file)","enablement":"editorLangId == give && isWorkspaceTrusted && !remoteName && (resourceScheme == untitled && resourceExtname != .msf || resourceScheme == file && (resourceExtname == .gv || resourceExtname == .give)) && resourcePath not in give.projectFiles && resourcePath not in give.overrideFiles"},
+      {"command":"give.explainDivisionSafety","title":"Give: Explain Division Safety","enablement":"isWorkspaceTrusted && editorLangId == give && resourcePath not in give.packageFiles"},
+      {"command":"give.checkFrozen","title":"Give: Check Frozen Tables","enablement":"isWorkspaceTrusted && editorLangId == give && resourcePath not in give.packageFiles"},
+      {"command":"give.bindGiveApplication","title":"Give: Bind Open Application","enablement":"isWorkspaceTrusted"},
+      {"command":"give.bindGiveLibrary","title":"Give: Bind Library Consumer","enablement":"isWorkspaceTrusted"},
+      {"command":"give.explainEntrySafety","title":"Give: Explain Entry Safety","enablement":"isWorkspaceTrusted && editorLangId == give && resourcePath in give.packageFiles"},
+      {"command":"give.replayGiveLinked","title":"Give: Replay Linked Scalar","icon":"$(debug-alt)","enablement":"isWorkspaceTrusted && resourcePath in give.libraryFiles"},
+      {"command":"give.showGiveReplaySite","title":"Give: Show Recorded Call or Operation","enablement":"isWorkspaceTrusted && debugType == give-replay"},
+      {"command":"give.runGivePackage","title":"Give: Run Open Package","icon":"$(play)","enablement":"isWorkspaceTrusted && resourcePath in give.libraryFiles"},
+      {"command":"give.debugLocalRequest","title":"Give: Debug Local Request","enablement":"isWorkspaceTrusted && !remoteName && resourcePath in give.libraryFiles"},
+      {"command":"give.cancelLocalRequest","title":"Give: Cancel Local Request","enablement":"give.localRequest.cancel"},
+      {"command":"give.drainLocalRequest","title":"Give: Finish Local Cleanup","enablement":"give.localRequest.drain"},
+      {"command":"give.switchLocalRequest","title":"Give: Switch Pending Lookup…","enablement":"isWorkspaceTrusted && give.localRequest.switch"},
+      {"command":"give.releaseLocalRequest","title":"Give: Resolve Local Request…","enablement":"isWorkspaceTrusted && give.localRequest.release"},
+      {"command":"give.bindGivePackage","title":"Give: Bind Open Package","enablement":"isWorkspaceTrusted"},
+      {"command":"give.detachGivePackage","title":"Give: Detach Open Package","enablement":"isWorkspaceTrusted"},
+      {"command":"give.replayGiveBuild","title":"Give: Replay Compiler Evaluation","icon":"$(debug-alt)","enablement":"isWorkspaceTrusted && resourcePath in give.buildFiles"},
+      {"command":"give.replayGiveRun","title":"Give: Replay Last Run","icon":"$(history)","enablement":"isWorkspaceTrusted && resourcePath in give.runHistoryFiles"},
+      {"command":"give.replayGive","title":"Give: Replay Scalar Trace","icon":"$(debug-alt)","enablement":"isWorkspaceTrusted && resourcePath in give.standaloneFiles"},
+      {"command":"give.runGive","title":"Give: Run Give","icon":"$(play)","enablement":"isWorkspaceTrusted && resourcePath in give.runnableFiles"},
+      {"command":"give.selectProfile","title":"Give: Select Profile","enablement":"editorLangId == give"},
+      {"command":"give.openCalculator","title":"Give: Open Calculator Sample","enablement":"isWorkspaceTrusted"},
+      {"command":"give.explainLibrary","title":"Give: Inspect CLR Calls"},
+      {"command":"give.explainData","title":"Give: Explain Data Dependencies"},
+      {"command":"give.inspectData","title":"Give: Inspect Data Program"},
+      {"command":"give.dataTrace.back","title":"Give: Previous Data Event","icon":"$(arrow-left)","enablement":"give.dataTrace.canBack"},
+      {"command":"give.dataTrace.forward","title":"Give: Next Data Event","icon":"$(arrow-right)","enablement":"give.dataTrace.canForward"},
+      {"command":"give.runText","title":"Give: Run Text Program","icon":"$(play)"},
+      {"command":"give.recordApp","title":"Give: Record and Inspect App"},
+      {"command":"give.debugApp","title":"Give: Debug App","icon":"$(debug-alt)"},
+      {"command":"give.run","title":"Give: Run Reference","icon":"$(play)","enablement":"editorLangId == give && (resourceExtname == .msf || resourcePath in give.overrideFiles) && resourcePath not in give.projectFiles && resourcePath not in give.textFiles"},
+      {"command":"give.runConsoleApp","title":"Give: Run Console App","icon":"$(play)"},
+      {"command":"give.openBrowserApp","title":"Give: Open Browser App","icon":"$(globe)"},
+      {"command":"give.fault","title":"Give: Run with Fault"},
+      {"command":"give.flow","title":"Give: Inspect Flow"},
+      {"command":"give.follow","title":"Give: Follow Computation"},
+      {"command":"give.trace","title":"Give: Trace Value"}
+    ],
+    "menus": {
+      "commandPalette": [
+        {"command":"give.testGiveComponent","when":"give.folderSession && isWorkspaceTrusted && !remoteName"},
+        {"command":"give.testGiveBound","when":"give.folderSession && isWorkspaceTrusted && !remoteName"},
+        {"command":"give.runGiveInput","when":"give.folderSession && isWorkspaceTrusted && !remoteName"},
+        {"command":"give.debugGiveHttp","when":"give.folderSession && isWorkspaceTrusted && !remoteName"},
+        {"command":"give.copyGiveHttpRequest","when":"give.folderSession && debugType == give-http"},
+        {"command":"give.debugLocalRequest","when":"isWorkspaceTrusted && !remoteName && resourcePath in give.libraryFiles"},
+        {"command":"give.switchLocalRequest","when":"isWorkspaceTrusted && give.localRequest.switch"},
+        {"command":"give.releaseLocalRequest","when":"isWorkspaceTrusted && give.localRequest.release"},
+        {"command":"give.cancelLocalRequest","when":"give.localRequest.cancel"},
+        {"command":"give.drainLocalRequest","when":"give.localRequest.drain"},
+        {"command":"give.run","when":"editorLangId == give && (resourceExtname == .msf || resourcePath in give.overrideFiles) && resourcePath not in give.projectFiles && resourcePath not in give.textFiles"}
+      ],
+      "view/title": [
+        {"command":"give.boundWork.clear","when":"view == give.boundWork","group":"navigation"},
+        {"command":"give.dataTrace.back","when":"view == give.dataTrace","group":"navigation@1"},
+        {"command":"give.dataTrace.forward","when":"view == give.dataTrace","group":"navigation@2"}
+      ],
+      "editor/title": [
+        {"command":"give.debugGiveHttp","when":"give.folderSession && isWorkspaceTrusted && resourcePath in give.libraryFiles","group":"navigation@1"},
+        {"command":"give.suggest","when":"editorLangId == give","group":"navigation@3"},
+        {"command":"give.createProject","when":"editorLangId == give && isWorkspaceTrusted && !remoteName && (resourceScheme == untitled && resourceExtname != .msf || resourceScheme == file && (resourceExtname == .gv || resourceExtname == .give)) && resourcePath not in give.projectFiles && resourcePath not in give.overrideFiles","group":"navigation@4"},
+        {"command":"give.replayGiveBuild","when":"editorLangId == give && isWorkspaceTrusted && resourcePath in give.buildFiles","group":"navigation@3"},
+        {"command":"give.replayGiveRun","when":"editorLangId == give && isWorkspaceTrusted && resourcePath in give.runHistoryFiles","group":"navigation@4"},
+        {"command":"give.replayGive","when":"editorLangId == give && isWorkspaceTrusted && resourcePath in give.standaloneFiles","group":"navigation@2"},
+        {"command":"give.replayGiveLinked","when":"editorLangId == give && isWorkspaceTrusted && resourcePath in give.libraryFiles","group":"navigation@2"},
+        {"command":"give.runGivePackage","when":"editorLangId == give && isWorkspaceTrusted && resourcePath in give.libraryFiles","group":"navigation@1"},
+        {"command":"give.runGive","when":"editorLangId == give && isWorkspaceTrusted && resourcePath in give.runnableFiles","group":"navigation@1"},
+        {"command":"give.runText","when":"editorLangId == give && (resourceExtname == .msf || resourcePath in give.overrideFiles) && isWorkspaceTrusted && resourceScheme == file && resourcePath in give.textFiles && resourcePath not in give.projectFiles","group":"navigation@1"},
+        {"command":"give.runConsoleApp","when":"editorLangId == give && (resourceExtname == .msf || resourcePath in give.overrideFiles) && isWorkspaceTrusted && resourceScheme == file && resourcePath in give.appFiles && resourcePath not in give.textFiles && resourcePath not in give.projectFiles","group":"navigation@1"},
+        {"command":"give.debugApp","when":"editorLangId == give && (resourceExtname == .msf || resourcePath in give.overrideFiles) && isWorkspaceTrusted && resourceScheme == file && resourcePath in give.appFiles && resourcePath not in give.textFiles && resourcePath not in give.projectFiles","group":"navigation@2"},
+        {"command":"give.run","when":"editorLangId == give && (resourceExtname == .msf || resourcePath in give.overrideFiles) && resourcePath not in give.appFiles && resourcePath not in give.textFiles && resourcePath not in give.projectFiles","group":"navigation@1"}],
+      "editor/context": [
+        {"command":"give.suggest","when":"editorLangId == give","group":"navigation@1"},
+        {"command":"give.explainLibrary","when":"editorLangId == give && resourcePath not in give.projectFiles","group":"giveApps@5"},
+        {"command":"give.explainData","when":"editorLangId == give && (resourceExtname == .msf || resourcePath in give.overrideFiles) && resourcePath not in give.projectFiles","group":"giveApps@4"},
+        {"command":"give.inspectData","when":"editorLangId == give && (resourceExtname == .msf || resourcePath in give.overrideFiles) && resourceScheme == file && isWorkspaceTrusted && resourcePath not in give.projectFiles","group":"giveApps@5"},
+        {"command":"give.runText","when":"editorLangId == give && (resourceExtname == .msf || resourcePath in give.overrideFiles) && resourceScheme == file && isWorkspaceTrusted && resourcePath not in give.projectFiles","group":"giveApps@4"},
+        {"command":"give.recordApp","when":"editorLangId == give && (resourceExtname == .msf || resourcePath in give.overrideFiles) && resourceScheme == file && isWorkspaceTrusted && resourcePath not in give.textFiles && resourcePath not in give.projectFiles","group":"giveApps@3"},
+        {"command":"give.debugApp","when":"editorLangId == give && (resourceExtname == .msf || resourcePath in give.overrideFiles) && resourceScheme == file && isWorkspaceTrusted && resourcePath not in give.textFiles && resourcePath not in give.projectFiles","group":"giveApps@0"},
+        {"command":"give.runConsoleApp","when":"editorLangId == give && (resourceExtname == .msf || resourcePath in give.overrideFiles) && resourceScheme == file && isWorkspaceTrusted && resourcePath not in give.textFiles && resourcePath not in give.projectFiles","group":"giveApps@1"},
+        {"command":"give.openBrowserApp","when":"editorLangId == give && (resourceExtname == .msf || resourcePath in give.overrideFiles) && resourceScheme == file && isWorkspaceTrusted && resourcePath not in give.textFiles && resourcePath not in give.projectFiles","group":"giveApps@2"},
+        {"command":"give.follow","when":"editorLangId == give && (resourceExtname == .msf || resourcePath in give.overrideFiles) && resourcePath not in give.textFiles && resourcePath not in give.projectFiles","group":"navigation@1"},
+        {"command":"give.trace","when":"editorLangId == give && (resourceExtname == .msf || resourcePath in give.overrideFiles) && resourcePath not in give.textFiles && resourcePath not in give.projectFiles","group":"navigation@2"}
+      ]
+    }
+  },
+  "dependencies": {"vscode-languageclient":"9.0.1"}
+}

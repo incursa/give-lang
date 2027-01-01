@@ -1,0 +1,13 @@
+namespace Lesson;
+import Give.Console;
+
+public int main() {
+    Console.WriteLine(Console.SupportsStyle());
+    Console.WriteLine(Console.SupportsColor());
+    Console.WriteLine(Console.IsInteractive());
+    Console.WriteLineStyled(42, "bold underline red on-white");
+    Console.WriteLine(Console.GraphemeAt("A👩🏽‍💻B", 1));
+    Console.WriteLine(Console.Read());
+    Console.WriteLine(Console.ReadLine());
+    return 0;
+}

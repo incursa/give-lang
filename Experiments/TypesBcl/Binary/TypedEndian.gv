@@ -1,0 +1,40 @@
+namespace Give.Binary;
+
+// Read fresh words using the same checked offsets as Endian.gv. A single
+// byte has one ordering. Larger words always specify their byte order.
+public byte ReadUInt8(bytes data, int offset) requires (offset >= 0 && offset < ByteCount(data)) {
+    return (byte)data[offset];
+}
+public sbyte ReadInt8(bytes data, int offset) { return ReinterpretInt8(ReadUInt8(data, offset)); }
+public bytes WriteUInt8(byte value) { return Byte((int)value); }
+public bytes WriteInt8(sbyte value) { return WriteUInt8(ReinterpretUInt8(value)); }
+
+public ushort ReadUInt16LE(bytes data, int offset) { return (ushort)Read16LE(data, offset); }
+public short ReadInt16LE(bytes data, int offset) { return ReinterpretInt16(ReadUInt16LE(data, offset)); }
+public bytes WriteUInt16LE(ushort value) { return Write16LE(value); }
+public bytes WriteInt16LE(short value) { return WriteUInt16LE(ReinterpretUInt16(value)); }
+
+public ushort ReadUInt16BE(bytes data, int offset) { return (ushort)Read16BE(data, offset); }
+public short ReadInt16BE(bytes data, int offset) { return ReinterpretInt16(ReadUInt16BE(data, offset)); }
+public bytes WriteUInt16BE(ushort value) { return Write16BE(value); }
+public bytes WriteInt16BE(short value) { return WriteUInt16BE(ReinterpretUInt16(value)); }
+
+public uint ReadUInt32LE(bytes data, int offset) { return (uint)Read32LE(data, offset); }
+public int ReadInt32LE(bytes data, int offset) { return ReinterpretInt32(ReadUInt32LE(data, offset)); }
+public bytes WriteUInt32LE(uint value) { return Write32LE(value); }
+public bytes WriteInt32LE(int value) { return WriteUInt32LE(ReinterpretUInt32(value)); }
+
+public uint ReadUInt32BE(bytes data, int offset) { return (uint)Read32BE(data, offset); }
+public int ReadInt32BE(bytes data, int offset) { return ReinterpretInt32(ReadUInt32BE(data, offset)); }
+public bytes WriteUInt32BE(uint value) { return Write32BE(value); }
+public bytes WriteInt32BE(int value) { return WriteUInt32BE(ReinterpretUInt32(value)); }
+
+public ulong ReadUInt64LE(bytes data, int offset) { return ReinterpretUInt64(Read64LE(data, offset)); }
+public long ReadInt64LE(bytes data, int offset) { return Read64LE(data, offset); }
+public bytes WriteUInt64LE(ulong value) { return Write64LE(ReinterpretInt64(value)); }
+public bytes WriteInt64LE(long value) { return Write64LE(value); }
+
+public ulong ReadUInt64BE(bytes data, int offset) { return ReinterpretUInt64(Read64BE(data, offset)); }
+public long ReadInt64BE(bytes data, int offset) { return Read64BE(data, offset); }
+public bytes WriteUInt64BE(ulong value) { return Write64BE(ReinterpretInt64(value)); }
+public bytes WriteInt64BE(long value) { return Write64BE(value); }

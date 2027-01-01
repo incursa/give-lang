@@ -1,0 +1,21 @@
+text Choose(int count, int limit, text key) {
+    if (count < limit) {
+        return Ask(key);
+    } else {
+        var skipped = Write(key);
+        return Lookup(key);
+    }
+}
+
+text Ask(text key) {
+    var answer = Capture(key);
+    return answer;
+}
+
+text Pair(text key) {
+    var left = Capture(key);
+    var right = Lookup(key);
+    var decorated = Decorate(right);
+    var both = Concat(left, decorated);
+    return both;
+}

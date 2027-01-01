@@ -1,0 +1,32 @@
+namespace Adjustments;
+
+private record Receipt {
+    int cents;
+    requires Nonnegative;
+
+    mut operation void Charge(int amount) {
+        self = Receipt(self.cents + amount);
+    }
+}
+
+private bool Nonnegative(int cents) { return cents >= 0; }
+
+private void Discount(int amount, mut Receipt order) {
+    order = Receipt(order.cents - amount);
+}
+
+private Receipt Build() {
+    var order = Receipt(500);
+    mut order.Charge(125);
+    return order;
+}
+
+private const Receipt Standard = Build();
+
+public string main(int discount) {
+    var order = Standard;
+    mut order.Charge(75);
+    var before = order;
+    Discount(discount, mut order);
+    return $"Before {before.cents}, after {order.cents}, standard {Standard.cents}";
+}

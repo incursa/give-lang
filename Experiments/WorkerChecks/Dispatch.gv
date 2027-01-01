@@ -1,0 +1,29 @@
+namespace Dispatch;
+import Stock;
+
+read int Supplier(int bin);
+ordered ledger int Save(int bin, int amount, int total);
+
+private int Units(bytes tickets) {
+    var total = 0;
+    foreach (var units in tickets) {
+        if (units == 255) { break; }
+        total = total + units;
+    }
+    return total;
+}
+
+private int Quote(int bin) {
+    return WithDelivery(bin, false, Supplier(bin));
+}
+
+public int Place(int first, int second, bytes local, bytes remote, bytes common) {
+    var a = Quote(first);
+    var b = Quote(second);
+    var left = a + Units(local) + Units(common);
+    var right = b + Units(remote) + Units(common);
+    var total = left + right;
+    var booked = Save(first, left, total);
+    var confirmed = Save(second, right, total);
+    return booked + confirmed;
+}

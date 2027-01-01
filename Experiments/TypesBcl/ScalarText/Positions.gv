@@ -1,0 +1,25 @@
+namespace Give.Text;
+
+// Positions count Unicode scalars. Width counts UTF-16 code units.
+public int Utf16Width(char symbol) {
+    return if ((int)symbol < 65536) { 1 } else { 2 };
+}
+
+public int IndexOfCharFrom(string text, char delimiter, int start)
+    requires (start >= 0 && start <= CodePointCount(text)) {
+    var remaining = CodePointCount(text) - start;
+    for (var i = 0; i < remaining; i++) {
+        if (text[start + i] == delimiter) { return start + i; }
+    }
+    return -1;
+}
+
+public bool StartsWithAt(string text, string prefix, int start)
+    requires (start >= 0 && start <= CodePointCount(text)) {
+    var width = CodePointCount(prefix);
+    if (width > CodePointCount(text) - start) { return false; }
+    for (var i = 0; i < width; i++) {
+        if (text[start + i] != prefix[i]) { return false; }
+    }
+    return true;
+}

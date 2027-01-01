@@ -1,0 +1,7 @@
+namespace Printer;
+
+ordered paper int Print(int ticket);
+
+public int Issue(int ticket) {
+    return Print(ticket);
+}

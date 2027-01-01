@@ -1,0 +1,6 @@
+{
+  "schema": "give.tests.v1",
+  "cases": [
+    {"input":"","stdout":"Starting program...\nHello!\nValue of x: 5\nNew value of x: 15\n","exit":0}
+  ]
+}

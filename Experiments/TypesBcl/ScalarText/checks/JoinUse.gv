@@ -1,0 +1,17 @@
+namespace JoinUse;
+import Give.Text;
+
+public string Three(string a, string b, string c, string separator) {
+    var fields = Append(TextSpan[](), WholeText(a));
+    fields = Append(fields, WholeText(b));
+    return JoinText(Append(fields, WholeText(c)), separator);
+}
+
+public string None(string separator) { return JoinText(TextSpan[](), separator); }
+
+public string Markers(string value, int count, string separator) requires (count >= 0) {
+    var fields = TextSpan[]();
+    var part = WholeText(value);
+    for (var i = 0; i < count; i++) { fields = Append(fields, part); }
+    return JoinText(fields, separator);
+}

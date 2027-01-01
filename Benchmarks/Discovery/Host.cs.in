@@ -1,0 +1,88 @@
+using System.Diagnostics;
+using System.Text.Json;
+using Discovery;
+
+if (args is ["check", var pixels])
+{
+    int frameSize = int.Parse(pixels);
+    for (int mask = 0; mask < 256; mask++)
+    {
+        int Pixel(int bit) => (mask & (1 << bit)) != 0 ? 31 : 32;
+        int actual = BlackFrame.Count8(Pixel(0), Pixel(1), Pixel(2), Pixel(3),
+                                       Pixel(4), Pixel(5), Pixel(6), Pixel(7), 32);
+        if (actual != System.Numerics.BitOperations.PopCount((uint)mask))
+            throw new InvalidDataException($"Wrong eight-pixel count at mask {mask}");
+    }
+    for (int n = 0; n <= frameSize; n++)
+    {
+        int expected = (int)decimal.Floor(100m * n / frameSize) + 1;
+        for (int limit = 0; limit <= 100; limit++)
+        {
+            int code = 100L * n >= (long)limit * frameSize ? expected : 0;
+            if (BlackFrame.Detect(n, frameSize, limit) != code)
+                throw new InvalidDataException($"Wrong detection at count {n} and amount {limit}");
+        }
+    }
+    Console.WriteLine(JsonSerializer.Serialize(new { masks = 256, decisions = (frameSize + 1) * 101 }));
+    return;
+}
+
+if (args.Length != 5 || args[0] is not ("kernel" or "scan"))
+    throw new ArgumentException("Expected kernel|scan file pixels threshold amount");
+byte[] frames = File.ReadAllBytes(args[1]);
+int size = int.Parse(args[2]), threshold = int.Parse(args[3]), amount = int.Parse(args[4]);
+if (size <= 0 || size % 8 != 0 || size > int.MaxValue / 100 ||
+    frames.Length == 0 || frames.Length % size != 0 ||
+    threshold is < 0 or > 255 || amount is < 0 or > 100)
+    throw new InvalidDataException("Expected whole frames, eight-pixel groups and valid limits");
+
+int[] results = new int[frames.Length / size];
+if (args[0] == "scan")
+{
+    Scan(BlackFrame.Count8, BlackFrame.Detect);
+    for (int n = 0; n < results.Length; n++)
+        if (results[n] > 0) Console.WriteLine($"{n} {results[n] - 1}");
+    return;
+}
+
+var samples = new List<object>();
+for (int round = -2; round < 6; round++)
+{
+    // Alternate first mover. Two initial pairs warm both paths.
+    foreach (bool generated in new[] { round % 2 == 0, round % 2 != 0 })
+    {
+        Count count = generated ? BlackFrame.Count8 : DirectCount;
+        Func<int, int, int, int> detect = generated ? BlackFrame.Detect : DirectDetect;
+        long start = Stopwatch.GetTimestamp();
+        Scan(count, detect);
+        long ticks = Stopwatch.GetTimestamp() - start;
+        if (round >= 0)
+            samples.Add(new { round, arm = generated ? "ms" : "cs", ticks, codes = results.ToArray() });
+    }
+}
+Console.WriteLine(JsonSerializer.Serialize(new { frequency = Stopwatch.Frequency, samples }));
+
+void Scan(Count count, Func<int, int, int, int> detect)
+{
+    for (int n = 0; n < results.Length; n++)
+    {
+        int dark = 0;
+        int end = (n + 1) * size;
+        for (int i = n * size; i < end; i += 8)
+            dark += count(frames[i], frames[i+1], frames[i+2], frames[i+3],
+                          frames[i+4], frames[i+5], frames[i+6], frames[i+7], threshold);
+        results[n] = detect(dark, size, amount);
+    }
+}
+
+static int DirectCount(int a, int b, int c, int d, int e, int f, int g, int h, int t) =>
+    (a < t ? 1 : 0) + (b < t ? 1 : 0) + (c < t ? 1 : 0) + (d < t ? 1 : 0) +
+    (e < t ? 1 : 0) + (f < t ? 1 : 0) + (g < t ? 1 : 0) + (h < t ? 1 : 0);
+
+static int DirectDetect(int dark, int pixels, int amount)
+{
+    int percent = dark * 100 / pixels;
+    return percent >= amount ? percent + 1 : 0;
+}
+
+delegate int Count(int a, int b, int c, int d, int e, int f, int g, int h, int threshold);

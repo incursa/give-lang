@@ -1,0 +1,24 @@
+namespace Suppress;
+
+private int[] Frequencies(bytes pixels) {
+    var bins = int[]();
+    for (var i = 0; i < 256; i++) {
+        bins = Append(bins, 0);
+    }
+    for (var j = 0; j < ByteCount(pixels); j++) {
+        var level = pixels[j];
+        bins = ReplaceAt(bins, level, bins[level] + 1);
+    }
+    return bins;
+}
+
+public bytes main(bytes input) {
+    var bins = Frequencies(input);
+    var output = Utf8("");
+    for (var i = 0; i < ByteCount(input); i++) {
+        var value = input[i];
+        var adjusted = if (bins[value] < 3) { 0 } else { value };
+        output = ConcatBytes(output, Byte(adjusted));
+    }
+    return output;
+}

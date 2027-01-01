@@ -1,0 +1,8 @@
+fn main() {
+    let seed = 3;
+    let delay = read(db);
+    let twice = add(seed, seed);
+    let total = add(twice, delay);
+    let publish = write(preview, twice);
+    return { early = twice, late = total };
+}

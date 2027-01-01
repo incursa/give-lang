@@ -1,0 +1,37 @@
+{
+  "functions": [
+    {
+      "name": "main", "parameters": [],
+      "body": [
+        {"id":"raw","op":"const","value":42},
+        {"id":"order","op":"copy","args":["raw"]},
+        {"id":"receipt","op":"call","function":"ProcessOrder","args":["order"]}
+      ],
+      "returns": {"result":"receipt.result"}
+    },
+    {
+      "name": "ProcessOrder", "serial": true, "parameters": ["order"],
+      "body": [
+        {"id":"validation","op":"call","function":"ValidatePayment","args":["order"]},
+        {"id":"shipment","op":"call","function":"ShipOrder","args":["order"]},
+        {"id":"notice","op":"call","function":"SendConfirmation","args":["order"]}
+      ],
+      "returns": {"result":"notice.result"}
+    },
+    {
+      "name":"ValidatePayment", "parameters":["order"],
+      "body":[{"id":"id","op":"copy","args":["order"]},{"id":"paid","op":"write","resource":"payment","args":["id"]}],
+      "returns":{"result":"paid"}
+    },
+    {
+      "name":"ShipOrder", "parameters":["order"],
+      "body":[{"id":"id","op":"copy","args":["order"]},{"id":"sent","op":"write","resource":"shipping","args":["id"]}],
+      "returns":{"result":"sent"}
+    },
+    {
+      "name":"SendConfirmation", "parameters":["order"],
+      "body":[{"id":"id","op":"copy","args":["order"]},{"id":"email","op":"write","resource":"confirmation","args":["id"]}],
+      "returns":{"result":"email"}
+    }
+  ]
+}

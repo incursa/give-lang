@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../RecordRunner/UnixOutput.cs" Link="UnixOutput.cs" />
+    <ProjectReference Include="../Library/Library.csproj" />
+  </ItemGroup>
+  <Target Name="CompileMetalBridge" AfterTargets="Build" Condition="$([MSBuild]::IsOSPlatform('OSX')) and ('$(GiveDeviceMode)' == 'gpu' or '$(GiveDeviceMode)' == 'compare' or '$(GiveDeviceMode)' == 'bench' or '$(GiveDeviceMode)' == 'auto')"
+          Inputs="Bridge.m;GroupedBridge.m;$(MSBuildProjectFullPath)" Outputs="$(TargetDir)libGiveMetal.dylib">
+    <!-- A missing toolchain in automatic mode must not expose a stale bridge. -->
+    <Exec Command="xcrun clang -dynamiclib -O2 -Wall -Werror -fobjc-arc -framework Foundation -framework Metal Bridge.m GroupedBridge.m -o &quot;$(IntermediateOutputPath)libGiveMetal.dylib&quot;"
+          IgnoreExitCode="true" IgnoreStandardErrorWarningFormat="true">
+      <Output TaskParameter="ExitCode" PropertyName="BridgeExit" />
+    </Exec>
+    <Copy Condition="'$(BridgeExit)' == '0'" SourceFiles="$(IntermediateOutputPath)libGiveMetal.dylib" DestinationFolder="$(TargetDir)" />
+    <Delete Condition="'$(BridgeExit)' != '0'" Files="$(TargetDir)libGiveMetal.dylib" />
+    <Error Condition="'$(BridgeExit)' != '0' and '$(GiveDeviceMode)' != 'auto'" Text="Could not compile the Metal bridge. Check xcrun clang and the macOS SDK." />
+  </Target>
+</Project>

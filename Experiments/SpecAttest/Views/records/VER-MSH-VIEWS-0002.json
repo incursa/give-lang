@@ -1,0 +1,18 @@
+{
+  "artifact_id": "VER-MSH-VIEWS-0002",
+  "artifact_type": "verification",
+  "title": "Explicit interface",
+  "domain": "give",
+  "status": "planned",
+  "owner": "Incursa",
+  "verifies": [
+    "REQ-MSH-VIEWS-0002"
+  ],
+  "scope": "Cases.csx rule 2",
+  "verification_method": "Offline CLI oracle",
+  "procedure": [
+    "Run bash Experiments/SpecAttest/Views/run.sh with an absolute path to Give.dll.",
+    "Inspect check and run observations for this requirement."
+  ],
+  "expected_result": "Accept a declared complete implementation. Reject undeclared and incomplete implementations."
+}

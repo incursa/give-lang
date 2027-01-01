@@ -1,0 +1,13 @@
+namespace Layout;
+
+private const int LabelsPerSheet = 12;
+
+public int Sheets(int labels)
+    requires(labels >= 0)
+{
+    var sheets = labels / LabelsPerSheet;
+    if (labels % LabelsPerSheet != 0) {
+        sheets = sheets + 1;
+    }
+    return sheets;
+}

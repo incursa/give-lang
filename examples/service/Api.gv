@@ -1,0 +1,25 @@
+namespace Store.Api;
+import Pricing.Math;
+
+ordered policy int Authorize(int request);
+read int Body(int request);
+read int Header(int request);
+ordered history int Publish(int value);
+
+public int Total(int request) {
+    if (Authorize(request)) {
+        return Publish(Quote(Body(request), Header(request)));
+    } else { return -1; }
+}
+
+public int Sale(int request) {
+    if (Authorize(request)) {
+        var price = Body(request);
+        return Publish(Discount(price, Header(request)));
+    } else { return -1; }
+}
+
+public int Status(int request) {
+    var permission = Authorize(request);
+    return 204;
+}

@@ -1,0 +1,14 @@
+import {createStandaloneCompiler} from './BrowserWasm.Standalone.mjs';
+import {createBoundCompiler} from './binding.mjs';
+import {createCompilerBackend} from './compilerBackend.mjs';
+import {loadProgram} from './playground.mjs';
+
+async function load(name) {
+    const response = await fetch(new URL(name, import.meta.url));
+    if (!response.ok) throw new Error('Cannot load ' + name);
+    return createStandaloneCompiler(await WebAssembly.compile(await response.arrayBuffer()));
+}
+
+const [bind, emit] = await Promise.all([load('give-binding.wasm'), load('give-compiler.wasm')]);
+export const compileSource = createBoundCompiler(bind, emit);
+export default createCompilerBackend(compileSource, loadProgram);

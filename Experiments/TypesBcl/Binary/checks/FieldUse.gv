@@ -1,0 +1,20 @@
+namespace FieldUse;
+import Give.Binary;
+import Give.Text;
+
+public bytes Size(int count) { return WriteLebSize(count); }
+public bytes Block(int value, int count) { return RepeatByte(value, count); }
+public bytes Text(string value) { return WriteSizedText(value); }
+public bytes Payload(bytes value) { return WriteSizedBytes(value); }
+public bytes Tagged(int tag, bytes value) { return WriteTaggedFrame(tag, value); }
+public int Step(int value) { return SignedLebDigit(value); }
+public bytes Signed(int value) { return WriteSignedLeb32(value); }
+
+// A sensor sends an ASCII magnitude, a separate sign and a station label.
+// Keep invalid measurements distinct from a measured zero.
+public bytes Sample(string digits, bool negative, string station) {
+    var sample = ParseDecimalDigits(digits, negative);
+    if (!sample.ok) { return Utf8(""); }
+    var body = ConcatBytes(WriteSignedLeb32(sample.value), WriteSizedText(station));
+    return WriteTaggedFrame(42, body);
+}

@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="GiveHttpDebug" />
+    <InternalsVisibleTo Include="Give.Compiler" />
+    <InternalsVisibleTo Include="ScalarActivationChecks" />
+    <InternalsVisibleTo Include="WorkerChecks" />
+    <ProjectReference Include="../Computation/Give.Computation.csproj" />
+    <ProjectReference Include="../Runtime/Give.Runtime.csproj" />
+    <None Include="../ConsolePortable/Unicode-LICENSE.txt" Link="Unicode-LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

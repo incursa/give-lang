@@ -1,0 +1,118 @@
+namespace Give.Sequences;
+
+// A list sees just the written prefix, even after a buffer has been reset.
+public record List<T> {
+    private T[] values;
+    private int count;
+}
+
+public record Buffer<T> {
+    private T[] values;
+    private int count;
+}
+
+public List<T> NewList<T>() {
+    return List<T>(T[](), 0);
+}
+
+public List<T> FromArray<T>(T[] values) {
+    return List<T>(values, Count(values));
+}
+
+public int ListCount<T>(List<T> items) {
+    return items.count;
+}
+
+// Send a position outside the logical prefix through the normal Bounds check.
+public T ItemAt<T>(List<T> items, int index) {
+    return items.values[if (index < items.count) { index } else { 0 - 1 }];
+}
+
+public T ItemOr<T>(List<T> items, int index, T fallback) {
+    return if (index < 0) { fallback } else {
+        if (index < items.count) { items.values[index] } else { fallback }
+    };
+}
+
+public List<T> SetItem<T>(List<T> items, int index, T value) {
+    return List<T>(ReplaceAt(items.values, if (index < items.count) { index } else { 0 - 1 }, value), items.count);
+}
+
+public Buffer<T> NewBuffer<T>() {
+    return Buffer<T>(T[](), 0);
+}
+
+public int Written<T>(Buffer<T> buffer) {
+    return buffer.count;
+}
+
+public Buffer<T> Write<T>(Buffer<T> buffer, T value) {
+    if (buffer.count == Count(buffer.values)) {
+        return Buffer<T>(Append(buffer.values, value), buffer.count + 1);
+    }
+    return Buffer<T>(ReplaceAt(buffer.values, buffer.count, value), buffer.count + 1);
+}
+
+public Buffer<T> Reset<T>(Buffer<T> buffer) {
+    return Buffer<T>(buffer.values, 0);
+}
+
+public List<T> Snapshot<T>(Buffer<T> buffer) {
+    return List<T>(buffer.values, buffer.count);
+}
+
+public Buffer<T> ToBuffer<T>(List<T> items) {
+    return Buffer<T>(items.values, items.count);
+}
+
+// Keep a list update in its own storage type, including for lists of lists.
+public List<T> AddLast<T>(List<T> items, T value) {
+    if (items.count == Count(items.values)) {
+        return List<T>(Append(items.values, value), items.count + 1);
+    }
+    return List<T>(ReplaceAt(items.values, items.count, value), items.count + 1);
+}
+
+// Read the saved prefix even when the destination came from the same list.
+private List<T> Extend<T>(List<T> items, List<T> more) {
+    var next = items;
+    for (var i = 0; i < more.count; i++) {
+        next = AddLast<T>(next, more.values[i]);
+    }
+    return next;
+}
+
+public Buffer<T> WriteRange<T>(Buffer<T> buffer, List<T> items) {
+    return ToBuffer<T>(Extend<T>(Snapshot<T>(buffer), items));
+}
+
+public List<T> AddRange<T>(List<T> items, List<T> more) {
+    if (items.count == 0) { return more; }
+    return Extend<T>(items, more);
+}
+
+private T[] CopyPrefix<T>(T[] values, int count) {
+    var live = T[]();
+    for (var i = 0; i < count; i++) {
+        live = Append(live, values[i]);
+    }
+    return live;
+}
+
+// Drop unused positions before retaining a partially rewritten batch.
+public Buffer<T> TrimBuffer<T>(Buffer<T> buffer) {
+    if (buffer.count == 0) { return NewBuffer<T>(); }
+    if (buffer.count == Count(buffer.values)) { return buffer; }
+    return Buffer<T>(CopyPrefix<T>(buffer.values, buffer.count), buffer.count);
+}
+
+public List<T> TrimList<T>(List<T> items) {
+    if (items.count == 0) { return NewList<T>(); }
+    if (items.count == Count(items.values)) { return items; }
+    return List<T>(CopyPrefix<T>(items.values, items.count), items.count);
+}
+
+// An array carries its physical length. Never expose hidden buffer positions.
+public T[] ToArray<T>(List<T> items) {
+    return TrimList<T>(items).values;
+}

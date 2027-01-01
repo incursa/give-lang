@@ -1,0 +1,12 @@
+namespace Shipping;
+
+public string main(int boxes) {
+    var pencils = Require(boxes >= 0, boxes * 6);
+    return $$"""
+        {
+          "label": "{{if (boxes == 1) { "box" } else { "boxes" }}}",
+          "pencils": {{pencils}},
+          "empty": {{boxes == 0}}
+        }
+        """;
+}

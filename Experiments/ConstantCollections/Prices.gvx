@@ -1,0 +1,20 @@
+namespace Store;
+import Pairs;
+import Pricing;
+
+Pair<int> Totals<T>(Pair<T> items) where T : Priced {
+    return Pair(items.First.Total, items.Second.Total);
+}
+
+public int Price() {
+    var items = Pair(Line(3, 125), Line(1, 1 / 0));
+    return AtOr(Totals(items), 0, 99);
+}
+
+public int Surcharge() {
+    return AtOr(Totals(Pair(Fee(0), Fee(50))), 1, 99);
+}
+
+public string Currency() {
+    return AtOr(Pair("USD", "CAD"), 0, "unknown");
+}

@@ -1,0 +1,27 @@
+text main(text source)
+{
+    var baseFee = ReadText(input.baseFee);
+    var bulkRate = ReadText(input.bulkRate);
+    var rows = SplitLines(source);
+    var cleaned = TrimLines(rows);
+    var addresses = NonEmpty(cleaned);
+    var unique = Distinct(addresses);
+    var count = Count(unique);
+    var cents = Price(count, baseFee, bulkRate);
+    var result = FormatInt(cents);
+    return result;
+}
+
+int Price(int count, text baseFee, text bulkRate)
+{
+    var fee = ParseInt(baseFee);
+    if (count < 3)
+    {
+        return fee + count * 15;
+    }
+    else
+    {
+        var rate = ParseInt(bulkRate);
+        return fee + count * rate;
+    }
+}

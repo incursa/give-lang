@@ -1,0 +1,7 @@
+namespace Reports;
+import Delivery;
+
+public long Submit(string job, string request, long version, long attempt, int rows)
+    requires (rows >= 0) {
+    return Finish(job, request, version, attempt, "rows=" + FormatInt(rows));
+}

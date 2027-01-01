@@ -1,0 +1,28 @@
+namespace LabelPage;
+import Give.Binary;
+
+// The printer wants a count and a sequence of short UTF-8 fields.
+// Keep item names and printable tracking codes in page order.
+public bytes main(bytes page) {
+    var position = 0;
+    var end = ByteCount(page);
+    var count = 0;
+    var output = Byte(0);
+    while (position < end) {
+        var width = page[position];
+        if (width == 0) { break; }
+        if (width < 2 || width > end - position) { return Require(false, Byte(0)); }
+        var tag = page[position + 1];
+        if (tag == 1 || tag == 2) {
+            var text = if (tag == 1) {
+                Trim(Utf8Field(page, position + 2, width - 2))
+            } else {
+                HexField(page, position + 2, width - 2)
+            };
+            output = AppendShortText(output, text);
+            count++;
+        }
+        position += width;
+    }
+    return ReplaceByte(output, 0, Require(count <= 255, count));
+}

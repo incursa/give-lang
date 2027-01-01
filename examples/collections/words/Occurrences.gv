@@ -1,0 +1,19 @@
+namespace Occurrences;
+import Indexes;
+
+// Count scans of one product code in a repeating stream. Visiting the
+// codes in steps of seven covers all 256 before repeating.
+public int main(int scans) requires(scans >= 0) {
+    var codes = string[]();
+    for (var j = 0; j < 256; j++) {
+        codes = Append(codes, $"part{j + 100}");
+    }
+
+    var seen = EmptyIndex<string,int>();
+    for (var i = 0; i < scans; i++) {
+        var code = codes[((i & 255) * 7) & 255];
+        var previous = GetNameOr(seen, code, 0);
+        seen = SetName(seen, code, previous + 1);
+    }
+    return GetNameOr(seen, "part103", 0);
+}

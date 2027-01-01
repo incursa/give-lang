@@ -1,0 +1,192 @@
+namespace Frontend.Binding;
+
+private ValueType PlainType(string owner, string name, bool array) {
+    return ValueType(owner,name,array,TypeArgument[]());
+}
+
+private ValueType WithStorage(ValueType type, bool array) {
+    return ValueType(type.owner,type.name,array,type.arguments);
+}
+
+private bool SameArgument(TypeArgument left, TypeArgument right) {
+    return left.owner == right.owner && Canonical(left.name) == Canonical(right.name);
+}
+
+private bool SameArguments(TypeArgument[] left, TypeArgument[] right) {
+    if (Count(left) != Count(right)) { return false; }
+    for (var i = 0; i < Count(left); i++) {
+        if (!SameArgument(left[i],right[i])) { return false; }
+    }
+    return true;
+}
+
+private int ParameterSlot(Spelling[] parameters, string name) {
+    for (var i = 0; i < Count(parameters); i++) {
+        if (parameters[i].text == name) { return i; }
+    }
+    return -1;
+}
+
+private TypeArgument ArgumentOf(ValueType type) {
+    return TypeArgument(type.owner,Canonical(type.name));
+}
+
+private TypeArgument ResolveArgument(Scope scope, string owner, string name, Spelling[] parameters, TypeArgument[] actuals) {
+    var index = ParameterSlot(parameters,name);
+    if (index >= 0) { return actuals[index]; }
+    return ArgumentOf(ResolveValueType(scope,owner,name,false));
+}
+
+// A field or result uses the declaring template's slots. Resolve fixed
+// names there and retain the caller's namespace for each substituted slot.
+private ValueType Instantiate(Scope scope, string owner, TypeUse use, Spelling[] parameters, TypeArgument[] actuals) {
+    var head = ResolveArgument(scope,owner,use.head.text,parameters,actuals);
+    var supplied = TypeArgument[]();
+    for (var i = 0; i < Count(use.arguments); i++) {
+        var name = use.arguments[i].text;
+        supplied = Append(supplied,ResolveArgument(scope,owner,name,parameters,actuals));
+    }
+    return ValueType(head.owner,head.name,use.array,supplied);
+}
+
+private ValueType DeclaredValue(Scope scope, string owner, TypeUse type) {
+    if (Count(type.arguments) == 0) { return ResolveValueType(scope,owner,type.head.text,type.array); }
+    return Instantiate(scope,owner,type,Spelling[](),TypeArgument[]());
+}
+
+private IssueCode CannotInfer() {
+    return IssueCode.Semantic(SemanticCode.GV2084());
+}
+
+private Site ArgumentSite(Step step) {
+    var size = Count(step.names);
+    if (size == 0) { return step.word.site; }
+    return Extend(step.names[0].site,step.names[size - 1].site);
+}
+
+private bool TypeAvailable(Scope scope, Symbol caller, string name) {
+    if (Primitive(name) || Generic(Definition(scope,caller.id),name)) { return true; }
+    var index = Lookup(scope,caller.owner,name);
+    if (index < 0 || !DeclaresType(scope.symbols[index].form)) { return false; }
+    return Count(Definition(scope,scope.symbols[index].id).generics) == 0;
+}
+
+private TypeArgument[] ExplicitTypes(Scope scope, Symbol caller, Spelling[] words) {
+    var actuals = TypeArgument[]();
+    for (var i = 0; i < Count(words); i++) {
+        var name = words[i].text;
+        if (!TypeAvailable(scope,caller,name)) { return TypeArgument[](); }
+        actuals = Append(actuals,ArgumentOf(ResolveValueType(scope,caller.owner,name,false)));
+    }
+    return actuals;
+}
+
+private union Evidence {
+    Missing();
+    Found(TypeArgument type);
+    Conflict();
+}
+
+private Evidence Agree(Evidence prior, TypeArgument candidate) {
+    return prior switch {
+        Missing() => Evidence.Found(candidate),
+        Found(type) => if (SameArgument(type,candidate)) { prior } else { Evidence.Conflict() },
+        Conflict() => prior
+    };
+}
+
+// Inference consumes input evidence only. Check storage on both sides
+// before matching a name or looking through a constructed record.
+private Evidence ObserveInput(string parameter, TypeUse formal, ValueType value, Evidence prior) {
+    if (formal.array != value.array) { return Evidence.Conflict(); }
+    if (formal.head.text == parameter) {
+        if (Count(value.arguments) != 0 || IsProduct(value.name)) { return Evidence.Conflict(); }
+        return Agree(prior,ArgumentOf(value));
+    }
+    if (Count(formal.arguments) != Count(value.arguments)) { return Evidence.Conflict(); }
+    var result = prior;
+    for (var i = 0; i < Count(formal.arguments); i++) {
+        if (formal.arguments[i].text == parameter) {
+            result = Agree(result,value.arguments[i]);
+        }
+    }
+    return result;
+}
+
+private Evidence InferSlot(string parameter, Slot[] formals, Operand[] args) {
+    var result = Evidence.Missing();
+    for (var i = 0; i < Count(formals); i++) {
+        result = ObserveInput(parameter,formals[i].type,args[Count(args) - i - 1].type,result);
+    }
+    return result;
+}
+
+private TypeArgument[] InferTypes(Spelling[] parameters, Slot[] formals, Operand[] args) {
+    var actuals = TypeArgument[]();
+    for (var i = 0; i < Count(parameters); i++) {
+        var result = InferSlot(parameters[i].text,formals,args);
+        actuals = result switch {
+            Found(type) => Append(actuals,type), Missing() => actuals, Conflict() => actuals
+        };
+    }
+    return actuals;
+}
+
+private bool HiddenField(Slot field) {
+    return field.kind switch { Value() => false, PrivateField() => true, Writable() => false, Callback() => false };
+}
+
+private bool CallbackSlot(Slot slot) {
+    return slot.kind switch { Value() => false, PrivateField() => false, Writable() => false, Callback() => true };
+}
+
+private BindingIssue MatchArguments(Scope scope, Symbol target, Declaration routine, Operand[] args,
+    TypeArgument[] actuals, bool inferred, Site name) {
+    for (var k = 0; k < Count(args); k++) {
+        var formal = routine.parameters[k];
+        var arg = args[Count(args) - k - 1];
+        if (WritableSlot(formal) || CallbackSlot(formal)) { return BindingIssue(IssueCode.Unsupported(),arg.site); }
+        var expected = Instantiate(scope,target.owner,formal.type,routine.generics,actuals);
+        if (inferred && !SameType(expected,arg.type)) { return BindingIssue(CannotInfer(),name); }
+        if (!Receives(expected,arg)) { return BindingIssue(IssueCode.MS5108(),arg.site); }
+    }
+    return Clean();
+}
+
+private bool PrivateConstructor(Slot[] fields) {
+    for (var i = 0; i < Count(fields); i++) {
+        if (HiddenField(fields[i])) { return true; }
+    }
+    return false;
+}
+
+private Application CheckArguments(Scope scope, Symbol caller, Symbol target, Step step, Operand[] args) {
+    var routine = Definition(scope,target.id);
+    var formals = routine.parameters;
+    var parameters = routine.generics;
+    var size = Count(parameters);
+    var inferred = size > 0 && Count(step.names) == 0;
+    var constructor = DeclaresType(target.form);
+    if (constructor && (caller.owner != target.owner || target.pinned) && PrivateConstructor(formals)) {
+        return BadCall(IssueCode.Semantic(SemanticCode.GV2090()),step.word.site);
+    }
+    if (inferred && Count(Definition(scope,caller.id).generics) > 0) {
+        return BadCall(IssueCode.Semantic(SemanticCode.GV2082()),step.word.site);
+    }
+    if (inferred && (constructor || Count(args) != Count(formals))) {
+        return BadCall(CannotInfer(),step.word.site);
+    }
+    if (!inferred && Count(step.names) != size) { return BadCall(CannotInfer(),ArgumentSite(step)); }
+    if (Count(args) != Count(formals)) {
+        var site = if (constructor) { step.site } else { step.word.site };
+        return BadCall(IssueCode.MS5107(),site);
+    }
+    var actuals = if (inferred) { InferTypes(parameters,formals,args) } else { ExplicitTypes(scope,caller,step.names) };
+    if (Count(actuals) != size) { return BadCall(CannotInfer(),ArgumentSite(step)); }
+    var issue = MatchArguments(scope,target,routine,args,actuals,inferred,step.word.site);
+    if (HasProblem(issue)) { return BadCall(issue.code,issue.site); }
+    var result = if (constructor) {
+        ValueType(target.owner,target.name,false,actuals)
+    } else { Instantiate(scope,target.owner,routine.result,parameters,actuals) };
+    return Application(result,actuals,inferred,Clean());
+}

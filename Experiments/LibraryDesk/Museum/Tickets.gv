@@ -1,0 +1,14 @@
+namespace Museum.Tickets;
+import FrozenCollections;
+
+read int PartnerPrice(int exhibit);
+
+private const FrozenDictionary<int, int> Prices =
+    Freeze(AddFrozen(AddFrozen(StartFrozen<int, int>(), 10, 0), 12, 900));
+
+public int TicketPrice(int exhibit)
+    requires (exhibit > 0)
+{
+    var price = FrozenGetOr(Prices, exhibit, PartnerPrice(exhibit));
+    return Require(price >= 0, price);
+}

@@ -1,0 +1,32 @@
+namespace Forward;
+import Pricing;
+
+// Final prices opt into Priced. The preview helper needs only a Total.
+int FinalAmount<T>(T item) where T : Priced {
+    return Preview(item);
+}
+
+shape MeasuredLine {
+    int Total { get; }
+    int Quantity { get; }
+}
+
+int LineAmount<T>(T item) where T : MeasuredLine {
+    return Preview<T>(item);
+}
+
+public int Invoice(int quantity) {
+    return FinalAmount(Line(quantity, 125));
+}
+
+public int Charge(int cents) {
+    return FinalAmount(Fee(cents));
+}
+
+public int Display(int quantity) {
+    return LineAmount(Line(quantity, 125));
+}
+
+public int EstimateOnly(int cents) {
+    return Preview(Estimate(cents));
+}

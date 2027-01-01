@@ -1,0 +1,51 @@
+namespace Bays;
+import Keyed;
+
+// Preserve every change in the audit trail. A blank label clears the display.
+private Rows<string> Changes(bool empty) {
+    var rows = EmptyRows<string>();
+    if (empty) { return rows; }
+    rows = AppendRow<string>(rows, Entry<string>(8, "north"));
+    rows = AppendRow<string>(rows, Entry<string>(0, "yard"));
+    rows = AppendRow<string>(rows, Entry<string>(8, "south"));
+    rows = AppendRow<string>(rows, Entry<string>(-7, "🎸"));
+    rows = AppendRow<string>(rows, Entry<string>(0, ""));
+    return rows;
+}
+
+public string Read(int number, bool history, bool empty, string fallback) {
+    var rows = Changes(empty);
+    if (history) {
+        var item = ItemAt<string>(rows, number, Entry<string>(number, fallback));
+        return $"{item.key}={item.value}";
+    }
+    return LastByKey<string>(rows, number, fallback);
+}
+
+public record Query { int number; bool history; bool empty; string fallback; }
+
+public string main(Query query) {
+    return Read(query.number, query.history, query.empty, query.fallback);
+}
+
+// An integer payload exercises the specialization where key and value types coincide.
+public int Quantity(int number, int changed, int stock, int fallback) {
+    var rows = AppendRow<int>(EmptyRows<int>(), Entry<int>(8, 5));
+    rows = AppendRow<int>(rows, Entry<int>(-7, 0));
+    rows = AppendRow<int>(rows, Entry<int>(changed, stock));
+    return LastByKey<int>(rows, number, fallback);
+}
+
+// A client can also supply columns directly. Neither unmatched column is safe to use.
+public int Uneven(bool moreKeys, bool history, int fallback) {
+    var rows = if (moreKeys) {
+        Rows<int>(Append(Append(int[](), 3), 17), Append(int[](), 10))
+    } else {
+        Rows<int>(Append(int[](), 3), Append(Append(int[](), 10), 22))
+    };
+    if (history) {
+        var item = ItemAt<int>(rows, 0, Entry<int>(0, fallback));
+        return item.value;
+    }
+    return LastByKey<int>(rows, 3, fallback);
+}

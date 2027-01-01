@@ -1,0 +1,908 @@
+namespace Frontend.Parser;
+import Give.Stacks;
+import Frontend.Lexer;
+
+// Nodes are stored in postorder. Each reduction owns its direct children
+// and a half-open range in the caller's lossless token array.
+public union DeclarationKind {
+    Unit(); Namespace(); Import(); Ordered(); Read(); Aggregate(); Constant(); Theorem();
+    Function(); Premise(); Rewrite(); Key(); Invariant(); Override(); FieldDecl();
+    Operation(); Contract(); Parameter(); Type(); Union(); Variant();
+}
+
+public union StatementKind {
+    Block(); Return(); Branch(); Each(); For(); Transfer(); CallStatement(); Let();
+    Assign(); Update();
+}
+
+public union ExpressionKind {
+    Name(); Call(); Integer(); Text(); Template(); Choice(); Cast(); Group(); Unary();
+    Lambda(); MemberCall(); Field(); Index(); FromEnd(); Hole(); Writable(); TypeTest();
+    Binary(); Switch(); Case();
+}
+
+public union NodeKind {
+    Declaration(DeclarationKind kind);
+    Statement(StatementKind kind);
+    Expression(ExpressionKind kind);
+}
+
+public record Node {
+    NodeKind kind;
+    int first;
+    int limit;
+    int children;
+}
+
+public union Expected {
+    Identifier(); EndOfFile(); OpenParen(); CloseParen(); OpenBrace(); CloseBrace();
+    OpenBracket(); CloseBracket(); Semicolon(); Dot(); Else(); TemplateEnd(); HoleEnd();
+    In(); Proves(); Equal(); Less(); Greater(); Plus(); Atom(); Declaration(); Incomplete(); Budget();
+}
+
+public record SyntaxDiagnostic {
+    Expected expected;
+    int token;
+    int start;
+    int width;
+}
+
+public union ParseResult {
+    Tree(Node[] nodes);
+    Error(SyntaxDiagnostic diagnostic);
+}
+
+// Project grammar predicates once per token. Only identifiers carry a
+// contextual spelling. Operators and delimiters are selected by kind.
+private record Pair {
+    bool open;
+    bool close;
+}
+
+private record Marks {
+    Pair paren;
+    Pair brace;
+    Pair bracket;
+    bool comma;
+    bool semicolon;
+    bool dot;
+}
+
+private Marks Delimiter(Punctuation mark) {
+    var none = Pair(false,false);
+    var left = Pair(true,false);
+    var right = Pair(false,true);
+    return mark switch {
+        OpenParen() => Marks(left,none,none,false,false,false),
+        CloseParen() => Marks(right,none,none,false,false,false),
+        OpenBrace() => Marks(none,left,none,false,false,false),
+        CloseBrace() => Marks(none,right,none,false,false,false),
+        OpenBracket() => Marks(none,none,left,false,false,false),
+        CloseBracket() => Marks(none,none,right,false,false,false),
+        Comma() => Marks(none,none,none,true,false,false),
+        Semicolon() => Marks(none,none,none,false,true,false),
+        Dot() => Marks(none,none,none,false,false,true)
+    };
+}
+
+private record Sign {
+    bool plus;
+    bool minus;
+    bool slash;
+    bool caret;
+    bool unary;
+}
+
+private record Operation {
+    int rank;
+    int closes;
+    bool less;
+    bool equal;
+    bool range;
+    Sign sign;
+}
+
+private Operation OperatorInfo(Operator op) {
+    var none = Sign(false,false,false,false,false);
+    var prefix = Sign(false,false,false,false,true);
+    return op switch {
+        Star() => Operation(10,0,false,false,false,none),
+        Slash() => Operation(10,0,false,false,false,Sign(false,false,true,false,false)),
+        Percent() => Operation(10,0,false,false,false,none),
+        Minus() => Operation(9,0,false,false,false,Sign(false,true,false,false,true)),
+        Plus() => Operation(9,0,false,false,false,Sign(true,false,false,false,true)),
+        ShiftLeft() => Operation(8,0,false,false,false,none),
+        ShiftRight() => Operation(8,2,false,false,false,none),
+        UnsignedShiftRight() => Operation(8,3,false,false,false,none),
+        Ampersand() => Operation(7,0,false,false,false,none),
+        Caret() => Operation(6,0,false,false,false,Sign(false,false,false,true,false)),
+        Pipe() => Operation(5,0,false,false,false,none),
+        Less() => Operation(4,0,true,false,false,none),
+        Greater() => Operation(4,1,false,false,false,none),
+        LessEqual() => Operation(4,0,false,false,false,none),
+        GreaterEqual() => Operation(4,0,false,false,false,none),
+        EqualEqual() => Operation(3,0,false,false,false,none),
+        NotEqual() => Operation(3,0,false,false,false,none),
+        AndAlso() => Operation(2,0,false,false,false,none),
+        OrElse() => Operation(1,0,false,false,false,none),
+        Not() => Operation(0,0,false,false,false,prefix),
+        Tilde() => Operation(0,0,false,false,false,prefix),
+        Equal() => Operation(0,0,false,true,false,none),
+        DotDot() => Operation(0,0,false,false,true,none)
+    };
+}
+
+private record Control {
+    bool returns;
+    bool branch;
+    bool alternate;
+    bool ordered;
+}
+
+private Control KeywordInfo(Keyword word) {
+    var other = Control(false,false,false,false);
+    return word switch {
+        Return() => Control(true,false,false,false), If() => Control(false,true,false,false),
+        Else() => Control(false,false,true,false), Serial() => Control(false,false,false,true),
+        Fn() => other, Let() => other, Par() => other, Call() => other
+    };
+}
+
+private record Literal {
+    bool name;
+    bool number;
+    bool text;
+    bool eof;
+}
+
+private record Template {
+    Pair fence;
+    Pair hole;
+    bool content;
+}
+
+private record View {
+    string word;
+    Literal literal;
+    Control control;
+    Marks mark;
+    Operation op;
+    Template template;
+}
+
+private View Classify(Kind kind, string text) {
+    var none = Pair(false,false);
+    var literal = Literal(false,false,false,false);
+    var control = Control(false,false,false,false);
+    var mark = Marks(none,none,none,false,false,false);
+    var op = Operation(0,0,false,false,false,Sign(false,false,false,false,false));
+    var template = Template(none,none,false);
+    var word = "";
+    var quoted = Literal(false,false,true,false);
+    return kind switch {
+        Bad() => View(word,literal,control,mark,op,template),
+        EndOfFile() => View(word,Literal(false,false,false,true),control,mark,op,template),
+        Identifier() => View(text,Literal(true,false,false,false),control,mark,op,template),
+        Number() => View(text,Literal(false,true,false,false),control,mark,op,template),
+        Character() => View(word,quoted,control,mark,op,template),
+        QuotedText() => View(word,quoted,control,mark,op,template),
+        Keyword(key) => View(word,literal,KeywordInfo(key),mark,op,template),
+        Punctuation(symbol) => View(word,literal,control,Delimiter(symbol),op,template),
+        Operator(symbol) => View(word,literal,control,mark,OperatorInfo(symbol),template),
+        TemplateStart() => View(word,literal,control,mark,op,Template(Pair(true,false),none,false)),
+        TemplateEnd() => View(word,literal,control,mark,op,Template(Pair(false,true),none,false)),
+        HoleStart() => View(word,literal,control,mark,op,Template(none,Pair(true,false),false)),
+        HoleEnd() => View(word,literal,control,mark,op,Template(none,Pair(false,true),false)),
+        TemplateText() => View(word,literal,control,mark,op,Template(none,none,true))
+    };
+}
+
+private View Look(View[] rows, int index) {
+    if (index >= Count(rows)) { return Classify(Kind.EndOfFile(),""); }
+    return rows[index];
+}
+
+private int Rank(View token) {
+    if (token.word == "is") { return 4; }
+    return token.op.rank;
+}
+
+private bool Primitive(string word) {
+    return word == "int" || word == "uint" || word == "long" || word == "ulong" ||
+        word == "sbyte" || word == "byte" || word == "short" || word == "ushort" ||
+        word == "bit" || word == "char";
+}
+
+private bool Matches(Expected expected, View c) {
+    return expected switch {
+        Identifier() => c.literal.name, EndOfFile() => c.literal.eof,
+        OpenParen() => c.mark.paren.open, CloseParen() => c.mark.paren.close,
+        OpenBrace() => c.mark.brace.open, CloseBrace() => c.mark.brace.close,
+        OpenBracket() => c.mark.bracket.open, CloseBracket() => c.mark.bracket.close,
+        Semicolon() => c.mark.semicolon, Dot() => c.mark.dot,
+        Else() => c.control.alternate, TemplateEnd() => c.template.fence.close,
+        HoleEnd() => c.template.hole.close, In() => c.word == "in", Proves() => c.word == "proves",
+        Equal() => c.op.equal, Less() => c.op.less, Greater() => c.op.closes == 1, Plus() => c.op.sign.plus,
+        Atom() => false, Declaration() => false, Incomplete() => false, Budget() => false
+    };
+}
+
+// Grammar actions and the precedence threshold travel on the work stack.
+// A reduction either finishes a node or keeps its left boundary for a
+// following infix operator, index or member selection.
+private union FileRule {
+    File(); Declarations(); Qualified(); Modifiers(); Decl(); FunctionName(); Proof();
+    Bases();
+}
+
+private union MemberRule {
+    Interfaces(); Resources(); Names(); Members(); Member(); FieldTail(); Operation();
+    MethodBody(); Clauses(); Variants();
+}
+
+private union TypeRule {
+    Params(); MoreParams(); Generic(); Angles(); MoreTypes(); Type(); Suffix();
+}
+
+private union StatementRule {
+    LoopStart(); Block(); Statements(); Statement(); AfterValue(); Arm(); Alternate();
+}
+
+private union ValueRule {
+    Initial(); Expr(); Unary(); Atom(); Postfix(); Index(); Range(); Last(); Endpoint();
+}
+
+private union ArgumentRule {
+    Parts(); Args(); LambdaBody(); MoreArgs(); Cases(); Binders(); MoreBinders();
+    MoreCases();
+}
+
+private union Step {
+    Mark();
+    Drop();
+    Take();
+    Match(Expected terminal);
+    AngleEnd();
+    Finish(NodeKind kind, bool extend);
+    File(FileRule rule);
+    Member(MemberRule rule);
+    Type(TypeRule rule);
+    Statement(StatementRule rule);
+    Value(ValueRule rule);
+    Argument(ArgumentRule rule);
+    Infix(int minimum);
+}
+
+private Step Declare(DeclarationKind kind) {
+    return Step.Finish(NodeKind.Declaration(kind),false);
+}
+
+private Step Statement(StatementKind kind) {
+    return Step.Finish(NodeKind.Statement(kind),false);
+}
+
+private Step Expression(ExpressionKind kind) {
+    return Step.Finish(NodeKind.Expression(kind),false);
+}
+
+private Step Extend(ExpressionKind kind) {
+    return Step.Finish(NodeKind.Expression(kind),true);
+}
+
+// Schedule a production in reading order. Peek sees the first step.
+private Stack<Step> One(Step a, Stack<Step> tail) {
+    return Push(tail,a);
+}
+
+private Stack<Step> Two(Step a, Step b, Stack<Step> tail) {
+    return Push(Push(tail,b),a);
+}
+
+private Stack<Step> Three(Step a, Step b, Step c, Stack<Step> tail) {
+    return Push(Two(b,c,tail),a);
+}
+
+private Stack<Step> Four(Step a, Step b, Step c, Step d, Stack<Step> tail) {
+    return Two(a,b,Two(c,d,tail));
+}
+
+private Stack<Step> Five(Step a, Step b, Step c, Step d, Step e, Stack<Step> tail) {
+    return Three(a,b,c,Two(d,e,tail));
+}
+
+private const Step Mark = Step.Mark();
+private const Step Consume = Step.Take();
+private const Step Release = Step.Drop();
+private const Step Identifier = Step.Match(Expected.Identifier());
+private const Step OpenParen = Step.Match(Expected.OpenParen());
+private const Step CloseParen = Step.Match(Expected.CloseParen());
+private const Step OpenBrace = Step.Match(Expected.OpenBrace());
+private const Step CloseBrace = Step.Match(Expected.CloseBrace());
+private const Step OpenBracket = Step.Match(Expected.OpenBracket());
+private const Step CloseBracket = Step.Match(Expected.CloseBracket());
+private const Step Semicolon = Step.Match(Expected.Semicolon());
+private const Step Dot = Step.Match(Expected.Dot());
+private const Step EqualSign = Step.Match(Expected.Equal());
+private const Step GreaterSign = Step.Match(Expected.Greater());
+private const Step LessSign = Step.Match(Expected.Less());
+private const Step PlusSign = Step.Match(Expected.Plus());
+private const Step Expr = Step.Value(ValueRule.Expr());
+private const Step TypeName = Step.Type(TypeRule.Type());
+private const Step Unary = Step.Value(ValueRule.Unary());
+private const Step Postfix = Step.Value(ValueRule.Postfix());
+private const Step Parameters = Step.Type(TypeRule.Params());
+private const Step Arguments = Step.Argument(ArgumentRule.Args());
+private const Step Block = Step.Statement(StatementRule.Block());
+private const Step Generic = Step.Type(TypeRule.Generic());
+private const Step Declarations = Step.File(FileRule.Declarations());
+private const Step Qualified = Step.File(FileRule.Qualified());
+private const Step Clauses = Step.Member(MemberRule.Clauses());
+private const Step MoreArgs = Step.Argument(ArgumentRule.MoreArgs());
+private const Step LambdaBody = Step.Argument(ArgumentRule.LambdaBody());
+private const Step MoreTypes = Step.Type(TypeRule.MoreTypes());
+private const Step MoreParams = Step.Type(TypeRule.MoreParams());
+private const Step Names = Step.Member(MemberRule.Names());
+private const Step SingleStatement = Step.Statement(StatementRule.Statement());
+private const Step Arm = Step.Statement(StatementRule.Arm());
+
+private Stack<Step> TopLevel(View c, Stack<Step> tail) {
+    if (c.literal.eof) { return tail; }
+    if (c.word == "namespace") {
+        return Four(Mark, Consume, Identifier, Qualified,
+                Three(Semicolon, Declare(DeclarationKind.Namespace()), Declarations, tail));
+    }
+    if (c.word == "import") {
+        return Four(Mark, Consume, Identifier, Qualified,
+                Three(Semicolon, Declare(DeclarationKind.Import()), Declarations, tail));
+    }
+    return Four(Mark, Step.File(FileRule.Modifiers()), Step.File(FileRule.Decl()), Declarations, tail);
+}
+
+private Stack<Step> Declaration(View[] s, int at, Stack<Step> tail) {
+    var c = Look(s,at);
+    var d = Look(s,at + 1);
+    if (c.word == "union" && d.literal.name && Look(s,at + 2).mark.brace.open) {
+        return Four(Consume, Identifier, OpenBrace, Step.Member(MemberRule.Variants()),
+                Two(CloseBrace, Declare(DeclarationKind.Union()), tail));
+    }
+    if (c.word == "ordered") {
+        return Four(Consume, Identifier, Step.Member(MemberRule.Resources()), TypeName,
+                Four(Identifier, OpenParen, Parameters, CloseParen,
+                    Two(Semicolon, Declare(DeclarationKind.Ordered()), tail)));
+    }
+    if (c.word == "read") {
+        return Four(Consume, TypeName, Identifier, OpenParen,
+                Four(Parameters, CloseParen, Semicolon, Declare(DeclarationKind.Read()), tail));
+    }
+    if (c.word == "record" || c.word == "interface" || c.word == "shape" || c.word == "class") {
+        return Five(Consume, Identifier, Generic, Step.File(FileRule.Bases()),
+                Step.Member(MemberRule.Interfaces()),
+                Four(OpenBrace, Step.Member(MemberRule.Members()), CloseBrace,
+                    Declare(DeclarationKind.Aggregate()), tail));
+    }
+    if (c.word == "const") {
+        return Four(Consume, TypeName, Identifier, EqualSign,
+                Three(Expr, Semicolon, Declare(DeclarationKind.Constant()), tail));
+    }
+    if (c.word == "theorem") {
+        return Four(Consume, Identifier, OpenParen, Parameters,
+                Four(CloseParen, Step.Match(Expected.Proves()), Expr, OpenBrace,
+                    Three(Step.File(FileRule.Proof()), CloseBrace,
+                        Declare(DeclarationKind.Theorem()), tail)));
+    }
+    return Five(TypeName, Step.File(FileRule.FunctionName()), Generic, OpenParen, Parameters,
+            Four(CloseParen, Clauses, Block, Declare(DeclarationKind.Function()), tail));
+}
+
+private Stack<Step> Premises(View c, Stack<Step> tail) {
+    if (c.word == "requires" || c.word == "by") {
+        return Four(Mark, Consume, Expr, Semicolon,
+                Two(Declare(DeclarationKind.Premise()), Step.File(FileRule.Proof()), tail));
+    }
+    if (c.word == "rewrite") {
+        return Five(Mark, Consume, Identifier, Semicolon, Declare(DeclarationKind.Rewrite()), tail);
+    }
+    return tail;
+}
+
+private Stack<Step> Member(View c, View d, Stack<Step> tail) {
+    if ((c.word == "equality" || c.word == "ordinal") && d.mark.paren.open) {
+        return Four(Consume, OpenParen, Identifier, Names,
+                Three(CloseParen, Semicolon, Declare(DeclarationKind.Key()), tail));
+    }
+    if (c.word == "requires") { return Four(Consume, Identifier, Semicolon, Declare(DeclarationKind.Invariant()), tail); }
+    if (c.word == "override") { return Four(Consume, Identifier, EqualSign, Identifier,
+            Two(Semicolon, Declare(DeclarationKind.Override()), tail)); }
+    if (c.word == "operation" && !d.mark.paren.open) { return Two(Consume, Step.Member(MemberRule.Operation()), tail); }
+    return Three(TypeName, Step.File(FileRule.FunctionName()), Step.Member(MemberRule.FieldTail()), tail);
+}
+
+private Stack<Step> FieldTail(View c, Stack<Step> tail) {
+    if (c.mark.paren.open) { return Four(OpenParen, Parameters, CloseParen, Clauses,
+            Two(Block, Declare(DeclarationKind.Function()), tail)); }
+    return Two(Semicolon, Declare(DeclarationKind.FieldDecl()), tail);
+}
+
+private Stack<Step> OperationBody(View c, Stack<Step> tail) {
+    if (c.word == "default") { return Three(Consume, Identifier, Semicolon, tail); }
+    if (c.mark.semicolon) { return One(Semicolon, tail); }
+    return One(Block, tail);
+}
+
+private Stack<Step> OperationDecl(View d, Stack<Step> tail) {
+    if (d.mark.semicolon) { return Three(Identifier, Semicolon, Declare(DeclarationKind.Operation()), tail); }
+    return Four(TypeName, Identifier, OpenParen, Parameters,
+            Four(CloseParen, Clauses, Step.Member(MemberRule.MethodBody()),
+                Declare(DeclarationKind.Operation()), tail));
+}
+
+private bool Modifier(View c) {
+    return c.control.ordered || c.word == "public" || c.word == "internal" ||
+        c.word == "private" || c.word == "static" || c.word == "mut";
+}
+
+private Stack<Step> ExpandFile(FileRule rule, View[] s, int at, Stack<Step> tail) {
+    var c = Look(s,at);
+    var d = Look(s,at + 1);
+    return rule switch {
+        File() => if (c.literal.eof) { One(Step.Match(Expected.Declaration()),tail) } else {
+            Four(Mark,Declarations,Step.Match(Expected.EndOfFile()),Declare(DeclarationKind.Unit()),tail)
+        },
+        Declarations() => TopLevel(c,tail),
+        Qualified() => if (c.mark.dot) { Three(Consume,Identifier,Qualified,tail) } else { tail },
+        Modifiers() => if (Modifier(c)) { Two(Consume,Step.File(FileRule.Modifiers()),tail) } else { tail },
+        Decl() => Declaration(s,at,tail),
+        FunctionName() => if (c.word == "operator" && (d.op.sign.plus || d.op.sign.slash)) {
+            Two(Consume,Consume,tail)
+        } else { One(Identifier,tail) },
+        Proof() => Premises(c,tail),
+        Bases() => if (c.word == "extends") { Three(Consume,Identifier,Qualified,tail) } else { tail }
+    };
+}
+
+private Stack<Step> ExpandMember(MemberRule rule, View[] s, int at, Stack<Step> tail) {
+    var c = Look(s,at);
+    var d = Look(s,at + 1);
+    return rule switch {
+        Interfaces() => if (c.word == "implements") { Four(Consume,Identifier,Qualified,Names,tail) } else { tail },
+        Resources() => if (c.mark.paren.open) { Four(OpenParen,Identifier,Names,CloseParen,tail) } else { tail },
+        Names() => if (c.mark.comma) { Three(Consume,Identifier,Names,tail) } else { tail },
+        Members() => if (c.mark.brace.close) { tail } else {
+            Four(Mark,Step.File(FileRule.Modifiers()),Step.Member(MemberRule.Member()),Step.Member(MemberRule.Members()),tail)
+        },
+        Member() => Member(c,d,tail),
+        FieldTail() => FieldTail(c,tail),
+        Operation() => OperationDecl(d,tail),
+        MethodBody() => OperationBody(c,tail),
+        Clauses() => if (c.word == "requires" || c.word == "ensures") {
+            Four(Mark,Consume,OpenParen,Expr,Three(CloseParen,Declare(DeclarationKind.Contract()),Clauses,tail))
+        } else { tail },
+        Variants() => if (c.mark.brace.close) { tail } else {
+            Four(Mark,Identifier,OpenParen,Parameters,
+                Four(CloseParen,Semicolon,Declare(DeclarationKind.Variant()),Step.Member(MemberRule.Variants()),tail))
+        }
+    };
+}
+
+private Stack<Step> Parameter(View c, Stack<Step> tail) {
+    if (c.mark.paren.close) { return tail; }
+    var after = Two(Declare(DeclarationKind.Parameter()),MoreParams,tail);
+    if (c.word == "mut") { return Four(Mark,Consume,TypeName,Identifier,after); }
+    return Three(Mark,TypeName,Identifier,after);
+}
+
+private Stack<Step> Suffix(View c, View d, Stack<Step> tail) {
+    if (c.mark.bracket.open && d.mark.bracket.close) { return Two(OpenBracket,CloseBracket,tail); }
+    if (c.mark.paren.open) { return Four(OpenParen,TypeName,MoreTypes,CloseParen,tail); }
+    return tail;
+}
+
+private Stack<Step> ExpandType(TypeRule rule, View[] s, int at, Stack<Step> tail) {
+    var c = Look(s,at);
+    return rule switch {
+        Params() => Parameter(c,tail),
+        MoreParams() => if (c.mark.comma) { Two(Consume,Parameters,tail) } else { tail },
+        Generic() => if (c.op.less) { One(Step.Type(TypeRule.Angles()),tail) } else { tail },
+        Angles() => Four(LessSign,TypeName,MoreTypes,Step.AngleEnd(),tail),
+        MoreTypes() => if (c.mark.comma) { Three(Consume,TypeName,MoreTypes,tail) } else { tail },
+        Type() => Five(Mark,Identifier,Generic,Step.Type(TypeRule.Suffix()),Declare(DeclarationKind.Type()),tail),
+        Suffix() => Suffix(c,Look(s,at + 1),tail)
+    };
+}
+
+private Stack<Step> CountedLoop(Stack<Step> tail) {
+    var body = Three(CloseParen,Block,Statement(StatementKind.For()),tail);
+    var update = Three(Identifier,PlusSign,PlusSign,body);
+    var test = Four(Identifier,LessSign,Expr,Semicolon,update);
+    var start = Four(Identifier,EqualSign,Step.Statement(StatementRule.LoopStart()),Semicolon,test);
+    return Four(Mark,Consume,OpenParen,TypeName,start);
+}
+
+private Stack<Step> LocalStatement(View[] s, int at, Stack<Step> tail) {
+    var c = Look(s,at);
+    var d = Look(s,at + 1);
+    var e = Look(s,at + 2);
+    if (c.word == "var" || (c.literal.name && d.literal.name) ||
+        (c.literal.name && d.op.less && AppliedLocal(s,at + 1)) ||
+        (d.mark.bracket.open && e.mark.bracket.close && Look(s,at + 3).literal.name)) {
+        return Four(Mark,TypeName,Identifier,EqualSign,
+            Three(Step.Value(ValueRule.Initial()),Semicolon,Statement(StatementKind.Let()),tail));
+    }
+    if (d.op.equal) {
+        return Four(Mark,Identifier,EqualSign,Expr,Two(Semicolon,Statement(StatementKind.Assign()),tail));
+    }
+    if ((d.op.sign.plus && e.op.sign.plus) || (d.op.sign.minus && e.op.sign.minus)) {
+        return Four(Mark,Identifier,Consume,Consume,Two(Semicolon,Statement(StatementKind.Update()),tail));
+    }
+    if (e.op.equal && Rank(d) > 0) {
+        return Four(Mark,Identifier,Consume,EqualSign,Three(Expr,Semicolon,Statement(StatementKind.Update()),tail));
+    }
+    return Three(Mark,Expr,Step.Statement(StatementRule.AfterValue()),tail);
+}
+
+private Stack<Step> NextStatement(View[] s, int at, Stack<Step> tail) {
+    var c = Look(s,at);
+    if (c.control.returns) { return Five(Mark,Consume,Expr,Semicolon,Statement(StatementKind.Return()),tail); }
+    if (c.mark.brace.open) { return One(Block,tail); }
+    if (c.control.branch) {
+        return Four(Mark,Consume,OpenParen,Expr,
+            Four(CloseParen,Arm,Step.Statement(StatementRule.Alternate()),Statement(StatementKind.Branch()),tail));
+    }
+    if (c.word == "foreach") {
+        return Four(Mark,Consume,OpenParen,TypeName,
+            Three(Identifier,Step.Match(Expected.In()),Expr,Three(CloseParen,Block,Statement(StatementKind.Each()),tail)));
+    }
+    if (c.word == "for") { return CountedLoop(tail); }
+    if (c.word == "break" || c.word == "continue") {
+        return Four(Mark,Consume,Semicolon,Statement(StatementKind.Transfer()),tail);
+    }
+    if (c.word == "mut") {
+        var end = Three(Expression(ExpressionKind.MemberCall()),Semicolon,Statement(StatementKind.CallStatement()),tail);
+        var invocation = Five(Dot,Identifier,OpenParen,Arguments,CloseParen,end);
+        return Four(Mark,Mark,Consume,Mark,Two(Identifier,Expression(ExpressionKind.Name()),invocation));
+    }
+    return LocalStatement(s,at,tail);
+}
+
+private Stack<Step> ExpandStatement(StatementRule rule, View[] s, int at, Stack<Step> tail) {
+    var c = Look(s,at);
+    return rule switch {
+        LoopStart() => if (c.literal.number && c.word == "0" && Look(s,at + 1).mark.semicolon) {
+            One(Consume,tail)
+        } else { One(Expr,tail) },
+        Block() => Five(Mark,OpenBrace,Step.Statement(StatementRule.Statements()),CloseBrace,Statement(StatementKind.Block()),tail),
+        Statements() => if (c.mark.brace.close) { tail } else {
+            Two(SingleStatement,Step.Statement(StatementRule.Statements()),tail)
+        },
+        Statement() => NextStatement(s,at,tail),
+        AfterValue() => if (c.op.equal) {
+            Four(EqualSign,Expr,Semicolon,Statement(StatementKind.Assign()),tail)
+        } else { Two(Semicolon,Statement(StatementKind.CallStatement()),tail) },
+        Arm() => if (c.mark.brace.open) { One(Block,tail) } else { One(SingleStatement,tail) },
+        Alternate() => if (c.control.alternate) { Two(Consume,Arm,tail) } else { tail }
+    };
+}
+
+// Consume the same balanced list in the lookahead for a call or typed
+// local. The ordinary type rules still validate its contents. An infix
+// comparison or shift must leave the expression parser at the name.
+private int AfterArguments(View[] s, int at) {
+    var depth = 0;
+    for (var i = at; i < Count(s); i++) {
+        var c = s[i];
+        if (c.op.less) { depth = depth + 1; }
+        else if (c.op.closes > 0) { depth = depth - c.op.closes; }
+        else if (!c.mark.comma && !c.mark.bracket.open && !c.mark.bracket.close && !c.literal.name) { break; }
+        if (depth == 0) { return i + 1; }
+        if (depth < 0) { break; }
+    }
+    return -1;
+}
+
+private bool AppliedLocal(View[] s, int at) {
+    var end = AfterArguments(s,at);
+    if (end < 0) { return false; }
+    if (Look(s,end).mark.bracket.open && Look(s,end + 1).mark.bracket.close) { end = end + 2; }
+    return Look(s,end).literal.name && Look(s,end + 1).op.equal;
+}
+
+private Stack<Step> TypeCall(View[] s, int at, Stack<Step> tail) {
+    var end = AfterArguments(s,at);
+    if (end >= 0 && Look(s,end).mark.paren.open) {
+        return Three(Mark,Identifier,Step.Type(TypeRule.Angles()),
+            Four(OpenParen,Arguments,CloseParen,Expression(ExpressionKind.Call()),tail));
+    }
+    if (end >= 0 && ArrayCall(s,end)) {
+        return Three(Mark,Identifier,Step.Type(TypeRule.Angles()),
+            Five(OpenBracket,CloseBracket,OpenParen,CloseParen,Expression(ExpressionKind.Call()),tail));
+    }
+    return Three(Mark,Identifier,Expression(ExpressionKind.Name()),tail);
+}
+
+private bool ArrayCall(View[] s, int at) {
+    return Look(s,at).mark.bracket.open && Look(s,at + 1).mark.bracket.close && Look(s,at + 2).mark.paren.open;
+}
+
+private Stack<Step> NameOrCall(View[] s, int at, Stack<Step> tail) {
+    var d = Look(s,at + 1);
+    if (d.mark.paren.open) {
+        return Three(Mark,Identifier,OpenParen,Three(Arguments,CloseParen,Expression(ExpressionKind.Call()),tail));
+    }
+    if (d.op.less) { return TypeCall(s,at + 1,tail); }
+    if (ArrayCall(s,at + 1)) {
+        return Four(Mark,Identifier,OpenBracket,CloseBracket,
+            Three(OpenParen,CloseParen,Expression(ExpressionKind.Call()),tail));
+    }
+    return Three(Mark,Identifier,Expression(ExpressionKind.Name()),tail);
+}
+
+private Stack<Step> GroupOrCast(View[] s, int at, Stack<Step> tail) {
+    var d = Look(s,at + 1);
+    if (d.literal.name && Primitive(d.word) && Look(s,at + 2).mark.paren.close &&
+        !Look(s,at + 3).mark.semicolon && !Look(s,at + 3).mark.paren.close) {
+        return Four(Mark,OpenParen,Identifier,CloseParen,Two(Unary,Expression(ExpressionKind.Cast()),tail));
+    }
+    return Five(Mark,OpenParen,Expr,CloseParen,Expression(ExpressionKind.Group()),tail);
+}
+
+private Stack<Step> Atom(View[] s, int at, Stack<Step> tail) {
+    var c = Look(s,at);
+    if (c.literal.number) { return Three(Mark,Consume,Expression(ExpressionKind.Integer()),tail); }
+    if (c.op.sign.minus && Look(s,at + 1).literal.number) {
+        return Four(Mark,Consume,Consume,Expression(ExpressionKind.Integer()),tail);
+    }
+    if (c.literal.text) { return Three(Mark,Consume,Expression(ExpressionKind.Text()),tail); }
+    if (c.template.fence.open) {
+        return Five(Mark,Consume,Step.Argument(ArgumentRule.Parts()),
+            Step.Match(Expected.TemplateEnd()),Expression(ExpressionKind.Template()),tail);
+    }
+    if (c.control.branch) {
+        var alternate = Five(Step.Match(Expected.Else()),OpenBrace,Expr,CloseBrace,Expression(ExpressionKind.Choice()),tail);
+        return Four(Mark,Consume,OpenParen,Expr,Four(CloseParen,OpenBrace,Expr,CloseBrace,alternate));
+    }
+    if (c.mark.paren.open) { return GroupOrCast(s,at,tail); }
+    if (c.op.sign.unary) { return Four(Mark,Consume,Unary,Expression(ExpressionKind.Unary()),tail); }
+    if (c.literal.name) { return NameOrCall(s,at,tail); }
+    return One(Step.Match(Expected.Atom()),tail);
+}
+
+private Stack<Step> AfterAtom(View[] s, int at, Stack<Step> tail) {
+    var c = Look(s,at);
+    if (c.word == "switch" && Look(s,at + 1).mark.brace.open) {
+        return Four(Identifier,OpenBrace,Step.Argument(ArgumentRule.Cases()),CloseBrace,
+            Two(Extend(ExpressionKind.Switch()),Postfix,tail));
+    }
+    if (c.mark.dot) {
+        if (Look(s,at + 2).mark.paren.open) {
+            return Four(Dot,Identifier,OpenParen,Arguments,
+                Three(CloseParen,Extend(ExpressionKind.MemberCall()),Postfix,tail));
+        }
+        return Four(Dot,Identifier,Extend(ExpressionKind.Field()),Postfix,tail);
+    }
+    if (c.mark.bracket.open) {
+        return Five(OpenBracket,Step.Value(ValueRule.Index()),CloseBracket,Extend(ExpressionKind.Index()),Postfix,tail);
+    }
+    return tail;
+}
+
+private bool StartsLambda(View[] s, int at) {
+    // A grouped test such as (row is Sized) also starts with two names.
+    // A typed parameter must end at a comma or the closing parenthesis.
+    if (!Look(s,at).mark.paren.open || !Look(s,at + 1).literal.name || !Look(s,at + 2).literal.name) { return false; }
+    var next = Look(s,at + 3).mark;
+    return next.comma || next.paren.close;
+}
+
+private Stack<Step> Lambda(Stack<Step> tail) {
+    return Four(Mark,OpenParen,Parameters,CloseParen,
+        Four(EqualSign,GreaterSign,LambdaBody,Expression(ExpressionKind.Lambda()),tail));
+}
+
+private Stack<Step> ExpandValue(ValueRule rule, View[] s, int at, Stack<Step> tail) {
+    var c = Look(s,at);
+    return rule switch {
+        Initial() => if (StartsLambda(s,at)) { Lambda(tail) } else { One(Expr,tail) },
+        Expr() => Four(Mark,Unary,Step.Infix(1),Release,tail),
+        Unary() => Four(Mark,Step.Value(ValueRule.Atom()),Postfix,Release,tail),
+        Atom() => Atom(s,at,tail),
+        Postfix() => AfterAtom(s,at,tail),
+        Index() => if (c.op.range) {
+            Two(Consume,Step.Value(ValueRule.Last()),tail)
+        } else { Two(Step.Value(ValueRule.Endpoint()),Step.Value(ValueRule.Range()),tail) },
+        Range() => if (c.op.range) { Two(Consume,Step.Value(ValueRule.Last()),tail) } else { tail },
+        Last() => if (c.mark.bracket.close) { tail } else { One(Step.Value(ValueRule.Endpoint()),tail) },
+        Endpoint() => if (c.op.sign.caret) {
+            Four(Mark,Consume,Expr,Expression(ExpressionKind.FromEnd()),tail)
+        } else { One(Expr,tail) }
+    };
+}
+
+private Stack<Step> TemplateParts(View c, Stack<Step> tail) {
+    if (c.template.hole.open) {
+        return Four(Mark,Consume,Expr,Step.Match(Expected.HoleEnd()),
+            Two(Expression(ExpressionKind.Hole()),Step.Argument(ArgumentRule.Parts()),tail));
+    }
+    if (c.template.content) {
+        return Four(Mark,Consume,Expression(ExpressionKind.Text()),Step.Argument(ArgumentRule.Parts()),tail);
+    }
+    return tail;
+}
+
+private Stack<Step> ArgumentList(View[] s, int at, Stack<Step> tail) {
+    var c = Look(s,at);
+    if (c.mark.paren.close) { return tail; }
+    if (c.op.sign.caret) { return Five(Mark,Consume,Expr,Expression(ExpressionKind.FromEnd()),MoreArgs,tail); }
+    if (c.word == "mut") { return Five(Mark,Consume,Expr,Expression(ExpressionKind.Writable()),MoreArgs,tail); }
+    if (StartsLambda(s,at)) { return Lambda(One(MoreArgs,tail)); }
+    return Two(Expr,MoreArgs,tail);
+}
+
+private Stack<Step> ExpandArgument(ArgumentRule rule, View[] s, int at, Stack<Step> tail) {
+    var c = Look(s,at);
+    return rule switch {
+        Parts() => TemplateParts(c,tail),
+        Args() => ArgumentList(s,at,tail),
+        LambdaBody() => if (c.mark.brace.open) { One(Block,tail) } else { One(Expr,tail) },
+        MoreArgs() => if (c.mark.comma) { Two(Consume,Arguments,tail) } else { tail },
+        Cases() => if (c.mark.brace.close) { tail } else {
+            Four(Mark,Identifier,OpenParen,Step.Argument(ArgumentRule.Binders()),
+                Four(CloseParen,EqualSign,GreaterSign,Expr,
+                    Two(Expression(ExpressionKind.Case()),Step.Argument(ArgumentRule.MoreCases()),tail)))
+        },
+        Binders() => if (c.mark.paren.close) { tail } else {
+            Two(Identifier,Step.Argument(ArgumentRule.MoreBinders()),tail)
+        },
+        MoreBinders() => if (c.mark.comma) { Two(Consume,Step.Argument(ArgumentRule.Binders()),tail) } else { tail },
+        MoreCases() => if (c.mark.comma) { Two(Consume,Step.Argument(ArgumentRule.Cases()),tail) } else { tail }
+    };
+}
+
+private Stack<Step> Infix(int minimum, View c, Stack<Step> tail) {
+    var rank = Rank(c);
+    if (rank < minimum) { return tail; }
+    if (c.word == "is") { return Four(Consume,Identifier,Extend(ExpressionKind.TypeTest()),Step.Infix(minimum),tail); }
+    // A tighter minimum on the right gives left associativity.
+    return Four(Consume,Mark,Unary,Step.Infix(rank + 1),
+        Three(Release,Extend(ExpressionKind.Binary()),Step.Infix(minimum),tail));
+}
+
+private record Reduction {
+    int first;
+    int count;
+}
+
+private record TreeBuilder {
+    Stack<Reduction> frames;
+    Node[] nodes;
+    int count;
+}
+
+private TreeBuilder BeginNode(TreeBuilder tree, int at) {
+    return TreeBuilder(Push(tree.frames,Reduction(at,tree.count)),tree.nodes,0);
+}
+
+private TreeBuilder EndNode(TreeBuilder tree) {
+    var top = Peek(tree.frames);
+    return TreeBuilder(Pop(tree.frames),tree.nodes,top.count + 1);
+}
+
+private TreeBuilder Reduce(TreeBuilder tree, NodeKind kind, int at, bool extend) {
+    var top = Peek(tree.frames);
+    var nodes = Append(tree.nodes,Node(kind,top.first,at,tree.count));
+    if (extend) { return TreeBuilder(tree.frames,nodes,1); }
+    return TreeBuilder(Pop(tree.frames),nodes,top.count + 1);
+}
+
+private union Status {
+    Reading();
+    Failed(Expected expected);
+}
+
+private record Position {
+    int at;
+    int split;
+    Status status;
+}
+
+private record Machine {
+    Stack<Step> pending;
+    TreeBuilder tree;
+    Position position;
+}
+
+private Position ReadTerminal(Expected terminal, View[] rows, int at) {
+    if (at < Count(rows) && Matches(terminal,rows[at])) { return Position(at + 1,0,Status.Reading()); }
+    return Position(at,0,Status.Failed(terminal));
+}
+
+// A nested type can consume two or three closing angles from a single
+// shift token. Advance the source index only on the last close.
+private Position CloseAngle(View c, Position position) {
+    var at = position.at;
+    var used = position.split + 1;
+    if (c.op.closes < used) { return Position(at,0,Status.Failed(Expected.Greater())); }
+    if (c.op.closes == used) { return Position(at + 1,0,Status.Reading()); }
+    return Position(at,used,Status.Reading());
+}
+
+private Machine Advance(Machine state, View[] s) {
+    var step = Peek(state.pending);
+    var tail = Pop(state.pending);
+    var tree = state.tree;
+    var pos = state.position;
+    var at = pos.at;
+    return step switch {
+        Mark() => Machine(tail,BeginNode(tree,at),pos),
+        Drop() => Machine(tail,EndNode(tree),pos),
+        Take() => Machine(tail,tree,Position(at + 1,0,Status.Reading())),
+        Match(terminal) => Machine(tail,tree,ReadTerminal(terminal,s,at)),
+        AngleEnd() => Machine(tail,tree,CloseAngle(Look(s,at),pos)),
+        Finish(kind,extend) => Machine(tail,Reduce(tree,kind,at,extend),pos),
+        File(rule) => Machine(ExpandFile(rule,s,at,tail),tree,pos),
+        Member(rule) => Machine(ExpandMember(rule,s,at,tail),tree,pos),
+        Type(rule) => Machine(ExpandType(rule,s,at,tail),tree,pos),
+        Statement(rule) => Machine(ExpandStatement(rule,s,at,tail),tree,pos),
+        Value(rule) => Machine(ExpandValue(rule,s,at,tail),tree,pos),
+        Argument(rule) => Machine(ExpandArgument(rule,s,at,tail),tree,pos),
+        Infix(minimum) => Machine(Infix(minimum,Look(s,at),tail),tree,pos)
+    };
+}
+
+private ParseResult Failure(Token[] tokens, int at, Expected expected) {
+    var start = if (at < Count(tokens)) { tokens[at].start } else { -1 };
+    var width = if (at < Count(tokens)) { tokens[at].width } else { 0 };
+    return ParseResult.Error(SyntaxDiagnostic(expected,at,start,width));
+}
+
+private ParseResult Complete(Token[] tokens, Machine state) {
+    var at = state.position.at;
+    if (Depth(state.pending) > 0) { return Failure(tokens,at,Expected.Budget()); }
+    if (at != Count(tokens) || state.tree.count != 1 || Depth(state.tree.frames) != 0) {
+        return Failure(tokens,at,Expected.Incomplete());
+    }
+    return ParseResult.Tree(state.tree.nodes);
+}
+
+private bool Running(Machine state) {
+    return Depth(state.pending) > 0 &&
+        (state.position.status switch { Reading() => true, Failed(expected) => false });
+}
+
+// Finish each batch before advancing so a long parse can release earlier states.
+private serial Machine RunSteps(Machine initial, View[] rows) {
+    var state = initial;
+    for (var work = 0; work < 1024; work++) {
+        if (!Running(state)) { break; }
+        state = Advance(state,rows);
+    }
+    return state;
+}
+
+private View[] ClassifyTokens(Token[] tokens) {
+    var rows = View[]();
+    foreach (var token in tokens) {
+        rows = Append(rows,Classify(token.kind,token.text));
+    }
+    return rows;
+}
+
+private serial Machine RunGrammar(View[] rows) {
+    var pending = Push(Empty<Step>(),Step.File(FileRule.File()));
+    var tree = TreeBuilder(Empty<Reduction>(),Node[](),0);
+    var state = Machine(pending,tree,Position(0,0,Status.Reading()));
+    // Charge grammar actions against the entire input. A run of reductions
+    // at a single token can use the unspent work from earlier tokens.
+    for (var i = 0; i < Count(rows) + 1; i++) {
+        state = RunSteps(state,rows);
+        if (!Running(state)) { break; }
+    }
+    return state;
+}
+
+public ParseResult Parse(Stream input) {
+    var state = RunGrammar(ClassifyTokens(input.tokens));
+    return state.position.status switch {
+        Reading() => Complete(input.tokens,state),
+        Failed(expected) => Failure(input.tokens,state.position.at,expected)
+    };
+}

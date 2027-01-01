@@ -1,0 +1,17 @@
+namespace Samples;
+
+public string Cut(string input, int low, int high) {
+    return input[low..high];
+}
+
+public string TrimEnd(string input, int low, int distance) {
+    return input[low..^distance];
+}
+
+public string Tail(string input, int first, int last) {
+    return input[^first..^last];
+}
+
+public string Choose(bool take, string input, int low, int high) {
+    return if (take) { input[low..high] } else { input };
+}

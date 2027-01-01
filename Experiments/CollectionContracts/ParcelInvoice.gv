@@ -1,0 +1,30 @@
+namespace Parcels;
+import Collections;
+
+// Each parcel is billed separately, including repeats. Pickup is free.
+public string Quote(string first, string second, string third, int opening, bool empty, bool strict) {
+    var rates = Add(Add(Empty<string, int>(), "pickup", 0), "local", 475);
+    var methods = string[]();
+    if (!empty) {
+        methods = Append(Append(Append(methods, first), second), third);
+    }
+
+    var total = Require(opening >= 0, opening);
+    var missing = 0;
+    foreach (var method in methods) {
+        var cents = GetOr(rates, method, -1);
+        if (cents < 0) {
+            missing = missing + 1;
+        } else {
+            total = total + cents;
+        }
+    }
+    var due = Require(!strict || missing == 0, total);
+    return $"{due} cents, {missing} unquoted";
+}
+
+public record Query { string first; string second; string third; int opening; bool empty; bool strict; }
+
+public string main(Query query) {
+    return Quote(query.first, query.second, query.third, query.opening, query.empty, query.strict);
+}

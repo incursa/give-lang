@@ -1,0 +1,5 @@
+namespace Handling;
+
+public int Tighter(int safety, int equipment) {
+    return if (safety < equipment) { safety } else { equipment };
+}

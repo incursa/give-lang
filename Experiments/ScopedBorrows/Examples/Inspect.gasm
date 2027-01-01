@@ -1,0 +1,16 @@
+give.model.0 checked.views.1
+type t0 = "view"
+
+export Scope.Inspect(%1: bytes, %2: i32, %3: bool) -> i32
+  %4: i32 = const 0
+  %5: i32 = byte.at(%1, %4)
+  %6: i32 = const 100
+  %7: i32 = less(%5, %6)
+  %8: i32 = const 1
+  %9: t0 = slice(%1, %8, %2)
+  %10: i32 = byte.count(%9)
+  %11: i32 = flag(%3)
+  %12: i32 = select(%11, %10, %5)
+  %13: i32 = require(%7, %12)
+  result %13
+end

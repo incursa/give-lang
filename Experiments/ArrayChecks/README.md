@@ -1,0 +1,19 @@
+# Immutable arrays in Give
+
+[Call a Give component from .NET](Components.md) to exchange nested typed values. [TypedComponents.cs](TypedComponents.cs) covers detached inputs and whole results. [TypedOrders.cs](TypedOrders.cs) and [BatchBounds.cs](BatchBounds.cs) exercise the same source and pinned projects with constant and per-call safety bounds. A cross-field dependency must keep ordinary evaluation. Device loss permits a single CPU fallback, while cancellation, an invalid table and disagreement must withhold output.
+
+Use [the language guide](../DeveloperPreview/Language.md#grow-an-immutable-collection) for source examples. Run `dotnet run -c Release --project Experiments/ArrayChecks` with the .NET 10 SDK from the checkout root.
+
+The [checks](Program.cs) reread both scalar plans and entry packages, then compare checked and prepared executions. The same source exercises a nested record of strings, bytes and lines, a validation edit, index boundaries, aliases, a typed lambda, spelling aliases, public signature restrictions and rejection of writes through an alias. The typed source compiler owns the private layout. A user-declared record can have a member called `c0`. An array cannot expose its encoded storage by that name. Changing a validator invalidates the old answer even if the constructor expression stays the same. The same-file shadowing tests cover a custom helper called `Append`. Ordinary calls resolve the helper, while an open template cannot silently substitute an array operation. A template from a different file retains its definition-site binding. A checked attempt on an array reports its logical outcome in local metadata, such as `Result<int[]>`.
+
+[TypedBuckets.cs](TypedBuckets.cs) runs the [print queue](../../examples/collections/buckets/README.md)
+from editable templates and through two pins. It checks row and note order,
+snapshot isolation, bounds, visit limits and recovery on the same binding.
+
+[ModuleArrays.cs](ModuleArrays.cs) checks a measurement producer, a report and a caller from source, mixed inputs and exact pins. It reopens the package before and after specialization, checks immutable replacement and exercises a validator edit. A count can skip a division by zero that reading a label must observe. See [record arrays between modules](../LanguageChecks/Modules.md#record-arrays-between-modules) for the supported boundary.
+
+[BatchRecords.cs](BatchRecords.cs) compiles the [report example](../../examples/collections/batches/README.md) and a second caller. It checks direct typed calls in the plan, including both the original and the corrected value. It also checks primitive fields, a nested row validator, skipped calculations, competing faults, changed pins, metadata edits and rejection of a lookalike owner. Each runtime case uses a reopened package before and after specialization in checked and prepared execution, both synchronous and asynchronous.
+
+[NestedCollections.cs](NestedCollections.cs) passes a [token batch](../../examples/collections/trivia/README.md) with per-token trivia through two separately packed modules. It checks counts, positions, Unicode width, nested updates, changed validators, specialization, recovery and failure order. It also refuses wrong dependency hashes, relabeled modules, private row types and recursive layouts. [BatchRecords.cs](BatchRecords.cs) stores a rack of reports with two child arrays per report.
+
+A one-element integer array consumes 48 logical output bytes including the column header. The quota controls check exact and one-short output, denied scans and denied operations. A legacy text or original-layout replay cannot admit array code, including dormant declarations. See the [source and bundle controls](../ExpressionChecks/arrays.py), [loop state](../ArrayLoopChecks/README.md), [shared examples](../ArrayExamples/README.md) and [storage vectors](../OwnedColumnChecks/README.md) for independent checks.

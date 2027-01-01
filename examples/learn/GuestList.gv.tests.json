@@ -1,0 +1,15 @@
+{
+  "schema": "give.tests.v1",
+  "cases": [
+    {"input":" Lin \r\nMae\n Lin\t\r\n\n", "value":"Lin\nMae"},
+    {"input":"  Mae \rAda\nLin\r\nAda\r", "value":"Ada\nLin\nMae"},
+    {"input":"", "value":""},
+    {"input":"\t\r\n   \r\u00a0\n\ufeff", "value":""},
+    {"input":"\u0085Lee\u0085\nLee", "value":"Lee\n\u0085Lee\u0085"},
+    {"input":"Ada\nada\nAda", "value":"Ada\nada"},
+    {"input":"Zoë\nZoe\u0308\nZoë", "value":"Zoe\u0308\nZoë"},
+    {"input":"\ue000\n🎸\nA\n🎸", "value":"A\n🎸\n\ue000"},
+    {"input":"Ty\u0000\nTy\nTy\u0000", "value":"Ty\nTy\u0000"},
+    {"input":"   Tom // Sam   \n\"Mae\"", "value":"\"Mae\"\nTom // Sam"}
+  ]
+}

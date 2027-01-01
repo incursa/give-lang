@@ -1,0 +1,22 @@
+namespace Freight;
+
+record Rates {
+    int first;
+    int extra;
+}
+
+record Order {
+    int parcels;
+    Rates rates;
+}
+
+// The first parcel costs 7. Each additional parcel costs 4.
+public int main(int parcels) {
+    var order = Order(parcels, Rates(7, 4));
+    var total = 0;
+    for (var i = 0; i < order.parcels; i++) {
+        var price = if (i == 0) { order.rates.first } else { order.rates.extra };
+        total = total + price;
+    }
+    return total;
+}

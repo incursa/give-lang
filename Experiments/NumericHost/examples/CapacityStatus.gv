@@ -1,0 +1,22 @@
+namespace Workshop;
+
+// Report the delay in seconds. A closed shop uses the caller's code of -1.
+public union Status {
+    Assigned(int seconds);
+    Waiting(int minutes);
+    Closed();
+}
+
+private Status Estimate(int workers) {
+    if (workers < 0) { return Status.Closed(); }
+    if (workers == 0) { return Status.Waiting(3); }
+    return Status.Assigned(120 / workers);
+}
+
+public int main(int workers) {
+    return Estimate(workers) switch {
+        Assigned(duration) => duration,
+        Closed() => -1,
+        Waiting(duration) => 60 * duration
+    };
+}

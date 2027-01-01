@@ -1,0 +1,21 @@
+namespace Calendar.Api;
+import Incursa.Time;
+
+ordered calendar bool Admit();
+read long Header();
+ordered calendar long Publish(long ticks);
+
+// A downstream caller can supply an optional rate. This policy never reads it.
+private long Quote(Period booked, Period available, long rate) {
+    return booked.SharedTicks(available);
+}
+
+public long Book(long start, long end, long otherStart, long otherEnd) {
+    if (Admit()) {
+        var ticks = Quote(FromTicks(start,end), FromTicks(otherStart,otherEnd), Header());
+        var acknowledgement = Publish(ticks);
+        return ticks;
+    } else {
+        return -1;
+    }
+}

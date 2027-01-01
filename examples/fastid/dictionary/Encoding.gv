@@ -1,0 +1,6 @@
+namespace Incursa.Encoding;
+
+// Alphabet positions define the five-bit digits used by both directions.
+public string EncodingAlphabet() {
+    return "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+}

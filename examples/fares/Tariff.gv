@@ -1,0 +1,6 @@
+namespace Transit;
+
+public int Fare(int cost, int rides, int quantity) {
+    var rate = cost / rides;
+    return rate * quantity;
+}

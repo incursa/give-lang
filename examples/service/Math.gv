@@ -1,0 +1,12 @@
+namespace Pricing.Math;
+
+// A private helper can have the same name in another namespace.
+int Scale(int value) { return value * 2; }
+
+public int Quote(int cents, int unusedHeader) {
+    return Scale(cents) + 5;
+}
+
+public int Discount(int cents, int amount) {
+    return if (100 < cents) { cents - amount } else { cents };
+}

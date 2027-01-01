@@ -1,0 +1,11 @@
+namespace Bookshop.Batch;
+import Bookshop.Shelf;
+
+ordered inventory int Save(int first, int quantity, int second, int extra);
+
+public int Place(int first, int second) {
+    var quantity = Restock(first);
+    var extra = if (first == second) { 0 } else { Restock(second) };
+    if (quantity + extra == 0) { return 0; }
+    return Save(first, quantity, second, extra);
+}

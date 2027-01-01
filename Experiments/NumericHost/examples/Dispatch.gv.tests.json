@@ -1,0 +1,14 @@
+{
+  "schema": "give.tests.v1",
+  "cases": [
+    {"input":"{\"type\":\"Batch\",\"fields\":{\"days\":\"4\",\"rates\":{\"type\":\"Rates\",\"fields\":{\"enabled\":true,\"cost\":\"342\",\"divisor\":\"9\"}},\"stamp\":{\"type\":\"Stamp\",\"fields\":{\"number\":\"1\"}}}}","value":"152"},
+    {"input":"{\"type\":\"Batch\",\"fields\":{\"days\":\"2147483647\",\"rates\":{\"type\":\"Rates\",\"fields\":{\"enabled\":false,\"cost\":\"30\",\"divisor\":\"0\"}},\"stamp\":{\"type\":\"Stamp\",\"fields\":{\"number\":\"1\"}}}}","value":"0"},
+    {"input":"{\"type\":\"Batch\",\"fields\":{\"days\":\"0\",\"rates\":{\"type\":\"Rates\",\"fields\":{\"enabled\":true,\"cost\":\"30\",\"divisor\":\"0\"}},\"stamp\":{\"type\":\"Stamp\",\"fields\":{\"number\":\"1\"}}}}","value":"0"},
+    {"input":"{\"type\":\"Batch\",\"fields\":{\"days\":\"0\",\"rates\":{\"type\":\"Rates\",\"fields\":{\"enabled\":false,\"cost\":\"0\",\"divisor\":\"0\"}},\"stamp\":{\"type\":\"Stamp\",\"fields\":{\"number\":\"-1\"}}}}","failure":"Contract"},
+    {"input":"{\"type\":\"Batch\",\"fields\":{\"days\":\"1\",\"rates\":{\"type\":\"Rates\",\"fields\":{\"enabled\":true,\"cost\":\"1\",\"divisor\":\"0\"}},\"stamp\":{\"type\":\"Stamp\",\"fields\":{\"number\":\"-1\"}}}}","failure":"Contract"},
+    {"input":"{\"type\":\"Batch\",\"fields\":{\"days\":\"1\",\"rates\":{\"type\":\"Rates\",\"fields\":{\"enabled\":true,\"cost\":\"1\",\"divisor\":\"0\"}},\"stamp\":{\"type\":\"Stamp\",\"fields\":{\"number\":\"1\"}}}}","failure":"DivisionByZero"},
+    {"input":"{\"type\":\"Batch\",\"fields\":{\"days\":\"2\",\"rates\":{\"type\":\"Rates\",\"fields\":{\"enabled\":true,\"cost\":\"9223372036854775807\",\"divisor\":\"1\"}},\"stamp\":{\"type\":\"Stamp\",\"fields\":{\"number\":\"1\"}}}}","failure":"Overflow"},
+    {"input":"{\"type\":\"Batch\",\"fields\":{\"days\":\"1\",\"rates\":{\"type\":\"Rates\",\"fields\":{\"enabled\":true,\"cost\":\"-9223372036854775808\",\"divisor\":\"-1\"}},\"stamp\":{\"type\":\"Stamp\",\"fields\":{\"number\":\"1\"}}}}","failure":"Overflow"},
+    {"input":"{\"type\":\"Batch\",\"fields\":{\"days\":\"2\",\"rates\":{\"type\":\"Rates\",\"fields\":{\"enabled\":true,\"cost\":\"-19\",\"divisor\":\"4\"}},\"stamp\":{\"type\":\"Stamp\",\"fields\":{\"number\":\"1\"}}}}","value":"-8"}
+  ]
+}

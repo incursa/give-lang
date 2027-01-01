@@ -1,0 +1,18 @@
+namespace Highlights;
+import Tokens;
+
+public int Width(LexResult input) {
+    var width = 0;
+    foreach (var token in input.tokens) {
+        foreach (var part in token.leading) {
+            width = width + Length(part.text);
+        }
+    }
+    return width;
+}
+
+public LexResult TrimPlus(LexResult input) {
+    var plus = input.tokens[1];
+    var tokens = ReplaceAt(input.tokens, 1, Token(plus.text, Trivia[]()));
+    return LexResult(tokens);
+}

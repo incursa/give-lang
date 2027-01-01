@@ -1,0 +1,75 @@
+namespace Pilot;
+
+// A type built on the same stack still has to match a generated Type
+// slot. Author the gap between adjacent generic closers in previews too.
+private Token CloseTypes(Stored[] tree, int type) {
+    return if (tree[type].node.kind == "GenericType") { Before(" ", ">") } else { Plain(">") };
+}
+
+private Node ExplicitCall(Stored[] tree, string name, int type, int argument) {
+    return MakeGenericCall(GenericCallSyntax(Plain(name), Plain("<"), OnlyIndex(type), Token[](),
+        CloseTypes(tree, type), Plain("("), OnlyIndex(argument), Token[](), Plain(")")));
+}
+
+private Node BoxType(Stored[] tree, int type) {
+    return MakeGenericType(GenericTypeSyntax(Plain("Box"), Plain("<"), OnlyIndex(type), Token[](),
+        CloseTypes(tree, type)));
+}
+
+private Stored[] TypeVariable(Stored[] input) {
+    var tree = Build(input, MakePart(PartSyntax(Plain("T"))));
+    return Build(tree, MakeTypeParameters(TypeParametersSyntax(Plain("<"), OnlyIndex(Count(tree) - 1),
+        Token[](), Plain(">"))));
+}
+
+private Stored[] BrowserIdentity(Stored[] input) {
+    var tree = Build(input, AccessToken("\n\n", "private"));
+    var access = Count(tree) - 1;
+    tree = Build(tree, TypeToken(" ", "T"));
+    var result = Count(tree) - 1;
+    tree = TypeVariable(tree);
+    var generic = Count(tree) - 1;
+    tree = Build(tree, TypeToken("", "T"));
+    tree = Build(tree, MakeParameter(ParameterSyntax(Count(tree) - 1, Before(" ", "x"))));
+    var parameter = Count(tree) - 1;
+    tree = Build(tree, Name("x"));
+    tree = Build(tree, MakeReturn(ReturnSyntax(Spaced("return"), Count(tree) - 1, Plain(";"))));
+    tree = Build(tree, MakeBlock(BlockSyntax(Before(" ", "{"), OnlyIndex(Count(tree) - 1), Before(" ", "}"))));
+    return Build(tree, MakeFunction(FunctionSyntax(access, result, Before(" ", "Id"), generic,
+        Plain("("), OnlyIndex(parameter), Token[](), Plain(")"), Count(tree) - 1)));
+}
+
+private Stored[] BrowserBox(Stored[] input) {
+    var tree = TypeVariable(input);
+    var generic = Count(tree) - 1;
+    tree = Build(tree, TypeToken(" ", "T"));
+    tree = Build(tree, MakeField(FieldSyntax(Count(tree) - 1, Before(" ", "value"), Plain(";"))));
+    return Build(tree, MakeRecord(RecordSyntax(-1, Before("\n\n", "record"), Before(" ", "Box"),
+        generic, Before(" ", "{"), OnlyIndex(Count(tree) - 1), Before(" ", "}"))));
+}
+
+private Node ReplaceItem(int callee, int array, int index, int value) {
+    var commas = Append(Token[](), After(",", " "));
+    return Invoke(callee, Append(Path(array, index), value), Append(commas, After(",", " ")));
+}
+
+private Stored[] BrowserDuo(Stored[] input) {
+    var tree = Build(input, MakePart(PartSyntax(Plain("A"))));
+    tree = Build(tree, MakePart(PartSyntax(Plain("B"))));
+    tree = Build(tree, MakeTypeParameters(TypeParametersSyntax(Plain("<"), Path(Count(tree) - 2, Count(tree) - 1),
+        Append(Token[](), After(",", " ")), Plain(">"))));
+    var generic = Count(tree) - 1;
+    tree = Build(tree, TypeToken(" ", "A"));
+    tree = Build(tree, MakeField(FieldSyntax(Count(tree) - 1, Before(" ", "first"), Plain(";"))));
+    var first = Count(tree) - 1;
+    tree = Build(tree, TypeToken(" ", "B"));
+    tree = Build(tree, MakeField(FieldSyntax(Count(tree) - 1, Before(" ", "second"), Plain(";"))));
+    return Build(tree, MakeRecord(RecordSyntax(-1, Before("\n\n", "record"), Before(" ", "Duo"),
+        generic, Before(" ", "{"), Path(first, Count(tree) - 1), Before(" ", "}"))));
+}
+
+private Node DuoCall(Stored[] tree, int first, int second, int leftType, int rightType) {
+    var commas = Append(Token[](), After(",", " "));
+    return MakeGenericCall(GenericCallSyntax(Plain("Duo"), Plain("<"), Path(leftType, rightType), commas,
+        CloseTypes(tree, rightType), Plain("("), Path(first, second), commas, Plain(")")));
+}

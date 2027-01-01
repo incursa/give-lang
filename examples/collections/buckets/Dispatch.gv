@@ -1,0 +1,12 @@
+namespace Dispatch;
+import Sorter;
+
+// Route three tickets once. One station has no work.
+public int main(int station) {
+    var labels = Append(Append(string[](), "blue"), "fold");
+    var jobs = Append(Ticket[](), Ticket(2, 17UL, labels));
+    jobs = Append(jobs, Ticket(0, 18UL, string[]()));
+    jobs = Append(jobs, Ticket(2, 19UL, Append(string[](), "tray")));
+    var queues = Route(jobs);
+    return Count(queues[station].jobs);
+}

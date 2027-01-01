@@ -1,0 +1,76 @@
+namespace Give.Binary;
+
+// Canonical unsigned LEB128, least significant group first. A read consumes
+// exactly one word. next is the absolute byte offset of the following field.
+public record VarUInt64 { ulong value; int next; }
+public record VarUInt32 { uint value; int next; }
+public record VarInt64 { long value; int next; }
+public record VarInt32 { int value; int next; }
+
+private VarUInt64 DecodeVar(bytes data, int offset, int limit, int finalMax)
+    requires (offset >= 0 && offset < ByteCount(data)) {
+    var value = 0UL;
+    var next = offset;
+    var done = false;
+    for (var i = 0; i < limit; i++) {
+        if (next == ByteCount(data)) { break; }
+        var octet = data[next];
+        // At byte five or ten also reject a continuation bit. Never shift
+        // a group whose significant bits would run past the word.
+        if (i == limit - 1 && octet > finalMax) { break; }
+        value = value | ((ulong)(octet & 127) << (7 * i));
+        next = next + 1;
+        if (octet < 128) {
+            done = i == 0 || octet != 0;
+            break;
+        }
+    }
+    return VarUInt64(Require(done, value), Require(done, next));
+}
+
+public VarUInt64 ReadVarUInt64(bytes data, int offset) {
+    return DecodeVar(data, offset, 10, 1);
+}
+public VarUInt32 ReadVarUInt32(bytes data, int offset) {
+    var decoded = DecodeVar(data, offset, 5, 15);
+    return VarUInt32((uint)decoded.value, decoded.next);
+}
+
+public bytes WriteVarUInt64(ulong value) {
+    var data = Utf8("");
+    var remaining = value;
+    for (var i = 0; i < 10; i++) {
+        var payload = (int)(remaining & 127UL);
+        remaining = remaining >>> 7;
+        var octet = if (remaining == 0) { payload } else { payload | 128 };
+        data = ConcatBytes(data, Byte(octet));
+        if (remaining == 0) { break; }
+    }
+    return data;
+}
+
+public bytes WriteVarUInt32(uint value) { return WriteVarUInt64(value); }
+
+// ZigZag over the entire signed domain. Avoid negating the signed minimum.
+public ulong ZigZag64(long value) {
+    if (value < 0) { return (ulong)(-(value + 1L)) * 2UL + 1UL; }
+    return (ulong)value * 2UL;
+}
+public uint ZigZag32(int value) { return (uint)ZigZag64(value); }
+public long UnZigZag64(ulong word) {
+    var half = (long)(word >>> 1);
+    if ((word & 1UL) == 0) { return half; }
+    return -half - 1L;
+}
+public int UnZigZag32(uint word) { return (int)UnZigZag64(word); }
+
+public bytes WriteVarInt64(long value) { return WriteVarUInt64(ZigZag64(value)); }
+public bytes WriteVarInt32(int value) { return WriteVarUInt32(ZigZag32(value)); }
+public VarInt64 ReadVarInt64(bytes data, int offset) {
+    var decoded = ReadVarUInt64(data, offset);
+    return VarInt64(UnZigZag64(decoded.value), decoded.next);
+}
+public VarInt32 ReadVarInt32(bytes data, int offset) {
+    var decoded = ReadVarUInt32(data, offset);
+    return VarInt32(UnZigZag32(decoded.value), decoded.next);
+}

@@ -1,0 +1,6 @@
+give.model.0 checked.ranges.1
+
+export Ranges.Slice(%1: text, %2: i32, %3: i32) -> text
+  %4: text = scalar.range(%1, %2, %3)
+  result %4
+end

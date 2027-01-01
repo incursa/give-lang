@@ -1,0 +1,158 @@
+{
+  "cases": {
+    "balance-both": {
+      "input": "4f6addc9659d6fb90fe94b6688a79f2a1fa8d36ec43f8f3e1d9b6528c448a384",
+      "trace": "3db0b0bda5b310307bfe11b4238dbee6834dc36bf77714ee453125416714309f",
+      "work": "first+second|3|3|3|0|0|2|13495178928365802369"
+    },
+    "balance-cached": {
+      "input": "791f77305adabfcc6ed5741c707fbdd16658a735be6412ea97ba1b014ff096f5",
+      "trace": "39a57b43f09ccb9b7c4ea7ee41d4acf86cb8c65b0dbe5fe5803871017ac38d48",
+      "work": "ok|2048|2048|2048|0|0|2048|3751259763818355493"
+    },
+    "balance-cancel": {
+      "input": "4f6addc9659d6fb90fe94b6688a79f2a1fa8d36ec43f8f3e1d9b6528c448a384",
+      "trace": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "work": "cancelled|1|0|0|0|0|0|14695981039346656037"
+    },
+    "balance-first": {
+      "input": "4f6addc9659d6fb90fe94b6688a79f2a1fa8d36ec43f8f3e1d9b6528c448a384",
+      "trace": "09df3cc34f1d46e9cb8b07494586573345d0a0cf1a7cd599177f8c9df03057b1",
+      "work": "first|3|3|3|0|0|2|13553549801672725212"
+    },
+    "balance-fresh": {
+      "input": "791f77305adabfcc6ed5741c707fbdd16658a735be6412ea97ba1b014ff096f5",
+      "trace": "39a57b43f09ccb9b7c4ea7ee41d4acf86cb8c65b0dbe5fe5803871017ac38d48",
+      "work": "ok|2048|2048|2048|0|0|2048|3751259763818355493"
+    },
+    "balance-held": {
+      "input": "791f77305adabfcc6ed5741c707fbdd16658a735be6412ea97ba1b014ff096f5",
+      "trace": "b34fa346bcd77697211dd58719c9715047fc9ae1eb9c46c3e370ba7fefa12452",
+      "work": "ok|2048|2048|2048|0|2048|2048|7929542876634008357"
+    },
+    "balance-left-held-both": {
+      "input": "4f6addc9659d6fb90fe94b6688a79f2a1fa8d36ec43f8f3e1d9b6528c448a384",
+      "trace": "961b3911dc7e13b12b20b9ab796e9f845062fb3c592da983ab4a574a271025ad",
+      "work": "first+second|3|3|3|0|3|2|2201236948236244476"
+    },
+    "balance-right-held": {
+      "input": "4f6addc9659d6fb90fe94b6688a79f2a1fa8d36ec43f8f3e1d9b6528c448a384",
+      "trace": "b287e64667faa0fcf4fad400fd302aa6e251139c13ddf7ff4e5c40dcafd31fa1",
+      "work": "ok|5|5|5|0|5|5|13796916122571902698"
+    },
+    "balance-right-held-both": {
+      "input": "4f6addc9659d6fb90fe94b6688a79f2a1fa8d36ec43f8f3e1d9b6528c448a384",
+      "trace": "856c39d9210be98f226f907e945671f186cc76e42a8045b894cb7bca65d71735",
+      "work": "first+second|3|3|3|0|3|2|6066432596793566933"
+    },
+    "balance-second": {
+      "input": "4f6addc9659d6fb90fe94b6688a79f2a1fa8d36ec43f8f3e1d9b6528c448a384",
+      "trace": "be948e035fc303c462352cbef0d7b47487145fe32bc018d81b7350818d669b91",
+      "work": "second|3|3|3|0|0|2|1816305858657127970"
+    },
+    "directory-cached": {
+      "input": "791f77305adabfcc6ed5741c707fbdd16658a735be6412ea97ba1b014ff096f5",
+      "trace": "8e65dd03db3114e3ede6351b6f0b87dfb1cd887aa59acc2ff0fe68a6e52a62e9",
+      "work": "ok|2048|2048|2048|2048|0|2048|5436457837337369381"
+    },
+    "directory-cancel": {
+      "input": "4f6addc9659d6fb90fe94b6688a79f2a1fa8d36ec43f8f3e1d9b6528c448a384",
+      "trace": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "work": "cancelled|1|0|0|0|0|0|14695981039346656037"
+    },
+    "directory-first": {
+      "input": "4f6addc9659d6fb90fe94b6688a79f2a1fa8d36ec43f8f3e1d9b6528c448a384",
+      "trace": "c1466c7c0a60801a20022d7cf10cc39061eaabbf1e034be2cd143aa7423d7eec",
+      "work": "first|3|3|2|2|0|2|18068013373519975046"
+    },
+    "directory-fresh": {
+      "input": "791f77305adabfcc6ed5741c707fbdd16658a735be6412ea97ba1b014ff096f5",
+      "trace": "8e65dd03db3114e3ede6351b6f0b87dfb1cd887aa59acc2ff0fe68a6e52a62e9",
+      "work": "ok|2048|2048|2048|2048|0|2048|5436457837337369381"
+    },
+    "directory-held": {
+      "input": "791f77305adabfcc6ed5741c707fbdd16658a735be6412ea97ba1b014ff096f5",
+      "trace": "bda39eb119b18c71804e7c57d311e006a7e1ef3fd681c4216eeea1486f6d7adc",
+      "work": "ok|2048|2048|2048|2048|2048|2048|13163412868685001509"
+    },
+    "directory-held-fault": {
+      "input": "4f6addc9659d6fb90fe94b6688a79f2a1fa8d36ec43f8f3e1d9b6528c448a384",
+      "trace": "4483bb19f15519fa7fa2b8db172cbfd599477b6441752f24cf24a2130a03a0ee",
+      "work": "first|3|3|2|2|3|2|17848224383775130603"
+    },
+    "directory-second": {
+      "input": "4f6addc9659d6fb90fe94b6688a79f2a1fa8d36ec43f8f3e1d9b6528c448a384",
+      "trace": "ef0194110ec7d95d66d39f6e06f91468c6eec2978ed0b57677eb3e5c144c18ac",
+      "work": "second|3|3|3|2|0|2|1655001887331343452"
+    },
+    "directory-third": {
+      "input": "4f6addc9659d6fb90fe94b6688a79f2a1fa8d36ec43f8f3e1d9b6528c448a384",
+      "trace": "e8b7e2da6ad6a6afda5fdc625f1559f6e8ab02f0b1ca229b4250d40fe1433d56",
+      "work": "third|3|3|3|3|0|2|18234326223601395386"
+    }
+  },
+  "routes": {
+    "Balance": {
+      "async": {
+        "afterEdges": 0,
+        "analysisBudget": 65536,
+        "callbackSites": 2,
+        "completionRoots": 0,
+        "guardBudget": 1024,
+        "guardEdges": 0,
+        "guardedSlots": 0,
+        "independentSlot": 2,
+        "joinSites": 1,
+        "lazyCellLimit": 4,
+        "liveSlots": 4,
+        "objectArrayLength": 3,
+        "orderedEdges": 0,
+        "providerFields": 0,
+        "resumeSites": 0,
+        "savedSlots": [],
+        "sharedInputs": 1,
+        "slotArrayLength": 5
+      },
+      "blockingSlot": 3,
+      "expandedOccurrences": "5",
+      "inlineHint": false,
+      "reason": "independent-admissions",
+      "slots": 4,
+      "strategy": "async-frame",
+      "unreachable": []
+    },
+    "Directory": {
+      "async": {
+        "afterEdges": 0,
+        "analysisBudget": 65536,
+        "callbackSites": 3,
+        "completionRoots": 0,
+        "guardBudget": 1024,
+        "guardEdges": 0,
+        "guardedSlots": 0,
+        "independentSlot": null,
+        "joinSites": 0,
+        "lazyCellLimit": 0,
+        "liveSlots": 4,
+        "objectArrayLength": 0,
+        "orderedEdges": 0,
+        "providerFields": 3,
+        "resumeSites": 3,
+        "savedSlots": [
+          1
+        ],
+        "sharedInputs": 0,
+        "slotArrayLength": 0
+      },
+      "blockingSlot": null,
+      "expandedOccurrences": "4",
+      "inlineHint": false,
+      "reason": "sequential-int32",
+      "slots": 4,
+      "strategy": "async-sequence",
+      "unreachable": []
+    }
+  },
+  "source": "134c9b3195193e9c567df791bec2f7ba1dc063a4a592d55d4c96fd5a13a91379",
+  "wrapper": "27683a8f0e2e28131f190f87648b4d1fcd595abde86930e67019fb9d981ab91f"
+}

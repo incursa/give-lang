@@ -1,0 +1,8 @@
+{"schema":"give.tests.v1","cases":[
+  {"input":"4","failure":"Overflow"},
+  {"input":"0","value":"3048"},
+  {"input":"1","value":"0"},
+  {"input":"3","value":"2147483640"},
+  {"input":"8","failure":"Contract"},
+  {"input":"0","value":"3048"}
+]}

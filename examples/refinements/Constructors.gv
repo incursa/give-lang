@@ -1,0 +1,29 @@
+// Link against the portable Uuid module. The caller owns the clock and entropy.
+record GeneratedV4 extends UuidV4 { }
+record GeneratedV7 extends UuidV7 { }
+
+GeneratedV4 NewV4(bytes entropy)
+    requires (Sixteen(entropy))
+    ensures (IsV4(result.canonical))
+{
+    return GeneratedV4(CreateV4(entropy).canonical);
+}
+
+int ValidV7Inputs(long ms, bytes entropy) {
+    return if (ByteCount(entropy) - 10) { 0 } else { FitsUnixMillis(ms) };
+}
+
+int SameMillis(GeneratedV7 id, long ms) {
+    return if (UnixMillis(id) - ms) { 0 } else { 1 };
+}
+
+GeneratedV7 NewV7(long ms, bytes entropy)
+    requires (ValidV7Inputs(ms, entropy))
+    ensures (SameMillis(result, ms))
+{
+    return GeneratedV7(CreateV7(ms, entropy).canonical);
+}
+
+bytes main(bytes entropy) {
+    return NewV7(1645557742000, entropy).canonical;
+}

@@ -1,0 +1,24 @@
+namespace Catalog;
+
+private record Price { int cents; string currency; requires Valid; }
+private bool Valid(int cents, string currency) { return cents >= 0; }
+private int Sku(int i) { return 514 - i * 171; }
+private Price Offer(int i) { return Price(799 - 25 * i, "USD"); }
+private int SaleSku(int i) { return Sku(2 * i); }
+
+private const FrozenSet Sale = FreezeSet(2, SaleSku);
+private const FrozenMap Prices = FreezeMap(4, Sku, Offer);
+
+public int main(int sku)
+{
+    if (sku == -1) { return Count(Prices); }
+    if (sku == -2) { return Count(Sale); }
+    if (sku == -3) { return Prices[0].cents; }
+    if (Contains(Prices, sku))
+    {
+        var price = Prices[sku];
+        if (Contains(Sale, sku)) { return price.cents - 50; }
+        return price.cents;
+    }
+    return -1;
+}

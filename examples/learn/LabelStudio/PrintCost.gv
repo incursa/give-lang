@@ -1,0 +1,7 @@
+namespace PrintCost;
+import Studio.Sheets;
+
+public int main(int labels)
+{
+    return Quote(labels).cents;
+}

@@ -1,0 +1,40 @@
+namespace Meter;
+import Receipts;
+
+// The nth reading is computed on demand. Counting never computes a reading.
+private record Run {
+    int first;
+    int length;
+    requires Valid;
+}
+
+private bool Valid(int first, int length) {
+    return first >= 0 && length >= 0;
+}
+
+private int At(Run readings, int index) {
+    return Require(index >= 0 && index < readings.length, readings.first + index);
+}
+
+public int SizeOf(int first, int length) {
+    return Run(first, length).length;
+}
+
+public int Reading(int first, int length, int index) {
+    return At(Run(first, length), index);
+}
+
+// Include the reading that reaches the target. A nonpositive target needs no items.
+public string Bill(int first, int length, int target) {
+    var readings = Run(first, length);
+    var lines = "";
+    var total = 0;
+    if (target <= 0) { return ""; }
+    for (var i = 0; i < readings.length; i++) {
+        var receipt = Charge(lines, total, FormatInt(i), At(readings, i));
+        lines = receipt.lines;
+        total = receipt.total;
+        if (total >= target) { break; }
+    }
+    return lines;
+}

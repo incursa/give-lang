@@ -1,0 +1,32 @@
+// A scanner sends quantities. Zero skips a line and 255 closes this order.
+// 254 marks a damaged tag. Only priced lines need a per-item rate.
+int main(Order order) {
+    var start = Receipt(0, order.packSize, false, 0, false);
+    var receipt = FoldBytes(order.quantities, start, AddLine);
+    return receipt.total;
+}
+
+record Order {
+    bytes quantities;
+    int packSize;
+}
+
+record Receipt {
+    int total;
+    int packSize;
+    bool priced;
+    int rate;
+    bool closed;
+}
+
+Receipt AddLine(Receipt old, int quantity) {
+    if (old.closed || quantity == 0) {
+        return old;
+    } else if (quantity == 255) {
+        return Receipt(old.total, old.packSize, old.priced, old.rate, true);
+    } else {
+        var rate = Require(quantity != 254,
+            if (old.priced) { old.rate } else { 120 / old.packSize });
+        return Receipt(old.total + quantity * rate, old.packSize, true, rate, false);
+    }
+}

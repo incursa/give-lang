@@ -1,0 +1,5 @@
+text main(text input) {
+    var amount = ParseDecimal(input);
+    var cents = amount.Rescale(2);
+    return FormatDecimal(cents);
+}

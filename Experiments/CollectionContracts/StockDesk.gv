@@ -1,0 +1,12 @@
+namespace Desk;
+import Inventory;
+
+public string Book(int slot, int units, bool empty) {
+    return Reserve(slot, units, empty);
+}
+
+public record Request { int slot; int units; bool empty; }
+
+public string main(Request request) {
+    return Book(request.slot, request.units, request.empty);
+}

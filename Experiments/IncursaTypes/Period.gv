@@ -1,0 +1,41 @@
+// UTC ticks. End is exclusive, even for a zero-width period.
+shape Interval {
+    long start;
+    long end;
+    requires Ordered;
+    operation Contains;
+    operation Overlaps;
+    operation EndInclusive;
+}
+
+record Period extends Interval { }
+record Query {
+    long start; long end; long tick;
+    long otherStart; long otherEnd;
+    long thirdStart; long thirdEnd;
+}
+record Observation {
+    bool contains; bool overlaps; bool overlapsThird; bool otherPair;
+    long endInclusive;
+}
+
+const long TicksPerDay = Widen(86400) * 10000000;
+const long MaxTick = TicksPerDay * 3652059 - 1;
+
+bool IsInstant(long tick) { return tick >= 0 && tick <= MaxTick; }
+bool Ordered(long start, long end) { return start >= 0 && start <= end && end <= MaxTick; }
+bool Contains(Interval window, long tick) { return tick >= window.start && tick < window.end; }
+
+// Match Incursa.Period, including an empty period strictly inside another.
+bool Overlaps(Interval a, Interval b) { return a.start < b.end && b.start < a.end; }
+
+long EndInclusive(Interval window) {
+    return if (window.start == window.end) { window.end } else { window.end - 1 };
+}
+
+Observation main(Query q) requires (IsInstant(q.tick)) {
+    var a = Period(q.start, q.end);
+    var b = Period(q.otherStart, q.otherEnd);
+    var c = Period(q.thirdStart, q.thirdEnd);
+    return Observation(a.Contains(q.tick), a.Overlaps(b), a.Overlaps(c), b.Overlaps(c), a.EndInclusive());
+}

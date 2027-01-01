@@ -1,0 +1,17 @@
+namespace Give.Text;
+
+// Validate the start before spending any loop visits on the end. Even an
+// empty slice needs an exact boundary. Convert a shared endpoint once.
+public serial string SliceUtf16(string text, int start, int end)
+    requires (start >= 0 && start <= end) {
+    var first = Utf16ToScalarOffset(text, start);
+    var limit = if (start == end) { first } else { Utf16ToScalarOffset(text, end) };
+    return text[first..limit];
+}
+
+public serial string SliceUtf8(string text, int start, int end)
+    requires (start >= 0 && start <= end) {
+    var first = Utf8ToScalarOffset(text, start);
+    var limit = if (start == end) { first } else { Utf8ToScalarOffset(text, end) };
+    return text[first..limit];
+}

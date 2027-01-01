@@ -1,0 +1,6 @@
+namespace Calendar.Tools;
+import Incursa.Time;
+
+public Period main(long start) {
+    return FromTicks(start, start + 100);
+}

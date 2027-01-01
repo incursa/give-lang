@@ -1,0 +1,10 @@
+{
+  "assembly": "Quotes",
+  "type": "Acme.Quotes",
+  "sources": ["Quotes.msf", "Comparisons.msf"],
+  "exports": ["PriceJson", "Price", "Shared", "Pair", "SerialPair"],
+  "clrImports": [
+    { "name": "JsonRate", "input": "text", "output": "int", "effect": "pure" },
+    { "name": "Fetch", "input": "int", "output": "text", "effect": "read" }
+  ]
+}

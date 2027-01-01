@@ -1,0 +1,26 @@
+namespace Sorter;
+import Give.Buckets;
+
+public record Ticket {
+    int station;
+    ulong id;
+    string[] notes;
+}
+
+public record Queue {
+    int station;
+    Ticket[] jobs;
+}
+
+// Stations 0, 1 and 2 keep input order and can have different queue lengths.
+public Queue[] Route(Ticket[] jobs) {
+    var groups = AddBucket(AddBucket(AddBucket(EmptyBuckets<Ticket>())));
+    foreach (var job in jobs) {
+        groups = AddItem(groups, job.station, job);
+    }
+    var queues = Queue[]();
+    for (var k = 0; k < BucketCount(groups); k++) {
+        queues = Append(queues, Queue(k, BucketItems(groups, k)));
+    }
+    return queues;
+}

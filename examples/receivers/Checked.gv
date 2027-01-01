@@ -1,0 +1,35 @@
+namespace Example;
+
+public int main(int n) {
+    var pair = Make(n, 1 / 0);
+    var changed = WithFirst(pair, 8);
+    return Get(pair) + Get(changed);
+}
+
+record Pair {
+    int first;
+    int spare;
+}
+
+// Private experiment. The valid field refers to an actual check in Make.
+record CheckedPair {
+    int valid;
+    Pair value;
+}
+
+CheckedPair Make(int first, int spare) {
+    var valid = Require(first > 0, 1);
+    return CheckedPair(valid, Pair(first, spare));
+}
+
+int Get(CheckedPair pair) {
+    return Require(pair.valid, pair.value.first);
+}
+
+int Tag(CheckedPair pair) {
+    return Require(pair.valid, 7);
+}
+
+CheckedPair WithFirst(CheckedPair pair, int replacement) {
+    return Make(Require(pair.valid, replacement), pair.value.spare);
+}

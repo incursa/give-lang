@@ -1,0 +1,588 @@
+{
+  "schema": "monad.inspect.v1",
+  "planSha256": "b7bd5882dd14ef85e35eada2d9b9617978307a3feaeaced67e8282a5b2b8d5b2",
+  "document": {
+    "schema": "monad.computation.v1",
+    "exports": [
+      {
+        "name": "Directory",
+        "plan": {
+          "steps": [
+            {
+              "activity": {
+                "id": 1,
+                "form": "argument",
+                "name": "Parameter",
+                "type": "int",
+                "inputs": [],
+                "guards": [],
+                "after": [],
+                "effect": "pure",
+                "resource": null,
+                "literal": 0
+              },
+              "previous": null
+            },
+            {
+              "activity": {
+                "id": 2,
+                "form": "apply",
+                "name": "host.Resolve",
+                "type": "int",
+                "inputs": [
+                  1
+                ],
+                "guards": [],
+                "after": [],
+                "effect": "read",
+                "resource": null,
+                "literal": null
+              },
+              "previous": null
+            },
+            {
+              "activity": {
+                "id": 3,
+                "form": "apply",
+                "name": "host.Fetch",
+                "type": "int",
+                "inputs": [
+                  2
+                ],
+                "guards": [],
+                "after": [],
+                "effect": "read",
+                "resource": null,
+                "literal": null
+              },
+              "previous": null
+            },
+            {
+              "activity": {
+                "id": 4,
+                "form": "apply",
+                "name": "host.Badge",
+                "type": "int",
+                "inputs": [
+                  3
+                ],
+                "guards": [],
+                "after": [],
+                "effect": "read",
+                "resource": null,
+                "literal": null
+              },
+              "previous": null
+            }
+          ],
+          "result": 4,
+          "roots": [
+            4
+          ]
+        }
+      },
+      {
+        "name": "Balance",
+        "plan": {
+          "steps": [
+            {
+              "activity": {
+                "id": 1,
+                "form": "argument",
+                "name": "Parameter",
+                "type": "int",
+                "inputs": [],
+                "guards": [],
+                "after": [],
+                "effect": "pure",
+                "resource": null,
+                "literal": 0
+              },
+              "previous": null
+            },
+            {
+              "activity": {
+                "id": 2,
+                "form": "apply",
+                "name": "host.Asset",
+                "type": "int",
+                "inputs": [
+                  1
+                ],
+                "guards": [],
+                "after": [],
+                "effect": "read",
+                "resource": null,
+                "literal": null
+              },
+              "previous": null
+            },
+            {
+              "activity": {
+                "id": 3,
+                "form": "apply",
+                "name": "host.Offset",
+                "type": "int",
+                "inputs": [
+                  1
+                ],
+                "guards": [],
+                "after": [],
+                "effect": "read",
+                "resource": null,
+                "literal": null
+              },
+              "previous": null
+            },
+            {
+              "activity": {
+                "id": 4,
+                "form": "apply",
+                "name": "Add",
+                "type": "int",
+                "inputs": [
+                  2,
+                  3
+                ],
+                "guards": [],
+                "after": [],
+                "effect": "pure",
+                "resource": null,
+                "literal": null
+              },
+              "previous": null
+            }
+          ],
+          "result": 4,
+          "roots": [
+            4
+          ]
+        }
+      },
+      {
+        "name": "Labels",
+        "plan": {
+          "steps": [
+            {
+              "activity": {
+                "id": 1,
+                "form": "argument",
+                "name": "Parameter",
+                "type": "bytes",
+                "inputs": [],
+                "guards": [],
+                "after": [],
+                "effect": "pure",
+                "resource": null,
+                "literal": 0
+              },
+              "previous": null
+            },
+            {
+              "activity": {
+                "id": 2,
+                "form": "apply",
+                "name": "DecodeUtf8",
+                "type": "text",
+                "inputs": [
+                  1
+                ],
+                "guards": [],
+                "after": [],
+                "effect": "pure",
+                "resource": null,
+                "literal": null
+              },
+              "previous": null
+            },
+            {
+              "activity": {
+                "id": 3,
+                "form": "apply",
+                "name": "SplitLines",
+                "type": "lines",
+                "inputs": [
+                  2
+                ],
+                "guards": [],
+                "after": [],
+                "effect": "pure",
+                "resource": null,
+                "literal": null
+              },
+              "previous": null
+            },
+            {
+              "activity": {
+                "id": 4,
+                "form": "apply",
+                "name": "TrimLines",
+                "type": "lines",
+                "inputs": [
+                  3
+                ],
+                "guards": [],
+                "after": [],
+                "effect": "pure",
+                "resource": null,
+                "literal": null
+              },
+              "previous": null
+            },
+            {
+              "activity": {
+                "id": 5,
+                "form": "apply",
+                "name": "NonEmpty",
+                "type": "lines",
+                "inputs": [
+                  4
+                ],
+                "guards": [],
+                "after": [],
+                "effect": "pure",
+                "resource": null,
+                "literal": null
+              },
+              "previous": null
+            },
+            {
+              "activity": {
+                "id": 6,
+                "form": "apply",
+                "name": "Distinct",
+                "type": "lines",
+                "inputs": [
+                  5
+                ],
+                "guards": [],
+                "after": [],
+                "effect": "pure",
+                "resource": null,
+                "literal": null
+              },
+              "previous": null
+            },
+            {
+              "activity": {
+                "id": 7,
+                "form": "apply",
+                "name": "Sort",
+                "type": "lines",
+                "inputs": [
+                  6
+                ],
+                "guards": [],
+                "after": [],
+                "effect": "pure",
+                "resource": null,
+                "literal": null
+              },
+              "previous": null
+            },
+            {
+              "activity": {
+                "id": 8,
+                "form": "apply",
+                "name": "JoinLines",
+                "type": "text",
+                "inputs": [
+                  7
+                ],
+                "guards": [],
+                "after": [],
+                "effect": "pure",
+                "resource": null,
+                "literal": null
+              },
+              "previous": null
+            },
+            {
+              "activity": {
+                "id": 9,
+                "form": "apply",
+                "name": "Utf8",
+                "type": "bytes",
+                "inputs": [
+                  8
+                ],
+                "guards": [],
+                "after": [],
+                "effect": "pure",
+                "resource": null,
+                "literal": null
+              },
+              "previous": null
+            }
+          ],
+          "result": 9,
+          "roots": [
+            9
+          ]
+        }
+      }
+    ]
+  },
+  "sources": [
+    {
+      "path": "Flows.msf",
+      "text": "int Directory(int account)\n{\n    var shard = Resolve(account);\n    var entry = Fetch(shard);\n    return Badge(entry);\n}\n\nint Balance(int account)\n{\n    var asset = Asset(account);\n    var offset = Offset(account);\n    return asset \u002B offset;\n}\n\nbytes Labels(bytes raw)\n{\n    var textValue = DecodeUtf8(raw);\n    var rows = SplitLines(textValue);\n    var clean = TrimLines(rows);\n    var kept = NonEmpty(clean);\n    var unique = Distinct(kept);\n    var sorted = Sort(unique);\n    var joined = JoinLines(sorted);\n    return Utf8(joined);\n}\n",
+      "sha256": "0307681233267263566ccde59a1170d13591b2dbd83a8916c52258c645b959ba"
+    }
+  ],
+  "exports": [
+    {
+      "name": "Directory",
+      "slots": [
+        {
+          "id": 1,
+          "location": {
+            "file": "Flows.msf",
+            "start": 18,
+            "length": 7,
+            "line": 1,
+            "column": 19
+          },
+          "callSites": []
+        },
+        {
+          "id": 2,
+          "location": {
+            "file": "Flows.msf",
+            "start": 45,
+            "length": 16,
+            "line": 3,
+            "column": 17
+          },
+          "callSites": []
+        },
+        {
+          "id": 3,
+          "location": {
+            "file": "Flows.msf",
+            "start": 79,
+            "length": 12,
+            "line": 4,
+            "column": 17
+          },
+          "callSites": []
+        },
+        {
+          "id": 4,
+          "location": {
+            "file": "Flows.msf",
+            "start": 104,
+            "length": 12,
+            "line": 5,
+            "column": 12
+          },
+          "callSites": []
+        }
+      ],
+      "cpu": {
+        "strategy": "inline",
+        "reason": "async-host",
+        "left": null,
+        "right": null,
+        "grainNanoseconds": 75000
+      },
+      "cil": {
+        "strategy": "async-frame",
+        "reason": "async-callback",
+        "blockingSlot": 2,
+        "inlineHint": false,
+        "slots": 4,
+        "expandedOccurrences": "4",
+        "unreachable": []
+      },
+      "stream": null
+    },
+    {
+      "name": "Balance",
+      "slots": [
+        {
+          "id": 1,
+          "location": {
+            "file": "Flows.msf",
+            "start": 137,
+            "length": 7,
+            "line": 8,
+            "column": 17
+          },
+          "callSites": []
+        },
+        {
+          "id": 2,
+          "location": {
+            "file": "Flows.msf",
+            "start": 164,
+            "length": 14,
+            "line": 10,
+            "column": 17
+          },
+          "callSites": []
+        },
+        {
+          "id": 3,
+          "location": {
+            "file": "Flows.msf",
+            "start": 197,
+            "length": 15,
+            "line": 11,
+            "column": 18
+          },
+          "callSites": []
+        },
+        {
+          "id": 4,
+          "location": {
+            "file": "Flows.msf",
+            "start": 225,
+            "length": 14,
+            "line": 12,
+            "column": 12
+          },
+          "callSites": []
+        }
+      ],
+      "cpu": {
+        "strategy": "inline",
+        "reason": "async-host",
+        "left": null,
+        "right": null,
+        "grainNanoseconds": 75000
+      },
+      "cil": {
+        "strategy": "async-frame",
+        "reason": "async-callback",
+        "blockingSlot": 2,
+        "inlineHint": false,
+        "slots": 4,
+        "expandedOccurrences": "5",
+        "unreachable": []
+      },
+      "stream": null
+    },
+    {
+      "name": "Labels",
+      "slots": [
+        {
+          "id": 1,
+          "location": {
+            "file": "Flows.msf",
+            "start": 263,
+            "length": 3,
+            "line": 15,
+            "column": 20
+          },
+          "callSites": []
+        },
+        {
+          "id": 2,
+          "location": {
+            "file": "Flows.msf",
+            "start": 290,
+            "length": 15,
+            "line": 17,
+            "column": 21
+          },
+          "callSites": []
+        },
+        {
+          "id": 3,
+          "location": {
+            "file": "Flows.msf",
+            "start": 322,
+            "length": 21,
+            "line": 18,
+            "column": 16
+          },
+          "callSites": []
+        },
+        {
+          "id": 4,
+          "location": {
+            "file": "Flows.msf",
+            "start": 361,
+            "length": 15,
+            "line": 19,
+            "column": 17
+          },
+          "callSites": []
+        },
+        {
+          "id": 5,
+          "location": {
+            "file": "Flows.msf",
+            "start": 393,
+            "length": 15,
+            "line": 20,
+            "column": 16
+          },
+          "callSites": []
+        },
+        {
+          "id": 6,
+          "location": {
+            "file": "Flows.msf",
+            "start": 427,
+            "length": 14,
+            "line": 21,
+            "column": 18
+          },
+          "callSites": []
+        },
+        {
+          "id": 7,
+          "location": {
+            "file": "Flows.msf",
+            "start": 460,
+            "length": 12,
+            "line": 22,
+            "column": 18
+          },
+          "callSites": []
+        },
+        {
+          "id": 8,
+          "location": {
+            "file": "Flows.msf",
+            "start": 491,
+            "length": 17,
+            "line": 23,
+            "column": 18
+          },
+          "callSites": []
+        },
+        {
+          "id": 9,
+          "location": {
+            "file": "Flows.msf",
+            "start": 521,
+            "length": 12,
+            "line": 24,
+            "column": 12
+          },
+          "callSites": []
+        }
+      ],
+      "cpu": {
+        "strategy": "inline",
+        "reason": "no-binary-join",
+        "left": null,
+        "right": null,
+        "grainNanoseconds": 75000
+      },
+      "cil": {
+        "strategy": "getter-frame",
+        "reason": "non-integer",
+        "blockingSlot": 1,
+        "inlineHint": false,
+        "slots": 9,
+        "expandedOccurrences": "9",
+        "unreachable": []
+      },
+      "stream": null
+    }
+  ]
+}

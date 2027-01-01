@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "nodes": [
+    {
+      "id": "main/flag", "function": "main", "location": "/functions/0/body/0",
+      "op": "const", "inputs": [], "value": 0, "resource": null,
+      "guards": [], "success": [], "order": []
+    },
+    {
+      "id": "main/choice/secret", "function": "main", "location": "/functions/0/body/1/body/0",
+      "op": "const", "inputs": [], "value": 7, "resource": null,
+      "guards": [{"id": "main/flag", "nonzero": true}], "success": [], "order": []
+    },
+    {
+      "id": "main/choice/leak", "function": "main", "location": "/functions/0/body/1/else/0",
+      "op": "write", "inputs": ["main/choice/secret"], "value": null, "resource": "audit",
+      "guards": [{"id": "main/flag", "nonzero": false}], "success": [], "order": []
+    }
+  ],
+  "outputs": {}
+}

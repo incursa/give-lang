@@ -1,0 +1,108 @@
+namespace Generation;
+
+// A list element is always a node. Dots, commas and angle brackets remain
+// separate token occurrences, including when the editor supplies recovery data.
+private Slot RequiredSlot(string name, string family) {
+    return Slot(name, family, "one", "", "");
+}
+
+private Slot OptionalSlot(string name, string family) {
+    return Slot(name, family, "optional", "", "");
+}
+
+private Slot SequenceSlot(string name, string family) {
+    return Slot(name, family, "sequence", "", "");
+}
+
+private Shape[] WithPostfix(Shape[] input) {
+    var member = Append(Slot[](), Edge("receiver"));
+    member = Append(member, Leaf("dot", "."));
+    member = Append(member, Leaf("name", "Identifier"));
+    var index = Append(Slot[](), Edge("receiver"));
+    index = Append(index, Leaf("open", "["));
+    index = Append(index, Edge("index"));
+    index = Append(index, Leaf("close", "]"));
+    var local = Append(Slot[](), RequiredSlot("type", "Type"));
+    local = Append(local, Leaf("name", "Identifier"));
+    local = Append(local, Leaf("equals", "="));
+    local = Append(local, Edge("value"));
+    local = Append(local, Leaf("semicolon", ";"));
+    var result = Append(input, Shape("Member", "Expression", member));
+    result = Append(result, Shape("Index", "Expression", index));
+    return Append(result, Shape("Local", "Statement", local));
+}
+
+private Shape[] WithTypes(Shape[] input) {
+    var name = Append(Slot[](), Leaf("identifier", "Identifier"));
+    var array = Append(Slot[](), RequiredSlot("element", "Type"));
+    array = Append(array, Leaf("open", "["));
+    array = Append(array, Leaf("close", "]"));
+    var generic = Append(name, Leaf("open", "<"));
+    generic = Append(generic, Slot("arguments", "Type", "nonempty", "", ","));
+    generic = Append(generic, Leaf("close", ">"));
+    var parameters = Append(Slot[](), Leaf("open", "<"));
+    parameters = Append(parameters, Slot("names", "Part", "nonempty", "", ","));
+    parameters = Append(parameters, Leaf("close", ">"));
+    var result = Append(input, Shape("Part", "Part", name));
+    result = Append(result, Shape("TypeName", "Type", name));
+    result = Append(result, Shape("ArrayType", "Type", array));
+    result = Append(result, Shape("GenericType", "Type", generic));
+    return Append(result, Shape("TypeParameters", "TypeParameters", parameters));
+}
+
+private Shape[] WithDeclarations(Shape[] input) {
+    var visibility = Append(Slot[](), Leaf("keyword", "Access"));
+    var parameter = Append(Slot[](), RequiredSlot("type", "Type"));
+    parameter = Append(parameter, Leaf("name", "Identifier"));
+    var field = Append(parameter, Leaf("semicolon", ";"));
+    var header = Append(Slot[](), OptionalSlot("visibility", "Visibility"));
+    var aggregate = Append(header, Leaf("keyword", "RecordKeyword"));
+    aggregate = Append(aggregate, Leaf("name", "Identifier"));
+    aggregate = Append(aggregate, OptionalSlot("typeParameters", "TypeParameters"));
+    aggregate = Append(aggregate, Leaf("open", "{"));
+    aggregate = Append(aggregate, SequenceSlot("members", "RecordMember"));
+    aggregate = Append(aggregate, Leaf("close", "}"));
+    var function = Append(header, RequiredSlot("result", "Type"));
+    function = Append(function, Leaf("name", "Identifier"));
+    function = Append(function, OptionalSlot("typeParameters", "TypeParameters"));
+    function = Append(function, Leaf("open", "("));
+    function = Append(function, Slot("parameters", "Parameter", "separated", "", ","));
+    function = Append(function, Leaf("close", ")"));
+    function = Append(function, RequiredSlot("body", "Block"));
+    var result = Append(input, Shape("Visibility", "Visibility", visibility));
+    result = Append(result, Shape("Parameter", "Parameter", parameter));
+    result = Append(result, Shape("Field", "RecordMember", field));
+    result = Append(result, OperationShape());
+    result = Append(result, Shape("Record", "Declaration", aggregate));
+    return Append(result, Shape("Function", "Declaration", function));
+}
+
+private Shape OperationShape() {
+    var slots = Append(Slot[](), OptionalSlot("visibility", "Visibility"));
+    slots = Append(slots, Leaf("keyword", "OperationKeyword"));
+    slots = Append(slots, RequiredSlot("result", "Type"));
+    slots = Append(slots, Leaf("name", "Identifier"));
+    slots = Append(slots, Leaf("open", "("));
+    slots = Append(slots, Slot("parameters", "Parameter", "separated", "", ","));
+    slots = Append(slots, Leaf("close", ")"));
+    slots = Append(slots, RequiredSlot("body", "Block"));
+    return Shape("Operation", "RecordMember", slots);
+}
+
+private Shape Header(string name, string keyword) {
+    var slots = Append(Slot[](), Leaf("keyword", keyword));
+    slots = Append(slots, Slot("parts", "Part", "nonempty", "", "."));
+    slots = Append(slots, Leaf("semicolon", ";"));
+    return Shape(name, name, slots);
+}
+
+private Shape[] Documents(bool withPrefix) {
+    var input = WithDeclarations(WithTypes(WithPostfix(Expressions(withPrefix))));
+    var unit = Append(Slot[](), RequiredSlot("header", "Namespace"));
+    unit = Append(unit, SequenceSlot("imports", "Import"));
+    unit = Append(unit, SequenceSlot("declarations", "Declaration"));
+    unit = Append(unit, Leaf("eof", "EndOfFile"));
+    var result = Append(input, Header("Namespace", "NamespaceKeyword"));
+    result = Append(result, Header("Import", "ImportKeyword"));
+    return Append(result, Shape("Unit", "Unit", unit));
+}

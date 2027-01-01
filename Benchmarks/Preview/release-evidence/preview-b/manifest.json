@@ -1,0 +1,60 @@
+{
+  "schema": "give.preview.measurements.v1",
+  "revision": "82371e06f5bf3cbec84e5749ab8cd8cee6db2c8d",
+  "source": "commit",
+  "archive": "c13f78f8887424134f3d43ba58c48286f169180a244253fe083a49432de49f60",
+  "driver": "618d8b6f225e8754534aa8806c69efaf233e76f0c930c74c90daf76f0d47e94c",
+  "phases": {
+    "lab": {
+      "started": "2026-12-14T04:05:24.531323+00:00",
+      "finished": "2026-12-14T04:09:14.890566+00:00"
+    },
+    "resources": {
+      "started": "2026-12-14T04:09:14.891077+00:00",
+      "finished": "2026-12-14T04:10:49.406137+00:00"
+    },
+    "scaling": {
+      "started": "2026-12-14T04:10:49.406531+00:00",
+      "finished": "2026-12-14T04:10:59.526738+00:00"
+    },
+    "extras": {
+      "started": "2026-12-14T04:10:59.527166+00:00",
+      "finished": "2026-12-14T04:12:15.865242+00:00"
+    },
+    "domain": {
+      "started": "2026-12-14T04:12:15.865665+00:00",
+      "finished": "2026-12-14T04:13:25.129962+00:00"
+    },
+    "service": {
+      "started": "2026-12-14T04:13:25.130411+00:00",
+      "finished": "2026-12-14T04:14:58.658912+00:00"
+    },
+    "demand": {
+      "started": "2026-12-14T04:14:58.659387+00:00",
+      "finished": "2026-12-14T04:15:27.489662+00:00"
+    },
+    "editor": {
+      "started": "2026-12-14T04:15:27.490038+00:00",
+      "finished": "2026-12-14T04:17:01.949791+00:00"
+    }
+  },
+  "files": {
+    "ScoreCapture.json": "8a7fadab20e28b1fcb7eaf11e3826bf96b1b820693c1d9abd253d08c30e30d06",
+    "ScoreMore.json": "5ca399c98e2a9c146075112b7ef4c839349ff55c6343a665a28662ce2bcf6fe7",
+    "Ripgrep.json": "4913342ad7c134957e0067d99fe4fe5d4b9cabce6dd0c93e6e0c0b8080dd196a",
+    "Rollup.json": "9821ff0124a48a0577ba93207e968a684434db037101b6903412778eca80ea9b",
+    "resources.json.gz": "a43d2f763a7c8a775f803ab67defbcc33a4f841c51459e9d6c34bdfdb52924b5",
+    "scaling.json.gz": "cf03affefc8ccaa1270b61e24d151695392522c939de30c1e2761ac8649afb92",
+    "cpu.json.gz": "6adf16ac076dca06bb929c1a3f14299a6a8709a51ecf909d2b3f39f19b791889",
+    "jq.json.gz": "8f0a7204a6e313a0fcbb34ef5cee9746fc4bf186a19da14b405ed682905ae3ca",
+    "stage1.json.gz": "e875cab151692f9ce4327b45380eaaf616cc84894acaf4dafb958091b20ce485",
+    "stage2.json.gz": "e39ea57b1275aa58afe5e2c893885fb3f8b267ecbb5e441af46bc42ab865093f",
+    "ninja.json.gz": "7480c99ec688ec04480632e54c5e289b281fd7819c6801d53e7d79160164f12f",
+    "multi.json.gz": "a8c3a3fd3617de4d2f73f83d7809db610de90a44a38a13280753e4f0d2619a78",
+    "meta.json.gz": "7f948e4fea9b80d3071ccc857f995e77a73ce9a4e58e427c5ee4a47b6d15ab32",
+    "domain.json.gz": "aee7c69b1e51a823a95ac2f72245333abb872ecd02f6276c9d600625bd557995",
+    "service.json.gz": "fc5ff579bf9779c7fe2cf3871f58a6deb3f808a7a6d5a4b84baac3a7516d5bfd",
+    "demand.json.gz": "7179982958659fcbea175ef158caea4f3f442da536785959d1b2301bf78e24fc",
+    "editor.json.gz": "784282ae0d9fecb7c273ec93c906e590aa81bb8c08e790d7b71d5e7072d0a7b1"
+  }
+}

@@ -1,0 +1,22 @@
+namespace ArrayEditCases;
+import Give.ArrayEdits;
+
+public int Grow(int size) {
+    var items = int[]();
+    for (var i = 0; i < size; i++) {
+        items = InsertItem(items, Count(items), i);
+    }
+    return Count(items);
+}
+
+public int Read(int mode, int first, int length, int query) {
+    var source = int[]();
+    for (var i = 0; i < 5; i++) { source = Append(source, i + 10); }
+    var result = source;
+    if (mode == 0) { result = CopyItems(source, first, length); }
+    if (mode == 1) { result = SpliceItems(source, first, length, int[]()); }
+    if (mode == 2) { result = SpliceItems(source, first, length, source); }
+    if (mode == 3) { result = InsertItem(source, first, 99); }
+    if (mode == 4) { result = RemoveItem(source, first); }
+    return if (query == -1) { Count(result) } else { result[query] };
+}

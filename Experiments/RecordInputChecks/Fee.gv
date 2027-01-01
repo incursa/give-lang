@@ -1,0 +1,6 @@
+record PriceAndFee { long coefficient; int scale; long feeCents; }
+
+PriceAndFee main(Decimal price) {
+    var fee = price.MultiplyTo(Decimal(75, 3), 2);
+    return PriceAndFee(price.coefficient, price.scale, fee.coefficient);
+}

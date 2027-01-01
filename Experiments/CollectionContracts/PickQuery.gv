@@ -1,0 +1,13 @@
+namespace Scanner;
+import Picking;
+
+public record Query { int bay; int capacity; bool total; }
+
+public string Read(int bay, int capacity, bool total) {
+    if (total) { return FormatInt(Total(bay, capacity)); }
+    return PickList(bay, capacity);
+}
+
+public string main(Query request) {
+    return Read(request.bay, request.capacity, request.total);
+}

@@ -1,0 +1,6 @@
+{
+  "title": "Receipt commit boundary",
+  "description": "Publish the next number after saving the receipt.",
+  "inputs": [{ "name": "units", "label": "Units", "value": 6 }],
+  "outputs": { "receipt": "Saved amount" }
+}

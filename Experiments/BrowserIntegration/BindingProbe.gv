@@ -1,0 +1,12 @@
+namespace BindingProbe;
+import Frontend.Binding;
+
+// Fixture result only. Keep partial coverage distinct from a clean binding.
+public int Diagnose(string source) {
+    var result = BindSource(source);
+    if (Count(result.diagnostics) != 0) {
+        return result.diagnostics[0].problem.site.start;
+    }
+    if (Count(result.unsupportedBodies) != 0) { return -2; }
+    return -1;
+}

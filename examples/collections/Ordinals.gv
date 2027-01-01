@@ -1,0 +1,19 @@
+namespace Give.Collections;
+
+public bool ForAll<T>(T[] values, bool(int) predicate) {
+    for (var j = 0; j < Count(values); j++) {
+        if (!predicate(j)) { return false; }
+    }
+    return true;
+}
+
+public bool InBounds<T>(T[] values, int i) {
+    return i >= 0 && i < Count(values);
+}
+
+public theorem OrdinalRead(int[] c, int i) proves c[i] == i {
+    requires ForAll<int>(c, (int j) => c[j] == j);
+    requires InBounds<int>(c, i);
+    by Instantiate(0, i, 1);
+    rewrite forward;
+}

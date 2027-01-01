@@ -1,0 +1,44 @@
+namespace Departures;
+import Labels;
+
+private record Board {
+    Lookup<int>[] minutes;
+    Lookup<string>[] notices;
+}
+
+private Board EmptyBoard() {
+    return Board(Lookup<int>[](), Lookup<string>[]());
+}
+
+private Board Post(Board board, Lookup<int> wait, Lookup<string> notice) {
+    return Board(Append(board.minutes, wait), Append(board.notices, notice));
+}
+
+private Board Load() {
+    var times = FromColumns(Append(Append(int[](), 4), 7), Append(Append(int[](), 0), 12));
+    var signs = FromColumns(Append(Append(int[](), 4), 9), Append(Append(string[](), ""), "北口"));
+    var first = Post(EmptyBoard(), Latest(times, 4, 0), Latest(signs, 4, ""));
+    var second = Post(first, Latest(times, 7, 0), Latest(signs, 7, ""));
+    return Post(second, Latest(times, 9, 0), Latest(signs, 9, ""));
+}
+
+public int RowCount(bool empty) {
+    var board = if (empty) { EmptyBoard() } else { Load() };
+    return Require(Count(board.minutes) == Count(board.notices), Count(board.minutes));
+}
+
+public string Display(int position) {
+    var board = Load();
+    var wait = board.minutes[position];
+    if (!wait.found) { return "no estimate"; }
+    var notice = board.notices[position];
+    if (!notice.found) { return $"{wait.value} min"; }
+    return $"{wait.value} min [{notice.value}]";
+}
+
+// The notice can still be posted when there is no estimate.
+public string NoticeAt(int position) {
+    var board = Load();
+    var notice = board.notices[position];
+    return if (notice.found) { notice.value } else { "none" };
+}

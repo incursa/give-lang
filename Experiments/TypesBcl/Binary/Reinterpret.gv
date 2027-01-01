@@ -1,0 +1,43 @@
+namespace Give.Binary;
+
+// Preserve all bits when changing signedness at one width. Both types
+// represent the low bits exactly. Restore the high bit after the checked cast.
+public sbyte ReinterpretInt8(byte value) {
+    var low = (sbyte)value.WithBit(^1, 0);
+    return low.WithBit(^1, value[^1]);
+}
+
+public byte ReinterpretUInt8(sbyte value) {
+    var low = (byte)value.WithBit(^1, 0);
+    return low.WithBit(^1, value[^1]);
+}
+
+public short ReinterpretInt16(ushort value) {
+    var low = (short)value.WithBit(^1, 0);
+    return low.WithBit(^1, value[^1]);
+}
+
+public ushort ReinterpretUInt16(short value) {
+    var low = (ushort)value.WithBit(^1, 0);
+    return low.WithBit(^1, value[^1]);
+}
+
+public int ReinterpretInt32(uint value) {
+    var low = (int)value.WithBit(^1, 0);
+    return low.WithBit(^1, value[^1]);
+}
+
+public uint ReinterpretUInt32(int value) {
+    var low = (uint)value.WithBit(^1, 0);
+    return low.WithBit(^1, value[^1]);
+}
+
+public long ReinterpretInt64(ulong value) {
+    var low = (long)value.WithBit(^1, 0);
+    return low.WithBit(^1, value[^1]);
+}
+
+public ulong ReinterpretUInt64(long value) {
+    var low = (ulong)value.WithBit(^1, 0);
+    return low.WithBit(^1, value[^1]);
+}

@@ -1,0 +1,26 @@
+{
+  "functions": [
+    {
+      "name": "main",
+      "parameters": [],
+      "body": [
+        { "id": "one", "op": "const", "value": 1 },
+        {
+          "id": "sequence", "op": "serial",
+          "body": [
+            { "id": "stop", "op": "fail" },
+            { "id": "pass", "op": "call", "function": "identity", "args": ["one"] }
+          ]
+        },
+        { "id": "publish", "op": "write", "resource": "log", "args": ["pass.value"] }
+      ],
+      "returns": { "forwarded": "pass.value", "published": "publish" }
+    },
+    {
+      "name": "identity",
+      "parameters": ["x"],
+      "body": [],
+      "returns": { "value": "x" }
+    }
+  ]
+}

@@ -1,0 +1,83 @@
+namespace Playground;
+import Frontend.Lexer;
+import Frontend.Assemble;
+import Frontend.Parser;
+
+// A failed declaration pass can hide an earlier body diagnostic.
+// Keep usable signatures, including forward targets after the failure.
+// Every node still addresses the original token array. Never return a recovery image.
+private int EarlierBodyError(Node[] nodes, Token[] tokens, int reported) {
+    var items = IndexTree(nodes);
+    var first = ReadDeclarations(items, tokens);
+    if (first.error < 0 || Count(first.symbols) == 0 || tokens[first.error].start != reported) {
+        return reported;
+    }
+
+    var unit = Count(nodes) - 1;
+    var kept = Node[]();
+    var children = 0;
+    var symbols = first.symbols;
+    var unavailable = string[]();
+    foreach (var id in items[unit].kids) {
+        var child = items[id];
+        if (child.limit > first.error) {
+            var stop = Table(symbols, child.first);
+            var next = Place(child.action) switch {
+                Function() => Declare(symbols, child, items, tokens, false),
+                Record() => Declare(symbols, child, items, tokens, true),
+                Namespace() => stop, Field() => stop, Parameter() => stop, Block() => stop, Other() => stop
+            };
+            if (next.error >= 0) {
+                if (next.error <= child.first) { return reported; }
+                var key = tokens[next.error].text;
+                var product = Place(child.action) switch {
+                    Record() => true, Function() => false, Namespace() => false, Field() => false,
+                    Parameter() => false, Block() => false, Other() => false
+                };
+                if (product) {
+                    if (!ReservedDeclaration(key, true) && Lookup(symbols, key) < 0) { return reported; }
+                } else {
+                    if (Count(child.kids) == 0) { return reported; }
+                    var name = items[child.kids[0]].limit;
+                    if (next.error < name || name >= child.limit) { return reported; }
+                    if (next.error > name) { unavailable = Append(unavailable, tokens[name].text); }
+                }
+                continue;
+            }
+            symbols = next.symbols;
+        }
+        for (var i = child.begin; i < id + 1; i++) { kept = Append(kept, nodes[i]); }
+        children = children + 1;
+    }
+    var root = nodes[unit];
+    var view = Append(kept, Node(root.kind, root.first, root.limit, children));
+    // Build returns a UTF-16 offset. ReadDeclarations returns a token index.
+    var candidate = Build(view, tokens).error;
+    if (candidate < 0 || candidate >= reported) { return reported; }
+    // A rejected parameter does not make an earlier call to its owner unknown.
+    if (Count(unavailable) > 0) {
+        foreach (var token in tokens) {
+            if (token.start != candidate) { continue; }
+            foreach (var name in unavailable) {
+                if (token.text == name) { return reported; }
+            }
+            break;
+        }
+    }
+    return candidate;
+}
+
+private int FirstInTree(Node[] nodes, Token[] tokens) {
+    var reported = Build(nodes, tokens).error;
+    if (reported < 0) { return -1; }
+    return EarlierBodyError(nodes, tokens, reported);
+}
+
+public int SourceErrorOffset(string source) {
+    var input = Tokens(source);
+    if (Count(input.diagnostics) > 0) { return input.diagnostics[0].start; }
+    return Parse(input) switch {
+        Tree(nodes) => FirstInTree(nodes, input.tokens),
+        Error(problem) => problem.start
+    };
+}

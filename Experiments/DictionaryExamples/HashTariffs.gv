@@ -1,0 +1,91 @@
+namespace HashTariffs;
+import FrozenCollections;
+
+// At twelve keys the table has 25 slots. Several keys start at slot 24
+// so their probe sequence must wrap past zero.
+private int Zone(int i) {
+    if (i == 0) { return -2147483648; }
+    if (i == 1) { return 2147483647; }
+    if (i == 2) { return -1; }
+    if (i == 7) { return 0; }
+    return (i - 7) * 25 - 1;
+}
+
+private FrozenDictionary<int, int> Build(int count) {
+    var table = StartFrozen<int, int>();
+    for (var i = 0; i < count; i++) {
+        table = AddFrozen<int, int>(table, Zone(i), i * 5);
+    }
+    return Freeze<int, int>(table);
+}
+
+private FrozenDictionary<char, int> Labels(string keys) {
+    var table = StartFrozen<char, int>();
+    var next = 0;
+    foreach (var key in keys) {
+        table = AddFrozen<char, int>(table, key, next);
+        next = next + 1;
+    }
+    return Freeze<char, int>(table);
+}
+
+private const FrozenDictionary<int, int> Zones = Build(12);
+private const FrozenDictionary<int, int> Remote = Build(3);
+// Twelve distinct Unicode scalars with code modulo 25 equal to 24.
+private const FrozenDictionary<char, int> Signs = Labels("1Jc|®ÇàùĒīń🚉");
+private const FrozenDictionary<char, int> Near = Labels("BDAC");
+
+public int Quote(int key, int fallback) {
+    return FrozenGetOr<int, int>(Zones, key, Require(fallback >= 0, fallback));
+}
+
+public int Position(int key) {
+    return FrozenFind<int, int>(Zones, key);
+}
+
+public int Small(int key) {
+    return FrozenFind<int, int>(Remote, key);
+}
+
+public int Runtime(int count, int key) {
+    return FrozenGetOr<int, int>(Build(count), key, -1);
+}
+
+public int Sign(char key) {
+    return FrozenGetOr<char, int>(Signs, key, -1);
+}
+
+public int Dense(char key) {
+    return FrozenFind<char, int>(Near, key);
+}
+
+private string Schedule(FrozenDictionary<int, int> table) {
+    var rows = "";
+    for (var i = 0; i < FrozenSize<int, int>(table); i++) {
+        var key = FrozenKeyAt<int, int>(table, i);
+        var fee = FrozenValueAt<int, int>(table, i);
+        rows = $"{rows}[{key}={fee}]";
+    }
+    return rows;
+}
+
+public string Rows() {
+    return Schedule(Zones);
+}
+
+public string Repriced(int key, int fee) {
+    return Schedule(ReplaceFrozen<int, int>(Zones, key, fee));
+}
+
+public string Revised(int key, int fee) {
+    var next = Freeze<int, int>(ReplaceFrozen<int, int>(Zones, key, fee));
+    var pos = FrozenFind<int, int>(next, key);
+    var prior = FrozenValueAt<int, int>(Zones, pos);
+    var now = FrozenGetOr<int, int>(next, key, -1);
+    return $"{pos}/{prior}/{now}";
+}
+
+public int Extended(int added, int key) {
+    var wider = AddFrozen<int, int>(Zones, added, 900);
+    return FrozenGetOr<int, int>(Freeze<int, int>(wider), key, -1);
+}

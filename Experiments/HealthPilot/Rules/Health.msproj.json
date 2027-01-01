@@ -1,0 +1,6 @@
+{
+  "assembly":"AvailabilityRules",
+  "type":"Preview.Availability",
+  "sources":["Cache.msf","Status.msf"],
+  "exports":["Current","Duration"]
+}

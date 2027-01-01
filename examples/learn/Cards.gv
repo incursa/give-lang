@@ -1,0 +1,16 @@
+namespace Cards;
+
+// give.syntax details json
+string Card(string details) {
+    return "{\"card\":" + details + "}";
+}
+
+public string main(int points) {
+    return Card($$"""
+        {
+          "name": "🎟️",
+          "next": {{points + 1}},
+          "earned": {{points >= 10}}
+        }
+        """);
+}

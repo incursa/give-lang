@@ -1,0 +1,18 @@
+{
+  "artifact_id": "VER-MSH-VIEWS-0004",
+  "artifact_type": "verification",
+  "title": "Nominal field type",
+  "domain": "give",
+  "status": "planned",
+  "owner": "Incursa",
+  "verifies": [
+    "REQ-MSH-VIEWS-0004"
+  ],
+  "scope": "Cases.csx rule 4",
+  "verification_method": "Offline CLI oracle",
+  "procedure": [
+    "Run bash Experiments/SpecAttest/Views/run.sh with an absolute path to Give.dll.",
+    "Inspect check and run observations for this requirement."
+  ],
+  "expected_result": "Accept EmailId as EmailId. Reject OtherId and both implicit int conversions."
+}

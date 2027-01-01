@@ -1,0 +1,6 @@
+{
+  "assembly": "DispatchPlan",
+  "type": "Dispatch.Plan",
+  "sources": ["Dispatch.msf"],
+  "exports": ["Pack"]
+}

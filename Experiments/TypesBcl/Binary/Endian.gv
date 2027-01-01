@@ -1,0 +1,37 @@
+namespace Give.Binary;
+
+// Check the window before computing offset + i. Signed overflow at an
+// extreme offset must never replace the invalid-window diagnostic.
+private long ReadWord(bytes data, int offset, int width, bool little)
+    requires (offset >= 0 && offset <= ByteCount(data) - width) {
+    var result = Widen(0);
+    for (var i = 0; i < width; i++) {
+        var place = if (little) { i } else { width - i - 1 };
+        result = result | (Widen(data[offset + i]) << (place * 8));
+    }
+    return result;
+}
+
+public int Read16LE(bytes data, int offset) { return Narrow(ReadWord(data, offset, 2, true)); }
+public int Read16BE(bytes data, int offset) { return Narrow(ReadWord(data, offset, 2, false)); }
+public long Read32LE(bytes data, int offset) { return ReadWord(data, offset, 4, true); }
+public long Read32BE(bytes data, int offset) { return ReadWord(data, offset, 4, false); }
+public long Read64LE(bytes data, int offset) { return ReadWord(data, offset, 8, true); }
+public long Read64BE(bytes data, int offset) { return ReadWord(data, offset, 8, false); }
+
+// Write a fresh word. Never copy a whole caller buffer for each changed byte.
+private bytes WriteWord(long word, int width, bool little) {
+    var result = Utf8("");
+    for (var i = 0; i < width; i++) {
+        var place = if (little) { i } else { width - i - 1 };
+        result = ConcatBytes(result, Byte(Narrow((word >>> (place * 8)) & 255)));
+    }
+    return result;
+}
+
+public bytes Write16LE(int word) requires (word >= 0 && word <= 65535) { return WriteWord(word, 2, true); }
+public bytes Write16BE(int word) requires (word >= 0 && word <= 65535) { return WriteWord(word, 2, false); }
+public bytes Write32LE(long word) requires (word >= 0 && word <= 4294967295) { return WriteWord(word, 4, true); }
+public bytes Write32BE(long word) requires (word >= 0 && word <= 4294967295) { return WriteWord(word, 4, false); }
+public bytes Write64LE(long word) { return WriteWord(word, 8, true); }
+public bytes Write64BE(long word) { return WriteWord(word, 8, false); }

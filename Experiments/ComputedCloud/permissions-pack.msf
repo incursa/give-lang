@@ -1,0 +1,41 @@
+int main() {
+    var ownerR = read(input.ownerRead);
+    var ownerW = read(input.ownerWrite);
+    var ownerX = read(input.ownerExecute);
+    var groupR = read(input.groupRead);
+    var groupW = read(input.groupWrite);
+    var groupX = read(input.groupExecute);
+    var otherR = read(input.otherRead);
+    var otherW = read(input.otherWrite);
+    var otherX = read(input.otherExecute);
+
+    var owner = Digit(ownerR, ownerW, ownerX);
+    var group = Digit(groupR, groupW, groupX);
+    var other = Digit(otherR, otherW, otherX);
+    var digits = owner * 100 + group * 10 + other;
+    var shown = write(output.mode, digits);
+    return shown;
+}
+
+int Digit(int readable, int writable, int executable) {
+    var r = Bit(readable);
+    var w = Bit(writable);
+    var x = Bit(executable);
+    return r * 4 + w * 2 + x;
+}
+
+int Bit(int flag) {
+    if (flag < 0) {
+        return fail();
+    } else {
+        return NonnegativeBit(flag);
+    }
+}
+
+int NonnegativeBit(int flag) {
+    if (flag < 2) {
+        return flag;
+    } else {
+        return fail();
+    }
+}

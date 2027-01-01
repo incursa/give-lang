@@ -1,0 +1,41 @@
+namespace Schedule;
+import Incursa.Gregorian;
+import Incursa.Units;
+
+private long CalendarStep(long ticks, int value, int monthFactor, int fractionDays) {
+    var shifted = Shift(ticks, (int)Whole(value) * monthFactor);
+    return Advance(shifted, Fraction(value, fractionDays), 864000000000L);
+}
+
+public long Apply(long start, int years, int months, int weeks, int days,
+                  int hours, int minutes, int seconds) {
+    var result = CalendarStep(start, years, 12, 365);
+    result = CalendarStep(result, months, 1, 30);
+    result = FixedStep(result, weeks * 7L, 864000000000L, 24);
+    result = FixedStep(result, days, 864000000000L, 24);
+    result = FixedStep(result, hours, 36000000000L, 60);
+    result = FixedStep(result, minutes, 600000000L, 60);
+    return FixedStep(result, seconds, 10000000L, 1000);
+}
+
+private const long Anniversary = Apply(637185312000000000L, 1024, 0, 0, 0, 0, 0, 0);
+public long Built() { return Anniversary; }
+
+public long Choose(bool active, long start, int months) {
+    return if (active) { CalendarStep(start, months, 1, 30) } else { Anniversary };
+}
+
+// This loop carries only the current date. Shift calls a second loop in Gregorian.
+private long Roll(long start, int months) {
+    var current = start;
+    for (var i = 0; i < 2; i++) {
+        current = CalendarStep(current, months, 1, 30);
+    }
+    return current;
+}
+
+public record Dates { long first; long repeated; long combined; }
+public Dates Window(long start, int months) {
+    return Dates(CalendarStep(start, months, 1, 30), Roll(start, months),
+        CalendarStep(start, months * 2, 1, 30));
+}

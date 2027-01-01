@@ -1,0 +1,32 @@
+namespace Sensors;
+
+// A 128-sample moving average. Round after each pass. A position
+// without a complete window produces zero.
+private int Eight(bytes data, int i) {
+    return data[i] + data[i + 1] + data[i + 2] + data[i + 3]
+         + data[i + 4] + data[i + 5] + data[i + 6] + data[i + 7];
+}
+
+private int Block(bytes data, int i) {
+    return Eight(data, i) + Eight(data, i + 8)
+         + Eight(data, i + 16) + Eight(data, i + 24);
+}
+
+private int Average(bytes data, int i) {
+    if (i >= ByteCount(data) - 127) { return 0; }
+    var total = Block(data, i) + Block(data, i + 32)
+              + Block(data, i + 64) + Block(data, i + 96);
+    return (total + 64) / 128;
+}
+
+private bytes Smooth(bytes data) {
+    var result = Utf8("");
+    for (var i = 0; i < ByteCount(data); i++) {
+        result = ConcatBytes(result, Byte(Average(data, i)));
+    }
+    return result;
+}
+
+public bytes main(bytes data) {
+    return Smooth(Smooth(data));
+}

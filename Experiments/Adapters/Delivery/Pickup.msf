@@ -1,0 +1,22 @@
+// A second layout exercises synchronous unary callbacks and text outputs.
+lines Collect(int locker, text depot)
+{
+    var slot = Resolve(locker);
+    var status = Availability(slot);
+    var version = 2;
+    var header = Pair(version, status);
+    var destination = SplitLines(depot);
+    var code = Cell(locker);
+    var assigned = Cell(slot);
+    var origin = AppendLines(code, destination);
+    var fields = AppendLines(assigned, destination);
+    var head = AppendLines(header, origin);
+    var result = AppendLines(head, fields);
+    return result;
+}
+
+int Availability(int slot)
+{
+    if (slot) { return 0; }
+    else { return 8; }
+}

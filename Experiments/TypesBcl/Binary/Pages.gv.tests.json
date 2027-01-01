@@ -1,0 +1,16 @@
+{
+  "schema":"give.tests.v1",
+  "cases":[
+    {"input":"","value":"0"},
+    {"input":"AA==","value":"0"},
+    {"input":"AAE=","value":"0"},
+    {"input":"AgE=","value":"0"},
+    {"input":"BAEA/w==","value":"2"},
+    {"input":"AwABAwEHAAE=","value":"1"},
+    {"input":"BAEICQMABQMBBw==","value":"3"},
+    {"input":"AQ==","failure":"Contract"},
+    {"input":"BAEH","failure":"Contract"},
+    {"input":"AwH/Ag==","failure":"Contract"},
+    {"input":"/wEHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcH","value":"253"}
+  ]
+}

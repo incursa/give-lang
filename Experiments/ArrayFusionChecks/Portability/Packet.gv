@@ -1,0 +1,44 @@
+namespace Packet;
+import Give.Binary;
+
+private ulong[] Differences(bytes left, bytes right)
+    requires (ByteCount(left) == ByteCount(right) && ByteCount(left) % 8 == 0)
+{
+    var words = ulong[]();
+    for (var i = 0; i < ByteCount(left) / 8; i++) {
+        var a = ReadUInt64BE(left, i * 8);
+        var b = ReadUInt64LE(right, i * 8);
+        words = Append(words, a ^ b);
+    }
+    return words;
+}
+
+private int Selected(ulong word) {
+    var total = 0;
+    for (var i = 0; i < 22; i++) {
+        total = total + (int)word[i * 3];
+    }
+    return total;
+}
+
+private int Changes(ulong[] words) {
+    var total = 0;
+    for (var i = 0; i < Count(words); i++) {
+        total = total + Selected(words[i]);
+    }
+    return total;
+}
+
+private int Weight(bytes samples) {
+    var total = 7;
+    for (var i = 0; i < ByteCount(samples); i++) {
+        var value = samples[i];
+        if (value < 12) { continue; }
+        total = total + value;
+    }
+    return total;
+}
+
+public int main(bytes left, bytes right, bytes samples) {
+    return Changes(Differences(left, right)) + Weight(samples) + 2147418112;
+}

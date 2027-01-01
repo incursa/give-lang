@@ -1,0 +1,9 @@
+{"functions":[{"name":"main","parameters":[],"body":[
+  {"id":"flag","op":"read","resource":"flag"},
+  {"id":"branch","op":"if","args":["flag"],"body":[
+    {"id":"danger","op":"write","args":["flag"],"resource":"log"}
+  ],"else":[
+    {"id":"fallback","op":"read","resource":"log"}
+  ]},
+  {"id":"after","op":"read","resource":"log"}
+],"returns":{"result":"after"}}]}

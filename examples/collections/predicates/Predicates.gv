@@ -1,0 +1,12 @@
+namespace Give.Predicates;
+
+public bool ForAll<T>(T[] values, bool(int) predicate) {
+    for (var j = 0; j < Count(values); j++) {
+        if (!predicate(j)) { return false; }
+    }
+    return true;
+}
+
+public bool InBounds<T>(T[] values, int i) {
+    return i >= 0 && i < Count(values);
+}

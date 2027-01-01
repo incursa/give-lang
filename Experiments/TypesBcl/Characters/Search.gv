@@ -1,0 +1,15 @@
+namespace Give.Characters;
+
+// Positions count Unicode scalars, including combining marks.
+public int IndexOf(string text, char needle) {
+    var index = 0;
+    foreach (var c in text) {
+        if (c == needle) { return index; }
+        index = index + 1;
+    }
+    return -1;
+}
+
+public bool Contains(string text, char needle) {
+    return IndexOf(text, needle) >= 0;
+}

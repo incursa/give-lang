@@ -1,0 +1,31 @@
+namespace Radio;
+
+private int[] ReadLevels(bytes packets) {
+    var samples = int[]();
+    for (var i = 0; i < ByteCount(packets); i++) {
+        var code = packets[i];
+        if (code != 255) {
+            samples = Append(samples, code & 63);
+        }
+    }
+    return samples;
+}
+
+private int[] AboveNoise(int[] samples) {
+    var active = int[]();
+    for (var i = 0; i < Count(samples); i++) {
+        var level = samples[i];
+        if (level <= 20) { continue; }
+        active = Append(active, level);
+    }
+    return active;
+}
+
+public int main(bytes packets) {
+    var levels = AboveNoise(ReadLevels(packets));
+    var total = 7;
+    for (var i = 0; i < Count(levels); i++) {
+        total = total + levels[i];
+    }
+    return total;
+}

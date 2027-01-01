@@ -1,0 +1,11 @@
+namespace Fulfillment.Gateway;
+import Fulfillment.Orders;
+
+// A transport can reconcile a previous attempt before it asks a supplier
+// for today's price. Give validates the whole original frame first.
+public record SubmissionKey { long id; int sku; int units; }
+
+public SubmissionKey InspectOrder(bytes frame) {
+    var order = ReadOrder(frame);
+    return SubmissionKey(order.id, order.sku, order.units);
+}

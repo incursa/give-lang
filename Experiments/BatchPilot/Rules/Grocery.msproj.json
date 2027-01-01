@@ -1,0 +1,11 @@
+{
+  "assembly": "Grocery",
+  "type": "Acme.Grocery",
+  "sources": ["Orders.msf", "Discounts.msf"],
+  "exports": ["TotalCents"],
+  "clrImports": [
+    { "name": "FetchQuote", "input": "text", "secondInput": "int", "output": "lines", "effect": "read" },
+    { "name": "UnitCents", "input": "lines", "secondInput": "text", "output": "int", "effect": "pure" },
+    { "name": "DeliveryCents", "input": "text", "secondInput": "int", "output": "int", "effect": "read" }
+  ]
+}

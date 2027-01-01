@@ -1,0 +1,40 @@
+{
+  "schema": "give.tests.v1",
+  "cases": [
+    {
+      "input": "5",
+      "stdout": "Value of x: 5\nNew value of x: 15\n",
+      "exit": 0
+    },
+    {
+      "input": "0",
+      "stdout": "Value of x: 0\nNew value of x: 10\n",
+      "exit": 0
+    },
+    {
+      "input": "-10",
+      "stdout": "Value of x: -10\nNew value of x: 0\n",
+      "exit": 0
+    },
+    {
+      "input": "-2147483648",
+      "stdout": "Value of x: -2147483648\nNew value of x: -2147483638\n",
+      "exit": 0
+    },
+    {
+      "input": "2147483637",
+      "stdout": "Value of x: 2147483637\nNew value of x: 2147483647\n",
+      "exit": 0
+    },
+    {
+      "input": "2147483638",
+      "stdout": "Value of x: 2147483638\n",
+      "failure": "Overflow"
+    },
+    {
+      "input": "2147483647",
+      "stdout": "Value of x: 2147483647\nSkipped\n",
+      "exit": 7
+    }
+  ]
+}

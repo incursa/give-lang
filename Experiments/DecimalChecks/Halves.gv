@@ -1,0 +1,9 @@
+long RoundEven(long value, long divisor) requires (0 < divisor) {
+    var quotient = value / divisor;
+    var remainder = value % divisor;
+    var magnitude = if (remainder < 0) { 0 - remainder } else { remainder };
+    var half = divisor / 2;
+    var midpoint = if (divisor & 1) { 0 } else { Narrow(quotient & 1) };
+    var up = if (magnitude < half) { 0 } else { if (half < magnitude) { 1 } else { midpoint } };
+    return if (value < 0) { quotient - up } else { quotient + up };
+}

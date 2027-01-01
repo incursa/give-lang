@@ -1,0 +1,48 @@
+namespace InternCases;
+import Indexes;
+
+private string Key(int position) {
+    if (position == 0) { return "Aa"; }
+    if (position == 1) { return "BB"; }
+    return FormatInt(position);
+}
+
+public int First(int width, string name, int divisor, int query) {
+    var table = EmptyIndex<string, int>();
+    for (var i = 0; i < width; i++) {
+        table = AddName(table, Key(i), 3 * i);
+    }
+    var slot = OpenName(table, name);
+    if (query == 0) { return EntryPosition(slot); }
+    var saved = EnsureEntry(slot, 100 / divisor);
+    var after = EntryTable(saved);
+    if (query == 1) { return EntryPosition(saved); }
+    if (query == 2) { return EntryOr(saved, -1); }
+    if (query == 3) { return IndexSize(after); }
+    if (query == 4) { return NameFind(after, name); }
+    if (query == 5) { return GetNameOr(EntryTable(slot), name, -1); }
+    if (query == 6) { return GetNameOr(SetEntry(saved, 401), name, -1); }
+    if (query == 7) { return EntryOr(EnsureEntry(slot, 77), -1); }
+    return GetNameOr(after, name, -1);
+}
+
+// Compare the work for a hit with that of the original open operation.
+public int Visits(int mode) {
+    var first = AddName(EmptyIndex<string, int>(), "Aa", 1);
+    var pair = AddName(first, "BB", 2);
+    var slot = OpenName(pair, "Aa");
+    var saved = if (mode == 0) { slot } else { EnsureEntry(slot, 99) };
+    return EntryPosition(saved) + EntryOr(saved, -1) + IndexSize(EntryTable(saved));
+}
+
+public int Number(int key) {
+    var first = EnsureEntry(OpenIndexed(EmptyIndex<int, int>(), -2147483648), 45);
+    var second = EnsureEntry(OpenIndexed(EntryTable(first), key), 7);
+    return EntryPosition(second) * 100 + EntryOr(second, -1);
+}
+
+public int Word(ulong key) {
+    var first = EnsureEntry(OpenWord<int>(EmptyIndex<ulong, int>(), 0UL), 45);
+    var second = EnsureEntry(OpenWord<int>(EntryTable(first), key), 7);
+    return EntryPosition(second) * 100 + EntryOr(second, -1);
+}

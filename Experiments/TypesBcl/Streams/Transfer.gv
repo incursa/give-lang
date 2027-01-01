@@ -1,0 +1,31 @@
+namespace Transfer;
+import Give.Binary;
+
+ordered channel bytes PrefixByte();
+ordered channel bytes ReadExact(int count);
+ordered channel int WriteExact(bytes data);
+ordered channel int FlushOutput();
+
+public record Header { bool complete; bool end; int length; bytes pending; }
+
+// A prefix request always asks for one byte. An empty response can therefore
+// only mean EOF. A zero-length payload is a different, successful operation.
+private Header Interpret(bytes pending, bytes chunk, int maximum) {
+    var step = FeedVarUInt32(pending, chunk, 0, ByteCount(chunk) == 0);
+    var allowed = step.value <= (ulong)maximum;
+    return Header(step.complete, step.end, (int)Require(allowed, step.value), step.pending);
+}
+
+public Header Next(bytes pending, int maximum) {
+    return Interpret(pending, PrefixByte(), maximum);
+}
+
+// Re-encode an owned payload in Give. Only the byte transport is supplied
+// by the caller. A failed exact read cannot publish a frame.
+public int CopyFrame(int count, int maximum) requires (count >= 0 && count <= maximum) {
+    var payload = ReadExact(count);
+    var verified = Require(ByteCount(payload) == count, payload);
+    return WriteExact(WriteVarFrame(verified, maximum));
+}
+
+public int Flush() { return FlushOutput(); }

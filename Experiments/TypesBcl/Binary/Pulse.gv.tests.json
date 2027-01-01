@@ -1,0 +1,17 @@
+{
+  "schema":"give.tests.v1",
+  "cases":[
+    {"input":{"type":"Pulse.Timer","fields":{"start":"0","current":"0","period":"0"}},"value":"0"},
+    {"input":{"type":"Pulse.Timer","fields":{"start":"100","current":"101","period":"50"}},"value":"150"},
+    {"input":{"type":"Pulse.Timer","fields":{"start":"2","current":"20","period":"3"}},"value":"20"},
+    {"input":{"type":"Pulse.Timer","fields":{"start":"2","current":"21","period":"3"}},"value":"23"},
+    {"input":{"type":"Pulse.Timer","fields":{"start":"18446744073709551610","current":"1","period":"10"}},"value":"4"},
+    {"input":{"type":"Pulse.Timer","fields":{"start":"18446744073709551615","current":"0","period":"1"}},"value":"0"},
+    {"input":{"type":"Pulse.Timer","fields":{"start":"18446744073709551606","current":"0","period":"3"}},"value":"2"},
+    {"input":{"type":"Pulse.Timer","fields":{"start":"18446744073709551615","current":"18446744073709551615","period":"0"}},"value":"18446744073709551615"},
+    {"input":{"type":"Pulse.Timer","fields":{"start":"18446744073709551614","current":"2","period":"0"}},"failure":"DivisionByZero"},
+    {"input":{"type":"Pulse.Timer","fields":{"start":"0","current":"18446744073709551615","period":"2"}},"value":"0"},
+    {"input":{"type":"Pulse.Timer","fields":{"start":"1","current":"0","period":"18446744073709551615"}},"value":"0"},
+    {"input":{"type":"Pulse.Timer","fields":{"start":"18446744073709551615","current":"0","period":"18446744073709551615"}},"value":"18446744073709551614"}
+  ]
+}

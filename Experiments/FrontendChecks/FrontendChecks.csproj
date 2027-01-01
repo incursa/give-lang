@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <CheckForOverflowUnderflow>true</CheckForOverflowUnderflow>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../ModelLanguage/Codec/Give.ModelLanguage.csproj" />
+    <ProjectReference Include="../../Compiler/Give.Compiler.csproj" />
+    <Compile Include="../GenericForeachChecks/FrontendChecks*.cs" />
+    <Compile Include="../../CompilerTests/NavigationTests.cs;../../CompilerTests/TypedNavigationTests.cs" />
+    <Compile Include="../../CompilerTests/TextChangeTests.cs;../../CompilerTests/SourceTextTests.cs" />
+    <Compile Include="../../CompilerTests/SemanticModelTests.cs;../../CompilerTests/RecoveryTests.cs" />
+    <Compile Include="../../CompilerTests/Give*RecoveryTests.cs;../../CompilerTests/GiveTrailingCommaTests.cs" />
+  </ItemGroup>
+</Project>

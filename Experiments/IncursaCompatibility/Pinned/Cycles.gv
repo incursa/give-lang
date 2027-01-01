@@ -1,0 +1,8 @@
+namespace Billing.Cycles;
+import Incursa.Gregorian;
+
+// A monthly subscription includes the instant it opens. Its next renewal
+// uses the same time of day and clamps to the last day of a shorter month.
+public long LastCoveredTick(long opened) {
+    return Shift(opened, 1) - 1;
+}

@@ -1,0 +1,50 @@
+namespace Give.Binary;
+
+// Ordinary Give contract for single bits, usable with the current int/long plans.
+public record Bit {
+    int digit;
+    requires ValidBit;
+    operation bool IsSet() { return self.digit == 1; }
+    operation Bit Flipped() { return Bit(self.digit ^ 1); }
+}
+
+private bool ValidBit(int digit) { return digit == 0 || digit == 1; }
+
+// Value positions are numbered by significance. No memory order is implied.
+public Bit BitAt32(int word, int index) requires (index >= 0 && index < 32) {
+    return Bit((word >>> index) & 1);
+}
+
+public Bit BitAt64(long word, int index) requires (index >= 0 && index < 64) {
+    return Bit(Narrow((word >>> index) & 1));
+}
+
+public int WithBit32(int word, int index, Bit replacement) requires (index >= 0 && index < 32) {
+    var mask = 1 << index;
+    return (word & (mask ^ -1)) | (replacement.digit << index);
+}
+
+public long WithBit64(long word, int index, Bit replacement) requires (index >= 0 && index < 64) {
+    var mask = Widen(1) << index;
+    return (word & (mask ^ -1)) | (Widen(replacement.digit) << index);
+}
+
+// An 8- or 16-bit field currently travels in a zero-extended int.
+// Reject excess high bits before computing the replacement.
+public Bit BitAt8(int word, int index) requires (word >= 0 && word <= 255 && index >= 0 && index < 8) {
+    return BitAt32(word, index);
+}
+
+public Bit BitAt16(int word, int index) requires (word >= 0 && word <= 65535 && index >= 0 && index < 16) {
+    return BitAt32(word, index);
+}
+
+public int WithBit8(int word, int index, Bit replacement)
+    requires (word >= 0 && word <= 255 && index >= 0 && index < 8) {
+    return WithBit32(word, index, replacement);
+}
+
+public int WithBit16(int word, int index, Bit replacement)
+    requires (word >= 0 && word <= 65535 && index >= 0 && index < 16) {
+    return WithBit32(word, index, replacement);
+}

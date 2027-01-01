@@ -1,0 +1,59 @@
+namespace Pilot;
+
+private Node CallTwo(int callee, int first, int second) {
+    return Invoke(callee, Path(first, second), Append(Token[](), After(",", " ")));
+}
+
+// Share the same names across the guard, base result and recurrence. The
+// occurrence path keeps an edit to one use separate from the other uses.
+private Stored[] BrowserTotal(Stored[] input) {
+    var tree = Build(input, TypeToken("\n\n", "int"));
+    var result = Count(tree) - 1;
+    tree = Build(tree, TypeToken("", "int"));
+    var type = Count(tree) - 1;
+    tree = Build(tree, MakeParameter(ParameterSyntax(type, Before(" ", "n"))));
+    tree = Build(tree, MakeParameter(ParameterSyntax(type, Before(" ", "acc"))));
+    var parameters = Path(Count(tree) - 2, Count(tree) - 1);
+
+    tree = Build(tree, Name("n"));
+    tree = Build(tree, Name("acc"));
+    var n = Count(tree) - 2;
+    var acc = Count(tree) - 1;
+    tree = Build(tree, Integer("0"));
+    tree = Build(tree, MakeComparison(ComparisonSyntax(n, Spaced("<="), Count(tree) - 1)));
+    var condition = Count(tree) - 1;
+    tree = Build(tree, MakeReturn(ReturnSyntax(Spaced("return"), acc, Plain(";"))));
+    tree = Build(tree, MakeBlock(BlockSyntax(Before(" ", "{"), OnlyIndex(Count(tree) - 1), Before(" ", "}"))));
+    tree = Build(tree, MakeBranch(BranchSyntax(Before("\n    ", "if"), Before(" ", "("),
+        condition, Plain(")"), Count(tree) - 1)));
+    var guard = Count(tree) - 1;
+
+    tree = Build(tree, Integer("1"));
+    tree = Build(tree, Binary(n, "-", Count(tree) - 1));
+    tree = Build(tree, Binary(acc, "+", n));
+    tree = Build(tree, Name("Total"));
+    tree = Build(tree, CallTwo(Count(tree) - 1, Count(tree) - 3, Count(tree) - 2));
+    tree = BrowserBlock(tree, guard, Count(tree) - 1);
+    return Build(tree, MakeFunction(FunctionSyntax(-1, result, Before(" ", "Total"), -1,
+        Plain("("), parameters, Append(Token[](), After(",", " ")), Plain(")"), Count(tree) - 1)));
+}
+
+private Stored[] BrowserEnvelope(Stored[] input) {
+    var tree = Build(input, TypeToken(" ", "Inputs"));
+    tree = Build(tree, MakeField(FieldSyntax(Count(tree) - 1, Before(" ", "payload"), Plain(";"))));
+    return Build(tree, MakeRecord(RecordSyntax(-1, Before("\n\n", "record"), Before(" ", "Envelope"),
+        -1, Before(" ", "{"), OnlyIndex(Count(tree) - 1), Before(" ", "}"))));
+}
+
+private Stored[] BrowserUnwrap(Stored[] input) {
+    var tree = Build(input, TypeToken("\n\n", "Inputs"));
+    var result = Count(tree) - 1;
+    tree = Build(tree, TypeToken("", "Envelope"));
+    tree = Build(tree, MakeParameter(ParameterSyntax(Count(tree) - 1, Before(" ", "item"))));
+    var parameter = Count(tree) - 1;
+    tree = Build(tree, Name("item"));
+    tree = Build(tree, MemberAccess(Count(tree) - 1, "payload"));
+    tree = BrowserBlock(tree, -1, Count(tree) - 1);
+    return Build(tree, MakeFunction(FunctionSyntax(-1, result, Before(" ", "Unwrap"), -1,
+        Plain("("), OnlyIndex(parameter), Token[](), Plain(")"), Count(tree) - 1)));
+}

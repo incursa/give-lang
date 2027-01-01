@@ -1,0 +1,12 @@
+namespace Locations;
+
+public record BinId { int number; requires Valid; }
+public record ShelfId { int number; }
+
+private bool Valid(int number) {
+    return number > 0;
+}
+
+public int Key(BinId bin) {
+    return bin.number;
+}

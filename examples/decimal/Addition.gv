@@ -1,0 +1,37 @@
+shape DecimalLayout {
+    long coefficient;
+    int scale;
+    requires ValidDecimal;
+}
+
+interface Additive {
+    long coefficient;
+    int scale;
+    requires ValidDecimal;
+    operation Add;
+}
+
+record Decimal extends DecimalLayout implements Additive { }
+record Price implements Additive { int scale; long coefficient; }
+
+int ValidDecimal(long coefficient, int scale) {
+    return if (scale < 0) { 0 } else { if (scale < 19) { 1 } else { 0 } };
+}
+
+int SameScale(int left, int right) {
+    return if (left - right) { 0 } else { 1 };
+}
+
+Decimal Add(Additive left, Additive right)
+    requires (SameScale(left.scale, right.scale))
+    ensures (SameScale(result.scale, left.scale))
+{
+    return Decimal(left.coefficient + right.coefficient, left.scale);
+}
+
+long main(long cents) {
+    var price = Price(2, cents);
+    var tax = Decimal(25, 2);
+    var total = price.Add(tax);
+    return total.coefficient;
+}

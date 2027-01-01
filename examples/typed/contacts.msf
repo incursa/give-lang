@@ -1,0 +1,37 @@
+// All three calls use the same syntax. The parameter selects the contract.
+type EmailId(int);
+
+shape Contact { EmailId Email; }
+interface IVerified { EmailId Email; }
+
+record Customer implements IVerified
+{
+    int Number;
+    EmailId Email;
+}
+
+record Employee
+{
+    EmailId Email;
+    int Number;
+}
+
+int main()
+{
+    var raw = 7;
+    var email = EmailId(raw);
+    var number = 12;
+    var customer = Customer(number, email);
+    var employee = Employee(email, number);
+
+    var shared = Send(employee);
+    var verified = SendVerified(customer);
+    var exact = SendCustomer(customer);
+    var subtotal = add(shared, verified);
+    var total = add(subtotal, exact);
+    return total;
+}
+
+int Send(Contact p) { var n = value(p.Email); return n; }
+int SendVerified(IVerified p) { var n = value(p.Email); return n; }
+int SendCustomer(Customer p) { var n = value(p.Email); return n; }

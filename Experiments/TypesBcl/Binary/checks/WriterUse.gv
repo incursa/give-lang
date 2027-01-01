@@ -1,0 +1,38 @@
+namespace WriterUse;
+import Give.Binary;
+
+public record Versions { bytes before; bytes after; int available; }
+
+public Versions Patch(bytes prefix, int maximum, int offset, bytes replacement) {
+    var first = ByteWriter(prefix, maximum);
+    var last = PatchBytes(first, offset, replacement);
+    return Versions(first.data, last.data, RemainingBytes(last));
+}
+
+public bytes Pad(bytes prefix, int maximum, int count, int value, bool aligned) {
+    var writer = ByteWriter(prefix, maximum);
+    if (aligned) { return AlignBytes(writer, count, value).data; }
+    return FillBytes(writer, count, value).data;
+}
+
+public bytes Frame(bytes prefix, int maximum, int tag, bytes data) {
+    return PutTaggedFrame(ByteWriter(prefix, maximum), tag, data).data;
+}
+
+public int Space(bytes prefix, int maximum) {
+    return RemainingBytes(ByteWriter(prefix, maximum));
+}
+
+// Project only one field. A malformed word must still fail.
+public int Next(bytes data, int offset, bool wide, bool isSigned) {
+    if (wide) {
+        if (isSigned) { return ReadSignedLeb64(data, offset).next; }
+        return ReadUnsignedLeb64(data, offset).next;
+    }
+    if (isSigned) { return ReadSignedLeb32(data, offset).next; }
+    return ReadUnsignedLeb32(data, offset).next;
+}
+
+public long Value(bytes data, int offset) {
+    return ReadSignedLeb64(data, offset).value;
+}

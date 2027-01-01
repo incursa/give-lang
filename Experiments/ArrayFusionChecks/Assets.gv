@@ -1,0 +1,54 @@
+namespace Assets;
+
+private record Asset { int store; int units; int price; }
+private record Totals { int assets; int items; int balance; int peak; }
+
+private Asset ReadAsset(bytes data, int start) {
+    var store = (data[start] & 3) * 256 + data[start + 1];
+    return Asset(store, data[start + 2] & 31, data[start + 3]);
+}
+
+// Retain 97% each month, rounding half up at each step.
+private int Month(int value) {
+    return (value * 97 + 50) / 100;
+}
+
+private int Quarter(int value) {
+    return Month(Month(Month(value)));
+}
+
+private int Year(int value) {
+    return Quarter(Quarter(Quarter(Quarter(value))));
+}
+
+private Totals Include(Totals prior, Asset order) {
+    var cost = Year(order.units * order.price);
+    var largest = if (cost > prior.peak) { cost } else { prior.peak };
+    return Totals(prior.assets + 1, prior.items + order.units, prior.balance + cost, largest);
+}
+
+private bytes Pack(int x) {
+    var lo = ConcatBytes(Byte(x & 255), Byte((x / 256) & 255));
+    var hi = ConcatBytes(Byte((x / 65536) & 255), Byte(x / 16777216));
+    return ConcatBytes(lo, hi);
+}
+
+public bytes main(bytes data) requires(ByteCount(data) % 4 == 0) {
+    var groups = Totals[]();
+    for (var i = 0; i < 1024; i++) {
+        groups = Append(groups, Totals(0, 0, 0, 0));
+    }
+    for (var j = 0; j < ByteCount(data) / 4; j++) {
+        var order = ReadAsset(data, j * 4);
+        var key = order.store;
+        groups = ReplaceAt(groups, key, Include(groups[key], order));
+    }
+    var output = Utf8("");
+    for (var k = 0; k < Count(groups); k++) {
+        var row = groups[k];
+        var a = ConcatBytes(Pack(row.assets), Pack(row.items));
+        var b = ConcatBytes(Pack(row.balance), Pack(row.peak));
+        output = ConcatBytes(output, ConcatBytes(a, b));
+    }
+    return output;
+}

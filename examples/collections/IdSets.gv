@@ -1,0 +1,70 @@
+namespace IdSets;
+
+// An int holds the membership bits for IDs 0 through 31. The empty set
+// is zero. Give checks the shift count, including when the set is empty.
+public int SingleId(int id) {
+    return 1 << id;
+}
+
+public bool HasId(int ids, int id) {
+    return (ids & SingleId(id)) != 0;
+}
+
+public int AddId(int ids, int id) {
+    return ids | SingleId(id);
+}
+
+public int RemoveId(int ids, int id) {
+    return ids & ~SingleId(id);
+}
+
+public int UnionIds(int left, int right) {
+    return left | right;
+}
+
+public int CommonIds(int left, int right) {
+    return left & right;
+}
+
+public int ExceptIds(int left, int right) {
+    return left & ~right;
+}
+
+// Count pairs, groups of four and bytes within a nonnegative half-word.
+// Both halves fit the checked arithmetic even when bit 31 is present.
+private int HalfCount(int half) {
+    var pairs = half - ((half >>> 1) & 21845);
+    var groups = (pairs & 13107) + ((pairs >>> 2) & 13107);
+    var octets = (groups + (groups >>> 4)) & 3855;
+    return (octets & 255) + (octets >>> 8);
+}
+
+public int IdCount(int ids) {
+    return HalfCount(ids & 65535) + HalfCount(ids >>> 16);
+}
+
+// Insertion position in a dense array sorted by increasing ID.
+public int CountBefore(int ids, int id) {
+    return IdCount(ids & ~(-1 << id));
+}
+
+public int FindId(int ids, int id) {
+    return if (HasId(ids, id)) { CountBefore(ids, id) } else { -1 };
+}
+
+// At each split, stay in the lower half unless all its members precede
+// the requested slot. The largest split point is 31.
+private int ChooseHalf(int ids, int slot, int start, int width) {
+    var middle = start + width;
+    return if (CountBefore(ids, middle) <= slot) { middle } else { start };
+}
+
+public int IdAtOr(int ids, int slot, int fallback) {
+    var half = ChooseHalf(ids, slot, 0, 16);
+    var octet = ChooseHalf(ids, slot, half, 8);
+    var group = ChooseHalf(ids, slot, octet, 4);
+    var pair = ChooseHalf(ids, slot, group, 2);
+    return if (slot < 0 || slot >= IdCount(ids)) { fallback } else {
+        ChooseHalf(ids, slot, pair, 1)
+    };
+}

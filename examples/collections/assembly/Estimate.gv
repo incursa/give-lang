@@ -1,0 +1,7 @@
+namespace Estimate;
+import Parts;
+import Assembly;
+
+public int main(int price) {
+    return Total(Sample(price));
+}

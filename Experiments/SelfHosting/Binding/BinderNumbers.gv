@@ -1,0 +1,124 @@
+namespace Frontend.Binding;
+
+// Retain the exact magnitude through grouping and explicit casts. Arithmetic
+// produces a value of the selected width without predicting its runtime value.
+private record IntegerFact {
+    bool known;
+    bool negative;
+    ulong magnitude;
+}
+
+private IntegerFact NonLiteral() {
+    return IntegerFact(false,false,0UL);
+}
+
+private union IntegerToken {
+    Invalid();
+    Literal(string name, ulong magnitude);
+}
+
+private int DigitValue(char c) {
+    if (c >= '0' && c <= '9') { return (int)c - (int)'0'; }
+    if (c >= 'a' && c <= 'f') { return (int)c - (int)'a' + 10; }
+    if (c >= 'A' && c <= 'F') { return (int)c - (int)'A' + 10; }
+    return 16;
+}
+
+// Read a nonnegative literal once, without overflowing on an invalid
+// magnitude. A suffix sets a minimum width, not a truncation.
+private IntegerToken ReadInteger(string text, bool negative) {
+    var n = Length(text);
+    var wide = false;
+    var unsigned = false;
+    var p = 0;
+    var radix = 10UL;
+    if (n >= 2 && text[0] == '0') {
+        if (text[1] == 'b' || text[1] == 'B') { radix = 2UL; }
+        if (text[1] == 'x' || text[1] == 'X') { radix = 16UL; }
+        if (radix != 10UL) {
+            p = 2;
+            if (p < n && text[p] == '_') { p = p + 1; }
+        }
+    }
+    var value = 0UL;
+    var digit = false;
+    for (var i = p; i < n; i++) {
+        var c = text[i];
+        if ((c == 'l' || c == 'L') && !wide) { wide = true; continue; }
+        if ((c == 'u' || c == 'U') && !unsigned) { unsigned = true; continue; }
+        if (wide || unsigned) { return IntegerToken.Invalid(); }
+        if (c == '_' && digit) { digit = false; continue; }
+        var d = (ulong)DigitValue(c);
+        if (d >= radix || value > (18446744073709551615UL - d) / radix) { return IntegerToken.Invalid(); }
+        value = value * radix + d;
+        digit = true;
+    }
+    if (!digit) { return IntegerToken.Invalid(); }
+    if (negative) {
+        if (unsigned || value > 9223372036854775808UL) { return IntegerToken.Invalid(); }
+        if (wide || value > 2147483648UL) { return IntegerToken.Literal("long",value); }
+        return IntegerToken.Literal("int",value);
+    }
+    if (unsigned) {
+        if (wide || value > 4294967295UL) { return IntegerToken.Literal("ulong",value); }
+        return IntegerToken.Literal("uint",value);
+    }
+    if (value > 9223372036854775807UL) {
+        if (wide) { return IntegerToken.Invalid(); }
+        return IntegerToken.Literal("ulong",value);
+    }
+    if (wide || value > 2147483647UL) { return IntegerToken.Literal("long",value); }
+    return IntegerToken.Literal("int",value);
+}
+
+private Operand IntegerOperand(string name, ulong magnitude, bool negative, Site site) {
+    return Operand(Scalar(name),site,false,IntegerFact(true,negative && magnitude != 0UL,magnitude));
+}
+
+private bool Fits(IntegerFact value, string target) {
+    if (!value.known) { return false; }
+    var magnitude = value.magnitude;
+    if (target == "bit") { return !value.negative && magnitude <= 1UL; }
+    if (target == "char") {
+        return !value.negative && magnitude <= 1114111UL && (magnitude < 55296UL || magnitude > 57343UL);
+    }
+    var width = WordWidth(target);
+    if (width == 0) { return false; }
+    if (!Signed(target)) { return !value.negative && (width == 64 || magnitude < (1UL << width)); }
+    var limit = 1UL << (width - 1);
+    return if (value.negative) { magnitude <= limit } else { magnitude < limit };
+}
+
+private bool Receives(ValueType expected, Operand source) {
+    if (Assignable(expected,source.type)) { return true; }
+    return !expected.array && expected.owner == "" && expected.name != "char" &&
+        WordWidth(source.type.name) > 0 && Fits(source.number,expected.name);
+}
+
+private record Conversion {
+    ValueType type;
+    bool valid;
+}
+
+// A fitting literal can keep an operand's declared width. Otherwise use
+// full-range widening, including the least signed width covering both sides.
+private Conversion Common(Operand left, Operand right) {
+    var a = left.type;
+    var b = right.type;
+    if (SameType(a,b)) { return Conversion(a,true); }
+    if (ScalarKind(a,"int") && ScalarKind(b,"long") || ScalarKind(a,"long") && ScalarKind(b,"int")) {
+        return Conversion(Scalar("long"),true);
+    }
+    if (left.number.known && !right.number.known && Receives(b,left)) { return Conversion(b,true); }
+    if (right.number.known && !left.number.known && Receives(a,right)) { return Conversion(a,true); }
+    if (Assignable(b,a)) { return Conversion(b,true); }
+    if (Assignable(a,b)) { return Conversion(a,true); }
+    if (Receives(b,left)) { return Conversion(b,true); }
+    if (Receives(a,right)) { return Conversion(a,true); }
+    if (WordWidth(a.name) > 0 && WordWidth(b.name) > 0) {
+        if (Receives(Scalar("short"),left) && Receives(Scalar("short"),right)) { return Conversion(Scalar("short"),true); }
+        if (Receives(Scalar("int"),left) && Receives(Scalar("int"),right)) { return Conversion(Scalar("int"),true); }
+        if (Receives(Scalar("long"),left) && Receives(Scalar("long"),right)) { return Conversion(Scalar("long"),true); }
+    }
+    return Conversion(a,false);
+}

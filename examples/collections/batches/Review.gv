@@ -1,0 +1,23 @@
+namespace Review;
+import Station;
+
+public int Size(Report report) {
+    return Count(report.batch.rows);
+}
+
+public int Duration(Report report) {
+    return report.batch.rows[1].period.end - report.batch.rows[0].period.start;
+}
+
+public int First(Report report) {
+    return report.batch.rows[0].value;
+}
+
+public int Warnings(Report report) {
+    return Count(report.batch.warnings);
+}
+
+public Report Correct(Report report) {
+    var changed = ReplaceAt(report.batch.rows, 0, Reading(Window(0, 10), 99));
+    return Report(report.revision, Batch(changed, report.batch.warnings));
+}

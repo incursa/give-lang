@@ -1,0 +1,29 @@
+import subprocess
+
+def check_storage(call, project):
+    # Reject an implementation that accumulates a dynamic row for every
+    # visit of the proven recurrence. Compile an instrumented copy only.
+    call("emit-c", "Lengths.gv", "Lengths.c")
+    source = project / "bounded.c"
+    source.write_text('''#include <stdlib.h>
+static unsigned rows;
+static void *allocate_row(size_t n, size_t size) {
+    if (++rows > 3) return NULL;
+    return calloc(n, size);
+}
+#define calloc allocate_row
+#include "Lengths.c"
+''', encoding="utf-8")
+    exe = project / "Bounded"
+    subprocess.run(["/usr/bin/xcrun", "--sdk", "macosx", "clang", "-std=c11", "-O1",
+                    "-Wall", "-Wextra", "-Werror", "-Wno-unused-function", "-Wno-unused-variable",
+                    "-fsanitize=address,undefined", "-fno-sanitize-recover=all",
+                    source, "-o", exe], check=True, timeout=60)
+    n = 524288
+    a, b = 1, 2
+    for _ in range(n):
+        a, b = b, (a + b) % 103
+    out = subprocess.run([exe, str(n)], capture_output=True, timeout=15, check=True)
+    if out.stderr or out.stdout != f"{a} {b}\n".encode():
+        raise AssertionError((out.stdout, out.stderr[:200]))
+    print("PASS coupled recurrence with at most three allocated rows across", n, "visits")

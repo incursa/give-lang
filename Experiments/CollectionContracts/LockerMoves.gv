@@ -1,0 +1,21 @@
+namespace LockerMoves;
+import Keys;
+
+private record Ledger<K, V> { private Mapping<K, V>[] items; }
+
+private Ledger<K, V> Post<K, V>(Ledger<K, V> book, K key, V value) {
+    return Ledger<K, V>(Append(book.items, Mapping<K, V>(key, value)));
+}
+
+private Mapping<K, V> EntryAt<K, V>(Mapping<K, V>[] items, int position) {
+    return items[position];
+}
+
+// Both ends are locker numbers. Keep the direction of the move.
+public string Inspect(int position) {
+    var empty = Ledger<int, int>(Mapping<int, int>[]());
+    var first = Post(empty, 4, 9);
+    var book = Post(first, 9, 3);
+    var row = EntryAt(book.items, position);
+    return $"{row.key} -> {row.value}";
+}

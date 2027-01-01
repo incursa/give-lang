@@ -1,0 +1,649 @@
+namespace Frontend.Binding;
+import Frontend.Assemble;
+
+// The checkout parser prints a tree for inspection. Read the same Give
+// tokens directly so that no presentation format becomes a compiler API.
+private Row At(Row[] rows, int at) {
+    if (at >= Count(rows)) { return rows[Count(rows) - 1]; }
+    return rows[at];
+}
+
+// Keep the wide token union outside branches that only inspect a spelling
+// or span. Unlike At, these projections require an in-bounds index.
+private string TextOfRow(Row[] rows, int index) {
+    return rows[index].text;
+}
+
+private Site EnclosingSite(Site first, Row[] rows, int last) {
+    var token = rows[last];
+    return Site(first.start,token.start + token.width - first.start);
+}
+
+private Spelling SpellingAt(Row[] rows, int index) {
+    return WordAt(rows[index]);
+}
+
+private Site Location(Row token) {
+    return Site(token.start,token.width);
+}
+
+private Spelling WordAt(Row token) {
+    return Spelling(token.text,Location(token));
+}
+
+private Spelling Absent() {
+    return Spelling("",Site(0,0));
+}
+
+private Site Through(Row first, Row last) {
+    return Site(first.start,last.start + last.width - first.start);
+}
+
+private TypeUse Named(Spelling name) {
+    return TypeUse(name,Spelling[](),false,name.site.width);
+}
+
+// The declaration walk only needs the reason and its source location.
+// Translate it once at the file boundary, outside the declaration loops.
+private union Fault {
+    None();
+    MissingToken();
+    ExpectedName();
+    ExpectedValue();
+    InvalidHeader();
+    InvalidEquality();
+    InvalidOrdinal();
+    FieldAccess();
+    Unsupported();
+}
+
+private record DeclarationIssue {
+    Fault reason;
+    Site site;
+}
+
+private DeclarationIssue NoFault() {
+    return DeclarationIssue(Fault.None(),Site(0,0));
+}
+
+private bool HasFault(DeclarationIssue issue) {
+    return issue.reason switch {
+        None() => false, MissingToken() => true, ExpectedName() => true,
+        ExpectedValue() => true, InvalidHeader() => true, InvalidEquality() => true,
+        InvalidOrdinal() => true, FieldAccess() => true, Unsupported() => true
+    };
+}
+
+private BindingIssue ReportFault(DeclarationIssue issue) {
+    var code = issue.reason switch {
+        None() => IssueCode.Clean(),
+        MissingToken() => IssueCode.Source(SourceCode.MS2001()),
+        ExpectedName() => IssueCode.Source(SourceCode.MS2002()),
+        ExpectedValue() => IssueCode.Source(SourceCode.MS2004()),
+        InvalidHeader() => IssueCode.GV4001(),
+        InvalidEquality() => IssueCode.Semantic(SemanticCode.GV2131()),
+        InvalidOrdinal() => IssueCode.Semantic(SemanticCode.GV2132()),
+        FieldAccess() => IssueCode.Semantic(SemanticCode.GV4013()),
+        Unsupported() => IssueCode.Unsupported()
+    };
+    return BindingIssue(code,issue.site);
+}
+
+private DeclarationIssue Missing(Row token) {
+    return DeclarationIssue(Fault.MissingToken(),Site(token.start,0));
+}
+
+private DeclarationIssue Outside(Row token) {
+    return DeclarationIssue(Fault.Unsupported(),Location(token));
+}
+
+private record PathResult {
+    Spelling path;
+    int next;
+    bool valid;
+}
+
+private PathResult ReadPath(Row[] rows, int start) {
+    var first = At(rows,start);
+    var p = start;
+    var result = "";
+    for (var i = 0; i < Count(rows) - start; i++) {
+        var word = At(rows,p);
+        if (!FlagsOf(word.kind).identifier) { return PathResult(Absent(),p,false); }
+        result = result + word.text;
+        p = p + 1;
+        if (At(rows,p).text != ".") { break; }
+        result = result + ".";
+        p = p + 1;
+    }
+    var path = Spelling(result,Through(first,At(rows,p - 1)));
+    if (At(rows,p).text != ";") { return PathResult(path,p,false); }
+    return PathResult(path,p + 1,true);
+}
+
+private record NamesResult {
+    Spelling[] names;
+    int next;
+    bool valid;
+}
+
+// Unnested type arguments and open type parameters share this grammar.
+// Never turn an unknown constructed type into an unqualified scalar.
+private NamesResult Angles(Row[] rows, int start) {
+    var names = Spelling[]();
+    if (At(rows,start).text != "<") { return NamesResult(names,start,true); }
+    var p = start + 1;
+    for (var i = 0; i < Count(rows) - start; i++) {
+        var name = At(rows,p);
+        if (!FlagsOf(name.kind).identifier) { break; }
+        names = Append(names,WordAt(name));
+        p = p + 1;
+        if (At(rows,p).text == ">") { return NamesResult(names,p + 1,true); }
+        if (At(rows,p).text != ",") { break; }
+        p = p + 1;
+    }
+    return NamesResult(names,p,false);
+}
+
+private record ReadType {
+    TypeUse type;
+    int next;
+    bool valid;
+}
+
+private ReadType TypeAt(Row[] rows, int start) {
+    var head = At(rows,start);
+    if (!FlagsOf(head.kind).identifier) { return ReadType(Named(Absent()),start,false); }
+    var args = Angles(rows,start + 1);
+    var p = args.next;
+    var array = At(rows,p).text == "[" && At(rows,p + 1).text == "]";
+    if (array) { p = p + 2; }
+    var type = TypeUse(WordAt(head),args.names,array,Through(head,At(rows,p - 1)).width);
+    return ReadType(type,p,args.valid);
+}
+
+private record Parameters {
+    Slot[] slots;
+    int next;
+    DeclarationIssue problem;
+}
+
+private Parameters BadList(DeclarationIssue error, int p) {
+    return Parameters(Slot[](),p,error);
+}
+
+// Only a parameter can introduce the bool(int) callback signature.
+// Do not reinterpret a conversion or call in an expression.
+private bool CallbackAt(Row[] rows, int p) {
+    return TextOfRow(rows,p) == "bool" && At(rows,p + 1).text == "(" &&
+        At(rows,p + 2).text == "int" && At(rows,p + 3).text == ")";
+}
+
+private ReadType CallbackType(Row[] rows, int p) {
+    var args = Append(Spelling[](),SpellingAt(rows,p + 2));
+    var type = TypeUse(SpellingAt(rows,p),args,false,Through(rows[p],rows[p + 3]).width);
+    return ReadType(type,p + 4,true);
+}
+
+private Parameters ReadParameter(Row[] rows, int start, bool callbacks, Slot[] slots) {
+    var writable = At(rows,start).text == "mut";
+    var p = if (writable) { start + 1 } else { start };
+    if (!FlagsOf(At(rows,p).kind).identifier) { return BadList(Missing(At(rows,p)),p); }
+    var callback = callbacks && !writable && CallbackAt(rows,p);
+    var type = if (callback) { CallbackType(rows,p) } else { TypeAt(rows,p) };
+    if (!type.valid) { return BadList(Outside(At(rows,type.next)),p); }
+    var name = At(rows,type.next);
+    if (name.text == "(") { return BadList(Outside(name),type.next); }
+    if (!FlagsOf(name.kind).identifier) { return BadList(Missing(name),type.next); }
+    var kind = if (writable) { SlotKind.Writable() } else { SlotKind.Value() };
+    if (callback) { kind = SlotKind.Callback(); }
+    var slot = Slot(WordAt(name),type.type,kind);
+    return Parameters(Append(slots,slot),type.next + 1,NoFault());
+}
+
+private Parameters ParameterList(Row[] rows, int start, bool callbacks) {
+    if (At(rows,start).text != "(") { return BadList(Missing(At(rows,start)),start); }
+    var state = Parameters(Slot[](),start + 1,NoFault());
+    for (var i = start; i < Count(rows); i++) {
+        var p = state.next;
+        if (At(rows,p).text == ")") { break; }
+        if (Count(state.slots) != 0) {
+            if (At(rows,p).text != ",") { break; }
+            p = p + 1;
+            if (At(rows,p).text == ")") {
+                state = Parameters(state.slots,p,NoFault());
+                break;
+            }
+        }
+        state = ReadParameter(rows,p,callbacks,state.slots);
+        if (HasFault(state.problem)) { break; }
+    }
+    if (HasFault(state.problem)) { return state; }
+    var close = At(rows,state.next);
+    if (close.text != ")") { return BadList(Missing(close),state.next); }
+    return Parameters(state.slots,state.next + 1,NoFault());
+}
+
+private bool Modifier(string text) {
+    return text == "public" || text == "private" || text == "internal";
+}
+
+private Access Visibility(string text, bool member) {
+    if (text == "public") { return Access.Public(); }
+    if (text == "internal") { return Access.Internal(); }
+    if (text == "private" || !member) { return Access.Private(); }
+    return Access.Public();
+}
+
+// Use token kinds here. A brace in a string or interpolation fragment
+// must not hide the next declaration.
+private int Close(Row[] rows, int start, bool block) {
+    var depth = 0;
+    for (var i = start; i < Count(rows); i++) {
+        var kind = FlagsOf(rows[i].kind);
+        if ((block && kind.mark.openBrace) || (!block && kind.mark.openParen)) { depth = depth + 1; }
+        if ((block && kind.mark.closeBrace) || (!block && kind.mark.closeParen)) {
+            depth = depth - 1;
+            if (depth == 0) { return i; }
+        }
+    }
+    return Count(rows) - 1;
+}
+
+// Keep token positions until the declaration pass succeeds. The published
+// tree owns source spellings and bodies, never indices into a discarded tape.
+private record DeclarationTokens {
+    Form form;
+    string parent;
+    int name;
+    Access access;
+    Spelling[] generics;
+    TypeUse result;
+    Slot[] parameters;
+    bool isSerial;
+    BodyRange body;
+    int[] keyPositions;
+}
+
+private record Progress {
+    int next;
+    DeclarationTokens[] items;
+    DeclarationIssue problem;
+}
+
+private Progress FailAt(int at, DeclarationIssue error) {
+    return Progress(at,DeclarationTokens[](),error);
+}
+
+private int FindBoundary(Row[] rows, int start, int end, bool block) {
+    for (var i = start; i < end; i++) {
+        var mark = FlagsOf(rows[i].kind).mark;
+        if ((block && mark.openBrace) || (!block && mark.semicolon)) { return i; }
+    }
+    return end;
+}
+
+private int AfterClause(Row[] rows, int start, string word) {
+    if (At(rows,start).text != word || At(rows,start + 1).text != "(") { return start; }
+    return Close(rows,start + 1,false) + 1;
+}
+
+private Progress AddItem(int next, DeclarationTokens[] items, DeclarationTokens item) {
+    return Progress(next,Append(items,item),NoFault());
+}
+
+private record RoutineEnd {
+    int next;
+    BodyRange body;
+    DeclarationIssue problem;
+}
+
+private RoutineEnd BadEnd(int p, DeclarationIssue error) {
+    return RoutineEnd(p,BodyRange(0,0,0,false),error);
+}
+
+private RoutineEnd BodyAt(Row[] rows, int start, bool hook) {
+    if (hook) {
+        if (At(rows,start).text != ";") { return BadEnd(start,Missing(At(rows,start))); }
+        return RoutineEnd(start + 1,BodyRange(0,0,0,true),NoFault());
+    }
+    var post = AfterClause(rows,start,"requires");
+    var p = AfterClause(rows,post,"ensures");
+    if (At(rows,p).text != "{") { return BadEnd(p,Missing(At(rows,p))); }
+    var end = Close(rows,p,true);
+    if (end == Count(rows) - 1) {
+        if (end > p + 1 && NeedsRight(TextOfRow(rows,end - 1))) {
+            return BadEnd(end,DeclarationIssue(Fault.ExpectedValue(),Site(rows[end].start,0)));
+        }
+        return BadEnd(end,Missing(rows[end]));
+    }
+    if (At(rows,p + 1).text == "return" && TextOfRow(rows,end - 1) != ";") {
+        if (NeedsRight(TextOfRow(rows,end - 1))) {
+            return BadEnd(end,DeclarationIssue(Fault.ExpectedValue(),Site(rows[end - 1].start + rows[end - 1].width,0)));
+        }
+        return BadEnd(end,Missing(rows[end]));
+    }
+    return RoutineEnd(end + 1,BodyRange(start,p + 1,end,true),NoFault());
+}
+
+private Progress ConstantAt(Row[] rows, string parent, Access access, ReadType type, DeclarationTokens[] items) {
+    var p = type.next + 1;
+    if (At(rows,p).text != "=") { return FailAt(p,Missing(At(rows,p))); }
+    var first = p + 1;
+    var end = FindBoundary(rows,first,Count(rows) - 1,false);
+    if (end == Count(rows) - 1) { return FailAt(end,Missing(rows[end])); }
+    var init = BodyRange(0,first,end + 1,true);
+    var field = DeclarationTokens(Form.Constant(),parent,type.next,access,Spelling[](),type.type,Slot[](),false,init,int[]());
+    return AddItem(end + 1,items,field);
+}
+
+private Progress Routine(Row[] rows, int start, string parent, Access access, DeclarationTokens[] items) {
+    var p = start;
+    var isSerial = At(rows,p).text == "serial";
+    if (isSerial) { p = p + 1; }
+    var constant = At(rows,p).text == "const";
+    var readHook = At(rows,p).text == "read";
+    var ordered = At(rows,p).text == "ordered";
+    if (constant || readHook || ordered) { p = p + 1; }
+    if (ordered) {
+        if (!FlagsOf(At(rows,p).kind).identifier) { return FailAt(p,Outside(At(rows,p))); }
+        p = p + 1;
+        if (At(rows,p).text == "(") { p = Close(rows,p,false) + 1; }
+    }
+    var type = TypeAt(rows,p);
+    if (!type.valid) { return FailAt(p,Outside(At(rows,p))); }
+    var name = At(rows,type.next);
+    if (!FlagsOf(name.kind).identifier) {
+        return FailAt(p,DeclarationIssue(Fault.ExpectedName(),Location(At(rows,p))));
+    }
+    if (constant) { return ConstantAt(rows,parent,access,type,items); }
+    var generic = Angles(rows,type.next + 1);
+    p = generic.next;
+    if (!generic.valid || name.text == "operator") { return FailAt(p,Outside(At(rows,p))); }
+    var args = ParameterList(rows,p,parent == "" && !readHook && !ordered);
+    if (HasFault(args.problem)) { return FailAt(p,args.problem); }
+    p = args.next;
+    var kind = if (parent == "") { Form.Function() } else { Form.Method() };
+    if (readHook) { kind = Form.Reader(); }
+    if (ordered) { kind = Form.Ordered(); }
+    var tail = BodyAt(rows,p,readHook || ordered);
+    if (HasFault(tail.problem)) { return FailAt(p,tail.problem); }
+    var routine = DeclarationTokens(kind,parent,type.next,access,generic.names,
+        type.type,args.slots,isSerial,tail.body,int[]());
+    return AddItem(tail.next,items,routine);
+}
+
+private record MemberList {
+    Slot[] fields;
+    int[] methods;
+    int[] keyPositions;
+    bool validators;
+    DeclarationIssue problem;
+}
+
+// Preserve constructor order when fields and operations are interleaved.
+// Method headers are parsed by the same routine as top-level functions.
+private MemberList MembersAt(Row[] rows, int start, int end, bool generic) {
+    var fields = Slot[]();
+    var methods = int[]();
+    var validators = false;
+    var keys = int[]();
+    var p = start;
+    for (var j = start; j < end; j++) {
+        if (p >= end) { break; }
+        var memberStart = p;
+        var first = rows[p];
+        if (first.text == "requires" && FlagsOf(At(rows,p + 1).kind).identifier && At(rows,p + 2).text == ";") {
+            validators = true;
+            p = p + 3;
+            continue;
+        }
+        if ((first.text == "equality" || first.text == "ordinal") && At(rows,p + 1).text == "(" &&
+            FlagsOf(At(rows,p + 2).kind).identifier && At(rows,p + 3).text == ")" && At(rows,p + 4).text == ";") {
+            keys = Append(keys,p);
+            p = p + 5;
+            continue;
+        }
+        if (Modifier(first.text) && FlagsOf(At(rows,p + 1).kind).identifier && At(rows,p + 2).text != ";") {
+            p = p + 1;
+            if ((!generic || first.text != "private") && At(rows,p).text != "operation" &&
+                At(rows,p).text != "mut" && At(rows,p).text != "static") {
+                return MemberList(fields,methods,keys,validators,DeclarationIssue(Fault.FieldAccess(),Location(first)));
+            }
+        }
+        if (At(rows,p).text == "mut" || At(rows,p).text == "static") {
+            return MemberList(fields,methods,keys,validators,Outside(At(rows,p)));
+        }
+        if (At(rows,p).text == "operation") {
+            methods = Append(methods,memberStart);
+            p = Close(rows,FindBoundary(rows,p,end,true),true) + 1;
+            continue;
+        }
+        var type = TypeAt(rows,p);
+        if (!type.valid || At(rows,type.next).text == "(") {
+            return MemberList(fields,methods,keys,validators,Outside(At(rows,p)));
+        }
+        var field = At(rows,type.next);
+        if (!FlagsOf(field.kind).identifier) { return MemberList(fields,methods,keys,validators,Missing(field)); }
+        p = type.next + 1;
+        if (At(rows,p).text != ";") { return MemberList(fields,methods,keys,validators,Missing(At(rows,p))); }
+        var kind = if (first.text == "private" && type.type.head.site.start != first.start) {
+            SlotKind.PrivateField()
+        } else { SlotKind.Value() };
+        fields = Append(fields,Slot(WordAt(field),type.type,kind));
+        p = p + 1;
+    }
+    return MemberList(fields,methods,keys,validators,NoFault());
+}
+
+private Progress Variant(Row[] rows, int p, Spelling name, Access access, DeclarationTokens[] items) {
+    var first = rows[p];
+    if (!FlagsOf(first.kind).identifier) { return FailAt(p,Missing(first)); }
+    var args = ParameterList(rows,p + 1,false);
+    if (HasFault(args.problem)) { return FailAt(p,args.problem); }
+    if (At(rows,args.next).text != ";") { return FailAt(args.next,Missing(At(rows,args.next))); }
+    var option = DeclarationTokens(Form.Variant(),name.text,p,access,Spelling[](),
+        Named(name),args.slots,false,BodyRange(0,0,0,true),int[]());
+    return AddItem(args.next + 1,items,option);
+}
+
+private DeclarationIssue KeyClauses(Row[] rows, int[] positions, bool generic) {
+    var equality = -1;
+    var ordinal = -1;
+    for (var i = 0; i < Count(positions); i++) {
+        var p = positions[i];
+        if (TextOfRow(rows,p) == "ordinal") {
+            if (generic || ordinal >= 0) { return DeclarationIssue(Fault.InvalidOrdinal(),Location(rows[p])); }
+            ordinal = p + 2;
+        } else {
+            if (generic || equality >= 0) { return DeclarationIssue(Fault.InvalidEquality(),Location(rows[p])); }
+            equality = p + 2;
+        }
+    }
+    if (ordinal >= 0 && (equality < 0 || TextOfRow(rows,equality) != TextOfRow(rows,ordinal))) {
+        return DeclarationIssue(Fault.InvalidOrdinal(),Location(rows[ordinal]));
+    }
+    return NoFault();
+}
+
+private Progress Aggregate(Row[] rows, int start, Access access, DeclarationTokens[] items) {
+    var union = TextOfRow(rows,start) == "union";
+    var name = At(rows,start + 1);
+    if (!FlagsOf(name.kind).identifier) { return FailAt(start,Missing(name)); }
+    var generic = Angles(rows,start + 2);
+    var open = generic.next;
+    if (!generic.valid || At(rows,open).text != "{") { return FailAt(open,Outside(At(rows,open))); }
+    var end = Close(rows,open,true);
+    if (end == Count(rows) - 1) { return FailAt(end,Missing(rows[end])); }
+    var members = if (union) {
+        MemberList(Slot[](),int[](),int[](),false,NoFault())
+    } else { MembersAt(rows,open + 1,end,Count(generic.names) > 0) };
+    if (HasFault(members.problem)) { return FailAt(start,members.problem); }
+    var clauses = KeyClauses(rows,members.keyPositions,Count(generic.names) > 0);
+    if (HasFault(clauses)) { return FailAt(start,clauses); }
+    var form = if (union) { Form.Union() } else { Form.Record() };
+    var aggregate = DeclarationTokens(form,"",start + 1,access,generic.names,Named(WordAt(name)),
+        members.fields,false,BodyRange(0,0,0,!members.validators),members.keyPositions);
+    var first = AddItem(open + 1,items,aggregate);
+    if (union) { return Variants(rows,WordAt(name),access,first,end); }
+    return Methods(rows,name.text,members.methods,first,end);
+}
+
+private Progress Variants(Row[] rows, Spelling name, Access access, Progress initial, int end) {
+    var state = initial;
+    for (var j = initial.next; j < end; j++) {
+        if (state.next >= end) { break; }
+        state = Variant(rows,state.next,name,access,state.items);
+        if (HasFault(state.problem)) { break; }
+    }
+    return Progress(end + 1,state.items,state.problem);
+}
+
+private Progress Methods(Row[] rows, string parent, int[] methods, Progress initial, int end) {
+    var state = initial;
+    for (var k = 0; k < Count(methods); k++) {
+        var at = methods[k];
+        var word = TextOfRow(rows,at);
+        var after = if (Modifier(word)) { at + 2 } else { at + 1 };
+        state = Routine(rows,after,parent,Visibility(word,true),state.items);
+        if (HasFault(state.problem)) { break; }
+    }
+    return Progress(end + 1,state.items,state.problem);
+}
+
+private Progress NextDeclaration(Row[] rows, int start, DeclarationTokens[] items) {
+    var p = start;
+    var word = TextOfRow(rows,p);
+    var modifier = Modifier(word) && !(word == "internal" && At(rows,p + 2).text == "(");
+    if (modifier) { p = p + 1; }
+    var access = Visibility(if (modifier) { word } else { "" },false);
+    var token = At(rows,p);
+    if (FlagsOf(token.kind).endOfFile) { return FailAt(p,DeclarationIssue(Fault.InvalidHeader(),Location(token))); }
+    if (token.text == "record" || (token.text == "union" && At(rows,p + 2).text == "{")) {
+        return Aggregate(rows,p,access,items);
+    }
+    if (token.text == "static" || token.text == "shape" || token.text == "interface" ||
+        token.text == "theorem" || token.text == "mut") { return FailAt(p,Outside(token)); }
+    return Routine(rows,p,"",access,items);
+}
+
+private bool RepeatedPath(Spelling[] imports, string name) {
+    for (var i = 0; i < Count(imports); i++) {
+        if (imports[i].text == name) { return true; }
+    }
+    return false;
+}
+
+private record Header {
+    string owner;
+    Spelling[] imports;
+    int next;
+    DeclarationIssue problem;
+}
+
+private Header ReadHeader(Row[] rows) {
+    var imports = Spelling[]();
+    if (TextOfRow(rows,0) != "namespace") { return Header("",imports,0,NoFault()); }
+    var header = ReadPath(rows,1);
+    var p = header.next;
+    var owner = header.path.text;
+    if (!header.valid) { return Header("",imports,p,DeclarationIssue(Fault.InvalidHeader(),Location(At(rows,p)))); }
+    for (var i = 0; i < Count(rows); i++) {
+        if (At(rows,p).text != "import") { break; }
+        var part = ReadPath(rows,p + 1);
+        p = part.next;
+        if (!part.valid || part.path.text == owner || RepeatedPath(imports,part.path.text)) {
+            return Header(owner,imports,p,DeclarationIssue(Fault.InvalidHeader(),Location(At(rows,p))));
+        }
+        imports = Append(imports,part.path);
+    }
+    return Header(owner,imports,p,NoFault());
+}
+
+private Progress ReadDeclarations(Row[] rows, int start) {
+    var state = Progress(start,DeclarationTokens[](),NoFault());
+    for (var k = start; k < Count(rows); k++) {
+        if (state.next >= Count(rows) - 1) { break; }
+        state = NextDeclaration(rows,state.next,state.items);
+        if (HasFault(state.problem)) { break; }
+    }
+    return state;
+}
+
+private RecordKey[] RecordKeys(Row[] rows, int[] positions) {
+    var keys = RecordKey[]();
+    for (var i = 0; i < Count(positions); i++) {
+        var p = positions[i];
+        keys = Append(keys,RecordKey(SpellingAt(rows,p + 2),TextOfRow(rows,p) == "ordinal"));
+    }
+    return keys;
+}
+
+private Declaration Expand(Row[] rows, DeclarationTokens[] items, int index) {
+    var item = items[index];
+    return Declaration(item.form,item.parent,SpellingAt(rows,item.name),item.access,item.generics,
+        item.result,item.parameters,item.isSerial,RecordKeys(rows,item.keyPositions));
+}
+
+private Declaration[] ExpandDeclarations(Row[] rows, DeclarationTokens[] items) {
+    var declarations = Declaration[]();
+    for (var i = 0; i < Count(items); i++) {
+        declarations = Append(declarations,Expand(rows,items,i));
+    }
+    return declarations;
+}
+
+private bool HasCallback(Slot[] slots) {
+    for (var i = 0; i < Count(slots); i++) {
+        var kind = slots[i].kind;
+        var callback = kind switch { Value() => false, PrivateField() => false, Writable() => false, Callback() => true };
+        if (callback) { return true; }
+    }
+    return false;
+}
+
+private Body DeclaredBody(Row[] rows, DeclarationTokens item) {
+    var range = item.body;
+    if (!range.supported || HasCallback(item.parameters)) { return Body(false,Step[]()); }
+    if (range.first == 0) { return Body(true,Step[]()); }
+    return ReadBody(rows,range,IsConstant(item.form));
+}
+
+private Body[] ReadBodies(Row[] rows, DeclarationTokens[] items) {
+    var bodies = Body[]();
+    for (var j = 0; j < Count(items); j++) {
+        bodies = Append(bodies,DeclaredBody(rows,items[j]));
+    }
+    return bodies;
+}
+
+private ParsedFile InvalidFile(Site end, BindingIssue error) {
+    var syntax = FileSyntax("",Spelling[](),Declaration[](),Body[](),end,Append(BindingIssue[](),error));
+    return ParsedFile(syntax,ModuleHeaders("",Spelling[](),TemplateName[]()));
+}
+
+public ParsedFile ParseWithContext(ParseRequest request) {
+    var stream = Tokens(request.source);
+    var rows = TokenRows(stream.tokens);
+    var end = Location(rows[Count(rows) - 1]);
+    if (Count(stream.diagnostics) != 0) {
+        var errors = LexicalIssues(stream.diagnostics);
+        var syntax = FileSyntax("",Spelling[](),Declaration[](),Body[](),end,errors);
+        return ParsedFile(syntax,ModuleHeaders("",Spelling[](),TemplateName[]()));
+    }
+    var header = ReadHeader(rows);
+    if (HasFault(header.problem)) { return InvalidFile(end,ReportFault(header.problem)); }
+    var result = ReadDeclarations(rows,header.next);
+    if (HasFault(result.problem)) { return InvalidFile(end,ReportFault(result.problem)); }
+    if (Count(result.items) == 0) { return InvalidFile(end,BindingIssue(IssueCode.Source(SourceCode.MS2002()),end)); }
+    var items = ExpandDeclarations(rows,result.items);
+    var local = ModuleHeaders(header.owner,header.imports,Templates(items));
+    var context = Context(request.source,rows,InScope(local,request.peers));
+    var errors = BodyProblems(context,result.items);
+    var bodies = if (Count(errors) > 0) { Body[]() } else { ReadBodies(rows,result.items) };
+    return ParsedFile(FileSyntax(header.owner,header.imports,items,bodies,end,errors),local);
+}
+
+public FileSyntax ParseFile(string source) {
+    return ParseWithContext(ParseRequest(source,ModuleHeaders[]())).syntax;
+}

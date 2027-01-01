@@ -1,0 +1,97 @@
+namespace Incursa.Ids;
+
+// TryParse exposes the success flag and the representation the .NET type prints.
+// A failed parse returns the default value (0, "0").
+public record ParsedId {
+    bool ok;
+    long value;
+    string encoded;
+}
+
+// The decimal grammar uses ASCII whitespace. Its negative limit includes one
+// extra magnitude for long.MinValue. Check the next digit before multiplying.
+private bool Space(char c) { return c == ' ' || (c >= '\t' && c <= '\r'); }
+
+public ParsedId TryParse(string input) {
+    var valid = true;
+    var negative = false;
+    var total = 0UL;
+    var digits = false;
+    // 0 leading, 1 signed or digits, 2 trailing spaces, 3 trailing NULs
+    var phase = 0;
+    foreach (var octet in Utf8(input)) {
+        // Only ASCII can be a decimal token. Any non-ASCII byte fails below.
+        var c = (char)octet;
+        if (phase == 0 && Space(c)) { continue; }
+        if (phase == 0 && (c == '+' || c == '-')) {
+            negative = c == '-';
+            phase = 1;
+            continue;
+        }
+        if (digits && c == '\0') { phase = 3; continue; }
+        if (digits && phase < 3 && Space(c)) { phase = 2; continue; }
+        if (phase >= 2 || c < '0' || c > '9') { valid = false; break; }
+        phase = 1;
+        digits = true;
+        var digit = (ulong)(octet - (int)'0');
+        var limit = if (negative) { 1UL << 63 } else { (1UL << 63) - 1 };
+        if (total > (limit - digit) / 10) { valid = false; break; }
+        total = total * 10 + digit;
+    }
+    if (!valid || !digits) { return TryDecode(input); }
+    var value = if (total == (1UL << 63)) { -9223372036854775808 }
+        else { if (negative) { -(long)total } else { (long)total } };
+    return ParsedId(true, value, Encode(value));
+}
+
+private bool TrimSpace(char c) {
+    return Space(c) || c == '\u0085' || c == '\u00A0' || c == '\u1680' ||
+        (c >= '\u2000' && c <= '\u200A') || c == '\u2028' || c == '\u2029' ||
+        c == '\u202F' || c == '\u205F' || c == '\u3000';
+}
+
+private char Upper(char c) {
+    return if (c >= 'a' && c <= 'z') { (char)((int)c - (int)'a' + (int)'A') } else { c };
+}
+
+private int Digit(char c) {
+    if (c == 'O') { return 0; }
+    if (c == 'I' || c == 'L') { return 1; }
+    if (c >= '0' && c <= '9') { return (int)c - (int)'0'; }
+    if (c < 'A' || c > 'Z' || c == 'U') { return -1; }
+    // The alphabet skips I, L, O and U. O, I and L were aliases above.
+    var value = (int)c - (int)'A' + 10;
+    if (c > 'I') { value = value - 1; }
+    if (c > 'L') { value = value - 1; }
+    if (c > 'O') { value = value - 1; }
+    if (c > 'U') { value = value - 1; }
+    return value;
+}
+
+// Use this when the input is known to be an encoded ID, even if all digits.
+public ParsedId TryDecode(string input) {
+    // The C# length check precedes trimming. Preserve the original spelling.
+    if (Length(input) > 13) { return ParsedId(false, 0, "0"); }
+    var bits = 0L;
+    var spelling = "";
+    var digits = false;
+    var ended = false;
+    var valid = true;
+    for (var i = 0; i < CodePointCount(input); i++) {
+        var c = Upper((char)CodePointAt(input, i));
+        spelling = spelling + $"{c}";
+        if (TrimSpace(c)) {
+            if (digits) { ended = true; }
+            continue;
+        }
+        var digit = Digit(c);
+        if (ended || digit < 0 || (bits >>> 59) != 0) {
+            valid = false;
+            break;
+        }
+        digits = true;
+        bits = (bits << 5) | digit;
+    }
+    if (valid && digits) { return ParsedId(true, Shuffle(bits), spelling); }
+    return ParsedId(false, 0, "0");
+}

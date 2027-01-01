@@ -1,0 +1,12 @@
+{
+  "schema": "give.tests.v1",
+  "cases": [
+    {"input":"0\n", "stdout":"How many labels?\nPrice 0 cents\n", "exit":0},
+    {"input":"12\n", "stdout":"How many labels?\nPrice 80 cents\n", "exit":0},
+    {"input":"13\n", "stdout":"How many labels?\nPrice 160 cents\n", "exit":0},
+    {"input":"-1\n", "stdout":"How many labels?\n", "failure":"Contract"},
+    {"input":"four\n", "stdout":"How many labels?\n", "failure":"InvalidValue"},
+    {"input":"322122540\n", "stdout":"How many labels?\nPrice 2147483600 cents\n", "exit":0},
+    {"input":"322122541\n", "stdout":"How many labels?\n", "failure":"Overflow"}
+  ]
+}

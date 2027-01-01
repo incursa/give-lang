@@ -1,0 +1,28 @@
+namespace Store;
+import Give.Console;
+
+public int main() {
+    var line = Line(3, 125);
+    Console.WriteLine("Invoice " + Describe(line));
+    return 0;
+}
+
+string Describe<T>(T item) where T : Priced {
+    return FormatInt(item.Total) + " cents";
+}
+
+public record Line : Priced {
+    public int Quantity { get; init; }
+    public int UnitPrice { get; init; }
+    requires Quantity >= 0 && UnitPrice >= 0;
+
+    public int Total { get { return Quantity * UnitPrice; } }
+}
+
+public interface Priced {
+    int Total { get; }
+}
+
+extension (Line item) {
+    public bool IsFree { get { return item.Total == 0; } }
+}

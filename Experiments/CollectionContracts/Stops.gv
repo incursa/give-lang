@@ -1,0 +1,26 @@
+namespace Transit;
+import Collections;
+
+private record Stop { string name; int minutes; }
+private record Update { string platform; int delay; }
+
+// Departures carry scheduled times. Apply the latest platform and delay if present.
+public string Arrival(int index, string station, int minutes, string platform, int delay) {
+    var next = Stop(station, minutes);
+    var route = Push(Push(Start<Stop>(), Stop("Park", 4)), next);
+    var stop = Read(route, index, Stop("closed", 0));
+
+    var live = Update(platform, delay);
+    var platforms = Push(Push(Start<string>(), "A"), live.platform);
+    var delays = Push(Push(Start<int>(), 0), live.delay);
+    var sign = Read(platforms, index, "");
+    var extra = Read(delays, index, 0);
+    var eta = stop.minutes + extra;
+    return $"{stop.name} [{sign}] {eta} min";
+}
+
+public record Query { int index; string station; int minutes; string platform; int delay; }
+
+public string main(Query query) {
+    return Arrival(query.index, query.station, query.minutes, query.platform, query.delay);
+}

@@ -1,0 +1,77 @@
+namespace Give.Http;
+
+public record HttpMethod {
+    string name;
+    requires ValidMethod;
+}
+
+public record HttpContent {
+    string mediaType;
+    bytes data;
+    requires ValidContent;
+}
+
+public record HttpRequestMessage {
+    HttpMethod method;
+    string endpoint;
+    HttpContent content;
+    int maximum;
+    requires ValidMessage;
+}
+
+private bool TokenChar(char c) {
+    return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') ||
+        (c >= '0' && c <= '9') || c == '!' || c == '#' || c == '$' ||
+        c == '%' || c == '&' || c == '\u0027' || c == '*' || c == '+' ||
+        c == '-' || c == '.' || c == '^' || c == '_' || c == '`' ||
+        c == '|' || c == '~';
+}
+
+private bool ValidMethod(string name) {
+    if (name == "" || CodePointCount(name) > 128) { return false; }
+    foreach (var c in name) {
+        if (!TokenChar(c)) { return false; }
+    }
+    return true;
+}
+
+// An absent entity has no media type. A typed entity may have zero bytes.
+private bool ValidContent(string mediaType, bytes data) {
+    if (mediaType == "") { return ByteCount(data) == 0; }
+    if (CodePointCount(mediaType) > 128) { return false; }
+    var slash = false;
+    var token = false;
+    foreach (var c in mediaType) {
+        if (c == '/') {
+            if (slash || !token) { return false; }
+            slash = true;
+            token = false;
+        } else {
+            if (!TokenChar(c) || c == '*') { return false; }
+            token = true;
+        }
+    }
+    return slash && token;
+}
+
+private bool ValidMessage(HttpMethod method, string endpoint, HttpContent content, int maximum) {
+    if (!ValidRequest(endpoint, maximum)) { return false; }
+    if (content.mediaType == "") { return true; }
+    return method.name != "GET" && method.name != "HEAD" &&
+        method.name != "TRACE" && method.name != "CONNECT";
+}
+
+public const HttpMethod GetMethod = HttpMethod("GET");
+public const HttpMethod PostMethod = HttpMethod("POST");
+public const HttpMethod PutMethod = HttpMethod("PUT");
+public const HttpMethod PatchMethod = HttpMethod("PATCH");
+public const HttpMethod DeleteMethod = HttpMethod("DELETE");
+public const HttpMethod HeadMethod = HttpMethod("HEAD");
+public const HttpMethod OptionsMethod = HttpMethod("OPTIONS");
+public const HttpMethod TraceMethod = HttpMethod("TRACE");
+public const HttpMethod ConnectMethod = HttpMethod("CONNECT");
+
+public HttpContent NoContent() { return HttpContent("", Utf8("")); }
+public HttpContent BinaryContent(bytes data) { return HttpContent("application/octet-stream", data); }
+public HttpContent TextContent(string text) { return HttpContent("text/plain", Utf8(text)); }
+public HttpContent JsonContent(string text) { return HttpContent("application/json", Utf8(text)); }

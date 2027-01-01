@@ -1,0 +1,19 @@
+namespace Caller;
+import Give.Text;
+
+public bool Starts(string text, string part) { return StartsWith(text, part); }
+public bool Ends(string text, string part) { return EndsWith(text, part); }
+public string WithoutFirst(string text, string part) { return StripPrefix(text, part); }
+public string WithoutLast(string text, string part) { return StripSuffix(text, part); }
+public string Clean(string text) { return TrimWhiteSpace(text); }
+public record Result { bool found; string before; string after; }
+public Result Parts(string text, char separator) {
+    var parts = SplitFirst(text, separator);
+    return Result(parts.found, parts.before, parts.after);
+}
+
+// Choosing the original input must demand no search, even at quota zero.
+public string Head(string text, char separator, bool split) {
+    if (!split) { return text; }
+    return SplitFirst(text, separator).before;
+}

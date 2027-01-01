@@ -1,0 +1,8 @@
+text main(text source)
+{
+    var rows = SplitLines(source);
+    var trimmed = TrimLines(rows);
+    var kept = NonEmpty(trimmed);
+    var output = JoinLines(kept);
+    return output;
+}

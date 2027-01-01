@@ -1,0 +1,11 @@
+int Quote(int request)
+{
+    var allowed = Authorize(request);
+    if (allowed)
+    {
+        var factor = Lookup(request);
+        var amount = 12000 / factor + request;
+        return Publish(amount);
+    }
+    else { return -1; }
+}

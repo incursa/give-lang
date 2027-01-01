@@ -1,0 +1,43 @@
+namespace WindowUse;
+import Give.Text;
+
+public record Location {
+    bool ok;
+    int first;
+    int limit;
+    int line;
+    int column;
+    string row;
+    string selection;
+}
+
+public record Coordinates {
+    bool ok;
+    int first;
+    int limit;
+    int line;
+    int column;
+    int rowFirst;
+    int rowLimit;
+}
+
+public record Number { bool ok; int value; int stop; }
+
+public Coordinates Locate(string source, int start, int length) {
+    var site = TryTextLocation(source, start, length);
+    return Coordinates(site.ok, site.first, site.limit, site.line, site.column, site.rowFirst, site.rowLimit);
+}
+
+public Location Window(string source, int start, int length) {
+    var part = TryTextWindow(source, start, length);
+    return Location(part.ok, part.first, part.limit, part.line, part.column, part.row, part.selection);
+}
+
+public int First(string source, int start, int length) {
+    return TryTextWindow(source, start, length).first;
+}
+
+public Number Digits(string input, bool negative) {
+    var parsed = ParseDecimalDigits(input, negative);
+    return Number(parsed.ok, parsed.value, parsed.stop);
+}

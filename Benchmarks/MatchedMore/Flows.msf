@@ -1,0 +1,25 @@
+int Directory(int account)
+{
+    var shard = Resolve(account);
+    var entry = Fetch(shard);
+    return Badge(entry);
+}
+
+int Balance(int account)
+{
+    var asset = Asset(account);
+    var offset = Offset(account);
+    return asset + offset;
+}
+
+bytes Labels(bytes raw)
+{
+    var textValue = DecodeUtf8(raw);
+    var rows = SplitLines(textValue);
+    var clean = TrimLines(rows);
+    var kept = NonEmpty(clean);
+    var unique = Distinct(kept);
+    var sorted = Sort(unique);
+    var joined = JoinLines(sorted);
+    return Utf8(joined);
+}

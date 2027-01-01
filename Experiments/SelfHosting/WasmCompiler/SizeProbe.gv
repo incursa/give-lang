@@ -1,0 +1,6 @@
+namespace SizeProbe;
+import Playground;
+
+public int main(int n) {
+    return ByteCount(Compile("int main(){return " + FormatInt(n) + ";}"));
+}

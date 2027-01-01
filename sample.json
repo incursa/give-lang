@@ -1,0 +1,14 @@
+{"functions":[
+  {"name":"main","parameters":[],"body":[
+    {"id":"one","op":"const","value":1},
+    {"id":"delay","op":"read","resource":"db"},
+    {"id":"pair","op":"call","function":"split","args":["one","delay"]},
+    {"id":"commit","op":"serial","body":[
+      {"id":"gate","op":"check","args":["pair.late"]},
+      {"id":"save","op":"write","resource":"audit","args":["pair.early"]}
+    ]}
+  ],"returns":{"early":"pair.early","late":"pair.late"}},
+  {"name":"split","parameters":["x","y"],"body":[
+    {"id":"double","op":"add","args":["x","x"]}
+  ],"returns":{"early":"double","late":"y"}}
+]}

@@ -1,0 +1,79 @@
+namespace LocalReferences;
+import Frontend.Assemble;
+import Give.Forests;
+import Give.SlotMaps;
+import Indexes;
+
+private record LocalBinding { int ordinal; int writes; bool writable; }
+public record SlotUse { int position; int declaration; int writes; }
+public record SlotPlan { SlotUse[] accesses; int error; }
+
+// Opening events happen at the first row of each subtree. The postorder
+// traversal then sees initializers before declarations and each assignment
+// after its operands. Both arms of a branch contribute static uses.
+public SlotPlan PlanLocals(Input input) {
+    var tokens = Tokens(input.source);
+    var tree = NewForest<Reduction>();
+    var starts = int[]();
+    var indices = int[]();
+    foreach (var row in input.rows) {
+        var node = NodeCount(tree);
+        tree = AppendNode(tree, row, row.arity);
+        starts = Append(starts, 0);
+        indices = Append(indices, -1);
+        if (row.kind == "Block" || row.kind == "Function") {
+            var first = SubtreeStart(tree, node);
+            starts = ReplaceAt(starts, first, starts[first] + 1);
+        } else if (row.kind == "For") {
+            // Bind the read-only index after the bound expression but
+            // before the body opens, even when its first statement is a block.
+            var bound = ChildAt(tree, node, row.arity - 2);
+            indices = ReplaceAt(indices, bound, row.first + 3);
+        }
+    }
+    var root = SingleRoot(tree);
+    var names = EmptyIndex<string, int>();
+    var table = NewSlotMap<LocalBinding>();
+    var uses = SlotUse[]();
+    var next = 0;
+    for (var i = 0; i < root; i++) {
+        for (var j = 0; j < starts[i]; j++) { table = EnterSlots(table); }
+        var item = NodeAt(tree, i);
+        var events = if (indices[i] < 0) { 1 } else { 2 };
+        for (var k = 0; k < events; k++) {
+            var index = k == 1;
+            if (index) { table = EnterSlots(table); }
+            var declaration = index || item.kind == "Let" || item.kind == "Parameter";
+            var write = item.kind == "Assign" || item.kind == "Update";
+            if (!declaration && !write && item.kind != "Name") { continue; }
+            var at = if (index) { indices[i] } else {
+                if (declaration) { NodeAt(tree, ChildAt(tree, i, 0)).end } else { item.first }
+            };
+            var name = tokens[at].text;
+            if (!declaration && !write && (name == "true" || name == "false")) { continue; }
+            var entry = EnsureEntry(OpenName<int>(names, name), at);
+            var id = EntryPosition(entry);
+            if (id == SlotCount(table)) { table = RegisterSlot(table); }
+            names = EntryTable(entry);
+            var found = SlotPosition(table, id) >= 0;
+            // The language rejects a second live declaration, including in
+            // an inner block. A sibling may reuse the spelling and row.
+            if (found == declaration) { return SlotPlan(SlotUse[](), tokens[at].start); }
+            if (declaration) {
+                table = BindSlot(table, id, LocalBinding(next, 0, !index && item.kind == "Let"));
+                next = next + 1;
+            } else if (write) {
+                var old = SlotValue(table, id);
+                if (!old.writable) { return SlotPlan(SlotUse[](), tokens[at].start); }
+                table = AssignSlot(table, id, LocalBinding(old.ordinal, old.writes + 1, true));
+            }
+            var current = SlotValue(table, id);
+            uses = Append(uses, SlotUse(SlotPosition(table, id), current.ordinal, current.writes));
+        }
+        if (item.kind == "Block" || item.kind == "Function" || item.kind == "For") {
+            table = LeaveSlots(table);
+        }
+    }
+    return Require(NodeAt(tree, root).kind == "Unit" && BindingCount(table) == 0 && SlotDepth(table) == 0,
+        SlotPlan(uses, -1));
+}

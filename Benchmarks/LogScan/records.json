@@ -1,0 +1,9 @@
+{
+  "schema": "give.recipe.v1",
+  "range": {"schema":"give.ranges.v1","order":"input","reset":"Lines.NextBlock","cut":"Lines.NextLine","minimum":1},
+  "decode": "Http.Status",
+  "filter": null,
+  "map": "Category",
+  "reduction": "histogram",
+  "bins": 3
+}

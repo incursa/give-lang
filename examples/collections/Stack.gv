@@ -1,0 +1,56 @@
+namespace Give.Stacks;
+
+// Pop changes the logical depth. A later Push reuses the vacant position.
+public record Stack<T> {
+    private T[] values;
+    private int count;
+}
+
+public Stack<T> Empty<T>() {
+    return Stack<T>(T[](), 0);
+}
+
+public int Depth<T>(Stack<T> stack) {
+    return stack.count;
+}
+
+public Stack<T> Push<T>(Stack<T> stack, T value) {
+    if (stack.count == Count(stack.values)) {
+        return Stack<T>(Append(stack.values, value), stack.count + 1);
+    }
+    return Stack<T>(ReplaceAt(stack.values, stack.count, value), stack.count + 1);
+}
+
+// An empty peek fails with Bounds. Popping an empty stack leaves it empty.
+public T Peek<T>(Stack<T> stack) {
+    return stack.values[stack.count - 1];
+}
+
+// Offset zero is the top. A negative offset must never reach a popped frame.
+public T PeekAt<T>(Stack<T> stack, int offset) {
+    return stack.values[if (offset < 0) { 0 - 1 } else { stack.count - 1 - offset }];
+}
+
+public T PeekOr<T>(Stack<T> stack, T fallback) {
+    return if (stack.count == 0) { fallback } else { Peek<T>(stack) };
+}
+
+public Stack<T> ReplaceTop<T>(Stack<T> stack, T value) {
+    return Stack<T>(ReplaceAt(stack.values, stack.count - 1, value), stack.count);
+}
+
+public Stack<T> Pop<T>(Stack<T> stack) {
+    if (stack.count == 0) { return stack; }
+    return Stack<T>(stack.values, stack.count - 1);
+}
+
+// Copy the live prefix into independent storage after a deep pop.
+public Stack<T> TrimStack<T>(Stack<T> stack) {
+    if (stack.count == 0) { return Empty<T>(); }
+    if (stack.count == Count(stack.values)) { return stack; }
+    var live = T[]();
+    for (var i = 0; i < stack.count; i++) {
+        live = Append(live, stack.values[i]);
+    }
+    return Stack<T>(live, stack.count);
+}

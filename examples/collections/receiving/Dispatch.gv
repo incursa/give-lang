@@ -1,0 +1,14 @@
+namespace Dispatch;
+import Receiving;
+import Gate;
+
+public ulong main(ulong last) {
+    var items = Append(Arrival[](), Arrival("west", 7UL));
+    items = Append(items, Arrival("east", 4UL));
+    items = Append(items, Arrival("east", 8UL));
+    items = Append(items, Arrival("west", last));
+    return LastRepeat(items) switch {
+        NoRepeat() => 0UL,
+        Repeat(dock, tag) => tag
+    };
+}

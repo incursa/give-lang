@@ -1,0 +1,8 @@
+namespace Locations;
+
+public record BinId { int number; equality(number); ordinal(number); requires Valid; }
+public record ShelfId { int number; }
+
+private bool Valid(int number) {
+    return number > 0;
+}

@@ -1,0 +1,47 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Link the exact C# client and compiler image exercised by the JIT.
+       The caller supplies a complete set of cached .NET 10 packs. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>Compare</AssemblyName>
+    <TargetName>Compare</TargetName>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <PublishAot>true</PublishAot>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <IlcTreatWarningsAsErrors>true</IlcTreatWarningsAsErrors>
+    <ILLinkTreatWarningsAsErrors>true</ILLinkTreatWarningsAsErrors>
+    <TrimmerSingleWarn>false</TrimmerSingleWarn>
+    <IlcSingleThreaded>true</IlcSingleThreaded>
+    <Optimize>true</Optimize>
+    <DebugType>none</DebugType>
+    <NativeDebugSymbols>false</NativeDebugSymbols>
+    <_targetOS>win</_targetOS>
+    <_targetArchitecture>x64</_targetArchitecture>
+    <_targetArchitectureWithAbi>x64</_targetArchitectureWithAbi>
+    <RuntimePackagePath>$(PackRoot)\microsoft.netcore.app.runtime.nativeaot.win-x64\$(PackVersion)</RuntimePackagePath>
+    <IlcHostPackagePath>$(PackRoot)\runtime.win-x64.microsoft.dotnet.ilcompiler\$(PackVersion)</IlcHostPackagePath>
+    <NativeCompilationDuringPublish>false</NativeCompilationDuringPublish>
+    <IlcCompileDependsOn>UseComparedImage;ComputeIlcCompileInputs;SetupOSSpecificProps;ReadSdkFeatures</IlcCompileDependsOn>
+    <IntermediateOutputPath>obj\</IntermediateOutputPath>
+    <OutputPath>bin\</OutputPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <IlcReference Include="$(ClientDir)\CompilerImage.dll" />
+    <IlcReference Include="$(ClientDir)\CompilerSupport.dll" />
+  </ItemGroup>
+  <Target Name="UseComparedImage">
+    <Copy SourceFiles="$(ClientDir)\Compare.dll" DestinationFiles="@(IntermediateAssembly)" />
+  </Target>
+  <Import Project="$(PackRoot)\microsoft.dotnet.ilcompiler\$(PackVersion)\build\Microsoft.NETCore.Native.targets" />
+  <Import Project="$(PackRoot)\microsoft.net.illink.tasks\$(PackVersion)\build\Microsoft.NET.ILLink.targets" />
+  <Target Name="ReadSdkFeatures">
+    <ItemGroup>
+      <_TrimmerFeatureSettings Include="@(RuntimeHostConfigurationOption)" Condition="'%(RuntimeHostConfigurationOption.Trim)' == 'true'" />
+    </ItemGroup>
+    <Error Condition="'$(DynamicCodeSupport)' != 'false' Or '$(StartupHookSupport)' != 'false' Or '$(CustomResourceTypesSupport)' != 'false'"
+           Text="Expected the SDK Native AOT feature settings." />
+  </Target>
+</Project>

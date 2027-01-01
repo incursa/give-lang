@@ -1,0 +1,28 @@
+int main()
+{
+    var units = read(input.number);
+    var supplierRate = read(input.remote);
+
+    // Only bulk orders need this chain, including the delayed supplier rate.
+    var handling = 1;
+    var rate = supplierRate + handling;
+    var bulk = units * rate;
+
+    var price = quote(units, bulk);
+    var shown = write(output.total, price);
+    return shown;
+}
+
+int quote(int number, int bulk)
+{
+    if (number < 10)
+    {
+        var retail = 12;
+        var subtotal = number * retail;
+        return subtotal;
+    }
+    else
+    {
+        return bulk;
+    }
+}

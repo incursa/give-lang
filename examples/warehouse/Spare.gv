@@ -1,0 +1,51 @@
+namespace Dispatch;
+import Handling;
+
+public record Worklist {
+    bytes local;
+    int maxLocal;
+    int safety;
+    int minutes;
+    int setup;
+    bytes remote;
+    int maxRemote;
+    int perUnit;
+    bytes delays;
+    bytes repairs;
+}
+
+private int RecordMinutes(int picking, int repairs) {
+    return picking + repairs;
+}
+
+public int main(Worklist jobs) {
+    var used = 0;
+    var localLimit = Tighter(jobs.safety, jobs.maxLocal);
+    foreach (var count in jobs.local) {
+        if (used >= jobs.minutes) { break; }
+        if (count > localLimit) { continue; }
+        if (count == 0) { continue; }
+        var duration = PickMinutes(jobs.setup, jobs.perUnit, count);
+        if (duration > jobs.minutes - used) { break; }
+        used = used + duration;
+    }
+    if (used >= jobs.minutes) { return used; }
+    var maintenance = 0;
+    foreach (var pieces in jobs.repairs) {
+        if (pieces == 0) { continue; }
+        maintenance = maintenance + PickMinutes(jobs.setup, jobs.perUnit, pieces);
+    }
+    var extra = 0;
+    foreach (var delay in jobs.delays) { extra = extra + delay; }
+    var remoteLimit = jobs.maxRemote - extra;
+    foreach (var count in jobs.remote) {
+        if (used >= jobs.minutes) { break; }
+        if (count > remoteLimit) { continue; }
+        if (count > jobs.safety) { continue; }
+        if (count == 0) { continue; }
+        var duration = PickMinutes(jobs.setup, jobs.perUnit, count);
+        if (duration > jobs.minutes - used) { break; }
+        used = used + duration;
+    }
+    return RecordMinutes(used, if (used < jobs.minutes) { maintenance } else { 0 });
+}

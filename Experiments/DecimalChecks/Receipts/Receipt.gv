@@ -1,0 +1,8 @@
+record Receipt { text printed; }
+
+Receipt main(text input) {
+    var price = ParseDecimal(input);
+    var fee = price.MultiplyTo(Decimal(75, 3), 2);
+    var total = price.Add(fee);
+    return Receipt(FormatDecimal(total));
+}

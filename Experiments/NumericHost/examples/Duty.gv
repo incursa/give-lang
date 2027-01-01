@@ -1,0 +1,20 @@
+// Allocate up to seven days, starting at a caller-selected date.
+// The opening balance survives an empty window or a day off.
+record Week {
+    int first;
+    int until;
+    int holiday;
+    int opening;
+    int workers;
+}
+
+int main(Week week) {
+    var daily = 120 / week.workers;
+    var balance = week.opening;
+    for (var day = week.first; day < week.until; day++) {
+        if (day - week.first == 7) { break; }
+        if (day == week.holiday) { continue; }
+        balance = balance + daily;
+    }
+    return balance;
+}

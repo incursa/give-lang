@@ -1,0 +1,19 @@
+// Both inputs can arrive independently. A downstream caller adds 41.
+int main()
+{
+    var number = read(local);
+    var second = read(remote);
+    var answer = Decide(number, second);
+    var offset = 41;
+    var total = add(answer, offset);
+    return total;
+}
+
+int Decide(int number, int second)
+{
+    if (number < 10) {
+        return 1;
+    } else {
+        return check(second);
+    }
+}

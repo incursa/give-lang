@@ -1,0 +1,97 @@
+/// Decide whether a membership may renew on the supplied calendar day.
+lines Assess(int membershipId, int accountId, int asOfDay, int hasExpiry, int expiryDay, int hasGrace, int graceDays)
+{
+    var late = DaysLate(hasExpiry, expiryDay, asOfDay);
+    var policy = LookupGrace(membershipId, accountId);
+    var limit = AppliedGrace(late, hasGrace, graceDays, policy);
+    var status = Review(hasExpiry, expiryDay, asOfDay, late, limit);
+
+    // Receipt v1 echoes both optional flags as well as their payloads.
+    var version = 1;
+    var header = Pair(version, status);
+    var ids = Pair(membershipId, accountId);
+    var today = Cell(asOfDay);
+    var expiry = Pair(hasExpiry, expiryDay);
+    var grace = Pair(hasGrace, graceDays);
+    var findings = Pair(late, limit);
+    var identity = AppendLines(header, ids);
+    var dates = AppendLines(today, expiry);
+    var first = AppendLines(identity, dates);
+    var last = AppendLines(grace, findings);
+    var result = AppendLines(first, last);
+    return result;
+}
+
+int DaysLate(int present, int expiry, int today)
+{
+    if (present)
+    {
+        var result = PositiveDifference(today, expiry);
+        return result;
+    }
+    else { return 0; }
+}
+
+int PositiveDifference(int today, int expiry)
+{
+    if (expiry < today) { return today - expiry; }
+    else { return 0; }
+}
+
+int AppliedGrace(int late, int supplied, int days, int policy)
+{
+    if (late)
+    {
+        var result = ChooseGrace(supplied, days, policy);
+        return result;
+    }
+    else { return 0; }
+}
+
+int ChooseGrace(int supplied, int days, int policy)
+{
+    if (supplied) { return days; }
+    else { return policy; }
+}
+
+int Review(int present, int expiry, int today, int late, int limit)
+{
+    if (present)
+    {
+        var result = Window(expiry, today, late, limit);
+        return result;
+    }
+    else { return 1; }
+}
+
+int Window(int expiry, int today, int late, int limit)
+{
+    var ahead = expiry - today;
+    if (ahead < 31)
+    {
+        var result = CheckLimit(late, limit);
+        return result;
+    }
+    else { return 2; }
+}
+
+int CheckLimit(int late, int limit)
+{
+    if (limit < late) { return 3; }
+    else { return 0; }
+}
+
+lines Cell(int n)
+{
+    var digits = FormatInt(n);
+    var result = SplitLines(digits);
+    return result;
+}
+
+lines Pair(int a, int b)
+{
+    var first = Cell(a);
+    var second = Cell(b);
+    var result = AppendLines(first, second);
+    return result;
+}

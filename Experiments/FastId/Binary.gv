@@ -1,0 +1,11 @@
+namespace Incursa.Ids;
+import Give.Binary;
+
+// Use the same domain policy as Generation.gv. Only the byte reads change.
+public long GuidWithWords(bytes guid, long limit) requires (ByteCount(guid) == 16) {
+    return Constrain(Read64LE(guid, 0) ^ Read64LE(guid, 8), limit);
+}
+
+public long DigestWithWords(bytes digest, long limit) requires (ByteCount(digest) == 32) {
+    return Constrain(Read64LE(digest, 0), limit);
+}

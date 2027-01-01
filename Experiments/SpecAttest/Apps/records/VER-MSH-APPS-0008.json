@@ -1,0 +1,18 @@
+{
+  "artifact_id": "VER-MSH-APPS-0008",
+  "artifact_type": "verification",
+  "title": "Host input rejection",
+  "domain": "give",
+  "status": "planned",
+  "owner": "Incursa",
+  "verifies": [
+    "REQ-MSH-APPS-0008"
+  ],
+  "scope": "Apps CLI probe group 8",
+  "verification_method": "Offline CLI oracle",
+  "procedure": [
+    "Run bash Experiments/SpecAttest/Apps/run.sh with an absolute path to Apps.dll.",
+    "Require exit zero and inspect this group in the JSON snapshot."
+  ],
+  "expected_result": "Each invalid command exits 1 after its positive control succeeds."
+}

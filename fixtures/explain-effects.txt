@@ -1,0 +1,61 @@
+Physical trace (one schedule)
+Eligible = next transitions. Only run executes. Waits show the first pending edge of each kind when it changes.
+Inputs need values. Success accepts ok/skipped. Order accepts any settlement. * fences all effects.
+
+#1 eligible  main/zero(run)  main/a(run)
+  wait main/ifLog/log for guard main/zero
+  wait main/z for input main/zero, order main/ifLog/log
+  wait main/readBack for order main/ifLog/log
+  wait main/fence for input main/zero, order main/ifLog/log
+  wait main/done for input main/zero, order main/fence
+  choose main/zero const 0 [main /functions/0/body/0]
+  => ok 0
+
+#2 eligible  main/ifLog/log(skip)  main/a(run)
+  wait main/z for order main/ifLog/log
+  wait main/fence for order main/ifLog/log
+  wait main/done for order main/fence
+  choose main/ifLog/log write resource="db" [main /functions/0/body/1/body/0]
+    guard main/zero != 0 with ok(0) -> false
+  => skipped by guard main/zero
+
+#3 eligible  main/z(run)  main/a(run)
+  wait main/readBack for order main/z
+  wait main/fence for order main/z
+  choose main/z write resource="db" [main /functions/0/body/2]
+    input main/zero=ok(0)
+    order main/ifLog/log=skipped
+  => failed "injected"
+
+#4 eligible  main/readBack(run)  main/a(run)
+  wait main/fence for order main/readBack
+  choose main/readBack read resource="db" [main /functions/0/body/3]
+    order main/ifLog/log=skipped, main/z=failed
+  => ok 0  available last
+
+#5 eligible  main/a(run)  main/fence(run)
+  choose main/a fail [main /functions/0/body/4]
+  => failed "explicit"
+
+#6 eligible  main/fence(run)
+  choose main/fence opaque resource="*" [main /functions/0/body/5]
+    input main/zero=ok(0)
+    order main/ifLog/log=skipped, main/z=failed, main/readBack=ok(0)
+  => ok 0
+
+#7 eligible  main/done(run)
+  choose main/done write resource="audit" [main /functions/0/body/6]
+    input main/zero=ok(0)
+    order main/fence=ok(0)
+  => ok 0
+
+Observation after drain
+  output last <- main/readBack = 0
+  output saved <- main/z = unavailable (failed)
+  failures (ordinal ID) main/a="explicit", main/z="injected"
+  effects (normalized)
+    main/z write "db" = null failed "injected"
+    main/readBack read "db" = 0
+    main/fence opaque "*" = 0
+    main/done write "audit" = 0
+  world "audit"=0

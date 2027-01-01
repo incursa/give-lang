@@ -1,0 +1,29 @@
+namespace WalkCases;
+import Give.Reachability;
+
+// A closed ring has one duplicate edge at each node. All nodes are reached
+// exactly once. Ask for the last route or just the length of the walk.
+public int Ring(int size, int id, int query) {
+    var graph = Neighbors[]();
+    for (var i = 0; i < size; i++) {
+        var next = NodeId(if (i + 1 == size) { 0 } else { i + 1 });
+        graph = Append(graph, Neighbors(Append(Append(NodeId[](), next), next)));
+    }
+    var walk = Traverse(graph, Append(NodeId[](), NodeId(0)));
+    if (query == 0) { return VisitCount(walk); }
+    if (query == 1) { return VisitAt(walk, id).parent; }
+    if (query == 2) { return VisitPosition(walk, id); }
+    if (query == 3) { return DistanceTo(walk, id); }
+    return PathTo(walk, id)[id].value;
+}
+
+// Traversals are ordinary records. Refuse a malformed inverse or path
+// supplied by a different producer before trusting any distance as a bound.
+public int Supplied(int rootParent, int parent, int distance, int position, int query) {
+    var rows = Append(Append(Visit[](), Visit(0, rootParent, 0)), Visit(1, parent, distance));
+    var slots = Append(Append(Discovery[](), Discovery(0)), Discovery(position));
+    var walk = Traversal(rows, slots);
+    if (query == 0) { return DistanceTo(walk, 1); }
+    if (query == 1) { return Count(PathTo(walk, 1)); }
+    return PathTo(walk, 1)[0].value;
+}

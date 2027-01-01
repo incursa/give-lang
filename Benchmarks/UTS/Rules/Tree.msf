@@ -1,0 +1,28 @@
+int Capped(int count)
+{
+    if (count < 100) { return count; }
+    else { return 100; }
+}
+
+/// T1 samples the geometric distribution only above the depth limit.
+int Fixed(int depth, int draw)
+{
+    if (depth < 10) {
+        var count = InverseCdf(draw);
+        return Capped(count);
+    }
+    else { return 0; }
+}
+
+int Trial(int draw)
+{
+    // T3 uses ceil(0.124875 * 2^31) as an exclusive upper bound.
+    if (draw < 268167021) { return 8; }
+    else { return 0; }
+}
+
+int Binomial(int depth, int draw)
+{
+    if (depth) { return Trial(draw); }
+    else { return 2000; }
+}

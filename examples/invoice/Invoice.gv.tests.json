@@ -1,0 +1,12 @@
+{
+  "schema": "give.tests.v1",
+  "cases": [
+    {"input":"3", "stdout":"Invoice 375 cents\n", "exit":0},
+    {"input":"0", "stdout":"Invoice 0 cents (free)\n", "exit":0},
+    {"input":"1", "stdout":"Invoice 125 cents\n", "exit":0},
+    {"input":"17179869", "stdout":"Invoice 2147483625 cents\n", "exit":0},
+    {"input":"-1", "stdout":"", "failure":"Contract"},
+    {"input":"17179870", "stdout":"", "failure":"Overflow"},
+    {"input":"2147483647", "stdout":"", "failure":"Overflow"}
+  ]
+}

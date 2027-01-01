@@ -1,0 +1,19 @@
+// Add a signed offset to each channel of a packed RGB color.
+int main()
+{
+    var packed = read(input.color);
+    var offset = read(input.offset);
+    var low = -255;
+    var high = 255;
+    var step = BclClamp(offset, low, high);
+
+    var red = BclRed(packed);
+    var green = BclGreen(packed);
+    var blue = BclBlue(packed);
+    var r = red + step;
+    var g = green + step;
+    var b = blue + step;
+    var adjusted = BclPackRgb(r, g, b);
+    var shown = write(output.colorcode, adjusted);
+    return shown;
+}

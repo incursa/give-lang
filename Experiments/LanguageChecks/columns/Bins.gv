@@ -1,0 +1,76 @@
+namespace Bins;
+
+private int[] Sequence(int first, int n) {
+    var items = int[]();
+    for (var i = 0; i < n; i++) {
+        items = Append(items, first + i);
+    }
+    return items;
+}
+
+public int SumSquares(int first, int n) {
+    var bins = Sequence(first, n);
+    var sum = 0;
+    for (var i = 0; i < Count(bins); i++) {
+        sum = sum + bins[i] * bins[i];
+    }
+    return sum;
+}
+
+public int Last(int first, int n) {
+    var bins = Sequence(first, n);
+    return bins[Count(bins) - 1];
+}
+
+public int Extent(int n) {
+    var bins = ulong[]();
+    for (var i = 0; i < n; i++) {
+        bins = Append(bins, (ulong)i);
+    }
+    return Count(bins);
+}
+
+private int First(int x, int unused) { return x; }
+public int Ignore(int x) { return First(x, x + 1); }
+public int Delayed(int x, int n) { return Count(Sequence(x + 1, n)); }
+public int Need(int x) { return Require(x == 0, x + 1); }
+public ulong Shift(int n) { return 1UL << n; }
+public serial ulong Earlier(int x, int n) {
+    var first = x + 1;
+    return Shift(n) + (ulong)first;
+}
+public int Expose(int n) {
+    var items = int[]();
+    for (var i = 0; i < n; i++) { items = Append(items, Count(items)); }
+    return Count(items);
+}
+
+public int Nested(int rows, int width) {
+    var sum = 0;
+    for (var i = 0; i < rows; i++) {
+        var mark = i + 1;
+        for (var j = 0; j < width; j++) {
+            sum = sum + mark;
+        }
+    }
+    return sum;
+}
+
+public int NestedFault(int n, int x) {
+    var bins = Sequence(x + 1, n);
+    return bins[0];
+}
+
+public int High(int n, int x) {
+    var bins = ulong[]();
+    for (var i = 0; i < n; i++) {
+        bins = Append(bins, (ulong)(x + i));
+    }
+    return Count(bins);
+}
+
+public ulong Multiply(ulong x, ulong y) { return x * y; }
+
+public int Branch(int n) {
+    return if (n == 0) { 100 } else { n + 1 };
+}

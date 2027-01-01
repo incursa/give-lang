@@ -1,0 +1,724 @@
+namespace Frontend.Lexer;
+import Give.Stacks;
+import Give.Text;
+
+// Event widths count scalars. Diagnostic spans use UTF-16 units.
+
+private bool Letter(char c) {
+    return c == '_' || (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z');
+}
+
+private bool Digit(char c) { return c >= '0' && c <= '9'; }
+
+private bool Space(char c) {
+    return c == ' ' || c == '\t' || c == '\v' || c == '\f';
+}
+
+private bool Eol(char c) { return c == '\r' || c == '\n'; }
+
+public union Keyword {
+    Fn(); Let(); Call(); Serial(); Par(); If(); Else(); Return();
+}
+
+public union Punctuation {
+    OpenParen(); CloseParen(); OpenBrace(); CloseBrace(); Comma();
+    Semicolon(); Dot(); OpenBracket(); CloseBracket();
+}
+
+public union Operator {
+    Equal(); Minus(); Less(); Plus(); Star(); Slash(); Percent();
+    Ampersand(); Pipe(); Caret(); Greater(); Not(); Tilde(); DotDot();
+    ShiftLeft(); ShiftRight(); UnsignedShiftRight(); LessEqual();
+    GreaterEqual(); EqualEqual(); NotEqual(); AndAlso(); OrElse();
+}
+
+public union Kind {
+    Bad(); EndOfFile(); Identifier(); Number(); QuotedText(); Character();
+    Keyword(Keyword word); Punctuation(Punctuation mark); Operator(Operator op);
+    TemplateStart(); TemplateText(); HoleStart(); HoleEnd(); TemplateEnd();
+}
+
+public union TriviaKind {
+    Whitespace(); LineBreak(); LineComment(); BlockComment();
+}
+
+// Preserve the reason and its arguments until the report is requested.
+public union Problem {
+    Unexpected(char symbol);
+    UnclosedComment();
+    UnclosedQuote();
+    InvalidCharacter();
+    InvalidEscape();
+    Indentation();
+    MissingQuote();
+    MultipleDollars();
+    Nesting();
+    ClosingLine();
+    UnclosedInterpolation();
+    UnmatchedBrace();
+    BraceRun();
+    FormatSuffix();
+    UnclosedHole(int braces);
+    QuoteCount(int quotes);
+    UnclosedRaw(int quotes);
+    BraceCount(int braces);
+}
+
+public record Diagnostic {
+    Problem problem;
+    int start;
+    int width;
+}
+
+public record Trivia {
+    TriviaKind kind;
+    string text;
+    int start;
+    int width;
+}
+
+public union Fragment {
+    Absent();
+    Value(string text, bool raw, int margin, bool startsLine);
+}
+
+public record Token {
+    Kind kind;
+    string text;
+    int start;
+    int width;
+    Trivia[] leading;
+    Fragment fragment;
+}
+
+public record Stream {
+    Token[] tokens;
+    Diagnostic[] diagnostics;
+}
+
+// Only a token, trivia or a broken closing quote consumes source. A
+// diagnostic can refer back to an opener. Abort unwinds a template.
+public union Event {
+    Token(Kind kind);
+    Trivia(TriviaKind kind);
+    Report(Diagnostic diagnostic);
+    BrokenEnd();
+    Abort();
+}
+
+public record Lexeme {
+    Event item;
+    int width;
+}
+
+public record Hint {
+    int end;
+}
+
+private Kind Word(string name) {
+    if (name == "fn") { return Kind.Keyword(Keyword.Fn()); }
+    if (name == "let") { return Kind.Keyword(Keyword.Let()); }
+    if (name == "call") { return Kind.Keyword(Keyword.Call()); }
+    if (name == "serial") { return Kind.Keyword(Keyword.Serial()); }
+    if (name == "par") { return Kind.Keyword(Keyword.Par()); }
+    if (name == "if") { return Kind.Keyword(Keyword.If()); }
+    if (name == "else") { return Kind.Keyword(Keyword.Else()); }
+    if (name == "return") { return Kind.Keyword(Keyword.Return()); }
+    return Kind.Identifier();
+}
+
+private union Fault {
+    None();
+    Error(Problem problem, int width);
+}
+
+private record Piece {
+    Event item;
+    int end;
+    Fault fault;
+}
+
+private Piece SymbolAt(Kind kind, int end) {
+    return Piece(Event.Token(kind),end,Fault.None());
+}
+
+private Piece TriviaAt(TriviaKind kind, int end) {
+    return Piece(Event.Trivia(kind),end,Fault.None());
+}
+
+private Piece Single(char c, int end) {
+    if (c == '(') { return SymbolAt(Kind.Punctuation(Punctuation.OpenParen()),end); }
+    if (c == ')') { return SymbolAt(Kind.Punctuation(Punctuation.CloseParen()),end); }
+    if (c == '{') { return SymbolAt(Kind.Punctuation(Punctuation.OpenBrace()),end); }
+    if (c == '}') { return SymbolAt(Kind.Punctuation(Punctuation.CloseBrace()),end); }
+    if (c == ',') { return SymbolAt(Kind.Punctuation(Punctuation.Comma()),end); }
+    if (c == ';') { return SymbolAt(Kind.Punctuation(Punctuation.Semicolon()),end); }
+    if (c == '.') { return SymbolAt(Kind.Punctuation(Punctuation.Dot()),end); }
+    if (c == '[') { return SymbolAt(Kind.Punctuation(Punctuation.OpenBracket()),end); }
+    if (c == ']') { return SymbolAt(Kind.Punctuation(Punctuation.CloseBracket()),end); }
+    return SingleOperator(c,end);
+}
+
+private Piece SingleOperator(char c, int end) {
+    if (c == '=') { return SymbolAt(Kind.Operator(Operator.Equal()),end); }
+    if (c == '-') { return SymbolAt(Kind.Operator(Operator.Minus()),end); }
+    if (c == '<') { return SymbolAt(Kind.Operator(Operator.Less()),end); }
+    if (c == '+') { return SymbolAt(Kind.Operator(Operator.Plus()),end); }
+    if (c == '*') { return SymbolAt(Kind.Operator(Operator.Star()),end); }
+    if (c == '/') { return SymbolAt(Kind.Operator(Operator.Slash()),end); }
+    if (c == '%') { return SymbolAt(Kind.Operator(Operator.Percent()),end); }
+    if (c == '&') { return SymbolAt(Kind.Operator(Operator.Ampersand()),end); }
+    if (c == '|') { return SymbolAt(Kind.Operator(Operator.Pipe()),end); }
+    if (c == '^') { return SymbolAt(Kind.Operator(Operator.Caret()),end); }
+    if (c == '>') { return SymbolAt(Kind.Operator(Operator.Greater()),end); }
+    if (c == '!') { return SymbolAt(Kind.Operator(Operator.Not()),end); }
+    if (c == '~') { return SymbolAt(Kind.Operator(Operator.Tilde()),end); }
+    return Piece(Event.Token(Kind.Bad()),end,Fault.Error(Problem.Unexpected(c),Utf16Width(c)));
+}
+
+private Piece Mark(string s, int i, int n) {
+    var end = i + 2;
+    if (end <= n) {
+        var pair = s[i..end];
+        if (pair == ">>" && end < n && s[end] == '>') {
+            return SymbolAt(Kind.Operator(Operator.UnsignedShiftRight()),end + 1);
+        }
+        if (pair == "..") { return SymbolAt(Kind.Operator(Operator.DotDot()),end); }
+        if (pair == "<<") { return SymbolAt(Kind.Operator(Operator.ShiftLeft()),end); }
+        if (pair == ">>") { return SymbolAt(Kind.Operator(Operator.ShiftRight()),end); }
+        if (pair == "<=") { return SymbolAt(Kind.Operator(Operator.LessEqual()),end); }
+        if (pair == ">=") { return SymbolAt(Kind.Operator(Operator.GreaterEqual()),end); }
+        if (pair == "==") { return SymbolAt(Kind.Operator(Operator.EqualEqual()),end); }
+        if (pair == "!=") { return SymbolAt(Kind.Operator(Operator.NotEqual()),end); }
+        if (pair == "&&") { return SymbolAt(Kind.Operator(Operator.AndAlso()),end); }
+        if (pair == "||") { return SymbolAt(Kind.Operator(Operator.OrElse()),end); }
+    }
+    return Single(s[i],i + 1);
+}
+
+private bool HexDigit(char c) {
+    return Digit(c) || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F');
+}
+
+private int NumberEnd(string s, int i, int n) {
+    var end = i + 1;
+    if (end < n) {
+        var d = s[end];
+        var based = s[i] == '0' && (d == 'x' || d == 'X' || d == 'b' || d == 'B');
+        if (based) { end = end + 1; }
+        // Binary and hex both admit hex digits in a number. Binding validates the value.
+        var left = n - end;
+        for (var k = 0; k < left; k++) {
+            var c = s[end];
+            if (!(c == '_' || Digit(c) || (based && HexDigit(c)))) { break; }
+            end = end + 1;
+        }
+        var suffix = end;
+        for (var k = 0; k < n - suffix; k++) {
+            var c = s[end];
+            if (!(c == 'u' || c == 'U' || c == 'l' || c == 'L')) { break; }
+            end = end + 1;
+        }
+        if (end < n && (Letter(s[end]) || Digit(s[end]))) { end = suffix; }
+    }
+    return end;
+}
+
+private Piece Symbol(string s, int i, int n) {
+    var end = i + 1;
+    var c = s[i];
+    var left = n - end;
+    if (Space(c)) {
+        for (var k = 0; k < left; k++) {
+            if (!Space(s[end])) { break; }
+            end = end + 1;
+        }
+        return TriviaAt(TriviaKind.Whitespace(),end);
+    }
+    if (Eol(c)) {
+        if (c == '\r' && end < n && s[end] == '\n') { end = end + 1; }
+        return TriviaAt(TriviaKind.LineBreak(),end);
+    }
+    if (c == '/' && end < n && s[end] == '/') {
+        for (var k = 0; k < left; k++) {
+            if (Eol(s[end])) { break; }
+            end = end + 1;
+        }
+        return TriviaAt(TriviaKind.LineComment(),end);
+    }
+    if (c == '/' && end < n && s[end] == '*') {
+        end = i + 2;
+        for (var k = 0; k < left - 1; k++) {
+            if (s[end] == '*' && end + 1 < n && s[end + 1] == '/') {
+                end = end + 2;
+                return TriviaAt(TriviaKind.BlockComment(),end);
+            }
+            end = end + 1;
+        }
+        return Piece(Event.Trivia(TriviaKind.BlockComment()),end,Fault.Error(Problem.UnclosedComment(),2));
+    }
+    return Mark(s,i,n);
+}
+
+private int SkipSpace(string s, int i, int n) {
+    var end = i;
+    for (var k = 0; k < n - i; k++) {
+        if (!Space(s[end])) { break; }
+        end = end + 1;
+    }
+    return end;
+}
+
+private bool ScalarEscape(string body) {
+    var n = CodePointCount(body);
+    if (n == 2) {
+        var c = body[1];
+        return c == '\'' || c == '"' || c == '\\' || c == '0' || c == 'a' ||
+            c == 'b' || c == 'f' || c == 'n' || c == 'r' || c == 't' || c == 'v';
+    }
+    if (!((n == 6 && body[1] == 'u') || (n == 10 && body[1] == 'U'))) { return false; }
+    for (var k = 0; k < n - 2; k++) {
+        if (!HexDigit(body[k + 2])) { return false; }
+    }
+    if (n == 10) {
+        if (body[2..4] != "00") { return false; }
+        if (body[4..6] == "10") { return true; }
+        if (body[4] != '0') { return false; }
+        if (body[5] != '0') { return true; }
+    }
+    var first = body[n - 4];
+    var second = body[n - 3];
+    return !((first == 'd' || first == 'D') && !(second >= '0' && second <= '7'));
+}
+
+private bool ValidChar(string body) {
+    var n = CodePointCount(body);
+    if (n == 0) { return false; }
+    if (body[0] == '\\') { return ScalarEscape(body); }
+    return n == 1;
+}
+
+private Piece Quoted(string s, int i, int n, bool single) {
+    var end = i + 1;
+    var closed = false;
+    var recover = n;
+    for (var k = 0; k < n - i - 1; k++) {
+        if (end >= n) { break; }
+        var c = s[end];
+        if (Eol(c)) { break; }
+        if (c == ';') {
+            var next = SkipSpace(s,end + 1,n);
+            if (single) {
+                if (next == n || Eol(s[next]) ||
+                    (s[next] == '}' && (next + 1 == n || s[next + 1] != '\''))) { break; }
+            } else {
+                if (recover == n && next < n && s[next] == '}') { recover = end; }
+            }
+        }
+        end = end + 1;
+        if (c == s[i]) { closed = true; break; }
+        if (c == '\\' && end < n && !Eol(s[end]) && (!single || s[end] != ';')) {
+            if (s[end] == '"') { recover = n; }
+            end = end + 1;
+        }
+    }
+    if (single) {
+        if (!closed || !ValidChar(s[(i + 1)..(end - 1)])) {
+            return Piece(Event.Token(Kind.Character()),end,Fault.Error(Problem.InvalidCharacter(),Length(s[i..end])));
+        }
+        return SymbolAt(Kind.Character(),end);
+    }
+    if (!closed) {
+        if (recover < end) { end = recover; }
+        return Piece(Event.Token(Kind.QuotedText()),end,Fault.Error(Problem.UnclosedQuote(),1));
+    }
+    return SymbolAt(Kind.QuotedText(),end);
+}
+
+private Piece Ordinary(string s, int start, int n) {
+    var pos = start + 1;
+    var c = s[start];
+    var left = n - pos;
+    if (Letter(c)) {
+        for (var k = 0; k < left; k++) {
+            var d = s[pos];
+            if (!(Letter(d) || Digit(d))) { break; }
+            pos = pos + 1;
+        }
+        return SymbolAt(Word(s[start..pos]),pos);
+    }
+    if (c == '"' || c == '\'') {
+        return Quoted(s,start,n,c == '\'');
+    }
+    if (Digit(c)) { return SymbolAt(Kind.Number(),NumberEnd(s,start,n)); }
+    return Symbol(s,start,n);
+}
+
+private int RunEnd(string s, int start, int n, char c) {
+    var p = start;
+    for (var k = 0; k < n - start; k++) {
+        if (s[p] != c) { break; }
+        p = p + 1;
+    }
+    return p;
+}
+
+private Lexeme Emit(Kind kind, int start, int end) {
+    return Lexeme(Event.Token(kind),end - start);
+}
+
+private Lexeme Issue(string s, Problem problem, int start, int size) {
+    var span = Diagnostic(problem,Length(s[0..start]),size);
+    return Lexeme(Event.Report(span),0);
+}
+
+private record Fence {
+    int Dollars;
+    int Quotes;
+    int Body;
+    bool Multi;
+}
+
+private Fence Header(string s, int i, int n) {
+    var a = RunEnd(s,i,n,'$');
+    var b = RunEnd(s,a,n,'"');
+    var quotes = b - a;
+    var body = b;
+    var multi = false;
+    if (quotes < 3) {
+        if (quotes == 2 && a > i) { quotes = 1; body = a + 1; }
+        return Fence(a - i,quotes,body,multi);
+    }
+    var edge = b;
+    for (var k = 0; k < n - b; k++) {
+        if (s[edge] != ' ' && s[edge] != '\t') { break; }
+        edge = edge + 1;
+    }
+    if (edge < n && Eol(s[edge])) {
+        multi = true;
+        body = edge + 1;
+        if (s[edge] == '\r' && body < n && s[body] == '\n') { body = body + 1; }
+    }
+    return Fence(a - i,quotes,body,multi);
+}
+
+// A multiline closing token owns its indentation and the preceding line break.
+private int MarginStart(string s, int body, int quote) {
+    var p = quote;
+    for (var k = 0; k < quote - body; k++) {
+        if (s[p - 1] != ' ' && s[p - 1] != '\t') { break; }
+        p = p - 1;
+    }
+    if (p == body) { return p; }
+    if (!Eol(s[p - 1])) { return -1; }
+    if (s[p - 1] == '\n' && p > body + 1 && s[p - 2] == '\r') { return p - 2; }
+    return p - 1;
+}
+
+private record Segment {
+    Lexeme[] Events;
+    int End;
+    int Hole;
+    bool Closed;
+    bool Damaged;
+}
+
+private Segment TextPart(string s, int opening, int part, int n, Fence f, int lastIssue, Lexeme[] previous) {
+    var raw = f.Quotes >= 3;
+    var p = part;
+    var textEnd = part;
+    var hole = -1;
+    var events = previous;
+    var closed = false;
+    for (var k = 0; k < n - part; k++) {
+        if (p >= n) { break; }
+        var c = s[p];
+        if (!f.Multi && Eol(c)) { break; }
+        if (!raw && c == '\\') {
+            p = p + 1;
+            if (p < n && !Eol(s[p])) { p = p + 1; }
+            continue;
+        }
+        if (c == '"') {
+            var end = p + 1;
+            if (raw) { end = RunEnd(s,p,n,c); }
+            if (end - p < f.Quotes) { p = end; continue; }
+            textEnd = p;
+            if (end - p != f.Quotes) { events = WriteEvent(events,Issue(s,Problem.QuoteCount(f.Quotes),p,end - p)); }
+            if (f.Multi) {
+                var margin = MarginStart(s,f.Body,p);
+                if (margin < 0) { events = WriteEvent(events,Issue(s,Problem.ClosingLine(),p,end - p)); }
+                else { textEnd = margin; }
+            }
+            p = end;
+            closed = true;
+            break;
+        }
+        if (f.Dollars > 0 && (c == '{' || c == '}')) {
+            var after = RunEnd(s,p,n,c);
+            if (!raw) { p = after - ((after - p) % 2); }
+            var count = after - p;
+            if (count >= f.Dollars) {
+                if (c == '}' || count >= 2 * f.Dollars) {
+                    if (raw && f.Dollars == 1 && part > f.Body && c == '}' && count == 1 && lastIssue < 0 && Count(events) == Count(previous)) {
+                        var recover = StatementEnd(s,part,p,n,f.Multi);
+                        if (recover >= 0) { p = recover; break; }
+                    }
+                    events = WriteEvent(events,Issue(s,if (c == '}') { Problem.UnmatchedBrace() } else { Problem.BraceRun() },p,count));
+                } else {
+                    hole = after - f.Dollars;
+                    textEnd = hole;
+                    p = after;
+                    break;
+                }
+            }
+            p = after;
+            continue;
+        }
+        p = p + 1;
+    }
+    if (!closed && hole < 0) {
+        if (raw && f.Dollars != 1 && Count(events) == Count(previous) && (lastIssue < 0 || (lastIssue < opening && (f.Dollars == 0 || part > f.Body)))) {
+            p = RawEnd(s,part,p);
+        }
+        textEnd = p;
+        events = WriteEvent(events,Issue(s,if (raw) { Problem.UnclosedRaw(f.Quotes) } else { Problem.UnclosedInterpolation() },opening,f.Dollars + f.Quotes));
+    }
+    var damaged = Count(events) != Count(previous);
+    if (textEnd > part) { events = WriteEvent(events,Emit(Kind.TemplateText(),part,textEnd)); }
+    if (closed) { events = WriteEvent(events,Emit(Kind.TemplateEnd(),textEnd,p)); }
+    if (hole >= 0) { events = WriteEvent(events,Emit(Kind.HoleStart(),hole,p)); }
+    if (!closed && hole < 0) { events = WriteEvent(events,Lexeme(Event.Abort(),0)); }
+    return Segment(events,p,hole,closed,damaged);
+}
+
+private record InterpolationFrame {
+    int opening;
+    int hole;
+    int width;
+    int braces;
+    int groups;
+}
+
+private bool EndsOperand(Punctuation mark) {
+    return mark switch {
+        CloseBracket() => true, CloseBrace() => true, OpenBracket() => false,
+        OpenBrace() => false, OpenParen() => false, CloseParen() => false,
+        Comma() => false, Semicolon() => false, Dot() => false
+    };
+}
+
+private bool IsOperand(Kind kind) {
+    return kind switch {
+        Identifier() => true, Number() => true, Character() => true, QuotedText() => true,
+        Punctuation(mark) => EndsOperand(mark), Keyword(word) => false, Operator(op) => false,
+        TemplateStart() => false, TemplateText() => false, HoleStart() => false,
+        HoleEnd() => false, TemplateEnd() => true, Bad() => false, EndOfFile() => false
+    };
+}
+
+private bool Operand(Event item, bool previous) {
+    return item switch {
+        Token(kind) => IsOperand(kind), Trivia(kind) => previous,
+        Report(issue) => false, Abort() => false, BrokenEnd() => true
+    };
+}
+
+private bool BrokenHole(string s, int p, int n, InterpolationFrame frame) {
+    var next = SkipSpace(s,p + 1,n);
+    if (next == n || s[next] != ';') { return false; }
+    var quote = frame.opening + frame.width;
+    return !StartsWithAt(s, "\"\"\"", quote);
+}
+
+// Recover only at a plausible statement end. A later fence takes precedence.
+private int RawEnd(string s, int part, int end) {
+    var candidate = end;
+    for (var k = 0; k < end - part; k++) {
+        var i = part + k;
+        if (s[i] == '"' && i + 3 <= end && s[i..(i + 3)] == "\"\"\"") { candidate = end; }
+        if (s[i] == ';' && candidate == end) {
+            var next = SkipSpace(s,i + 1,end);
+            if (next < end && s[next] == '}') { candidate = i; }
+        }
+    }
+    return candidate;
+}
+
+private int StatementEnd(string s, int part, int p, int n, bool multi) {
+    var end = p;
+    for (var k = 0; k < p - part; k++) {
+        if (!Space(s[end - 1])) { break; }
+        end = end - 1;
+    }
+    if (end == part || s[end - 1] != ';') { return -1; }
+    var next = SkipSpace(s,p + 1,n);
+    if (next == n || (!multi && Eol(s[next]))) { return end - 1; }
+    if (!Eol(s[next])) {
+        var words = 0;
+        var remain = n - next;
+        for (var k = 0; k < remain; k++) {
+            if (next == n || !Letter(s[next])) { break; }
+            words = words + 1;
+            var left = n - next;
+            for (var j = 0; j < left; j++) {
+                if (!Letter(s[next]) && !Digit(s[next])) { break; }
+                next = next + 1;
+            }
+            next = SkipSpace(s,next,n);
+        }
+        if (words < 2 || next == n || s[next] != '(') { return -1; }
+    }
+    for (var k = 0; k < n - next; k++) {
+        var i = next + k;
+        if (i + 3 <= n && s[i..(i + 3)] == "\"\"\"") { return -1; }
+    }
+    return end - 1;
+}
+
+private record ScanState {
+    Lexeme[] events;
+    int pos;
+    Stack<InterpolationFrame> stack;
+    int braces;
+    int groups;
+    bool operand;
+    int lastIssue;
+    int hintIndex;
+}
+
+// On a broken quote the scanner consumes the quote. A semicolon can
+// instead terminate several nested expressions at the same position.
+private ScanState RecoverHole(string s, ScanState state, bool broken) {
+    var start = state.pos;
+    var stack = state.stack;
+    var frame = Peek(stack);
+    var events = WriteEvent(state.events,Issue(s,Problem.UnclosedHole(frame.width),frame.hole,frame.width));
+    stack = Pop(stack);
+    if (broken) {
+        events = WriteEvent(events,Lexeme(Event.BrokenEnd(),1));
+    } else {
+        events = WriteEvent(events,Lexeme(Event.Abort(),0));
+        var parents = Depth(stack);
+        for (var level = 0; level < parents; level++) {
+            if (frame.braces != 0) { break; }
+            frame = Peek(stack);
+            events = WriteEvent(events,Issue(s,Problem.UnclosedHole(frame.width),frame.hole,frame.width));
+            events = WriteEvent(events,Lexeme(Event.Abort(),0));
+            stack = Pop(stack);
+        }
+        events = WriteEvent(events,Lexeme(Event.Token(Kind.Punctuation(Punctuation.Semicolon())),1));
+    }
+    return ScanState(events,start + 1,stack,frame.braces,frame.groups,broken,start,state.hintIndex);
+}
+
+private ScanState ScanSegment(string s, int n, Hint[] hints, ScanState state, int opening, Fence fence, int start) {
+    var part = TextPart(s,opening,state.pos,n,fence,state.lastIssue,state.events);
+    var lastIssue = state.lastIssue;
+    var hintIndex = state.hintIndex;
+    if (part.Damaged) { lastIssue = start; }
+    if (hintIndex < Count(hints) && part.Closed && hints[hintIndex].end == part.End) {
+        lastIssue = start;
+        hintIndex = hintIndex + 1;
+    }
+    var stack = state.stack;
+    if (part.Hole >= 0) {
+        stack = Push(stack, InterpolationFrame(opening,part.Hole,fence.Dollars,state.braces,state.groups));
+        return ScanState(part.Events,part.End,stack,0,0,false,lastIssue,hintIndex);
+    }
+    return ScanState(part.Events,part.End,stack,state.braces,state.groups,part.Closed,lastIssue,hintIndex);
+}
+
+private ScanState CloseHole(string s, int n, Hint[] hints, ScanState state) {
+    var start = state.pos;
+    var frame = Peek(state.stack);
+    var end = RunEnd(s,start,n,'}');
+    var events = state.events;
+    var lastIssue = state.lastIssue;
+    if (end - start < frame.width) {
+        lastIssue = start;
+        events = WriteEvent(events,Issue(s,Problem.BraceCount(frame.width),start,end - start));
+    } else { end = start + frame.width; }
+    events = WriteEvent(events,Emit(Kind.HoleEnd(),start,end));
+    var outer = ScanState(events,end,Pop(state.stack),frame.braces,frame.groups,false,lastIssue,state.hintIndex);
+    return ScanSegment(s,n,hints,outer,frame.opening,Header(s,frame.opening,n),start);
+}
+
+private ScanState StartTemplate(string s, int n, Hint[] hints, ScanState state, Fence f) {
+    var start = state.pos;
+    var events = state.events;
+    var lastIssue = state.lastIssue;
+    if (f.Quotes == 0) {
+        var end = start + f.Dollars;
+        events = WriteEvent(events,Issue(s,Problem.MissingQuote(),start,end - start));
+        events = WriteEvent(events,Emit(Kind.Bad(),start,end));
+        return ScanState(events,end,state.stack,state.braces,state.groups,false,start,state.hintIndex);
+    }
+    if (f.Dollars > 1 && f.Quotes == 1) {
+        lastIssue = start;
+        events = WriteEvent(events,Issue(s,Problem.MultipleDollars(),start,f.Dollars));
+    }
+    events = WriteEvent(events,Emit(Kind.TemplateStart(),start,f.Body));
+    var body = ScanState(events,f.Body,state.stack,state.braces,state.groups,false,lastIssue,state.hintIndex);
+    return ScanSegment(s,n,hints,body,start,f,start);
+}
+
+private ScanState Next(string s, int n, Hint[] hints, ScanState state) {
+    var events = state.events;
+    var start = state.pos;
+    var braces = state.braces;
+    var groups = state.groups;
+    var lastIssue = state.lastIssue;
+    var c = s[start];
+    if (Depth(state.stack) > 0) {
+        var broken = c == '"' && braces == 0 && groups == 0 && state.operand && BrokenHole(s,start,n,Peek(state.stack));
+        if (braces == 0 && (broken || c == ';')) { return RecoverHole(s,state,broken); }
+        if (braces == 0 && c == '}') { return CloseHole(s,n,hints,state); }
+        if (braces == 0 && groups == 0 && (c == ':' || c == ',')) {
+            lastIssue = start;
+            events = WriteEvent(events,Issue(s,Problem.FormatSuffix(),start,1));
+        }
+        if (c == '{') { braces = braces + 1; }
+        if (c == '}') { braces = braces - 1; }
+        if (c == '(') { groups = groups + 1; }
+        if (c == ')' && groups > 0) { groups = groups - 1; }
+    }
+    if (c == '$' || c == '"') {
+        var f = Header(s,start,n);
+        if (f.Dollars > 0 || f.Quotes >= 3) { return StartTemplate(s,n,hints,state,f); }
+    }
+    var piece = Ordinary(s,start,n);
+    var before = Count(events);
+    events = piece.fault switch {
+        None() => events,
+        Error(problem,width) => WriteEvent(events,Issue(s,problem,start,width))
+    };
+    var damaged = Count(events) != before;
+    if (damaged) { lastIssue = start; }
+    var operand = !damaged && Operand(piece.item,state.operand);
+    events = WriteEvent(events,Lexeme(piece.item,piece.end - start));
+    return ScanState(events,piece.end,state.stack,braces,groups,operand,lastIssue,state.hintIndex);
+}
+
+// The assembler can request a second pass for deferred fragment errors.
+public Lexeme[] Scan(string s, Hint[] hints) {
+    var n = CodePointCount(s);
+    var state = ScanState(Lexeme[](),0,Empty<InterpolationFrame>(),0,0,false,-1,0);
+    for (var step = 0; step < n; step++) {
+        if (state.pos >= n) { break; }
+        state = Next(s,n,hints,state);
+    }
+    var stack = state.stack;
+    var events = state.events;
+    var remaining = Depth(stack);
+    for (var depth = 0; depth < remaining; depth++) {
+        var frame = Peek(stack);
+        events = WriteEvent(events,Issue(s,Problem.UnclosedHole(frame.width),frame.hole,frame.width));
+        stack = Pop(stack);
+    }
+    return WriteEvent(events,Lexeme(Event.Token(Kind.EndOfFile()),0));
+}
+
+private Lexeme[] WriteEvent(Lexeme[] events, Lexeme event) {
+    return Append(events,event);
+}

@@ -1,0 +1,9 @@
+namespace Desk;
+import Audit;
+
+public string View(int bin, int observed, int units, int version) { return Inspect(bin, observed, units, version); }
+public record Request { int bin; int observed; int units; int version; }
+
+public string main(Request request) {
+    return View(request.bin, request.observed, request.units, request.version);
+}

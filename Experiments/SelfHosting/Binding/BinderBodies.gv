@@ -1,0 +1,789 @@
+namespace Frontend.Binding;
+import Give.Stacks;
+
+private record Operand {
+    ValueType type;
+    Site site;
+    bool failed;
+    IntegerFact number;
+}
+
+private Operand Known(ValueType type, Site site) {
+    return Operand(type,site,false,NonLiteral());
+}
+
+// A failed operand still occupies its argument position. Independent
+// uses are checked, but a missing name supplies no type or call fact.
+private Operand FailedValue(Site site) {
+    return Operand(Scalar(""),site,true,NonLiteral());
+}
+
+private record Local {
+    string name;
+    ValueType type;
+    bool failed;
+    bool readOnly;
+}
+
+// The pre-order name lookup and post-order argument check share one
+// decision, even for a call nested inside another call's arguments.
+private record Names {
+    Stack<int> pending;
+    BindingIssue[] issues;
+}
+
+private union BodyStatus {
+    Active();
+    Failed();
+    Unsupported();
+}
+
+private bool Active(BodyStatus status) {
+    return status switch { Active() => true, Failed() => false, Unsupported() => false };
+}
+
+// Each open body accumulates local uses. Attach its source identity
+// and expand the chosen target only when the entire body succeeds.
+private record ResolvedUse {
+    Site site;
+    int target;
+    ValueType result;
+    TypeArgument[] substitutions;
+    bool inferred;
+}
+
+private record Evaluation {
+    Stack<Operand> values;
+    Local[] locals;
+    ResolvedUse[] calls;
+    Names names;
+    BodyStatus status;
+}
+
+// The defining namespace survives substitution and projections. For
+// primitives the empty namespace denotes the built-in type space.
+private ValueType Scalar(string name) {
+    return PlainType("",name,false);
+}
+
+private string Canonical(string name) {
+    if (name == "string") { return "text"; }
+    return name;
+}
+
+private bool SameType(ValueType left, ValueType right) {
+    return left.owner == right.owner && Canonical(left.name) == Canonical(right.name) && left.array == right.array &&
+        SameArguments(left.arguments,right.arguments);
+}
+
+private int WordWidth(string name) {
+    if (name == "sbyte" || name == "byte") { return 8; }
+    if (name == "short" || name == "ushort") { return 16; }
+    if (name == "int" || name == "uint") { return 32; }
+    if (name == "long" || name == "ulong") { return 64; }
+    return 0;
+}
+
+private bool Signed(string name) {
+    return name == "sbyte" || name == "short" || name == "int" || name == "long";
+}
+
+private bool Assignable(ValueType expected, ValueType actual) {
+    if (SameType(expected,actual)) { return true; }
+    if (expected.array || actual.array || expected.owner != "" || actual.owner != "") { return false; }
+    var from = WordWidth(actual.name);
+    var to = WordWidth(expected.name);
+    if (from == 0 || to == 0) { return false; }
+    if (Signed(expected.name) == Signed(actual.name)) { return from < to; }
+    return Signed(expected.name) && from < to;
+}
+
+private Evaluation Literal(Evaluation state, Step step, bool negative) {
+    var token = ReadInteger(step.word.text,negative);
+    return token switch {
+        Invalid() => Stop(state,IssueCode.MS5116(),step.word.site),
+        Literal(name,magnitude) => WithValue(state,state.values,IntegerOperand(name,magnitude,negative,step.site))
+    };
+}
+
+private ValueType ResolveValueType(Scope scope, string owner, string name, bool array) {
+    if (Primitive(name) || IsProduct(name)) { return PlainType("",name,array); }
+    var target = Lookup(scope,owner,name);
+    if (target >= 0 && DeclaresType(scope.symbols[target].form)) {
+        return PlainType(scope.symbols[target].owner,name,array);
+    }
+    return PlainType(owner,name,array);
+}
+
+private Evaluation Stop(Evaluation state, IssueCode code, Site site) {
+    var issue = BindingIssue(code,site);
+    if (!IsDiagnostic(issue,false)) {
+        return Evaluation(state.values,state.locals,state.calls,state.names,BodyStatus.Unsupported());
+    }
+    var names = Names(state.names.pending,Append(state.names.issues,issue));
+    return Evaluation(state.values,state.locals,state.calls,names,BodyStatus.Failed());
+}
+
+private Evaluation WithValue(Evaluation state, Stack<Operand> rest, Operand value) {
+    return Evaluation(Push(rest,value),state.locals,state.calls,state.names,state.status);
+}
+
+private Evaluation Supply(Evaluation state, ValueType type, Site site) {
+    return WithValue(state,state.values,Known(type,site));
+}
+
+private Site Extend(Site left, Site right) {
+    return Site(left.start,right.start + right.width - left.start);
+}
+
+private Evaluation FailedUse(Evaluation state, Stack<Operand> rest, IssueCode code, Site site) {
+    var names = Names(state.names.pending,Append(state.names.issues,BindingIssue(code,site)));
+    return Evaluation(Push(rest,FailedValue(site)),state.locals,state.calls,names,state.status);
+}
+
+private int LocalIndex(Local[] locals, string name) {
+    for (var i = 0; i < Count(locals); i++) {
+        if (locals[i].name == name) { return i; }
+    }
+    return -1;
+}
+
+private Evaluation Variable(Scope scope, Symbol caller, Evaluation state, Step step) {
+    var name = step.word.text;
+    if (name == "self" && caller.parent != "") {
+        return Supply(state,PlainType(caller.owner,caller.parent,false),step.site);
+    }
+    var position = LocalIndex(state.locals,name);
+    if (position >= 0) {
+        var local = state.locals[position];
+        return WithValue(state,state.values,Operand(local.type,step.site,local.failed,NonLiteral()));
+    }
+    return GlobalValue(scope,caller,state,step);
+}
+
+private Evaluation GlobalValue(Scope scope, Symbol caller, Evaluation state, Step step) {
+    var name = step.word.text;
+    var index = Lookup(scope,caller.owner,name);
+    if (index >= 0) {
+        var found = scope.symbols[index];
+        var item = Definition(scope,found.id);
+        if (IsConstant(item.form)) { return Supply(state,DeclaredValue(scope,found.owner,item.result),step.site); }
+        return Stop(state,IssueCode.Unsupported(),step.site);
+    }
+    if (name == "Numbers" && caller.owner == "") { return Stop(state,IssueCode.Unsupported(),step.site); }
+    if (caller.owner != "") { return Stop(state,IssueCode.MS5105(),step.site); }
+    return FailedUse(state,state.values,IssueCode.MS5105(),step.site);
+}
+
+private Evaluation BindLocal(Scope scope, Symbol caller, Evaluation state, Step step, bool array) {
+    var name = step.word.text;
+    if (LocalIndex(state.locals,name) >= 0) { return Stop(state,IssueCode.MS5104(),step.word.site); }
+    var init = Peek(state.values);
+    var type = TypeUse(step.typeArgument,step.names,array,step.typeArgument.site.width);
+    var declared = if (type.head.text == "var") { init.type } else { DeclaredValue(scope,caller.owner,type) };
+    if (!init.failed && !Receives(declared,init)) {
+        return Stop(state,IssueCode.MS5109(),init.site);
+    }
+    var locals = Append(state.locals,Local(name,declared,init.failed,false));
+    return Evaluation(Pop(state.values),locals,state.calls,state.names,state.status);
+}
+
+private int FieldIndex(Slot[] fields, string name) {
+    for (var i = 0; i < Count(fields); i++) {
+        if (fields[i].name.text == name) { return i; }
+    }
+    return -1;
+}
+
+private Evaluation ProductMember(Evaluation state, Operand receiver, Step step) {
+    var type = ProductField(receiver.type,step.word.text);
+    if (type.name == "") { return FailedUse(state,Pop(state.values),IssueCode.MS5100(),step.word.site); }
+    return WithValue(state,Pop(state.values),Known(type,Extend(receiver.site,step.site)));
+}
+
+private Evaluation BindField(Scope scope, Symbol caller, Evaluation state, Step step) {
+    var receiver = Peek(state.values);
+    if (receiver.failed) { return FailedUse(state,Pop(state.values),IssueCode.MS5100(),step.word.site); }
+    if (!receiver.type.array && receiver.type.owner == "" && IsProduct(receiver.type.name)) {
+        return ProductMember(state,receiver,step);
+    }
+    var index = FindMember(scope,receiver.type.owner,"",receiver.type.name);
+    if (index < 0 || receiver.type.array) { return Stop(state,IssueCode.Unsupported(),step.site); }
+    var declaring = Definition(scope,scope.symbols[index].id);
+    var position = FieldIndex(declaring.parameters,step.word.text);
+    if (position < 0) { return Stop(state,IssueCode.MS5100(),step.site); }
+    var field = declaring.parameters[position];
+    var hidden = HiddenField(field);
+    if (hidden && (receiver.type.owner != caller.owner || scope.symbols[index].pinned)) {
+        return Stop(state,IssueCode.Semantic(SemanticCode.GV2090()),step.word.site);
+    }
+    if (Count(declaring.generics) != Count(receiver.type.arguments)) {
+        return Stop(state,IssueCode.Unsupported(),step.site);
+    }
+    var type = Instantiate(scope,receiver.type.owner,field.type,declaring.generics,receiver.type.arguments);
+    var value = Known(type,Extend(receiver.site,step.site));
+    return Evaluation(Push(Pop(state.values),value),state.locals,state.calls,state.names,state.status);
+}
+
+// Collect actuals from right to left. Type mismatches are then diagnosed
+// in source order, including calls nested inside a receiver or argument.
+private record Arguments {
+    Stack<Operand> rest;
+    Operand[] reverse;
+}
+
+private Arguments TakeArguments(Stack<Operand> values, int count) {
+    var rest = values;
+    var args = Operand[]();
+    for (var i = 0; i < count; i++) {
+        args = Append(args,Peek(rest));
+        rest = Pop(rest);
+    }
+    return Arguments(rest,args);
+}
+
+private bool Intrinsic(string name) {
+    return name == "Count" || name == "Length" || name == "Append" || name == "ReplaceAt" ||
+        name == "Require" || name == "FormatInt" || name == "ParseInt" || name == "CodePointCount" ||
+        name == "TrimLines" || name == "AppendLines" || name == "JoinLines" || name == "NonEmpty" ||
+        name == "Trim" || name == "SplitLines" || name == "Unhex" || name == "Narrow" ||
+        name == "Fold" || name == "Decode" ||
+        name == "Slice" || name == "Packets" || name == "Segments" ||
+        name == "Retain" || name == "Take" || name == "Widen" || name == "Min" || name == "Max" ||
+        name == "Utf8" || name == "Recover";
+}
+
+private record Application {
+    ValueType result;
+    TypeArgument[] substitutions;
+    bool inferred;
+    BindingIssue problem;
+}
+
+private Application BadCall(IssueCode code, Site site) {
+    return Application(Scalar(""),TypeArgument[](),false,BindingIssue(code,site));
+}
+
+// Resolve a free name before visiting nested arguments. In F(G(x))
+// a missing F is the first error even when G is missing as well.
+private Evaluation Callee(Scope scope, Symbol caller, Evaluation state, Step step) {
+    var index = Lookup(scope,caller.owner,step.word.text);
+    var issues = state.names.issues;
+    if (index < 0 && !(index == -1 && (CollectionCall(step.word.text) || ProductCall(step.word.text)))) {
+        if (index == -2 || Intrinsic(step.word.text)) { return Stop(state,IssueCode.Unsupported(),step.word.site); }
+        if (caller.owner != "") { return Stop(state,IssueCode.MS5106(),step.word.site); }
+        issues = Append(issues,BindingIssue(IssueCode.MS5106(),step.word.site));
+    }
+    var names = Names(Push(state.names.pending,index),issues);
+    return Evaluation(state.values,state.locals,state.calls,names,state.status);
+}
+
+private bool FailedArgument(Operand[] args) {
+    for (var i = 0; i < Count(args); i++) {
+        if (args[i].failed) { return true; }
+    }
+    return false;
+}
+
+private Evaluation ProductResult(Scope scope, Symbol caller, Evaluation state, Names names, Arguments args, Step step) {
+    var result = if (step.word.text == "Resolve") {
+        ResolveProduct(scope,caller,step,args.reverse)
+    } else { ConstructProduct(step,args.reverse) };
+    var observed = names;
+    if (step.word.text == "Optional" && Count(args.reverse) == 2 && !OptionalGuard(args.reverse[1].type)) {
+        var problem = BindingIssue(IssueCode.MS5108(),args.reverse[1].site);
+        observed = Names(names.pending,Append(names.issues,problem));
+    }
+    var ready = Evaluation(args.rest,state.locals,state.calls,observed,state.status);
+    if (HasProblem(result.problem)) {
+        if (caller.owner != "" || !IsDiagnostic(result.problem,false)) { return Stop(ready,result.problem.code,result.problem.site); }
+        return FailedUse(ready,args.rest,result.problem.code,result.problem.site);
+    }
+    return Supply(ready,result.result,step.site);
+}
+
+private Evaluation BuiltinResult(Evaluation state, Names names, Arguments args, Step step) {
+    var result = CollectionResult(step,args.reverse);
+    if (HasProblem(result.problem)) { return Stop(state,result.problem.code,result.problem.site); }
+    var value = Known(result.result,step.site);
+    return Evaluation(Push(args.rest,value),state.locals,state.calls,names,state.status);
+}
+
+private Evaluation BindCall(Scope scope, Symbol caller, Evaluation state, Step step, bool method) {
+    var args = TakeArguments(state.values,step.count);
+    var rest = args.rest;
+    var name = step.word.text;
+    var site = step.site;
+    var index = -1;
+    var names = state.names;
+    if (method) {
+        var receiver = Peek(rest);
+        rest = Pop(rest);
+        site = Extend(receiver.site,site);
+        if (receiver.failed) { return FailedUse(state,rest,IssueCode.GV2011(),step.word.site); }
+        index = FindMember(scope,receiver.type.owner,receiver.type.name,name);
+        if (index < 0) { return Stop(state,IssueCode.Unsupported(),step.word.site); }
+        var member = scope.symbols[index];
+        if (!IsVisible(member.access,member.pinned) && !IsVariant(member.form) &&
+            (caller.parent != member.parent || caller.owner != member.owner)) {
+            return Stop(state,IssueCode.GV4014(),step.word.site);
+        }
+    } else {
+        index = Peek(names.pending);
+        names = Names(Pop(names.pending),names.issues);
+    }
+    if (!method && index == -1 && !FailedArgument(args.reverse)) {
+        if (ProductCall(name)) { return ProductResult(scope,caller,state,names,args,step); }
+        if (CollectionCall(name)) { return BuiltinResult(state,names,args,step); }
+    }
+    if (index < 0 || FailedArgument(args.reverse)) {
+        return Evaluation(Push(rest,FailedValue(site)),state.locals,state.calls,names,state.status);
+    }
+    var target = scope.symbols[index];
+    var applied = CheckArguments(scope,caller,target,step,args.reverse);
+    if (HasProblem(applied.problem)) { return Stop(state,applied.problem.code,applied.problem.site); }
+    var fact = ResolvedUse(step.word.site,index,applied.result,applied.substitutions,applied.inferred);
+    var result = Known(applied.result,site);
+    return Evaluation(Push(rest,result),state.locals,Append(state.calls,fact),names,state.status);
+}
+
+private Evaluation Grouped(Evaluation state, Step step) {
+    var value = Peek(state.values);
+    var operand = Operand(value.type,step.site,value.failed,value.number);
+    return Evaluation(Push(Pop(state.values),operand),state.locals,state.calls,state.names,state.status);
+}
+
+private Evaluation Returned(Scope scope, Symbol caller, Evaluation state) {
+    var item = Definition(scope,caller.id);
+    var expected = DeclaredValue(scope,caller.owner,item.result);
+    var value = Peek(state.values);
+    if (!value.failed && !Receives(expected,value)) {
+        if (Count(item.generics) > 0) { return Stop(state,IssueCode.Semantic(SemanticCode.GV2082()),value.site); }
+        return Stop(state,IssueCode.MS5109(),value.site);
+    }
+    return Evaluation(Pop(state.values),state.locals,state.calls,state.names,state.status);
+}
+
+// The interpolation consumes each hole in order. A formatting error
+// belongs to the value, excluding the braces and outer template.
+private Evaluation FormatHole(Evaluation state) {
+    var value = Peek(state.values);
+    var type = value.type;
+    var name = Canonical(type.name);
+    if (!value.failed && (type.array || type.owner != "" || (WordWidth(name) == 0 && name != "bit" &&
+        name != "char" && name != "bool" && name != "text"))) {
+        return Stop(state,IssueCode.GV2029(),value.site);
+    }
+    return Evaluation(Pop(state.values),state.locals,state.calls,state.names,state.status);
+}
+
+private Evaluation ConvertValue(Scope scope, Symbol caller, Evaluation state, Step step) {
+    var value = Peek(state.values);
+    if (value.failed) { return state; }
+    var target = step.typeArgument;
+    var name = value.type.name;
+    // An open type parameter needs an actual substitution before this
+    // conversion can be judged. A concrete nonnumeric source still fails.
+    if (!value.type.array && Generic(Definition(scope,caller.id),name)) {
+        return Stop(state,IssueCode.Unsupported(),target.site);
+    }
+    if (target.text == "int" && DeclaredKey(scope,NominalIndex(scope,value.type),true)) {
+        return WithValue(state,Pop(state.values),Known(Scalar("int"),Extend(step.site,value.site)));
+    }
+    var fromWord = WordWidth(name) > 0;
+    var toWord = WordWidth(target.text) > 0;
+    if (value.type.array || value.type.owner != "" ||
+        !(name == target.text || (fromWord && (toWord || target.text == "bit" || target.text == "char")) ||
+          (toWord && (name == "bit" || name == "char")))) {
+        return Stop(state,IssueCode.GV2071(),target.site);
+    }
+    var site = Extend(step.site,value.site);
+    if (value.number.known && !Fits(value.number,target.text)) {
+        return Stop(state,IssueCode.Semantic(SemanticCode.GV2072()),site);
+    }
+    var result = Operand(Scalar(target.text),site,false,value.number);
+    return WithValue(state,Pop(state.values),result);
+}
+
+private Evaluation NewArray(Scope scope, Symbol caller, Evaluation state, Step step) {
+    var type = DeclaredValue(scope,caller.owner,TypeUse(step.word,step.names,true,step.word.site.width));
+    if (!Primitive(type.name) && !Generic(Definition(scope,caller.id),type.name) && Lookup(scope,caller.owner,type.name) < 0) {
+        return Stop(state,IssueCode.Unsupported(),step.site);
+    }
+    return Supply(state,type,step.site);
+}
+
+private ValueType IndexedType(ValueType type, bool slice) {
+    if (type.array) {
+        if (slice) { return Scalar(""); }
+        return WithStorage(type,false);
+    }
+    if (ScalarKind(type,"text")) {
+        if (slice) { return Scalar("string"); }
+        return Scalar("char");
+    }
+    if (ScalarKind(type,"bytes") || ScalarKind(type,"view")) {
+        if (slice) { return Scalar("view"); }
+        return Scalar("int");
+    }
+    if (type.owner == "" && WordWidth(type.name) > 0 && !slice) { return Scalar("bit"); }
+    return Scalar("");
+}
+
+private BindingIssue DistanceIssue(Operand[] reverse) {
+    for (var i = 0; i < Count(reverse); i++) {
+        var distance = reverse[Count(reverse) - i - 1];
+        if (!ScalarKind(distance.type,"int")) { return BindingIssue(IssueCode.GV2032(),distance.site); }
+    }
+    return Clean();
+}
+
+private Evaluation BindIndex(Evaluation state, Step step, bool slice) {
+    var bounds = TakeArguments(state.values,step.count);
+    var receiver = Peek(bounds.rest);
+    var rest = Pop(bounds.rest);
+    var site = Extend(receiver.site,step.site);
+    if (receiver.failed || FailedArgument(bounds.reverse)) { return WithValue(state,rest,FailedValue(site)); }
+    var type = IndexedType(receiver.type,slice);
+    if (type.name == "") {
+        var where = if (receiver.type.array) { site } else { receiver.site };
+        return Stop(state,IssueCode.GV2031(),where);
+    }
+    var issue = DistanceIssue(bounds.reverse);
+    if (HasProblem(issue)) { return Stop(state,issue.code,issue.site); }
+    return WithValue(state,rest,Known(type,site));
+}
+
+private bool ConditionType(ValueType type) {
+    return ScalarKind(type,"bool") || (!type.array && type.owner == "" && WordWidth(type.name) > 0);
+}
+
+// Extended integers are reduced to a flag at their own width. The
+// existing long predicate remains valid for branches but not Optional.
+private bool OptionalGuard(ValueType type) {
+    return ConditionType(type) && !ScalarKind(type,"long");
+}
+
+private Evaluation ChooseValue(Evaluation state, Step step) {
+    var arms = Operands(state);
+    var test = Peek(arms.rest);
+    var rest = Pop(arms.rest);
+    if (!test.failed && !ConditionType(test.type)) { return Stop(state,IssueCode.MS5108(),test.site); }
+    if (test.failed || arms.left.failed || arms.right.failed) { return WithValue(state,rest,FailedValue(step.site)); }
+    if (!SameType(arms.left.type,arms.right.type)) {
+        if (Assignable(arms.right.type,arms.left.type)) { return WithValue(state,rest,Known(arms.right.type,step.site)); }
+        if (!Assignable(arms.left.type,arms.right.type)) { return Stop(state,IssueCode.MS5108(),arms.right.site); }
+    }
+    return WithValue(state,rest,Known(arms.left.type,step.site));
+}
+
+private Local[] FirstLocals(Local[] locals, int count) {
+    if (Count(locals) == count) { return locals; }
+    var kept = Local[]();
+    for (var i = 0; i < count; i++) { kept = Append(kept,locals[i]); }
+    return kept;
+}
+
+private Evaluation CheckCondition(Evaluation state) {
+    var test = Peek(state.values);
+    if (!test.failed && !ConditionType(test.type)) { return Stop(state,IssueCode.MS5108(),test.site); }
+    return Evaluation(Pop(state.values),state.locals,state.calls,state.names,state.status);
+}
+
+private Evaluation EnterLoop(Evaluation state, Step step) {
+    var bounds = Operands(state);
+    if (!bounds.left.failed && !ScalarKind(bounds.left.type,"int")) {
+        return Stop(state,IssueCode.GV2034(),bounds.left.site);
+    }
+    if (!bounds.right.failed && !ScalarKind(bounds.right.type,"int")) {
+        return Stop(state,IssueCode.GV2034(),bounds.right.site);
+    }
+    if (LocalIndex(state.locals,step.word.text) >= 0) { return Stop(state,IssueCode.MS5104(),step.word.site); }
+    var index = Local(step.word.text,Scalar("int"),false,true);
+    return Evaluation(bounds.rest,Append(state.locals,index),state.calls,state.names,state.status);
+}
+
+private Evaluation EnterEach(Evaluation state, Step step) {
+    var source = Peek(state.values);
+    var type = source.type;
+    var element = IndexedType(type,false);
+    if (!source.failed && (element.name == "" || ScalarKind(element,"bit") && !type.array)) {
+        return Stop(state,IssueCode.GV2034(),source.site);
+    }
+    if (LocalIndex(state.locals,step.word.text) >= 0) { return Stop(state,IssueCode.MS5104(),step.word.site); }
+    var item = Local(step.word.text,element,source.failed,true);
+    return Evaluation(Pop(state.values),Append(state.locals,item),state.calls,state.names,state.status);
+}
+
+private Evaluation AssignLocal(Scope scope, Symbol caller, Evaluation state, Step step) {
+    var position = LocalIndex(state.locals,step.word.text);
+    if (position < Count(Definition(scope,caller.id).parameters)) {
+        return Stop(state,IssueCode.GV2043(),step.word.site);
+    }
+    var local = state.locals[position];
+    if (local.readOnly) { return Stop(state,IssueCode.GV2035(),step.word.site); }
+    var value = Peek(state.values);
+    if (!value.failed && !local.failed && !Receives(local.type,value)) {
+        return Stop(state,IssueCode.MS5109(),value.site);
+    }
+    return Evaluation(Pop(state.values),state.locals,state.calls,state.names,state.status);
+}
+
+private Evaluation Postcondition(Scope scope, Symbol caller, Evaluation state) {
+    var parameters = ParametersInScope(scope,caller);
+    var routine = Definition(scope,caller.id);
+    if (LocalIndex(parameters,"result") >= 0) { return Stop(state,IssueCode.GV2011(),routine.name.site); }
+    var result = Local("result",DeclaredValue(scope,caller.owner,routine.result),false,true);
+    return Evaluation(state.values,Append(parameters,result),state.calls,state.names,state.status);
+}
+
+private Evaluation Control(Scope scope, Symbol caller, Evaluation state, Step step, ControlKind action) {
+    return action switch {
+        Condition() => CheckCondition(state),
+        Postcondition() => Postcondition(scope,caller,state),
+        Loop() => EnterLoop(state,step),
+        Each() => EnterEach(state,step),
+        Leave() => Evaluation(state.values,FirstLocals(state.locals,Count(state.locals) - step.count),state.calls,state.names,state.status),
+        Assign() => AssignLocal(scope,caller,state,step),
+        Jump() => if (step.count == 0) { Stop(state,IssueCode.GV2042(),step.site) } else { state }
+    };
+}
+
+private Evaluation QualifiedValue(Scope scope, Symbol caller, Evaluation state, Step step) {
+    var name = step.word.text;
+    if (LocalIndex(state.locals,name) < 0) {
+        var found = Lookup(scope,caller.owner,name);
+        if (found >= 0 && IsUnion(scope.symbols[found].form)) {
+            return Supply(state,PlainType(scope.symbols[found].owner,name,false),step.word.site);
+        }
+    }
+    return Variable(scope,caller,state,step);
+}
+
+// Previously checked arm values remain above the subject. Every arm starts
+// with the enclosing locals and adds just that variant's payload bindings.
+private record Payload {
+    Local[] locals;
+    BindingIssue problem;
+}
+
+private Payload PatternLocals(Scope scope, Local[] outer, Symbol target, Spelling[] names) {
+    var fields = SlotsAt(scope,target.id);
+    var locals = outer;
+    for (var i = 0; i < Count(names); i++) {
+        var name = names[i];
+        if (LocalIndex(locals,name.text) >= 0) { return Payload(outer,BindingIssue(IssueCode.MS5104(),name.site)); }
+        var field = fields[i].type;
+        var type = DeclaredValue(scope,target.owner,field);
+        locals = Append(locals,Local(name.text,type,false,true));
+    }
+    return Payload(locals,Clean());
+}
+
+private Evaluation BindPattern(Scope scope, Evaluation state, Step step, Spelling[] names) {
+    var subject = Peek(TakeArguments(state.values,step.count).rest);
+    if (subject.failed || subject.type.array) { return Stop(state,IssueCode.Unsupported(),step.site); }
+    var item = FindMember(scope,subject.type.owner,subject.type.name,step.word.text);
+    if (item < 0 || !IsVariant(scope.symbols[item].form)) { return Stop(state,IssueCode.GV2135(),step.word.site); }
+    var target = scope.symbols[item];
+    if (Count(SlotsAt(scope,target.id)) != Count(names)) {
+        return Stop(state,IssueCode.GV2135(),step.word.site);
+    }
+    var payload = PatternLocals(scope,state.locals,target,names);
+    if (HasProblem(payload.problem)) { return Stop(state,payload.problem.code,payload.problem.site); }
+    return Evaluation(state.values,payload.locals,state.calls,state.names,state.status);
+}
+
+private int PatternIndex(Spelling[] arms, string name) {
+    for (var i = 0; i < Count(arms); i++) {
+        if (arms[i].text == name) { return i; }
+    }
+    return -1;
+}
+
+// Compare in the union's declaration order, independent of arm order.
+private BindingIssue CheckPatterns(Scope scope, ValueType subject, Spelling[] arms, Operand[] reverse, Site keyword) {
+    for (var i = 0; i < Count(arms); i++) {
+        if (PatternIndex(arms,arms[i].text) != i) { return BindingIssue(IssueCode.GV2135(),arms[i].site); }
+    }
+    return CheckAlternatives(scope,subject,arms,reverse,keyword);
+}
+
+private BindingIssue CheckAlternatives(Scope scope, ValueType subject, Spelling[] arms, Operand[] reverse, Site keyword) {
+    var first = -1;
+    for (var j = 0; j < Count(scope.symbols); j++) {
+        var variant = scope.symbols[j];
+        if (variant.owner != subject.owner || variant.parent != subject.name || !IsVariant(variant.form)) { continue; }
+        var ordinal = PatternIndex(arms,variant.name);
+        if (ordinal < 0) { return BindingIssue(IssueCode.GV2136(),keyword); }
+        var at = Count(arms) - ordinal - 1;
+        if (first < 0) { first = at; }
+        if (!reverse[at].failed && !reverse[first].failed && !SameType(reverse[first].type,reverse[at].type)) {
+            return BindingIssue(IssueCode.MS5108(),reverse[at].site);
+        }
+    }
+    return Clean();
+}
+
+private Evaluation BindSelection(Scope scope, Evaluation state, Step step, Spelling[] arms) {
+    var args = TakeArguments(state.values,step.count);
+    var subject = Peek(args.rest);
+    var issue = CheckPatterns(scope,subject.type,arms,args.reverse,step.word.site);
+    if (HasProblem(issue)) { return Stop(state,issue.code,issue.site); }
+    var site = Extend(subject.site,step.site);
+    var result = if (FailedArgument(args.reverse)) { FailedValue(site) } else { Known(args.reverse[0].type,site) };
+    return WithValue(state,Pop(args.rest),result);
+}
+
+private Evaluation ScalarValue(Evaluation state, string name, Site site) {
+    return Supply(state,Scalar(name),site);
+}
+
+private Evaluation Evaluate(Scope scope, Symbol caller, Evaluation state, Step step) {
+    var standalone = caller.owner == "";
+    return step.kind switch {
+        Integer() => Literal(state,step,false),
+        NegativeInteger() => Literal(state,step,true),
+        Boolean() => ScalarValue(state,"bool",step.site),
+        Text() => ScalarValue(state,"string",step.site),
+        Hole() => FormatHole(state),
+        Character() => ScalarValue(state,"char",step.site),
+        Variable() => Variable(scope,caller,state,step),
+        Qualifier() => QualifiedValue(scope,caller,state,step),
+        Pattern() => BindPattern(scope,state,step,step.names),
+        Select() => BindSelection(scope,state,step,step.names),
+        Group() => Grouped(state,step),
+        Add() => AddValues(state,step,standalone),
+        Arithmetic() => NumberPair(state,Operands(state),step,false,standalone),
+        Compare() => NumberPair(state,Operands(state),step,true,standalone),
+        Equality() => EqualValues(scope,state,step,standalone),
+        Logical() => Flags(state,standalone),
+        UnaryNumber() => UnaryValue(state,step,false),
+        Not() => UnaryValue(state,step,true),
+        Cast() => ConvertValue(scope,caller,state,step),
+        Index() => BindIndex(state,step,false),
+        Slice() => BindIndex(state,step,true),
+        Choice() => ChooseValue(state,step),
+        EmptyArray() => NewArray(scope,caller,state,step),
+        Flow(action) => Control(scope,caller,state,step,action),
+        Store(array) => BindLocal(scope,caller,state,step,array),
+        Field() => BindField(scope,caller,state,step),
+        Callee() => Callee(scope,caller,state,step),
+        Call() => BindCall(scope,caller,state,step,false),
+        Method() => BindCall(scope,caller,state,step,true),
+        Return() => Returned(scope,caller,state)
+    };
+}
+
+private Local[] ParametersInScope(Scope scope, Symbol caller) {
+    var args = Definition(scope,caller.id).parameters;
+    var locals = Local[]();
+    for (var i = 0; i < Count(args); i++) {
+        var type = DeclaredValue(scope,caller.owner,args[i].type);
+        locals = Append(locals,Local(args[i].name.text,type,false,true));
+    }
+    return locals;
+}
+
+private record BodyResult {
+    ResolvedUse[] calls;
+    BindingIssue[] issues;
+    bool supported;
+}
+
+private Evaluation EvaluateAt(Scope scope, int index, Evaluation state, int step) {
+    var caller = scope.symbols[index];
+    var body = scope.files[caller.id.file].syntax.bodies[caller.id.index];
+    return Evaluate(scope,caller,state,body.steps[step]);
+}
+
+// Publish only completed bodies. The caller owns the previous table.
+private BodyResult FinishBody(Evaluation state) {
+    var issues = state.names.issues;
+    var supported = state.status switch { Unsupported() => false, Failed() => true, Active() => true };
+    if (!supported) { return BodyResult(ResolvedUse[](),issues,false); }
+    if (Count(issues) > 0) { return BodyResult(ResolvedUse[](),issues,true); }
+    return BodyResult(state.calls,issues,true);
+}
+
+private BodyResult CheckBody(Scope scope, int index, int count) {
+    var names = Names(Empty<int>(),BindingIssue[]());
+    var state = Evaluation(Empty<Operand>(),ParametersInScope(scope,scope.symbols[index]),ResolvedUse[](),names,BodyStatus.Active());
+    for (var i = 0; i < count; i++) {
+        state = EvaluateAt(scope,index,state,i);
+        if (!Active(state.status)) { break; }
+    }
+    return FinishBody(state);
+}
+
+private record BodyFacts {
+    CallBinding[] calls;
+    SymbolId[] skipped;
+    FileIssue[] issues;
+}
+
+private BodyFacts BindBodyAt(Scope scope, int index, BodyFacts facts) {
+    var id = scope.symbols[index].id;
+    var body = scope.files[id.file].syntax.bodies[id.index];
+    if (!body.supported) { return BodyFacts(facts.calls,Append(facts.skipped,id),facts.issues); }
+    if (Count(body.steps) == 0) { return facts; }
+    var result = CheckBody(scope,index,Count(body.steps));
+    var issues = facts.issues;
+    for (var j = 0; j < Count(result.issues); j++) {
+        issues = Append(issues,FileIssue(id.file,result.issues[j]));
+    }
+    if (!result.supported) { return BodyFacts(facts.calls,Append(facts.skipped,id),issues); }
+    if (Count(result.issues) > 0) { return BodyFacts(facts.calls,facts.skipped,issues); }
+    return BodyFacts(PublishCalls(scope.symbols,id,facts.calls,result.calls),facts.skipped,issues);
+}
+
+private CallBinding[] PublishCalls(Symbol[] symbols, SymbolId source, CallBinding[] prior, ResolvedUse[] additions) {
+    var calls = prior;
+    for (var i = 0; i < Count(additions); i++) {
+        var use = additions[i];
+        var binding = CallBinding(source,use.site,symbols[use.target].id,use.result,use.substitutions,use.inferred);
+        calls = Append(calls,binding);
+    }
+    return calls;
+}
+
+// The direct and staged entries visit the same ordered range of symbols.
+// A file batch needs all declarations, but only the current file's bodies.
+private BodyFacts Bodies(Scope scope, int first, int limit, BodyFacts previous) {
+    var facts = previous;
+    for (var i = first; i < limit; i++) {
+        facts = BindBodyAt(scope,i,facts);
+        if (Count(facts.issues) > 0 && scope.symbols[i].owner != "") { break; }
+    }
+    return facts;
+}
+
+private Analysis BindRange(Document[] files, ProjectState state, int limit) {
+    var prior = state.facts;
+    var scope = Scope(files,prior.symbols);
+    var previous = BodyFacts(prior.calls,prior.unsupportedBodies,prior.diagnostics);
+    var result = Bodies(scope,state.firstSymbol,limit,previous);
+    return Analysis(prior.symbols,prior.types,result.calls,result.issues,result.skipped);
+}
+
+private ProjectState InvalidBatch() {
+    var facts = Analysis(Symbol[](),TypeBinding[](),CallBinding[](),FileIssue[](),SymbolId[]());
+    return ProjectState(facts,0,0,false);
+}
+
+public ProjectState BindNext(FileBatch batch) {
+    var state = batch.state;
+    var file = batch.file;
+    var files = batch.files;
+    if (!state.valid || file != state.nextFile || file < 0 || file >= Count(files)) {
+        return InvalidBatch();
+    }
+    var count = Count(ItemsAt(files,file));
+    var limit = state.firstSymbol + count;
+    if (count != Count(files[file].syntax.bodies) || state.firstSymbol < 0 ||
+        limit > Count(state.facts.symbols)) { return InvalidBatch(); }
+    var facts = BindRange(files,state,limit);
+    var stop = Count(facts.diagnostics) > 0 && OwnerAt(files,file) != "";
+    var next = if (stop) { Count(files) } else { file + 1 };
+    return ProjectState(facts,next,limit,true);
+}
