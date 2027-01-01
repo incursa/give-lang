@@ -65,6 +65,17 @@ class LicensingTests(unittest.TestCase):
         with patch.object(Path, "read_text", read):
             self.assertTrue(any("storage-path" in error for error in RULES["check"](self.files)))
 
+    def test_agreement_instructions(self):
+        original = Path.read_text
+
+        def read(file, *args):
+            if file == ROOT / "CONTRIBUTING.md":
+                return original(file, *args).replace("recheck contributor agreement", "recheck")
+            return original(file, *args)
+
+        with patch.object(Path, "read_text", read):
+            self.assertTrue(any("recheck-comment" in error for error in RULES["check"](self.files)))
+
 
 if __name__ == "__main__":
     unittest.main()

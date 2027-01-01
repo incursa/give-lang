@@ -106,9 +106,18 @@ def check(files):
         if sha256((ROOT / path).read_bytes()).hexdigest() != digest:
             yield f"{path}: changed license, agreement or artwork. Review provenance and update the approved digest."
     workflow = (ROOT / ".github/workflows/contributor-agreement.yml").read_text("utf-8")
-    for setting in (f"agreement-id: {AGREEMENT}", f"storage-path: signatures/{AGREEMENT}.json"):
+    for setting in (f"agreement-id: {AGREEMENT}", f"storage-path: signatures/{AGREEMENT}.json",
+                    "status-context: Contributor Agreement",
+                    "fail-on-unlinked-commit-author: 'true'"):
         if setting not in {line.strip() for line in workflow.splitlines()}:
             yield f"Agreement terms and signature store must agree. Expected {setting}"
+    guide = (ROOT / "CONTRIBUTING.md").read_text("utf-8")
+    for setting in ("signature-comment", "recheck-comment"):
+        values = [line.strip().removeprefix(setting + ": ") for line in workflow.splitlines()
+                  if line.strip().startswith(setting + ": ")]
+        if (len(values) != 1 or not values[0] or values[0] not in guide or
+                f"github.event.comment.body == '{values[0]}'" not in workflow):
+            yield f"Keep {setting} in sync with the event filter and CONTRIBUTING.md"
     for path, (owner, terms) in MIXED.items():
         sidecar = path + ".license"
         expected = [COPYRIGHT, "SPDX-FileCopyrightText: " + owner, LICENSE + " AND " + terms]

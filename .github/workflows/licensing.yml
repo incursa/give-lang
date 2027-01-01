@@ -13,6 +13,29 @@ permissions:
   contents: read
 
 jobs:
+  offline:
+    name: Offline Mac package
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Cache the runtime packs for the offline build
+        run: |
+          for project in Tool Player; do
+            dotnet restore "Experiments/OfflineKit/$project" -r osx-arm64 -p:SelfContained=true --artifacts-path "$RUNNER_TEMP/packs"
+          done
+      - name: Build, extract and verify the Apple silicon kit and relocated players
+        run: sh Experiments/OfflineKit/produce.sh base "$RUNNER_TEMP/kit"
+
   licensing:
     name: Licenses and notices
     runs-on: ubuntu-24.04

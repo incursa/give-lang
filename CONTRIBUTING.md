@@ -60,6 +60,8 @@ reported by GitHub, checks npm lockfiles and tests package contents. It
 accepts MIT, ISC and Apache-2.0 dependencies automatically. Other terms
 need review before changing the policy. Check vendored files and generated
 output separately, including any additional notices required in a distribution.
+The **Offline Mac package** job builds the Apple silicon base kit, extracts
+its ZIP and checks the notices in the kit and in the applications it creates.
 
 ## Signing the agreement
 
