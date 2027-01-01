@@ -1,0 +1,48 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
+name: Suggest a research question
+description: Plan a bounded experiment and describe the decision it would inform.
+labels: ["research","needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issues are public. Use synthetic data and leave out credentials, private code and personal information.
+        [Report security concerns privately](https://github.com/incursa/give-lang/blob/main/SECURITY.md).
+        Read the [contributor agreement](https://github.com/incursa/give-lang/blob/main/CONTRIBUTOR-AGREEMENT.md) before submitting code.
+  - type: textarea
+    id: question
+    attributes:
+      label: "Question and decision"
+      description: "What do we need to learn, and what decision would the answer change?"
+    validations:
+      required: true
+  - type: textarea
+    id: baseline
+    attributes:
+      label: "Baseline and comparison"
+      description: "Identify the implementation, example, workload and relevant controls."
+    validations:
+      required: true
+  - type: textarea
+    id: method
+    attributes:
+      label: "Method and limits"
+      description: "Describe the checks, resource needs and stopping condition. Coordinate machine time before collecting measurements."
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: "Evidence and interpretation"
+      description: "Which results would support or contradict the idea? Include what the experiment cannot establish."
+    validations:
+      required: true
+  - type: textarea
+    id: references
+    attributes:
+      label: "Related work and permissions"
+      description: "Link public sources and identify any limits on redistribution or publication."
+    validations:
+      required: false

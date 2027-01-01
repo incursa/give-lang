@@ -1,0 +1,48 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
+name: Request a feature
+description: Describe the task you want to complete and how to check the result.
+labels: ["enhancement","needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issues are public. Use synthetic data and leave out credentials, private code and personal information.
+        [Report security concerns privately](https://github.com/incursa/give-lang/blob/main/SECURITY.md).
+        Read the [contributor agreement](https://github.com/incursa/give-lang/blob/main/CONTRIBUTOR-AGREEMENT.md) before submitting code.
+  - type: textarea
+    id: task
+    attributes:
+      label: "What are you trying to do?"
+      description: "Describe a concrete task and who needs it. Use the language proposal form for changes to language rules."
+    validations:
+      required: true
+  - type: textarea
+    id: today
+    attributes:
+      label: "What happens today?"
+      description: "Explain the limitation and any workaround."
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: "Desired behavior"
+      description: "Show how the task should work, including any known compatibility constraints."
+    validations:
+      required: true
+  - type: textarea
+    id: checks
+    attributes:
+      label: "Acceptance checks"
+      description: "Give a small example and the result that would show the feature works."
+    validations:
+      required: true
+  - type: textarea
+    id: related
+    attributes:
+      label: "Related work"
+      description: "Link any relevant roadmap item, decision or issue."
+    validations:
+      required: false

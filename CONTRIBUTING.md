@@ -1,8 +1,38 @@
 # Contributing to Give
 
-For a bug report, start with the smallest Give program that shows the problem.
-Include the command, input, expected result, actual result, revision and target.
-Use synthetic data. Report security concerns [privately](SECURITY.md).
+Start with the [issue forms](https://github.com/incursa/give-lang/issues/new/choose)
+for a bug, feature, language proposal or research question. Search for an
+existing issue first. Use synthetic data. Report security concerns
+[privately](SECURITY.md). Read the [contributor agreement](CONTRIBUTOR-AGREEMENT.md)
+before submitting code, including examples in an issue.
+
+## Taking an issue
+
+Plan one independently reviewable outcome per issue, branch and pull request.
+For larger efforts, split a parent issue into smaller issues with their own
+acceptance checks and dependencies. Keep the [roadmap](ROADMAP.md) focused
+on priorities. A small correction such as a typo can go straight to a PR.
+
+| Label | What happens next |
+| --- | --- |
+| `needs-triage` | A maintainer checks the report against current behavior and related work. |
+| `needs-design` | Resolve the proposed rule and compatibility questions before implementation. |
+| `ready` | A maintainer has approved the scope, acceptance checks and dependencies. Ask to take the issue. |
+| `in-progress` | One assignee owns the change through implementation and review. |
+| `blocked` | Record the dependency or decision needed to resume. |
+
+Use one of these labels at a time on an open issue. Only maintainers mark
+work `ready`. To claim it, confirm the assignee and replace `ready` with
+`in-progress`. If you cannot assign yourself, ask a maintainer to do it.
+Coordinate shared files using the [work area map](docs/work/README.md).
+
+Branch from current `main` in your fork or working repository. Open a draft
+PR against `main` and include `Closes #123` with the issue number. Use
+`Refs #123` for a parent or partial change. Keep review fixes on that branch.
+Request review once the acceptance checks pass. Maintainers squash merge
+after review and required checks. Confirm the linked issue closed and
+remove the merged branch if it remains. If a PR closes without a merge,
+return the issue to triage or record what blocks it.
 
 ## Before submitting a change
 

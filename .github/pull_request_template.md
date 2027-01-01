@@ -1,10 +1,16 @@
+## Related issue
+
+<!-- Use Closes #123 for the completed issue. Use Refs #123 for a parent or partial change. -->
+<!-- For a small correction without an issue, explain it below. -->
+
 ## What changed
 
 <!-- Describe the behavior, why it changed and any effect on existing programs. -->
 
 ## How I checked it
 
-<!-- Include commands, results and any targets you couldn't test. -->
+<!-- Match each acceptance check to a command and result. Include regression coverage
+and untested targets. Distinguish checkout tests from packaged tools. -->
 
 ## Licensing and attribution
 
