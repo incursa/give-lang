@@ -16,7 +16,7 @@ Use `--baseline-only` for the original compiler. Add `--types ../types` to use t
 
 The inventory counts every serialized activity, including guarded operations and helper bodies. Each body has an operation histogram. The access list records the exact operation, local slot and signed guards of column operations and loop calls. The column list identifies literal payloads against independent encodings of the input characters, values and one-based offsets. It reports every occurrence, its byte length and SHA-256. Two equal lengths can describe different arrays. Column bytes include each 44-byte header and exclude the two scalar bounds.
 
-At `4aa68a7`, the ordinary decoder package has SHA-256 `d51b1c23166748eccb2e572361e5b827ab476fcc4a3b09ed7322271ab1b4d880`. Its lookup already serves all 130 test inputs at zero Give loop visits. A guarded loop call and its 16-activity fallback body still occupy space. The counter reports executed loop visits only. It cannot establish removal of a body, absence of storage validation, or wall-clock performance.
+The ordinary decoder package has SHA-256 `ba8b194345921c21254c86634e45103d8dd10890bbb08165553ceddee49caf62`. Its lookup already serves all 130 test inputs at zero Give loop visits. A guarded loop call and its 16-activity fallback body still occupy space. The counter reports executed loop visits only. It cannot establish removal of a body, absence of storage validation, or wall-clock performance.
 
 The test appends a temporary public `SymbolAt(int i)` that calls `FrozenKeyAt<char,int>(Positions, i)`. When only Digit is selected, that unused declaration must leave the original package unchanged. When selected, enumeration must return all 32 characters in insertion order and fail with Bounds at indices −1 and 32. The combined selection tests both behaviors in the same artifact.
 
@@ -39,4 +39,4 @@ With the original linear fallback, the selected decoder has five ordinary bodies
 | SymbolAt | Ordinary | 17 | 560 | 4,875 | 995 |
 | SymbolAt | Specialized | 11 | 172 | 3,007 | 518 |
 
-With the additional hash fallback, the ordinary Digit package has 154 activities including two guarded loop calls. Both versions specialize to the same 60 activities. The four-body artifact has SHA-256 `ff33dbc0987507117eee4c9f143d0e3b348e0e0e645352be61da927164c51405`. These are observations of these exact packages. Generated names and serialized sizes may change in other builds.
+With the additional hash fallback, the ordinary Digit package has 154 activities including two guarded loop calls. Both versions specialize to the same 60 activities. The four-body artifact has SHA-256 `89ce69f0d6c99cb1158e3801d31e46060dbec1ccfbf2ad2d9db10f90b66b9bfb`. These are observations of these exact packages. Generated names and serialized sizes may change in other builds.

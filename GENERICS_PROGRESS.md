@@ -58,7 +58,7 @@ mkdir proof-baseline
 shasum -a 256 proof-baseline/ordinary.json
 ```
 
-Expected SHA-256 `ff33dbc0987507117eee4c9f143d0e3b348e0e0e645352be61da927164c51405`. The result with checked library evidence is **216 bytes**, exactly the original offsets. The other 172 bytes encode values 0 through 31. Prove the row relation from the immutable data and guard each demanded read against both bounds before replacing it with its index. The zero sentinel still denotes a gap. Aliases and input policy belong to the application.
+Expected SHA-256 `89ce69f0d6c99cb1158e3801d31e46060dbec1ccfbf2ad2d9db10f90b66b9bfb`. The result with checked library evidence is **216 bytes**, exactly the original offsets. The other 172 bytes encode values 0 through 31. Prove the row relation from the immutable data and guard each demanded read against both bounds before replacing it with its index. The zero sentinel still denotes a gap. Aliases and input policy belong to the application.
 
 Scale owns the library statement, proof and oriented rule. Worker 03 owns the bounded evidence checker. The lead owns propagation, index bounds, optimization and the CLI. Formal verification independently checks both deployed models. Worker 08 covers negative cases and unrelated libraries, 31 checks the retained FastId ports against C#, and the JavaScript and Wasm owner checks GML and service execution. See the [restart instructions](PERSISTENT_MODE.md#library-proofs-and-model-rewrites).
 
@@ -66,7 +66,7 @@ The acceptance gate includes changed values and offsets, stale or missing eviden
 
 ## Selected roots and sparse keys
 
-Signed in `406a976003ff425d67256e6fc15a2cedde389831`. **Try `./give package --specialize --entry Incursa.FastDigits.Digit` with the [three source files](examples/fastid/frozen/README.md#try-a-hit-and-a-miss).** Both versions of the library now produce the same specialized decoder. Its SHA-256 is `ff33dbc0987507117eee4c9f143d0e3b348e0e0e645352be61da927164c51405`. The [test](Experiments/FastId/specialize.md) reopens the executable and identifies each stored column by its complete bytes. The ordinary package command still emits the original representation for a given source.
+Signed in `406a976003ff425d67256e6fc15a2cedde389831`. **Try `./give package --specialize --entry Incursa.FastDigits.Digit` with the [three source files](examples/fastid/frozen/README.md#try-a-hit-and-a-miss).** Both versions of the library now produce the same specialized decoder. Its SHA-256 is `89ce69f0d6c99cb1158e3801d31e46060dbec1ccfbf2ad2d9db10f90b66b9bfb`. The [test](Experiments/FastId/specialize.md) reopens the executable and identifies each stored column by its complete bytes. The ordinary package command still emits the original representation for a given source.
 
 | Selected entries | Library and mode | Bodies | Activities | Column bytes | JSON bytes | Compact GML |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |

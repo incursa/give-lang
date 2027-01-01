@@ -15,7 +15,7 @@ internal static class ReceiptChecks
         const string folder = "Experiments/DecimalChecks";
         const string money = "record.Decimal.coefficient.long.scale.int";
         const string modulePin = "cb9a51dc87b8d3b8f15dd006cb001ebcd390c69d7e13f07cdea0f1c2f318c83b";
-        const string legacyPin = "0a20f5dc07eb6f13a1f042747df3902d2df1a06a62f0516df56c254df5eaa303";
+        const string legacyPin = "674524104674edec5b1097f60b38fdfb946e5a478f58537a9aad38e0f82ab197";
         Check(Convert.ToHexStringLower(SHA256.HashData(module.Write())) == modulePin, "Decimal module bytes changed");
 
         static void Check(bool valid, string label)
@@ -29,7 +29,7 @@ internal static class ReceiptChecks
             throw new Exception("Fee.gv " + string.Join(", ", feeBuild.Diagnostics));
         var feeBytes = Encoding.UTF8.GetBytes(scalar.Write());
         Check(Convert.ToHexStringLower(SHA256.HashData(feeBytes)) ==
-            "81bfde91ac215d4393131212119f6f654dfb51338ea215923479221858d8144c", "Fee.gv bytes changed");
+            "277eec7575a419b8079781d3e01ececc2e3db980316944f7bc5f3b189b9a295f", "Fee.gv bytes changed");
         var fee = ScalarPlan.Read(feeBytes);
         Check(fee.Input == money && fee.Output == "record.PriceAndFee.coefficient.long.scale.int.feeCents.long",
             "Fee.gv signature");

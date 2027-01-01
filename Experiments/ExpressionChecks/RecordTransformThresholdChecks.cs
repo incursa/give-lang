@@ -222,7 +222,7 @@ internal static class RecordTransformThresholdChecks
             {
                 var wire = fresh.Scalar!.Write();
                 Check(legacy.Scalar?.Write() == wire && Convert.ToHexStringLower(SHA256.HashData(
-                    Encoding.UTF8.GetBytes(wire))) == "22e59deb26cc32d373b0dcb5c9ec9c1efea2227dc94bf47b281ca4deb361a30b",
+                    Encoding.UTF8.GetBytes(wire))) == "0b56f7c07650d40c55c6d5d61649ceca02c65329456233edca1ab8e80f024b66",
                     "small scalar pin");
                 var scalar = ScalarPlan.Read(Encoding.UTF8.GetBytes(wire));
                 run = (input, prepared) => prepared ? ScalarRunner.Run(scalar, input) : ScalarRunner.RunChecked(scalar, input);

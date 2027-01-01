@@ -39,7 +39,7 @@ Preserve index evaluation, sharing, fault order, validation, earlier obligations
 
 ## Applying the rule to FastId
 
-The [encoder](../../examples/fastid/dictionary/Encoding.gv) determines the positions. Both baseline specialized models have SHA-256 `ff33dbc0987507117eee4c9f143d0e3b348e0e0e645352be61da927164c51405`. The observations below describe this fixture only. No digest, length, entry name or alphabet belongs in a compiler rule.
+The [encoder](../../examples/fastid/dictionary/Encoding.gv) determines the positions. Both baseline specialized models have SHA-256 `89ce69f0d6c99cb1158e3801d31e46060dbec1ccfbf2ad2d9db10f90b66b9bfb`. The observations below describe this fixture only. No digest, length, entry name or alphabet belongs in a compiler rule.
 
 | Stored column | Baseline contents | Encoded bytes | Target |
 | --- | --- | ---: | --- |

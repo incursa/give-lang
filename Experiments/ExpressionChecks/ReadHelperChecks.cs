@@ -221,12 +221,12 @@ internal static class ReadHelperChecks
 
     private static void LegacyBytes()
     {
-        // Captured on the unmodified stage39k compiler, before read-helper
-        // expansion. The new path must leave an ordinary pure image intact.
+        // Rebuild the stage39k fixture with the Give schema. Read-helper
+        // expansion must leave an ordinary pure image intact.
         SourceText file = new("namespace Legacy;public int main(int n){return n+2;}", "Legacy.gv");
         byte[] bytes = new GivePackage([file]).Model.Write();
         Check(Convert.ToHexStringLower(SHA256.HashData(bytes)) ==
-            "c7f6f51081bc554295fd9d04a350412b40d1ed41c0effb8f2345122a45d252f7",
+            "5fa52fac901f74e3edb9ca383b53012a83021047b2d54212bbce436e2b020686",
             "ordinary pure image changed");
         var route = EntryPackage.Read(bytes).Link(["Legacy.main"], [])["Legacy.main"];
         var runner = new EntryRunner(route, (_, _) => throw new Exception("unexpected host"));

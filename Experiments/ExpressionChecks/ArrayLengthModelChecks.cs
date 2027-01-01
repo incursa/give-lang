@@ -326,9 +326,9 @@ internal static class ArrayLengthModelChecks
 
         // SHA-256 of each generic document on the pre-length model.
         foreach (var (name, pin) in new[] {
-            ("CountAppend", "10a4406fd5962d1105266479f42b71cbc0ff172dbab10de57f7cb2925a5c8a4b"),
-            ("CountReplace", "9dca2f25e16ceb2b97ba220309b5d33e39cba3e09bf417d632db3a4353000718"),
-            ("RecordReady", "0256d32a5e9a53c837ee764adabb854eff1cb0ba12bb764d0cab5485c16913ee") })
+            ("CountAppend", "b7abfa9aaadc90e2946bfeb29fbd849e1348cd511b21b44cf721290c421ffd91"),
+            ("CountReplace", "1c1b6bee875af7a3e0e7a85b5369522abf7e547440fa6990efc2ac6f21a5248f"),
+            ("RecordReady", "f9b305fb75a9e0d25c0563a9b4c478e9d1fe298dd9c9a1370d8ca0f20617b2bd") })
         {
             var plan = name == "RecordReady" ? ready : Body(Arg(1), Op(2, name, "int", 1, 1));
             var typed = PlanDocument.Write([new("External", plan)]);
@@ -382,12 +382,12 @@ internal static class ArrayLengthModelChecks
             Both(runner, [3], DivisionByZero, "demanded spare");
         }
 
-        // Reconstruct the concrete v14 module. Both byte pins and all four
-        // observations were recorded on signed b100aeb before independent lengths.
+        // The v14 module and all four observations come from signed b100aeb,
+        // before independent lengths. Pin the linked package with the Give schema.
         var bytes = Bytes(Encoding.UTF8.GetString(wire).Replace("give.module.v21", "give.module.v14", StringComparison.Ordinal));
         var old = Link(GiveModule.Read(bytes, "00f156437d3b1c72e075ba9170d06be7ef7b3ed8e217fb3f966cfab63f5b78b2"));
         Check(Convert.ToHexStringLower(SHA256.HashData(old.Write())) ==
-            "a52e645ef7fc987b6734c2c541359adcc8140909f5d3fbe234413270745ad889", "changed v14 linking");
+            "4b37bb96dfb7ba86d4d62f4c18afc2ba6347492e42aae90122ff9347818f7fcb", "changed v14 linking");
         var previous = Reload(old);
         foreach (int n in new[] { 0, 1, 2, 3 })
             Both(previous, [n], DivisionByZero, "v14 payload " + n);

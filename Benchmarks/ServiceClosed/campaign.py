@@ -25,7 +25,7 @@ IMAGES = {
                   "819fda2e6e94f7545aee90724a3b9e8d49bc8606fdbaaca0aad3c9842388771a"),
 }
 LIBS = ("Quoting.dll", "Give.Runtime.dll")
-REVISION = "a989ea8be2d53627a4ac3f937565207552820cebf2a20a5cad1bee38659ded57"
+REVISION = "2fc6f40bac3eb043bcba5afc23f1ffbba7a02edf01b0b4ea6e581403ce189cbd"
 
 
 def common():

@@ -173,7 +173,7 @@ internal sealed partial class InventoryChecks
             """);
         var earlier = new GivePackage([plain], source, modules: [units, pages], entries: [Entry]);
         Check(earlier.Model.Version == "give.entries.v3" &&
-            Hash(earlier.Model.Write()) == "4691be1c3b522c9e85c8faa524b8ce9972b9ffa45ec8cccc7924f0aabfb81465",
+            Hash(earlier.Model.Write()) == "cfd09f775b9bab8f1ff1a73c93326c4609c053735c15534f8394071507f0fb9c",
             "Earlier integer page image changed.");
 
         foreach (bool wrapped in new[] { false, true })

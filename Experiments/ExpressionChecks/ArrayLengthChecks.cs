@@ -289,7 +289,7 @@ internal static class ArrayLengthChecks
     private static void Replay()
     {
         const string hash = "d8873d63442d69e640def5205dae275eab85b74c490fca0a47ca8f6cdb86ee32";
-        const string package = "d93c4d92006f1a32fe76e2c03b7cc9c1b62ac9cb60dd367f86700e3da2dc627f";
+        const string package = "7321353f97b567c320f6dd4252774263d6a8777761feea1d2a4cbd09c3db3b4d";
         const string archive = """
             {"schema":"give.module.v14","name":"Lib","sources":["namespace Lib;private record Row{int hidden;int key;}public int Inspect(int n){var rows=Append(Row[](),Row(10/n,7));return Count(rows);}"],"types":[],"exports":[{"name":"Inspect","result":"int","constant":false,"parameters":[{"name":"n","type":"int"}]}]}
             """;

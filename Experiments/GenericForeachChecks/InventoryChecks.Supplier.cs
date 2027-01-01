@@ -38,7 +38,7 @@ internal sealed partial class InventoryChecks
         var before = new GivePackage([client], modules: older, entries: [DeskEntry]).Model.Write();
         if (!typed)
             Check(Hash(baseline.Write()) == "f3a7d83e00fbce243c70f0bec97db7a09575f7bbaa7d2ad93a0d093a84a9f9f5" &&
-                Hash(before) == "ede2ad3f58b224ba4c030978940b7384ee1f8e5e1de8dfcf30a5935dd8116488",
+                Hash(before) == "c7c56228b522671a52b682506fac26977c2dd6aea8774b824bef5a3af24249ee",
                 "Earlier numeric rack or pin changed.");
         Check(before.SequenceEqual(new GivePackage([client], modules: pins, entries: [DeskEntry]).Model.Write()),
             "Earlier seven-bin desk or pin changed.");

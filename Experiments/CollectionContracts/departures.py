@@ -40,7 +40,7 @@ def wrap(code):
 def check(folder):
     def stage(name, text):
         file = folder / name
-        file.write_text(text, encoding="utf-8")
+        file.write_bytes(text.encode("utf-8"))
         file.with_suffix(".gv.json").write_text(json.dumps(dict(schema="give.project.v3", source=name)))
         return file
 
@@ -90,9 +90,9 @@ public string main(int position) { return Display(position); }
 
     original = (HERE / "Departures.gv").read_text(encoding="utf-8")
     prior = plans(wrap(original))
-    require(sha256(prior[0]).hexdigest() == "74e33f48848d6be5d8eed70e5a336fbac8b86b7bf06ab2447fbe35b7c786e031",
+    require(sha256(prior[0]).hexdigest() == "8d8a145b5d76e33da454a049508942c8236ffd78d1256b81dcff9f96302ca751",
             "previous wrapped package changed")
-    require(sha256(prior[1]).hexdigest() == "667c26f4cc895e7c13f58f1bb00123d91ade19a7cfce5ca54c89b4059c3ee4b8",
+    require(sha256(prior[1]).hexdigest() == "2dcdb8983735521f792d1f69133342791d52cdd86157de3819ee086c8247f5ad",
             "previous wrapped link changed")
     current = plans(original)
     require(current == plans(original.replace("string", "text")), "text alias changed array plans")

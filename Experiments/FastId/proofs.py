@@ -26,8 +26,8 @@ from specialize import BASELINE, DIRECT_PIN, HASH_PIN, inventory, report
 PROOF = ROOT / "examples/collections/Ordinals.gv"
 PREDICATES = PROOF.parent / "predicates/Predicates.gv"
 STAGES = ("ordinary", "specialized", "proved")
-HASH_BASE = "2830cc0170713780f56edf92461c5a5b69bf807abd9f6731793700c37c213a9e"
-SPECIALIZED = "ff33dbc0987507117eee4c9f143d0e3b348e0e0e645352be61da927164c51405"
+HASH_BASE = "8568c384e68e3034b57c950ab8e4ad5921859bcb6de6290829ce04e86a038b33"
+SPECIALIZED = "89ce69f0d6c99cb1158e3801d31e46060dbec1ccfbf2ad2d9db10f90b66b9bfb"
 VALUE = PREFIX + "ValueAt"
 
 

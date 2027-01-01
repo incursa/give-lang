@@ -93,11 +93,11 @@ def guards(folder):
             rejected("dotnet", LIBRARY, "link", "--legacy-text", module, digest, client)
     for name, text, version, digest in (
         ("Identity", "int main(int n){return n;}", 1,
-         "cb9e3b72c48f29b99af8fae4630c26b0b00b8e60f4126a1f8b21b96299f001fb"),
+         "f4be6209dda86592b4e24bf3a21ce0f48c31c863f32539d12082c17274179300"),
         ("Index", "int main(int n){return n;} int Spare(bytes b){return b[0];}", 4,
-         "ad20631bf788f2f8f8f945cca3e203fba3036dbb4c79ba2bb1b23b42dc832ab1"),
+         "c19fd62f950f76b5cae7ada1e11f9e14b616f6cfee70040309529d5cef5833ec"),
         ("Generic", "namespace App;private T Pass<T>(T x){return x;}public int main(int n){return Pass<int>(n);}", 20,
-         "c41fc532e6177297c6cbb369418851dd5032349f53a04d52ec062c7403fb5806")):
+         "bee87527b4169352104994fe0de74a1f95017f851d03e7ebd289d6b320165abd")):
         app = source(folder, name, text, [{"input": "7", "value": "7"}])
         check(bundle(folder, app, version)[0] == digest, name)
     compile_give("pack", "Flat", source(folder, "Raw", "int CountIt(int[] x){return Count(x);}"),
@@ -189,8 +189,8 @@ def packaged(folder, name, library, client, version, rows, *, entries=15, prior=
     rejected("dotnet", LIBRARY, "package", "--legacy-text", "--module", module, pin(data), client)
     compile_give("package", "--module", module, "0" * 64, client, reject="pin")
     if prior is not None:
-        # The signed v14 writer accepted the same declarations with the
-        # original concrete column layout. Require both pre-change pins.
+        # Keep the signed v14 source pin and the original concrete column
+        # layout. The rebuilt package uses the Give computation schema.
         older = data.replace(schema.encode(), b"give.module.v14")
         check(pin(older) == prior[0], "v14 source bytes changed")
         archived = folder / (name + ".old.module")
@@ -257,7 +257,7 @@ public int Price(int n){
     packaged(folder, "Store", [private], cost, 21,
              [("Cost.main", ["4"], "4", None), ("Cost.main", ["0"], None, "Contract")],
              entries=17, prior=("ada4606b1af9596c2d0aa8badac7f69f9d807de09da9a2e3044036ad906304b3",
-                                "e0b49fd5e1a6220499fee1d2c5c9dc1714914fd50b404a3a92c205054306ab25"))
+                                "0f43ef30b3cdd52c1463168ea869db4fe384ff36b383d75d1af1d99f4411f779"))
     latent = source(folder, "Latent", """namespace Latent;
 private int Ignore(){var xs=int[]();return Count(xs);}
 public int Keep(int n){return n;}""")

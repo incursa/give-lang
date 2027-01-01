@@ -42,7 +42,7 @@ def specialized(text):
 def check(folder):
     def stage(name, text):
         path = folder / name
-        path.write_text(text, encoding="utf-8")
+        path.write_bytes(text.encode("utf-8"))
         path.with_suffix(".gv.json").write_text(json.dumps(dict(schema="give.project.v3", source=name)))
         return path
 
@@ -81,9 +81,9 @@ def check(folder):
 
     original = (HERE / "LastReading.gv").read_text(encoding="utf-8")
     previous = plans(specialized(original))
-    require(sha256(previous[0]).hexdigest() == "8afb5f4ff45504af8e50e6c9af3ae90d7fa8944d5837822f228c65e3c8744e17",
+    require(sha256(previous[0]).hexdigest() == "1b3b40ffd974be194d439f653c6d5b56112168d02d146e78283b010bd94a5e35",
             "plain foreach package changed")
-    require(sha256(previous[1]).hexdigest() == "b5e2f0d920381d145654403349703ad849952082afdf36a2efd828d6bd8516d2",
+    require(sha256(previous[1]).hexdigest() == "f21bf0817868c62e7cd787c174d25c3a8f9fceac5fc18a3e9b09362584789525",
             "plain foreach link changed")
     replies = verify(previous, list(requests()))
     current = plans(original)

@@ -13,7 +13,7 @@ from shipping import PIN
 SOURCE = ROOT / "examples/fastid/dictionary"
 ENTRY = "Incursa.FastDigits.Digit"
 ENCODING_PIN = "52630554a5c3c42fefd2f19923ca7d09311a8c811b2f1ba52f2ee0dce55859c9"
-PACKAGE_PIN = "818cf0aba5bafdb9722f4b5e70ac21806ba5fc32acb6277f50d56ec7f5dcd116"
+PACKAGE_PIN = "e67ce267390687cc4f272a2746c6cd646f32e02791556d544ab341e042c844cf"
 BUILD_VISITS = 32 + sum(range(32))
 
 

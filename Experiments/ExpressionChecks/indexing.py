@@ -34,7 +34,8 @@ def run(*args, data=b"", reject=None):
 
 def source(folder, name, code, cases=None):
     path = folder / (name + ".gv")
-    path.write_text(code, encoding="utf-8")
+    # Source bytes contribute to module and bundle pins on every platform.
+    path.write_bytes(code.encode("utf-8"))
     Path(str(path) + ".json").write_text(json.dumps({"schema": "give.project.v3", "source": path.name}))
     if cases is not None:
         Path(str(path) + ".tests.json").write_text(json.dumps({"schema": "give.tests.v1", "cases": cases}))

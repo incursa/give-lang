@@ -58,7 +58,7 @@ If you accept this binding, pass its exact digest to each command.
 Keep the positional arguments from the previous block.
 
 ```sh
-grant=c331f73900b4a41e1eaef6b128d5666549a86300ea10c4ebd2722fd02054790b
+grant=c2d014ef300ace20fcea2f3cd769a9237a2565690509dbecb772021230476fe8
 ./give test "$@" --allow-read "$grant" "$dir/Desk.gv"
 printf '3\n' | ./give run "$@" --allow-read "$grant" "$dir/Desk.gv" -
 ```

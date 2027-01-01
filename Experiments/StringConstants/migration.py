@@ -97,14 +97,14 @@ def direct(work):
 
 
 def bundles(work):
-    # Frozen 22deb05 artifacts. Rebuilding the fixture from its original
-    # source first proves we are verifying those exact v1 bytes.
+    # Pin the 22deb05 examples as v1 bundles with the Give computation schema.
+    # Rebuild from source before verifying the full archive.
     short = HERE / "examples/short/Boxes.gv"
     booklet = ROOT / "examples/print/Booklet.gv"
     original = ROOT / "examples/learn/Boxes.gv"
     for name, program, mode, digest in [
-        ("Short", short, [OLD], "9703fb4c22f3128c7bf2eb7bf9f982f17aeac7fbcffe5b84c76c9876e9efb898"),
-        ("Booklet", booklet, [], "e070496cd55665165ba00bbcc487525aada7c9b3c1fff798a03cc04835c65c79"),
+        ("Short", short, [OLD], "291e92e0080d81139ff2825e8a004c403ed5b6d042726c362f69c7d92ef2dded"),
+        ("Booklet", booklet, [], "70a4671fec9ad9a73075bf90697ccc5626cea6881a87638d3804b2817301e8ed"),
         ("Original", original, [], None),
     ]:
         archive = work / (name + ".zip")

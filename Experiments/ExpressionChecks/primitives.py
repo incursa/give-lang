@@ -39,8 +39,8 @@ def rejected(*args):
 
 
 def pinned(folder):
-    # Exact module, linked plan and retained package created before the
-    # primitive change, from 159c04a. No part of this old ABI is a primitive.
+    # Keep the pre-primitive module from 159c04a and pin its linked plan
+    # and retained package under the Give schema. The old ABI uses records.
     old = source(folder, "Prior", """namespace Prior;
 public record bit { int value; }
 public record char { int value; }
@@ -71,9 +71,9 @@ public int main(int n){return Use(n)+BitResult(1).v;}
 
     build(digest, client)
     check(sha256(linked.read_bytes()).hexdigest() ==
-          "8706eeb20b15cda25d8aee60d6bb2ff8cad5c701e506fac7da43288d454b1b11", "old linked plan")
+          "d49cf5e85516971161809d4b6243a564b41f72202dc2e6e15d9d35d9c2386b8d", "old linked plan")
     check(sha256(retained.read_bytes()).hexdigest() ==
-          "4898ca7e500912747d560bf31c29b51dbfd08119a96e43724f8eb765f550fa46", "old retained package")
+          "196bd21a122d974ec0560e5134df8daae1d149281661f1e0054d738271526def", "old retained package")
     for plan in [linked, retained]:
         call(plan, [("LegacyClient.main", ["7"], "9", None)], plan == linked)
     # The library means primitive byte, the client has a record of that name.

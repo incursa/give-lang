@@ -23,7 +23,7 @@ internal static partial class Program
         var quote = DataCompiler.AnalyzeLibrary(project.Tree, project.Exports, project.ClrImports).Functions.Single();
         var rate = Compile("Rate", "int Rate(int x) { return x * 3 + 1; }");
         var slot = quote.Graph.Nodes.Single(n => n.Resource == "Lookup").Id;
-        const string pin = "a989ea8be2d53627a4ac3f937565207552820cebf2a20a5cad1bee38659ded57";
+        const string pin = "2fc6f40bac3eb043bcba5afc23f1ffbba7a02edf01b0b4ea6e581403ce189cbd";
         Check(slot == 3 && Cil.ReadRevision(quote, rate) == pin, "Review the changed Quote or Rate plan");
         var bytes = Cil.EmitWithBoundRead(project.Assembly, project.Type, quote, slot, "Lookup", rate, pin);
         Check(!bytes.SequenceEqual(Cil.Emit(project.Assembly, project.Type, [quote])), "Missing companion");

@@ -27,7 +27,7 @@ cd "$work"
 give=../../give
 entry=Bookshop.Desk.Order
 pin=59bd8767fbea940c276a2b9352463402a829fbd553069a79b9920790692ffa3f
-grant=c331f73900b4a41e1eaef6b128d5666549a86300ea10c4ebd2722fd02054790b
+grant=c2d014ef300ace20fcea2f3cd769a9237a2565690509dbecb772021230476fe8
 "$give" pack Bookshop.Shelf "../../$base/Shelf.gv" > shelf.json
 "$give" package --entry "$entry" --module shelf.json "$pin" Desk.gv > order.json
 "$give" inspect-effects order.json "$entry" > effects.json

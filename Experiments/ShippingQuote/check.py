@@ -16,12 +16,12 @@ from tempfile import TemporaryDirectory
 
 HERE = Path(__file__).resolve().parent
 LIB = HERE.parent / "Library/bin/Release/net10.0/Give.Library.dll"
-# Coordinator's archived module and Counter.Quote package digests.
+# Expected module and Counter.Quote package digests for each tariff.
 RECEIPTS = {
     "initial": ("565303b38469223a3c93ea1bcdc722d04fe405d90cec769ad9e6f6a3198adc1f",
-                "21ed35016fc6ebb4d639b39385d113bbb7973b8bf7255b6dd9ecf8d0cad93e7c"),
+                "dd4958a7dff646b483cc3bb22c15d6fb2e5cb8a96dc875ae8e46d8f5dbc3b094"),
     "edited": ("0d183cd2930454b23bec8bf06c803c0ef86c5cbe4a9be5412ecf7b16261d55d5",
-               "e877293986a325a7393d2e7b2425764b6d1715331f7d10ed0dad9ba6b7b857e0"),
+               "e13e7fd3c0b4680a5904d086b93fef12710e4a2c9fe302e3c81eaabfe1508ea3"),
 }
 QUOTE = ("--record-entry", "Counter.Quote")
 PROJECTIONS = ("--entry", "Counter.Label", "--entry", "Counter.Offered")

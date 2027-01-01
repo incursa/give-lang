@@ -143,12 +143,12 @@ internal static class OpenProductArrayChecks
             "return n;}public int main(){return Size<int>(Append(int[](),7));}";
         const string copy = "private T[] Copy<T>(T[] src){var ys=T[]();foreach(var x in src){ys=Append(T[](),x);}" +
             "return ys;}public int main(){return Copy<int>(Append(int[](),7))[0];}";
-        Loop(size, 0, previousHash: "b240e8a9d44ba4e0bffdc4d8c88b25ec619515d90fb76c2237a9fc289ae1d34a");
+        Loop(size, 0, previousHash: "f5c4f71f4acc3ca8fcb82ee7d54579f22ef752b71f461ee64986698f49e9c57c");
         Loop(size.Replace("n=n+Count(T[]());", "if(1){n=n+Count(T[]());}"), 0,
-            previousHash: "76c50552f69d3dbf50093709a2466c4feca5bacf208e131561c3e53ae9195074");
-        Loop(copy, 7, previousHash: "db4dd88023261dd742803be17ee9c162e4cf889fb09190eb72bc77aeb583da12");
+            previousHash: "06fd7f9590b85ecb5eb9bd00fd675142832684bfa493bd31806661a65fba5203");
+        Loop(copy, 7, previousHash: "4932deec14359245e2ea8aa2c12df79ce35784f650f06ebeef7f95a685901170");
         Loop(copy.Replace("ys=Append(T[](),x);", "if(1){ys=Append(T[](),x);}"), 7,
-            previousHash: "0f5d36c51b9e66f009ef6b5ae336fc3ed32dfaf1ea260c3e03380831c480fdea");
+            previousHash: "2ff9258d9b8b5fe5e91f6e42c31e9b271db4e358c09fd0995be8507b8afc1e66");
         const string box = "private record Box<E>{E value;}";
         const string pair = "private record Entry<K,V>{K key;V value;}";
         Loop(box + "private Box<T>[] Build<T>(T[] src){var ys=Box<T>[]();" +

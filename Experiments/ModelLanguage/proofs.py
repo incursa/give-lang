@@ -20,7 +20,7 @@ LIBRARIES = [("FrozenCollections", "examples/collections/FrozenDictionary.gv"),
              ("Incursa.Encoding", "examples/fastid/dictionary/Encoding.gv")]
 CLIENT = ROOT / "examples/fastid/frozen/Alphabet.gv"
 COLLECTIONS = ROOT / "examples/collections"
-BASELINE = "ff33dbc0987507117eee4c9f143d0e3b348e0e0e645352be61da927164c51405"
+BASELINE = "89ce69f0d6c99cb1158e3801d31e46060dbec1ccfbf2ad2d9db10f90b66b9bfb"
 
 KEEP = """namespace Check.Arithmetic;
 public theorem KeepLeft(int x) proves x + 0 == x {

@@ -20,7 +20,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2]
 SAVED = ROOT / "examples/learn/Temperature"
 MODULE_PIN = "0982eb6f21bdf6ea2756e85b480dc98814a06b31bf12213f63816f4c16770dc9"
-COMPARE_PIN = "209e35d392ba031ddce83f0a7807f088769d0433c1947a73f68ba6e3d1caaa41"
+COMPARE_PIN = "c10571ea09e3a90800b19966e34eceda07b5320ba543a0e3a62cafc5516c4e27"
 
 
 def check(ok: bool, reason: str) -> None:

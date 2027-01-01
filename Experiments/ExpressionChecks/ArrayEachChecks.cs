@@ -130,8 +130,8 @@ internal static class ArrayEachChecks
         // Pin an old mixed program. Merely containing an array must not
         // change the meaning or encoded form of a byte traversal.
         const string mixed = "public int main(int n){var xs=int[]();foreach(int x in Byte(255)){xs=Append(xs,x);}return xs[0];}";
-        Test(mixed, 255, 1, "int", scalarHash: "16b2ac692fe7d897ec0077a84fd387bd81413adf63951e85c4af4ec8a091457f",
-            packageHash: "354ad8aef425bcd198a362cd7f7a89077496793a23f73722b33dd230c2cca1f1", array: false);
+        Test(mixed, 255, 1, "int", scalarHash: "bbd97b63ad69d9e3769eeb71d41a97aaca87c7c2d3bc3e5e70b21527d422dfb3",
+            packageHash: "dc320ed97f3ecebb0a1f88530e02ff93fc247902327db7256134d1bd230cd4b5", array: false);
         Test("private int Hidden(){var a=int[]();var z=0;foreach(int x in a){z=z+x;}return z;}" + mixed, 255, 1, "int");
         Test("public int main(int n){var b=Utf8(\"AB\");var z=0;foreach(var x in b[..]){z=z+x;}return z;}", 131, 2, "int", array: false);
         Test("public int main(int n){var z=0;foreach(char x in \"A🌈\"){z=z+(int)x;}return z;}", 127817, 2, "char", array: false);

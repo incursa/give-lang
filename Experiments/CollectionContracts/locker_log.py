@@ -42,7 +42,7 @@ def verify(folder, plans, rows):
 def check(folder):
     def stage(name, text):
         path = folder / name
-        path.write_text(text, encoding="utf-8")
+        path.write_bytes(text.encode("utf-8"))
         path.with_suffix(".gv.json").write_text(json.dumps(dict(schema="give.project.v3", source=name)))
         return path
 
@@ -88,9 +88,9 @@ def check(folder):
            .replace("Push(", "Append(").replace("ReadAt(units, position)", "units[position]")
            .replace("ReadAt(names, position)", "names[position]"))
     previous = logs(raw)
-    require(sha256(previous[0]).hexdigest() == "5a79b81b8bd0f6847da7ac148efa6470facd8600d4fca9193fa411c47834d2d8",
+    require(sha256(previous[0]).hexdigest() == "6e14006aeaae992ebc567dfe6c8deb7a7e7356bc63820c640a601afbcff83188",
             "previous direct package changed")
-    require(sha256(previous[1]).hexdigest() == "d1b60ed7d23b9c82af8daedb86c4e22116aaf435c4f721a244b2c20aa6cd5318",
+    require(sha256(previous[1]).hexdigest() == "0199ef10ef0bd96a21322ecf141bf52a6a833d4e452ab6390e5fbe9671fbdc0b",
             "previous direct link changed")
     # A missing stock reading leaves all three label lookups dormant.
     rows = list(positions(["[] x0", "missing", "untagged x2"], [12, 6, 12]))

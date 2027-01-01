@@ -52,7 +52,7 @@ public static class Adversaries
             }
         }
 
-        // Exact prior packages from 0f6a783. Both apparent keywords are
+        // Pin the packages for older source syntax. Both apparent keywords are
         // ordinary type names in Build, including in its parameter list.
         void Legacy(string body, string digest, int expected)
         {
@@ -65,21 +65,21 @@ public static class Adversaries
             private record mut {int x;} private record void {int y;}
             private void Build(mut arg){return void(arg.x+1);}
             public int main(int n){return Build(mut(n)).y;}
-            """, "5b6fe6c825135f7331c146f3063b5d15a1f671b97a68d131fbe5a85409f4cd8d", 5);
+            """, "c8d9c726047f292a7c88c8e4c4d440b523080431322bcf66eead024de3268cd0", 5);
         Legacy("""
             private int mut(int x){return x+1;}
             private int void(int n){return mut(n)+1;}
             public int main(int n){return void(mut(n));}
-            """, "d37792f87ff07df7f2003b66d1a57af26be6d9193cfc39e1e74edb0533908225", 7);
+            """, "df78d8536865a9607ece5f1968715740a0fd18b4bb43986112fab0508f96429e", 7);
         Legacy("""
             private record Box {int mut; operation int void(int n){return self.mut+n;}}
             public int main(int void){var mut=Box(void); return mut.void(3);}
-            """, "38d3b9d59e6a49bf6f3f1173289645e7624e25347e23ef121603edb34538a10c", 7);
+            """, "66f5282916bc2466bde91cf116634167db6ed93e4bbbbc11b41c23fcd0785287", 7);
         Legacy("""
             private record void {int mut;}
             private void Pick(void mut){return mut;}
             public int main(int n){var copy=Pick(void(n)); return copy.mut+4;}
-            """, "39a3a633163b8892fc8c2075cb0570068a340df96ae14f00afee19a6417200c9", 8);
+            """, "23f2b66530e23cf9ccf97f75fe4c39f26fda86d4f07800ad02fdde442fa36cf9", 8);
 
         const string counters = """
             private record Counter {

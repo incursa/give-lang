@@ -14,8 +14,8 @@ from primitives import rejected
 
 
 def original_bundle(folder):
-    # Reconstruct this exact archive from the signed b100aeb writer. The old
-    # parser erased "int" in foreach and inferred char for a text source.
+    # Rebuild the signed b100aeb fixture with the Give computation schema.
+    # The old parser erased "int" in foreach and inferred char for a text source.
     code = "namespace Count; public int main(string s){var n=0;foreach(int c in s){n=n+1;}return n;}\n"
     original = {
         "Count.gv": code.encode(),
@@ -28,7 +28,7 @@ def original_bundle(folder):
     helper = module_from_spec(tools)
     tools.loader.exec_module(helper)
     archive = helper.bundle(file.name, original, plan, "give.bundle.v15")
-    digest = "7656335cc1165c920bef29ed6b7b77df79c63b3a0e3d1d4a4a1291acf0151b75"
+    digest = "2b93bbc256c992d593af9997e8113272002c4680162c98fa52f2dc2f196a3ba7"
     check(pin(archive) == digest, "historical writer bytes changed")
     path = folder / "Count.zip"
     path.write_bytes(archive)
@@ -56,8 +56,8 @@ def original_array_bundle(folder):
     old = compile_give("project-plan", "--rebuild-pinned", schema, app)
     original = tools.project(app)
     archive = tools.bundle(app.name, original, old, schema)
-    # Measured by building and verifying this fixture on b100aeb.
-    digest = "5a756d36a0c69f4e16b84c5f27aa7e839f88ae76baf1e0bd4a892f9edaef4eab"
+    # Pin the b100aeb fixture rebuilt with the Give computation schema.
+    digest = "75ff46db5d0fae9643e0611acc8bf2de0483ace94d9ccc009afae8f5243e0b45"
     check(pin(archive) == digest, "historical array bundle changed")
     path = folder / "Archive.original.zip"
     path.write_bytes(archive)

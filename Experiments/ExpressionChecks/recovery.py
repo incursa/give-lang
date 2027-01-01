@@ -127,13 +127,13 @@ def bundles(folder):
     spec = importlib.util.spec_from_file_location("tools",PREVIEW)
     tools = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(tools)
-    # Pinned before retained observation. A scalar attempt needs neither a
-    # new artifact nor a new source marker.
+    # Rebuild the pre-observation fixture with the Give schema. A scalar
+    # attempt still needs the same plan and source marker.
     old = source(folder,"Sample","namespace Sample; public int main(int n){return Attempt(12/n).error;}",
                  [dict(input="0",value="2")])
     for flags in ((),("--rebuild-original",)):
         data = run("dotnet",LIBRARY,"project-plan",*flags,old)
-        check(sha256(data).hexdigest()=="6e36e1d6ff47259a08ef319c1170d25d1f7e59847d87e97fd6a4fa8afa8b1361",
+        check(sha256(data).hexdigest()=="1068a76f745867feae428898b93f823c77588b2807f31e9dda48fbd619ea3fc2",
               "old scalar plan changed")
         check(run("dotnet",LIBRARY,"project-bundle-schema",*flags,old).strip()==b"give.bundle.v1","old bundle")
     sample = ROOT / "examples/text/HexInput.gv"

@@ -276,7 +276,7 @@ internal static class ReadModuleChecks
     {
         SourceText pure = new("namespace Legacy;public int main(int n){return n+2;}", "Legacy.gv");
         byte[] bytes = new GivePackage([pure]).Model.Write();
-        Check(Pin(bytes) == "c7f6f51081bc554295fd9d04a350412b40d1ed41c0effb8f2345122a45d252f7",
+        Check(Pin(bytes) == "5fa52fac901f74e3edb9ca383b53012a83021047b2d54212bbce436e2b020686",
             "old pure package changed");
         SourceText pureLibrary = new("namespace Legacy;public int Add(int n){return n+2;}", "Legacy.gv");
         byte[] sealedPure = GiveModule.Create("Legacy", [pureLibrary]).Write();

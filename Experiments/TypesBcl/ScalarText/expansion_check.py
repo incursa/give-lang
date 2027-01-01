@@ -12,10 +12,10 @@ from check import HERE, LIB, ROOT, SOURCES, pack, run, serve
 from substring_check import LINK, TEXT
 
 RUNNER = ROOT / "Experiments/RecordRunner/bin/Release/net10.0/RecordRunner.dll"
-# Captured before the transform fallback, including the original one-search client.
+# Use the pre-transform modules and original one-search client with the Give computation schema.
 CHARS_PIN = "6dbaa206d6c46c2537d19b86375289ba43c5abb3de97825894d9aa5209089561"
 TEXT_PIN = "49fa85ceecdc42df8a961a9a614108941cade2c8af9db19f9450b96127e2b148"
-SCALAR_PIN = "8ce57cb6e8e7a930727fc79ede24e97a30b204f80672f4dd5327bc1a155f868d"
+SCALAR_PIN = "e02971b698610097ee041f1948cedad0a400600802a9c91274585dd726b0b79a"
 
 
 def project(source):

@@ -118,7 +118,7 @@ internal static class SerialRecoveryChecks
         ], 6));
         var wire = Encoding.UTF8.GetBytes(plan.Write() + "\n");
         if (Convert.ToHexStringLower(SHA256.HashData(wire)) !=
-            "e007fbbbb2a37f4dfdb1e435bbc115b9bb6dda99034d6c330448a6fb7ad9e1f8")
+            "b137da4b9d6dcda353e66fd245a931ca0c18e681398369ebe49142c8092c278f")
             throw new Exception("Changed historical serial wire");
         var old = ScalarPlan.Read(wire);
         foreach (bool guided in new[] { false, true })

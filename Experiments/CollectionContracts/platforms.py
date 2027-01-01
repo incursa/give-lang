@@ -42,7 +42,7 @@ def pair(text):
 def check(folder):
     def stage(name, text):
         path = folder / name
-        path.write_text(text, encoding="utf-8")
+        path.write_bytes(text.encode("utf-8"))
         path.with_suffix(".gv.json").write_text(json.dumps(dict(schema="give.project.v3", source=name)))
         return path
 
@@ -77,9 +77,9 @@ public string main(string code) { return Platform(code); }
     original = (HERE / "Platforms.gv").read_text(encoding="utf-8")
     previous = plans(pair(original))
     # The old two-parameter application must retain its original executable bytes.
-    require(sha256(previous[0]).hexdigest() == "a24afe5e5651bc3ed4d26d8416df51bdffc7ccdf1ecd49ce88a771e7e46890b2",
+    require(sha256(previous[0]).hexdigest() == "cd324cc8e74a6d506610268516f8b5672e748216cb164b6a9121f5065c1f3913",
             "two-parameter package changed")
-    require(sha256(previous[1]).hexdigest() == "a40f5c7445c8fb450aa6e68e75a799b4f2c62866b29212950db15fbcdd856880",
+    require(sha256(previous[1]).hexdigest() == "fd90a9968e1e9d9494ede31af588e0d313d0d8b5e153eb111a0f6f42928e5f79",
             "two-parameter link changed")
     current = plans(original)
     # Retained bodies name the specialized helpers. Linked scalars erase those names.

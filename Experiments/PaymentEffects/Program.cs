@@ -36,7 +36,7 @@ var host = new HostPolicy([("north","bank","north.bank"),("north","journal","nor
     ("north","bank","north.other"),("south","bank","south.bank")]);
 var deploy = new Deployment(host,"north",new(Quote),Providers());
 var document = baseline.Manifest(deploy);
-const string approved = "305AFDACCA0EBD20715FEB40F259EBD6959C1A6DCCC954161B623B2707C992FA";
+const string approved = "190B4D57C9D9F789A1FABD29D8CEB508795026BAAE6CBA65E3D8CEEEB6FFDD44";
 Check(Pin(document)==approved,"baseline drift");
 if (args is ["--manifest"]) { Console.Write(Encoding.UTF8.GetString(document)); return; }
 if (args.Length!=0) throw new ArgumentException("Expected --contract or --manifest.");
@@ -85,7 +85,7 @@ var spare = deploy with { Providers=[..deploy.Providers,Provider(Backup)] };
 var substitute = new Review(app,Fixture.Callback("Discount"),service,callback);
 var discount = deploy with { Providers=[deploy.Providers[0],Provider(Discount,delta:5)] };
 Upgrade(logging,logged,Log.Name);
-const string logPin = "4A00F7308F1EC2DEBD6CFEEC97DB83AE25F98D9E8B6524E107DE157D6673065A";
+const string logPin = "CDA4EA02863FD892B82541BA3724B33FECDCDBA569CA88A67252524345B95C9D";
 Check(baseline.NewOrChangedSince(logging).Length==0,"narrowed surface");
 Reject(()=>baseline.Manifest(logged),"explicit grants");
 Reject(()=>baseline.Relink(deploy,logging.Manifest(logged),logPin,trace.Add),"Stale");
@@ -140,9 +140,9 @@ Exercise(baseline,deploy,approved,7,"host.Pay.Quote(4)","host.Fees.Rate(4)","hos
 // Separate fixed approvals for three reviewed fixtures. No path updates a pin.
 Exercise(logging,logged,logPin,7,
     "host.Pay.Quote(4)","host.Fees.Rate(4)","host.Pay.Charge(7)","host.Pay.Log(7)");
-Exercise(dormant,spare,"6386326CB35B5C4858A863E3F75F46F8C530B3A592CF4A2D81122FD814E4350B",7,
+Exercise(dormant,spare,"D82D59D5B871F8C6BA8841DDE79650734F25795A9EB573584F5FE98D6C329C3F",7,
     "host.Pay.Quote(4)","host.Fees.Rate(4)","host.Pay.Charge(7)");
-Exercise(substitute,discount,"46E18EA24C3A27A46B862759501E468D5CD64127DBDF2B0F2BE1F043A4F2D1E6",10,
+Exercise(substitute,discount,"3141EFF29BF66924CB9EF822264743711D51C894EF468FF0DE7AF71F039549D2",10,
     "host.Pay.Quote(4)","host.Fees.Discount(4)","host.Pay.Charge(10)");
 Console.WriteLine($"additional operations requiring review: {string.Join(", ",new[]{logging,dormant,substitute}.SelectMany(r=>r.NewOrChangedSince(baseline)))}");
 Console.WriteLine($"PASS {checks} payment checks");

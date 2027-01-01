@@ -87,10 +87,10 @@ internal static class FoldModelChecks
         var ordinary = Body(Arg(1), Arg(2), Op(3, "call.Unit.Fold", "int", 1, 2),
             Op(4, "call.Unit.FoldBytes", "int", 3, 2));
         var old = Reload(new([new(Root, ordinary), new("Unit.Fold", Sum()), new("Unit.FoldBytes", Sum())], [Root]),
-            "give.entries.v1", "678885027f620320538d35d845ba53d687283da46aad8bfba94e05332aac042e");
+            "give.entries.v1", "b67c5139833056ad8a3de96ad566086a7f1752e589f1325d5ef3cdc4852365f2");
         Edit(old, old.Version, V18);
         var count = Reload(new([new(Root, Site("CountReplace"))], [Root]), "give.entries.v17",
-            "6ba61b6929fc98abdcd24a9d421eef8b1e9f18085ae2c32b41c64f1b09b7deaf");
+            "9056bc1f68a256bbcd472cde1b42bd3d3715cd938078bd4c86136a4a3246e739");
         Edit(count, count.Version, V18);
         Reload(new([.. sum.Definitions, new("Unit.Revise", Site("CountReplace"))], [Root]));
     }
@@ -185,7 +185,7 @@ internal static class FoldModelChecks
         var path = new ScalarEntry("Legacy.Path", [legacy.Name]);
         var linked = ScalarComposition.Create([legacy], [path]);
         Reload(new([new(Root, Body(Arg(1), Op(2, "scalar.Legacy.Path", "int", 1)))], [Root], library: linked),
-            "give.entries.v2", "c55956a05eb1002bfe886fb8aeac320075ae1b9ccfc0dd8b7de62acd281528be");
+            "give.entries.v2", "e5586ed0fcda625e744529312f32731a85cefda04576a3357d0ea10563754d03");
 
         // This port really exists in the library. Even a matching signature
         // and a pinned single-leaf layout cannot make it a local state.

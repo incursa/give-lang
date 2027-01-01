@@ -23,7 +23,7 @@ SYMBOL = PREFIX + "SymbolAt"
 # The selected Digit package from 4aa68a7, including its guarded sparse fallback.
 DIRECT_PIN = "90ef43b9f83a58501795309cc39c210edbd4971b604e4df6da3bacca708d4a74"
 HASH_PIN = "7e35305643651bb2866c882514867f4cfec04ff078ba6cdec4d53f1c78a3ca59"
-BASELINE = "d51b1c23166748eccb2e572361e5b827ab476fcc4a3b09ed7322271ab1b4d880"
+BASELINE = "ba8b194345921c21254c86634e45103d8dd10890bbb08165553ceddee49caf62"
 
 
 def plans(model):

@@ -117,7 +117,7 @@ public int main(int n) { return FromEnd(n); }
     caller = source("Client.gv", b"namespace Client;import Lib;public int main(int n){return Inspect(n);}")
     count += compare("Client.main", caller, pack("Lib", current), [(0, "1", None), (1, "1", None)], current)
     count += compare("Client.main", caller, old, [(0, None, "DivisionByZero"), (1, "1", None)],
-                     package_hash="d93c4d92006f1a32fe76e2c03b7cc9c1b62ac9cb60dd367f86700e3da2dc627f")
+                     package_hash="7321353f97b567c320f6dd4252774263d6a8777761feea1d2a4cbd09c3db3b4d")
 
     # Both scopes own a private Row. Only the archived Count demands the hidden field.
     mixed = source("Mixed.gv", b"""namespace Mixed;

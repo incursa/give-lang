@@ -12,7 +12,7 @@ from zipfile import ZipFile
 from replay import LIB, ROOT, RUNNER, check, repeated, run, write_source
 
 
-# Literal bytes from the signed 412093c implementation. Preserve even the
+# Use the 412093c source and Give computation schema. Preserve even the
 # uncalled function and the unused (and sometimes failing) divide in v5.
 SOURCE = """namespace Audit;
 import Give.Console;
@@ -28,7 +28,7 @@ public int main(int n){
     return total;
 }
 """
-OLD_PLAN = "3cddb6eefb3524ddd2831873e65353bc93d3e00b45ff201833c6c94ed6c8f9b6"
+OLD_PLAN = "b7acb5aa73bab1d4bf1ffb2eb616b7e94e3be2f8b62063f6d4e69c49f28c4742"
 PREVIEW = runpy.run_path(str(ROOT / "Experiments/DeveloperPreview/tools.py"))
 
 

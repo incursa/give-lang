@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: Samuel McAravey
 # SPDX-License-Identifier: Apache-2.0
 
-"""Rebuild the original b100aeb serial-call fixtures and exercise fresh callers."""
+"""Rebuild the b100aeb serial-call fixtures with Give schemas and exercise fresh callers."""
 from importlib.util import module_from_spec, spec_from_file_location
 import json
 from pathlib import Path
@@ -30,8 +30,8 @@ def archives(folder):
     tools = module_from_spec(spec)
     spec.loader.exec_module(tools)
     for body, (name, version, digest) in zip(BODIES, [
-        ("Recover", 1, "b99fe2485f2d9a0b5613a6711b444cd1114b8680034e3d5fb95743f3c3a27726"),
-        ("Typed", 26, "127b63943d5b2690077ca3b3c72dcadd8e2df74ab005dd286f6478bb1f89590c"),
+        ("Recover", 1, "7a84763be70e8069c88ac3e9edd00bbfbecbf6357b5c84f918a39b8b62626d20"),
+        ("Typed", 26, "4e451473300e948d89b64cd14cc9a31bd69352debd022984998194ea307ba35a"),
     ]):
         code = "namespace Sample; " + TRY + "public serial int main(int n){" + body + "}\n"
         cases = [{"input": "0", "failure": "DivisionByZero"}, {"input": "2", "value": "4"}]
@@ -72,7 +72,7 @@ def imports(folder):
         check(pin(prior) == digest, schema)
         old = link(prior)
         check(pin(old.rstrip(b"\n")) ==
-              "d1d05e3a685fdb66ff2ddd4a3de5e0617fc5d88246139ec15963d0915cd024c2", schema)
+              "b9e7198635f32e9fe15bff6cdcd55e7b573ba95b0d137d40ab79fa05ae600525", schema)
         answer(folder, old, old=True)
         # The old retained model already waited on the result only.
         app = compile_give("package", "--module", module, digest, client)

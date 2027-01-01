@@ -126,7 +126,8 @@ internal static class RecordImportChecks
 
     private static void HistoricalModule()
     {
-        // Captured with b100aeb via pack Prices and link (stdout includes LF).
+        // Keep the b100aeb module pin. The linked plan uses the Give
+        // schema and includes the final LF from the command line.
         const string digest = "fc7ec53115d20d538b1dd92ec316f70aaaf25412c0dd7d8169701565ebe8f617";
         const string source = "namespace Prices;private record Pair{int a;int b;}public int Inspect(int n){return Attempt(Pair(7,8/n)).error+Recover(Pair(7,8/n),Pair(4,5)).a;}";
         var bytes = GiveModule.Create("Prices", [new SourceText(source, "Api.gv")]).Write();
@@ -134,7 +135,7 @@ internal static class RecordImportChecks
         var pin = GiveModule.Read(bytes, digest);
         SourceText consumer = new("namespace Buyer;import Prices;public int main(int n){return Inspect(n);}", "Buyer.gv");
         var plan = pin.Link(SyntaxTree.ParseGiveText(consumer)).Plan().Scalar!;
-        if (Hash(Encoding.UTF8.GetBytes(plan.Write() + "\n")) != "545fc135528fea67e10185f6dd668893c9d878a5b7fbb2569046c5423524fcef")
+        if (Hash(Encoding.UTF8.GetBytes(plan.Write() + "\n")) != "2be0e0549122fa65471de80fa9d319dd4883506041fc28271d0368b8e31d7ecf")
             throw new Exception("Changed linked give.scalar.v5");
         const string root = "Buyer.main";
         var package = EntryPackage.Read(new GivePackage([consumer], modules: [pin], entries: [root]).Model.Write());

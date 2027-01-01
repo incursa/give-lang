@@ -215,7 +215,7 @@ def lessons(folder):
     # and compare its exact bytes again after using the trial.
     legacy_bytes = unmodified.rstrip(b"\r\n")
     require(sha256(legacy_bytes).hexdigest() ==
-            "7c9ecf1b100404cfc68c4ec85d8f8ade70be1e108703c858b454b6934f43f38a", "Changed checked Boxes bytes")
+            "5921f699dfe5a97db898348621f46d7b5b8f1b1b95f71bc40b286a32ad7afc47", "Changed checked Boxes bytes")
     (folder / "short.json").write_bytes(legacy_bytes)
     command(GIVE, "model", "owned", folder / "short.json", folder / "old.gmb")
     command("dotnet", MODEL, "owned", folder / "old.gmb", folder / "old.json")
