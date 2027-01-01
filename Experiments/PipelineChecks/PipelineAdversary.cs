@@ -4,10 +4,10 @@
 using System.Reflection;
 using System.Text;
 using System.Text.Json.Nodes;
-using Monad.Computation;
-using Monad.Library;
-using Monad.MapExecution;
-using Monad.Runtime;
+using Give.Computation;
+using Give.Library;
+using Give.MapExecution;
+using Give.Runtime;
 
 /// <summary>Source-free checks shared by the wire reader, record cursor and both execution paths.</summary>
 internal static class PipelineAdversary
@@ -52,7 +52,7 @@ internal static class PipelineAdversary
         byte[] input = [0, 1, 2, 3, 4, 5, 6];
         var source = new RecordSource(range.Reset, range.Cut, 1, plan.Decode.Name,
             (s, _) => Math.Min(3, s.Length), (_, _) => 1, s => values[s[0]]);
-        var emitted = Assembly.Load(Cil.EmitPipeline(plan)).GetType("Monad.Generated.RecordPipeline")!
+        var emitted = Assembly.Load(Cil.EmitPipeline(plan)).GetType("Give.Generated.RecordPipeline")!
             .GetMethod("Run")!.CreateDelegate<Func<byte[], RecordSource, RangeOptions, CancellationToken, long[]>>();
         long[] Interpret(byte[] bytes, RecordSource provider, RangeOptions options, CancellationToken token) =>
             PipelineRunner.Run(plan, bytes, provider, options, token);

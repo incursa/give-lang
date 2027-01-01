@@ -6,9 +6,9 @@ using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using Monad.Computation;
-using Monad.Computation.Frozen;
-using Schema = Monad.Computation.Frozen.FrozenCollectionSchema;
+using Give.Computation;
+using Give.Computation.Frozen;
+using Schema = Give.Computation.Frozen.FrozenCollectionSchema;
 
 internal static class QueryChecks
 {

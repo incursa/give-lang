@@ -61,7 +61,7 @@ static void CheckSurface(JsonElement exports)
         }
     }
 
-    var runtime = Assembly.Load("Monad.Runtime");
+    var runtime = Assembly.Load("Give.Runtime");
     Require(library.GetReferencedAssemblies().Any(a => a.Name == runtime.GetName().Name));
     foreach (var assembly in new[] { library, runtime })
     {

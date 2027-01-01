@@ -7,8 +7,8 @@ using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using Monad.Computation;
-using Monad.Library;
+using Give.Computation;
+using Give.Library;
 
 // Only the host knows about this cache. A hit can change when we measure,
 // never which programs can use Metal or whether we check its results.
@@ -108,7 +108,7 @@ internal sealed class PlacementCache
             if (entry?.Key != key || entry.Samples is not { Length: > 0 and <= Capacity } ||
                 entry.Model == null || entry.Model != model.Value) return [];
             long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-            return entry.Samples.Where(s => s is { Bytes: > 0 and <= Monad.Runtime.Library.MaxUnits,
+            return entry.Samples.Where(s => s is { Bytes: > 0 and <= Give.Runtime.Library.MaxUnits,
                 Measurement.Valid: true } && Band(s.Bytes) == band &&
                 s.Saved >= now - Lifetime && s.Saved <= now)
                 .OrderByDescending(s => s.Saved).DistinctBy(s => s.Bytes).ToArray();
@@ -118,7 +118,7 @@ internal sealed class PlacementCache
 
     internal void Load(int size, Dictionary<int, Timing> history)
     {
-        for (int band = Band((size + 1) / 2); band <= Band(Math.Min(size * 2, Monad.Runtime.Library.MaxUnits)); band++)
+        for (int band = Band((size + 1) / 2); band <= Band(Math.Min(size * 2, Give.Runtime.Library.MaxUnits)); band++)
             if (loaded.Add(band))
                 foreach (var sample in Read(band))
                     history.TryAdd(sample.Bytes, sample.Measurement);

@@ -13,7 +13,7 @@ import uuid
 
 HERE = Path(__file__).resolve().parent
 DLL = HERE.parent / "LocalRequests/bin/Release/net10.0/GiveLocalRequests.dll"
-CLI = HERE.parent / "Library/bin/Release/net10.0/Monad.Library.dll"
+CLI = HERE.parent / "Library/bin/Release/net10.0/Give.Library.dll"
 SOURCE = "Desk.gv"
 ENTRY = "Bookshop.Desk.Order"
 NAME = "host.Bookshop.Shelf.OnHand"

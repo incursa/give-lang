@@ -118,7 +118,7 @@ async function planCases() {
         activity: {id, form, name, inputs, literal, type: "int", effect, resource: null, guards: [], after: []}});
     const steps = [step(1, "argument", "Parameter", [], 0), step(2, "apply", "host.Probe", [1], null, "read"),
         step(3, "apply", "Add", [1, 2], null)];
-    const doc = {schema: "monad.computation.v1", exports: [{name: "Sum", plan: {result: 3, roots: [3], steps}}]};
+    const doc = {schema: "give.computation.v1", exports: [{name: "Sum", plan: {result: 3, roots: [3], steps}}]};
     let attempts = 0;
     const run = bytes => runPlan(doc, bytes, "Sum", [5], {Probe() { attempts++; return 7; }},
         {observe() { attempts++; }});

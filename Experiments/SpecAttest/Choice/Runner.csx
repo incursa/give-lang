@@ -48,8 +48,8 @@ foreach (var probe in probes)
 
 var now = DateTimeOffset.UtcNow;
 string cli = Hash(File.ReadAllBytes(dll));
-string compiler = Path.Combine(Path.GetDirectoryName(dll)!, "Monad.Compiler.dll");
-string simulation = Path.Combine(Path.GetDirectoryName(dll)!, "Monad.Simulation.dll");
+string compiler = Path.Combine(Path.GetDirectoryName(dll)!, "Give.Compiler.dll");
+string simulation = Path.Combine(Path.GetDirectoryName(dll)!, "Give.Simulation.dll");
 List<string> binaries = [];
 if (File.Exists(compiler)) binaries.Add($"compiler-sha256:{Hash(File.ReadAllBytes(compiler))}");
 if (File.Exists(simulation)) binaries.Add($"simulation-sha256:{Hash(File.ReadAllBytes(simulation))}");

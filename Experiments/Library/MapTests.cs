@@ -3,9 +3,9 @@
 
 using System.Reflection;
 using System.Text;
-using Monad.Computation;
+using Give.Computation;
 
-namespace Monad.Library;
+namespace Give.Library;
 
 internal static class MapTests
 {
@@ -32,7 +32,7 @@ internal static class MapTests
             string json = MapPlan.Create(body).Write();
             var map = MapPlan.Read(Encoding.UTF8.GetBytes(json));
             var bytes = Cil.EmitMap(map);
-            var run = Assembly.Load(bytes).GetType("Monad.Generated.IntegerMap")!.GetMethod("Run")!
+            var run = Assembly.Load(bytes).GetType("Give.Generated.IntegerMap")!.GetMethod("Run")!
                 .CreateDelegate<Func<int[], CancellationToken, int[]>>();
             foreach (var source in new[] { Array.Empty<int>(), values, Enumerable.Range(0, 8193).ToArray() })
             {
@@ -64,7 +64,7 @@ internal static class MapTests
 
             var map = MapPlan.Create(Plan.Create([.. nodes], nodes.Count));
             var saved = MapPlan.Read(Encoding.UTF8.GetBytes(map.Write()));
-            var type = Assembly.Load(Cil.EmitMap(saved)).GetType("Monad.Generated.IntegerMap")!;
+            var type = Assembly.Load(Cil.EmitMap(saved)).GetType("Give.Generated.IntegerMap")!;
             var item = type.GetMethod("Item", BindingFlags.NonPublic | BindingFlags.Static)!;
             if (item.GetMethodBody()!.GetILAsByteArray()!.Length > 16 * nodes.Count ||
                 item.MethodImplementationFlags.HasFlag(MethodImplAttributes.AggressiveInlining))

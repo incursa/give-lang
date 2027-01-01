@@ -4,7 +4,7 @@
 
 set -eu
 cd "$(dirname "$0")"
-if [ ! -f client/server/Monad.LanguageServer.dll ] || [ ! -d client/node_modules/vscode-languageclient ] ||
+if [ ! -f client/server/Give.LanguageServer.dll ] || [ ! -d client/node_modules/vscode-languageclient ] ||
     ! GIVE_EDITOR_ROOT="$PWD/client" python3 -IB run_tools.py check; then
     sh build.sh
 fi

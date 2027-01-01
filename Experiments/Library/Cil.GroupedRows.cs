@@ -6,11 +6,11 @@ using System.Reflection.Emit;
 using System.Text.Json;
 using System.Runtime.Intrinsics;
 using Block = System.Runtime.Intrinsics.Vector128<int>;
-using Monad.Computation;
-using Term = Monad.Computation.GroupedRows.Term;
+using Give.Computation;
+using Term = Give.Computation.GroupedRows.Term;
 using static System.Reflection.Emit.OpCodes;
 
-namespace Monad.Library;
+namespace Give.Library;
 
 public static partial class Cil
 {
@@ -35,7 +35,7 @@ public static partial class Cil
         {
             schema = "give.byte-transform.v1", assembly = "GiveArrays", type = "Give.Generated.Arrays",
             method = "Run", entry = package.Exports.Single(), inputs = 1, input = "byte[][]", output = "bytes",
-            maxBytes = Monad.Runtime.Library.MaxUnits, keys = plan.Groups, scans = 0,
+            maxBytes = Give.Runtime.Library.MaxUnits, keys = plan.Groups, scans = 0,
             groupedReduction = new {
                 keyReuseProbeRows = ProbeRows, minimumHits = MinimumHits, vectorBlocks = plan.Fields.Count/Block.Count,
                 packedLittleEndian = plan.Packed, rowBytes = plan.Stride, resultBytesPerKey = plan.Output.Count,

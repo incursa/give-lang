@@ -4,7 +4,7 @@
 using System.Diagnostics;
 using System.Text.Json;
 
-namespace Monad.RecoveryPilot;
+namespace Give.RecoveryPilot;
 
 internal sealed class Rendezvous(int participants)
 {

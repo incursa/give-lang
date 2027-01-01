@@ -16,7 +16,7 @@ function reject(doc) {
     for (const proof of modes) assert.throws(() => GiveScalar.read(wire(doc), {proof}));
 }
 function labels(doc, scalar, computation) {
-    return {...doc, schema:"give.scalar.v"+scalar, body:{...doc.body, schema:"monad.computation.v"+computation}};
+    return {...doc, schema:"give.scalar.v"+scalar, body:{...doc.body, schema:"give.computation.v"+computation}};
 }
 function plan(activities, scalar = 18, computation = 7) {
     const steps = activities.map((a,i) => ({activity:{id:i+1, form:"apply", inputs:[], guards:[], after:[],
@@ -62,7 +62,7 @@ rows.push([query("a",-2147483648,1),bounds], [query("a",0,2147483647),bounds]);
 assert(process.argv[2], "Supply a new output directory.");
 const out = path.resolve(process.argv[2]);
 fs.mkdirSync(out);
-const compiler = "Experiments/Library/bin/Release/net10.0/Monad.Library.dll";
+const compiler = "Experiments/Library/bin/Release/net10.0/Give.Library.dll";
 const host = "Experiments/RequestHost/bin/Release/net10.0/RequestHost.dll";
 function dotnet(args, input = "") {
     const p = spawnSync("dotnet", args, {input,encoding:"utf8"});
@@ -78,7 +78,7 @@ function check(name,source,cases,scalar = 18,computation = 7) {
     fs.writeFileSync(planFile,bytes);
     const doc = JSON.parse(bytes);
     assert.equal(doc.schema,"give.scalar.v"+scalar);
-    assert.equal(doc.body.schema,"monad.computation.v"+computation);
+    assert.equal(doc.body.schema,"give.computation.v"+computation);
     const entry = "Demo.main";
     const input = cases.map(([arg],i) => JSON.stringify({id:String(i),entry,args:[arg]},
         (_,v) => typeof v === "bigint" ? String(v) : v)+"\n").join("");

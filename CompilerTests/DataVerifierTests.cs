@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Collections.Immutable;
-using static Monad.Compiler.TextKind;
+using static Give.Compiler.TextKind;
 
-namespace Monad.Compiler;
+namespace Give.Compiler;
 
 /// <summary>Hand-built graphs and single-field mutations, independent of the binder and runtime.</summary>
 public static class DataVerifierTests

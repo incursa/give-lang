@@ -15,7 +15,7 @@ module.exports = async session => {
     ];
     const docs = ['A','B','Money'].map(name => ({uri:'file:///offline/operators/'+name+'.gv',version:1}));
     const bind = async valid => {
-        const result = await session.sendRequest('monadsharp/givePackage',{textDocuments:docs});
+        const result = await session.sendRequest('give/givePackage',{textDocuments:docs});
         assert.equal(result.valid,valid);
     };
     const change = async (index,value) => {
@@ -41,7 +41,7 @@ module.exports = async session => {
     };
     try {
         for (const [i,doc] of docs.entries())
-            await session.sendNotification('textDocument/didOpen',{textDocument:{...doc,languageId:'monadsharp',text:text[i]}});
+            await session.sendNotification('textDocument/didOpen',{textDocument:{...doc,languageId:'give',text:text[i]}});
         await bind(true);
         await resolved();
         const price = text[2];
@@ -58,7 +58,7 @@ module.exports = async session => {
         await resolved();
         console.log('PASS exact operator hover, moved declaration, invalidated choice, local result and recovery');
     } finally {
-        await session.sendRequest('monadsharp/givePackage',{textDocuments:[]});
+        await session.sendRequest('give/givePackage',{textDocuments:[]});
         for (const doc of docs) await session.sendNotification('textDocument/didClose',{textDocument:doc});
     }
 };

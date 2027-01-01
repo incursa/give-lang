@@ -15,11 +15,11 @@ The script builds with at most two MSBuild workers, runs checks, then writes fou
 | `scheduler-trace.json` | One separate skew execution, logical worker IDs and relative nanoseconds |
 | `scheduler-samples.json` | Warm sample times, result anchors and last-in-batch counters |
 
-The [project](Scheduler.csproj) can also be referenced from another .NET 10 project. Its sole project dependency is [Monad.Computation](../../Experiments/Computation/Plan.cs). This example computes two independent squares before adding them.
+The [project](Scheduler.csproj) can also be referenced from another .NET 10 project. Its sole project dependency is [Give.Computation](../../Experiments/Computation/Plan.cs). This example computes two independent squares before adding them.
 
 ```csharp
-using Monad.Computation;
-using Monad.Scheduler;
+using Give.Computation;
+using Give.Scheduler;
 
 var plan = Plan.Create([
     new(1, Form.Argument, "a", "int", [], [], [], Literal: 0),
@@ -62,7 +62,7 @@ python3 Benchmarks/Harness/run.py --name scheduler --track A --variant plan \
   --source 9b6188d-r19-07 --input generated-xorshift --workers 2 \
   --expect-json '{"rounds":8000000,"pair":2918781402,"reps":1}' --metrics-key metrics \
   --warmup 1 --repeat 5 --out tmp/scheduler-harness.json -- \
-  dotnet Benchmarks/Scheduler/bin/Release/net10.0/Monad.Scheduler.dll --pair plan 8000000 2
+  dotnet Benchmarks/Scheduler/bin/Release/net10.0/Give.Scheduler.dll --pair plan 8000000 2
 ```
 
 ## Review and evidence boundaries

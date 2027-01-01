@@ -4,8 +4,8 @@
 using System.Collections.Immutable;
 using System.Text;
 using System.Text.Json.Nodes;
-using Monad.Computation;
-using Monad.MapExecution;
+using Give.Computation;
+using Give.MapExecution;
 
 internal static class Program
 {

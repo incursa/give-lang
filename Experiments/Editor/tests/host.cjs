@@ -109,12 +109,12 @@ function choices() {
 
 async function appButtons(api, context, doc, manifest) {
     const {menus,commands} = require('../client/package.json').contributes;
-    const title = id => menus['editor/title'].find(x => x.command === 'monadsharp.' + id);
+    const title = id => menus['editor/title'].find(x => x.command === 'give.' + id);
     for (const id of ['debugApp','runConsoleApp']) {
         assert.match(title(id).when,/isWorkspaceTrusted/);
-        assert.match(title(id).when,/resourcePath in monadsharp.appFiles/);
+        assert.match(title(id).when,/resourcePath in give.appFiles/);
     }
-    assert.match(title('run').when,/resourcePath not in monadsharp.appFiles/);
+    assert.match(title('run').when,/resourcePath not in give.appFiles/);
     assert.equal(commands.find(x => x.command === title('runConsoleApp').command).icon,'$(play)');
 
     let paths;
@@ -124,14 +124,14 @@ async function appButtons(api, context, doc, manifest) {
         return { dispose() { delete events[name]; } };
     };
     const watcher = { dispose() {}, onDidCreate: listen('created'), onDidDelete: listen('deleted') };
-    const document = { ...doc, languageId: 'monadsharp' };
+    const document = { ...doc, languageId: 'give' };
     const window = { visibleTextEditors: [{ document }], onDidChangeVisibleTextEditors: listen('visible') };
     const workspace = { ...api.workspace, createFileSystemWatcher: () => watcher,
         onDidGrantWorkspaceTrust: listen('granted'), onDidChangeWorkspaceFolders: listen('folders'),
         onDidSaveTextDocument: listen('saved') };
     const command = (method, key, value) => {
         assert.equal(method, 'setContext');
-        assert.equal(key, 'monadsharp.appFiles');
+        assert.equal(key, 'give.appFiles');
         paths = value;
     };
     await registerAppButtons({ window, workspace, env: api.env, commands: { executeCommand: command } }, context);
@@ -157,7 +157,7 @@ async function appButtons(api, context, doc, manifest) {
 }
 
 async function applicationCommands() {
-    const temp = await fs.mkdtemp(path.join(os.tmpdir(), 'monadsharp-tests-'));
+    const temp = await fs.mkdtemp(path.join(os.tmpdir(), 'give-tests-'));
     const root = await fs.realpath(temp);
     const context = { extensionPath: path.join(root, 'Experiments/Editor/client'), subscriptions: [] };
     const folder = { uri: { scheme: 'file', fsPath: root } };
@@ -192,7 +192,7 @@ async function applicationCommands() {
     };
     const launch = (browser = true, runner = build) => launchApp(api, context, doc, browser, runner);
     try {
-        for (const name of ['Monad.csproj', 'Compiler/Monad.Compiler.csproj', 'Experiments/Apps/Apps.csproj',
+        for (const name of ['Give.csproj', 'Compiler/Give.Compiler.csproj', 'Experiments/Apps/Apps.csproj',
             'Experiments/Editor/client/package.json', path.relative(root, source)]) {
             const target = path.join(root, name);
             await fs.mkdir(path.dirname(target), { recursive: true });
@@ -307,14 +307,14 @@ async function branchReturn(vscode, editor) {
         assert.ok(index >= 0, 'Missing ' + site);
         const point = target.document.positionAt(index);
         target.selection = new vscode.Selection(point, point);
-        return vscode.commands.executeCommand('monadsharp.follow', { hold: 'main/second' });
+        return vscode.commands.executeCommand('give.follow', { hold: 'main/second' });
     };
     const second = await held(editor, 'var second');
     assert.match(second, /Follow Computation · main\/second/);
     assert.match(second, /Observed · pending \(held read\)/);
     assert.match(second, /Possible link · else alternative from main\/answer\/validated/);
     assert.match(second, /main\/answer\/validated · check[\s\S]*Observed · skipped/);
-    const upstream = await vscode.commands.executeCommand('monadsharp.follow', { fault: 'main/second' });
+    const upstream = await vscode.commands.executeCommand('give.follow', { fault: 'main/second' });
     assert.match(upstream, /main\/second · read\n  Observed · failed \(injected\)/);
     assert.match(upstream, /Published outputs · result = 1/);
     assert.match(upstream, /Drain · complete/);
@@ -333,15 +333,15 @@ async function branchReturn(vscode, editor) {
 
     const changed = source.replace(/var number\s*=\s*1\b/, 'var number = 10');
     assert.notEqual(changed, source);
-    const copy = await vscode.workspace.openTextDocument({ language: 'monadsharp', content: changed });
+    const copy = await vscode.workspace.openTextDocument({ language: 'give', content: changed });
     const other = await vscode.window.showTextDocument(copy);
-    await vscode.commands.executeCommand('monadsharp.selectProfile','integer');
+    await vscode.commands.executeCommand('give.selectProfile','integer');
     try {
         const waiting = await held(other, 'var second');
         assert.match(waiting, /Chosen dependency · else main\/answer\/validated/);
         assert.match(waiting, /Published outputs · none/);
         assert.match(waiting, /result from .* · pending/);
-        const drained = await vscode.commands.executeCommand('monadsharp.follow', { fault: null });
+        const drained = await vscode.commands.executeCommand('give.follow', { fault: null });
         assert.match(drained, /Drain · complete/);
         assert.match(drained, /Observed · failed \(validation\)/);
         assert.match(drained, /result from .* · unavailable/);
@@ -359,16 +359,16 @@ async function give101(vscode, until) {
 
 exports.run = async () => {
     const vscode = require('vscode');
-    const focused = process.env.MONAD_HOST_GIVE101_ONLY === '1' ? give101 :
-        process.env.MONAD_HOST_PROJECT_ONLY === '1' ? require('./projectHost.cjs') :
-        process.env.MONAD_HOST_COLLECTIONS_ONLY === '1' ? require('./collectionHelpersHost.cjs') :
-        process.env.MONAD_HOST_DICTIONARY_ONLY === '1' ? require('./dictionaryHost.cjs') :
-        process.env.MONAD_HOST_DIVISION_ONLY === '1' ? require('./divisionHost.cjs') :
-        process.env.MONAD_HOST_FROZEN_ONLY === '1' ? require('./frozenHost.cjs') : null;
+    const focused = process.env.GIVE_HOST_GIVE101_ONLY === '1' ? give101 :
+        process.env.GIVE_HOST_PROJECT_ONLY === '1' ? require('./projectHost.cjs') :
+        process.env.GIVE_HOST_COLLECTIONS_ONLY === '1' ? require('./collectionHelpersHost.cjs') :
+        process.env.GIVE_HOST_DICTIONARY_ONLY === '1' ? require('./dictionaryHost.cjs') :
+        process.env.GIVE_HOST_DIVISION_ONLY === '1' ? require('./divisionHost.cjs') :
+        process.env.GIVE_HOST_FROZEN_ONLY === '1' ? require('./frozenHost.cjs') : null;
     if (focused) {
         await focused(vscode, until);
-        if (process.env.MONAD_HOST_FROZEN_ONLY === '1') await require('./typedFrozenHost.cjs')(vscode, until);
-        await fs.writeFile(process.env.MONAD_HOST_PASS, 'passed');
+        if (process.env.GIVE_HOST_FROZEN_ONLY === '1') await require('./typedFrozenHost.cjs')(vscode, until);
+        await fs.writeFile(process.env.GIVE_HOST_PASS, 'passed');
         return;
     }
     formatting();
@@ -378,18 +378,18 @@ exports.run = async () => {
     const example = await open('process-order');
     const source = example.document;
     const pos = source.positionAt(source.getText().indexOf('ProcessOrder'));
-    assert.equal(source.languageId, 'monadsharp');
-    await vscode.extensions.getExtension('incursa.monadsharp-research').activate();
+    assert.equal(source.languageId, 'give');
+    await vscode.extensions.getExtension('incursa.give-research').activate();
     const commands = await vscode.commands.getCommands();
-    for (const name of ['monadsharp.runConsoleApp', 'monadsharp.openBrowserApp'])
+    for (const name of ['give.runConsoleApp', 'give.openBrowserApp'])
         assert.ok(commands.includes(name), 'Missing ' + name);
     await until(async () => (await vscode.commands.executeCommand('vscode.executeHoverProvider', source.uri, pos))
         .some(h => h.contents.some(c => (c.value ?? c).includes('Serial'))));
     const def = await vscode.commands.executeCommand('vscode.executeDefinitionProvider',source.uri,pos);
     assert.equal((def[0].range ?? def[0].targetSelectionRange).start.line,10);
-    const doc = await vscode.workspace.openTextDocument({language:'monadsharp',content:source.getText()});
+    const doc = await vscode.workspace.openTextDocument({language:'give',content:source.getText()});
     const editor = await vscode.window.showTextDocument(doc);
-    await vscode.commands.executeCommand('monadsharp.selectProfile','integer');
+    await vscode.commands.executeCommand('give.selectProfile','integer');
     const offset = doc.getText().indexOf('ProcessOrder(order)') + 'ProcessOrder('.length;
     const replace = async (len, str) =>
         assert.ok(await editor.edit(e => e.replace(new vscode.Range(doc.positionAt(offset),doc.positionAt(offset+len)),str)));
@@ -397,10 +397,10 @@ exports.run = async () => {
     await until(() => vscode.languages.getDiagnostics(doc.uri).some(d => String(d.code).startsWith('MS304')));
     await replace(3,'order');
     await until(() => !vscode.languages.getDiagnostics(doc.uri).length);
-    const run = await vscode.commands.executeCommand('monadsharp.run');
+    const run = await vscode.commands.executeCommand('give.run');
     assert.equal(run.reference.values.result,42);
     assert.equal(run.matchesSource,true);
-    const follow = fault => vscode.commands.executeCommand('monadsharp.follow', { fault });
+    const follow = fault => vscode.commands.executeCommand('give.follow', { fault });
     const raw = doc.positionAt(doc.getText().indexOf('var raw'));
     editor.selection = new vscode.Selection(raw, raw);
     const payment = 'main/receipt/validation/paid';
@@ -426,7 +426,7 @@ exports.run = async () => {
     assert.match(failed, /Observed · failed \(injected\)/);
     assert.match(failed, /Observed · blocked \(input main\/input failed\)/);
     assert.match(failed, /result from main\/saved\/stored · unavailable/);
-    const trace = await vscode.commands.executeCommand('monadsharp.trace');
+    const trace = await vscode.commands.executeCommand('give.trace');
     assert.equal(trace.nodes.length,3);
     assert.equal(trace.origin,'main/input');
     const contacts = (await open('contacts')).document;
@@ -439,7 +439,7 @@ exports.run = async () => {
     const location = contacts.positionAt(contacts.getText().indexOf('p.Email') + 2);
     const member = (await vscode.commands.executeCommand('vscode.executeDefinitionProvider',contacts.uri,location))[0];
     assert.equal((member.range ?? member.targetSelectionRange).start.line,at('shape Contact').line);
-    assert.equal((await vscode.commands.executeCommand('monadsharp.run')).reference.values.result, 21);
+    assert.equal((await vscode.commands.executeCommand('give.run')).reference.values.result, 21);
     await branchReturn(vscode, await open('branch-return'));
     await require("./live.cjs").intelligence(vscode, until);
     await require("./live.cjs").debug(vscode, until);
@@ -453,6 +453,6 @@ exports.run = async () => {
     await require('./theoremHost.cjs')(vscode, until);
     await require('./updateHost.cjs')(vscode, until);
     await give101(vscode, until);
-    require('node:fs').writeFileSync(process.env.MONAD_HOST_PASS, 'passed');
+    require('node:fs').writeFileSync(process.env.GIVE_HOST_PASS, 'passed');
     console.log('PASS VS Code host · app commands, hover, definition, unsaved diagnostics, repair, run, follow and trace');
 };

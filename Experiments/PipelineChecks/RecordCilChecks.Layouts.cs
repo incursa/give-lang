@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-using Monad.Computation;
-using Monad.Library;
-using Monad.MapExecution;
+using Give.Computation;
+using Give.Library;
+using Give.MapExecution;
 
 internal static partial class RecordCilChecks
 {

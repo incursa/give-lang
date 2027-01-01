@@ -10,7 +10,7 @@ const {spawnSync} = require("node:child_process");
 
 const out = path.resolve(process.argv[2]);
 fs.mkdirSync(out, {recursive:true});
-const compiler = "Experiments/Library/bin/Release/net10.0/Monad.Library.dll";
+const compiler = "Experiments/Library/bin/Release/net10.0/Give.Library.dll";
 const max = 1048532;
 const activity = (id,form,name,inputs=[],literal=null) => ({
     id,form,name,type:"int",inputs,guards:[],after:[],effect:"pure",resource:null,literal
@@ -21,7 +21,7 @@ function plan(name,bound,left=true) {
         activity(2,"constant","Const",[],bound),
         activity(3,"apply",name,left ? [1,2] : [2,1])
     ].map(activity => ({activity,previous:null}));
-    return {schema:"give.scalar.v19",body:{schema:"monad.computation.v8",
+    return {schema:"give.scalar.v19",body:{schema:"give.computation.v8",
         exports:[{name:"main",plan:{steps,result:3,roots:[3]}}]}};
 }
 function emit(name,doc) {

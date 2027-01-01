@@ -12,7 +12,7 @@ const path = require("node:path");
 const out = path.resolve(process.argv[2]);
 fs.mkdirSync(out);
 const file = name => path.join(out,name);
-const compiler = "Experiments/Library/bin/Release/net10.0/Monad.Library.dll";
+const compiler = "Experiments/Library/bin/Release/net10.0/Give.Library.dll";
 const checked = "Experiments/NumericHost/bin/Release/net10.0/GiveApp.dll";
 const cli = (...args) => execFileSync("dotnet",[compiler,...args]);
 const hash = bytes => createHash("sha256").update(bytes).digest("hex");
@@ -22,11 +22,11 @@ const pins = {
     // With the pre-SmallQuotient DLL the Civil digest was
     // 64b543545524d4bc90f4aefb1666637ea1ff7d20ecb18b696b43be00c369bd58.
     // SmallQuotient alone produced bfd94d0a1f72b1149b9473e338286609df226cb891235fc06036e9d0b8db5ed0.
-    civil:"60c4f6024f5ca87d8d44c419f62e07fc6bc8bc6bb86c3236b26afabf375e2f96",
-    Zero:"12aa1e32f53493c86d9b56b4d54bfc1442babb4dd595a30b383474485e2e67ac",
-    Join:"1e47defabc2fd0c7ce7dc5a1cfaf4da62e2592f1c0a29cfe1e2f281555307fd9",
-    Nonzero:"85c630427a8591c0f1e6ea83066e0a43b0a2253cd9c40b3198bececc079e59f3",
-    Dynamic:"ac9480e9641babbf2ceebe2671a15485e37d1b687bbc189ec11328ea18f7be9c"
+    civil:"0ff15d1db89efd232f0687d9bd2c79b587879fc4d1d33f3227e4bb164a2ffccd",
+    Zero:"fceb1dc9e97aef860d4652e2de0fb4c6e0626e30e747acb63709ba2f0bb3058a",
+    Join:"954ccf7fdd4a36b4f3ef93fb9e19fcaaf2c52d159ab4dcb136b7ad8fcdc84189",
+    Nonzero:"aff411e5e1a924b3f05c16e78fea54ccc1c9e6f0ce7ce70f2551af764e1f5414",
+    Dynamic:"5f3cc10d327bde85d8e0041e269f76b418d74d0466e77a8cc5bac289fa35bf2e"
 };
 
 function leb(n) {

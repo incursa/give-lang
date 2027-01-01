@@ -12,6 +12,6 @@
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="Limits" HintPath="$(LibraryDir)/Limits.dll" />
-    <Reference Include="Monad.Runtime" HintPath="$(LibraryDir)/Monad.Runtime.dll" />
+    <Reference Include="Give.Runtime" HintPath="$(LibraryDir)/Give.Runtime.dll" />
   </ItemGroup>
 </Project>

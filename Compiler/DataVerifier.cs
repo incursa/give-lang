@@ -3,7 +3,7 @@
 
 using System.Collections.Immutable;
 
-namespace Monad.Compiler;
+namespace Give.Compiler;
 
 /// <summary>Checks a mixed graph independently of source binding and runtime demand.</summary>
 public static class DataVerifier

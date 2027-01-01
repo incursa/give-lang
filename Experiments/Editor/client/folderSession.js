@@ -32,8 +32,8 @@ async function configure(api,context) {
     if (descriptor.schema !== 'give.folder.v1' || !path.isAbsolute(root) ||
         !path.isAbsolute(runtime) || path.basename(runtime) !== 'dotnet' ||
         inside(root,runtime) || inside(root,context.extensionPath) ||
-        !await regular(runtime) || !await regular(path.join(server,'Monad.LanguageServer.dll')) ||
-        !await regular(path.join(tools,'Monad.Library.dll'))) throw new Error(message);
+        !await regular(runtime) || !await regular(path.join(server,'Give.LanguageServer.dll')) ||
+        !await regular(path.join(tools,'Give.Library.dll'))) throw new Error(message);
     const original = await fs.lstat(root,{bigint:true});
     if (!original.isDirectory() || await fs.realpath(root) !== root) throw new Error(message);
     let changed = false;

@@ -3,7 +3,7 @@
 Run `dotnet run -c Release --project Experiments/SafetyChecks` with .NET 10 from the checkout root. The test project references the compiler and runs without external packages. The same command runs the separate studies of [array access and checked failures](ColumnStudy.md) and [the frozen FastId decoder](FrozenLookupStudy.md). Both are bounded experiments. Neither changes the advice API or suppresses execution checks.
 
 ```csharp
-using Monad.Compiler;
+using Give.Compiler;
 
 var tree = SyntaxTree.ParseGiveText(new SourceText(
     "record Pair{int x;int y;} int main(Pair p){return p.x / p.y;}", "Example.gv"));
@@ -71,7 +71,7 @@ The checks independently verify box containment, disjointness and exact volume, 
 `GiveCallSafety.Analyze` accepts a verified `EntryPackage`, an export name, one closed input box and an optional work budget. The following query uses the [division fixture](../TotalityCases/Division.gv) from the checkout root.
 
 ```csharp
-using Monad.Compiler;
+using Give.Compiler;
 
 const string file = "Experiments/TotalityCases/Division.gv";
 var package = new GivePackage([new(File.ReadAllText(file), file)]);

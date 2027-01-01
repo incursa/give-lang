@@ -23,6 +23,7 @@ settle a language rule.
 | [0005. Adaptive execution](0005-placement.md) | Intrinsics, CPU workers, GPU placement, resource limits and recovery | [X13 to X18](../specs/execution.md#hardware-and-recovery) |
 | [0006. Application evidence](0006-evidence.md) | Self-hosting, independent applications and comparable performance work | [Bootstrap](../design/005-bootstrap.md) and [measurement protocol](../../Experiments/DeveloperPreview/Matrix.md#performance-protocol) |
 | [0007. Syntax and semantics](0007-frontend.md) | Parsed and constructed trees, occurrence identity, grouping, shared facts, dependency-driven analysis and rewriting | [FE01 to FE12](../specs/frontend.md) · [Roslyn findings](../research/roslyn.md) · [Generator pilot](../design/010-syntax-generation.md) |
+| [0008. Give identifiers](0008-give-identifiers.md) | Compiler, assembly, editor and saved format names | [Migration and checks](0008-give-identifiers.md#migration) |
 
 ## Language decisions and gaps
 

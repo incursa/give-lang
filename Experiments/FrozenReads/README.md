@@ -2,7 +2,7 @@
 
 See [SharedPool](SharedPool.md) for the optional streamed multi-plan deployment experiment.
 
-This standalone candidate uses the compiler and scalar evaluator from the supplied base archive. No production model tag, reader, compiler option or runtime limit changes. The only edit outside this project is an internal borrow in the earlier FrozenStore prototype, enabled only when this candidate compiles its sources. This experiment links the scalar runner source into its own executable to reach the same private demand engine. Do not reference that executable alongside Monad.MapExecution in a production host.
+This standalone candidate uses the compiler and scalar evaluator from the supplied base archive. No production model tag, reader, compiler option or runtime limit changes. The only edit outside this project is an internal borrow in the earlier FrozenStore prototype, enabled only when this candidate compiles its sources. This experiment links the scalar runner source into its own executable to reach the same private demand engine. Do not reference that executable alongside Give.MapExecution in a production host.
 
 ## Where the 1 MiB limit applies
 

@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Collections.Immutable;
-using Monad.Computation;
-using Monad.Computation.Frozen;
+using Give.Computation;
+using Give.Computation.Frozen;
 
-namespace Monad.Library;
+namespace Give.Library;
 
 internal abstract partial class NumericTarget
 {

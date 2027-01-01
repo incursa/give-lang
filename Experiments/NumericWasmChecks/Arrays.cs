@@ -3,10 +3,10 @@
 
 using System.Reflection;
 using System.Text.Json;
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.Library;
-using Monad.MapExecution;
+using Give.Compiler;
+using Give.Computation;
+using Give.Library;
+using Give.MapExecution;
 
 internal static partial class TypedChecks
 {
@@ -45,8 +45,8 @@ internal static partial class TypedChecks
             values, (capacity + 1, 0, 5, 0));
         Check("overflow", Package(scale.Replace("* 2", "* 1000000"), "SetOps.main"), values);
         Check("direct", Package(Example("Direct"), "Admissions.main"), values,
-            (Monad.Runtime.Library.MaxUnits, 12, 0, 7 + 61 * Monad.Runtime.Library.MaxUnits),
-            (Monad.Runtime.Library.MaxUnits + 1, 0, 5, 0));
+            (Give.Runtime.Library.MaxUnits, 12, 0, 7 + 61 * Give.Runtime.Library.MaxUnits),
+            (Give.Runtime.Library.MaxUnits + 1, 0, 5, 0));
         Check("signal", Package(Example("Signal"), "Radio.main"), values,
             (capacity + 1, 255, 0, 7), (capacity + 1, 0, 5, 0));
         Check("tickets", Package(tickets, "Admissions.main"), values);

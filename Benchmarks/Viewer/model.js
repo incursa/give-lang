@@ -16,8 +16,8 @@ function analyze(data) {
     }
 
     check(data && typeof data === 'object', 'Expected a JSON trace');
-    const scheduler = data.schema === 'monad.scheduler.trace.v1';
-    const pair = data.schema === 'monadsharp.cpu-a.v1';
+    const scheduler = data.schema === 'give.scheduler.trace.v1';
+    const pair = data.schema === 'give.cpu-a.v1';
     if (pair) check(Array.isArray(data.trace?.events), 'No CPU events. Record with --trace.');
     const envelope = data.trace?.events ? data.trace : data;
     const workers = number(envelope.workers ?? data.workers, 'workers');
@@ -42,7 +42,7 @@ function analyze(data) {
     } else {
         // An adaptive pair trace records boundaries, not dependency edges or demand.
         const events = Array.isArray(data) ? data : envelope.events;
-        check(Array.isArray(events) && events.length <= 8192, 'Expected monad.scheduler.trace.v1 or CPU events');
+        check(Array.isArray(events) && events.length <= 8192, 'Expected give.scheduler.trace.v1 or CPU events');
         const active = new Map();
         nodes = [];
         for (const e of events) {

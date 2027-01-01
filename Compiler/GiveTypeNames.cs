@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Collections.Immutable;
-using Monad.Computation;
+using Give.Computation;
 
-namespace Monad.Compiler;
+namespace Give.Compiler;
 
 // A source spelling, never a new TextKind, model port or provider ABI.
 // Normalize declaration copies only. Preserve source tokens, field names,

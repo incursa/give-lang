@@ -3,11 +3,11 @@
 
 using System.Collections.Immutable;
 using System.Runtime.CompilerServices;
-using Monad.Computation;
-using Monad.MapExecution;
-using static Monad.Compiler.SafetyIntervals;
+using Give.Computation;
+using Give.MapExecution;
+using static Give.Compiler.SafetyIntervals;
 
-namespace Monad.Compiler;
+namespace Give.Compiler;
 
 /// <summary>One owning call or the introducing operation in an immutable compiler file.
 /// Span is local to Source, in UTF-16 code units. Paths are opaque file labels.</summary>

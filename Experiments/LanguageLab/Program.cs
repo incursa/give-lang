@@ -4,8 +4,8 @@
 using System.Text;
 using System.Text.Json;
 using LanguageLab;
-using Monad.Compiler;
-using Monad.Computation;
+using Give.Compiler;
+using Give.Computation;
 
 bool editor = args is ["buffers"];
 if (!editor && (args is not ["check" or "v3" or "plan" or "explain", _, _, ..] || args.Length > 34))

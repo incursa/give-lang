@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.MapExecution;
-using Stream = Monad.MapExecution.GiveComponent<RowPlacementChecks.Line[], RowPlacementChecks.Day[]>.BatchRunner;
+using Give.Compiler;
+using Give.Computation;
+using Give.MapExecution;
+using Stream = Give.MapExecution.GiveComponent<RowPlacementChecks.Line[], RowPlacementChecks.Day[]>.BatchRunner;
 
 internal static class RowPlacementChecks
 {

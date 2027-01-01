@@ -7,7 +7,7 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../Compiler/Monad.Compiler.csproj" />
+    <ProjectReference Include="../../Compiler/Give.Compiler.csproj" />
     <None Include="../../examples/collections/FrozenDictionary.gv" Link="FrozenDictionary.gv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../examples/collections/Dictionary.gv" Link="Dictionary.gv" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

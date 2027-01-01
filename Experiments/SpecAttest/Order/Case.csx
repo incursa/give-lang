@@ -4,8 +4,8 @@
 using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using Monad;
-using Monad.Compiler;
+using Give;
+using Give.Compiler;
 
 const string Root = "main/receipt/";
 const string Modifier = "serial int ProcessOrder(";

@@ -23,7 +23,7 @@ Sample Run(Tree tree, Engine engine, int workers, int cutoff)
         allocated, [GC.CollectionCount(0) - gc0, GC.CollectionCount(1) - gc1, GC.CollectionCount(2) - gc2]);
 }
 
-if (args is ["--once", "T1" or "T3", "CSharp" or "MonadCil", var count, var batch]
+if (args is ["--once", "T1" or "T3", "CSharp" or "GiveCil", var count, var batch]
     && int.TryParse(count, out int p) && p is >= 1 and <= 8
     && int.TryParse(batch, out int k) && k is >= 0 and <= 4130071)
 {
@@ -42,7 +42,7 @@ if (args is ["--check"])
 int repeats = 3;
 if (args.Length > 0 && !(args is ["--repeat", var n] && int.TryParse(n, out repeats) && repeats is >= 1 and <= 50))
 {
-    Console.Error.WriteLine("Usage: [--repeat 1..50 | --check | --once T1|T3 CSharp|MonadCil workers(1..8) cutoff(0..4130071)]");
+    Console.Error.WriteLine("Usage: [--repeat 1..50 | --check | --once T1|T3 CSharp|GiveCil workers(1..8) cutoff(0..4130071)]");
     return 2;
 }
 

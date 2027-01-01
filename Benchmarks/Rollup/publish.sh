@@ -18,7 +18,7 @@ export DOTNET_PROCESSOR_COUNT=2 NUGET_PACKAGES="$work/packages"
 dotnet build Experiments/Library -c Release -m:2 -nr:false --source "$work/feed" \
     -p:UseSharedCompilation=false --artifacts-path "$work/compiler"
 rules=$(mktemp -d "$work/rules.XXXXXXXX")
-dotnet "$work/compiler/bin/Library/release/Monad.Library.dll" build Benchmarks/Rollup/Orders.msproj.json "$rules"
+dotnet "$work/compiler/bin/Library/release/Give.Library.dll" build Benchmarks/Rollup/Orders.msproj.json "$rules"
 for mode in jit aot; do
     aot=false
     if [ "$mode" = aot ]; then aot=true; fi

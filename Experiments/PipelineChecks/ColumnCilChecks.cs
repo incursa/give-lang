@@ -6,10 +6,10 @@ using System.Reflection;
 using System.Reflection.Metadata;
 using System.Reflection.PortableExecutable;
 using System.Text;
-using Monad.Computation;
-using Monad.Computation.Frozen;
-using Monad.Library;
-using Monad.MapExecution;
+using Give.Computation;
+using Give.Computation.Frozen;
+using Give.Library;
+using Give.MapExecution;
 
 internal static class ColumnCilChecks
 {

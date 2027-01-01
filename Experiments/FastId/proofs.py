@@ -34,7 +34,7 @@ VALUE = PREFIX + "ValueAt"
 def build_meter(folder):
     # RequestHost does not expose logical data debits. Use the checked runner on
     # the same reloaded bytes, with a fresh meter per scalar and no host grants.
-    ref = ROOT / "Experiments/MapExecution/Monad.MapExecution.csproj"
+    ref = ROOT / "Experiments/MapExecution/Give.MapExecution.csproj"
     (folder / "Meter.csproj").write_text(f"""<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><TargetFramework>net10.0</TargetFramework><OutputType>Exe</OutputType></PropertyGroup>
   <ItemGroup><ProjectReference Include={quoteattr(str(ref))} /></ItemGroup>
@@ -44,8 +44,8 @@ def build_meter(folder):
 using System.IO;
 using System.Text;
 using System.Text.Json;
-using Monad.Computation;
-using Monad.MapExecution;
+using Give.Computation;
+using Give.MapExecution;
 var p = EntryPackage.Read(File.ReadAllBytes(args[0]));
 var entry = new EntryRunner(p.Link([args[1]], [])[args[1]], (_, _) => throw new Exception("host"));
 foreach (int scalar in JsonSerializer.Deserialize<int[]>(Console.ReadLine()))

@@ -37,7 +37,7 @@ function pack(text) {
         const source='Streams.gv';
         fs.writeFileSync(path.join(cwd,source),text);
         fs.writeFileSync(path.join(cwd,source+'.json'),JSON.stringify({schema:'give.project.v3',source}));
-        const cli=path.resolve(__dirname,'../../Library/bin/Release/net10.0/Monad.Library.dll');
+        const cli=path.resolve(__dirname,'../../Library/bin/Release/net10.0/Give.Library.dll');
         const bytes=execFileSync('dotnet',[cli,'pack','Streams',source],{cwd});
         const sha256=createHash('sha256').update(bytes).digest('hex');
         return {text,doc:{uri:'give-module:/'+sha256+'/0.gv.txt'},sha256,bytes:bytes.toString('base64')};

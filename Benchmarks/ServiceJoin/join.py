@@ -65,8 +65,8 @@ def verify(fixed, checks):
         require(after[key] == desc[key], key)
     require(desc["files"].keys() == after["files"].keys(), "deployment closure")
     changed = {k for k, v in after["files"].items() if v != desc["files"][k]}
-    require(changed == {"jit/Monad.Runtime.dll", "jit/Balance.dll", "aot/Balance"}, "changed files")
-    require(after["files"]["jit/Monad.Runtime.dll"] == RUNTIME == after["compiler"]["Monad.Runtime.dll"],
+    require(changed == {"jit/Give.Runtime.dll", "jit/Balance.dll", "aot/Balance"}, "changed files")
+    require(after["files"]["jit/Give.Runtime.dll"] == RUNTIME == after["compiler"]["Give.Runtime.dll"],
             "runtime")
     require(set(checks) == set(BUILDS) and all(c == previous["checks"]["baseline"] for c in checks.values()),
             "admission drift")

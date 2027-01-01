@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text;
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.MapExecution;
+using Give.Compiler;
+using Give.Computation;
+using Give.MapExecution;
 
 enum Operation { Acquire, Renew, Release }
 readonly record struct Request(Operation Operation, int Present, int SameOwner, long Expires,

@@ -15,6 +15,6 @@
     <Compile Include="$(Lab)/balance/Direct.cs" />
     <Compile Include="$(Lab)/balance/ControlTrace.cs" />
     <Reference Include="MatchedFlows" HintPath="$(Lab)/extra/lib/MatchedFlows.dll" />
-    <Reference Include="Monad.Runtime" HintPath="$(Lab)/extra/lib/Monad.Runtime.dll" />
+    <Reference Include="Give.Runtime" HintPath="$(Lab)/extra/lib/Give.Runtime.dll" />
   </ItemGroup>
 </Project>

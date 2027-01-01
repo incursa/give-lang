@@ -3,11 +3,11 @@
 
 using System.Reflection;
 using System.Text;
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.Runtime;
+using Give.Compiler;
+using Give.Computation;
+using Give.Runtime;
 
-namespace Monad.Library;
+namespace Give.Library;
 
 public static partial class CilTests
 {
@@ -26,7 +26,7 @@ public static partial class CilTests
         Check(assembly.EntryPoint is { Name: "Main", IsStatic: true, IsPublic: true } main &&
             main.ReturnType == typeof(int) && main.GetParameters() is [var args] && args.ParameterType == typeof(string[]));
         Check(assembly.GetManifestResourceNames().Length == 0);
-        Check(assembly.GetReferencedAssemblies().All(a => a.Name is "Monad.Runtime" or "System.Private.CoreLib" or "System.Runtime"));
+        Check(assembly.GetReferencedAssemblies().All(a => a.Name is "Give.Runtime" or "System.Private.CoreLib" or "System.Runtime"));
         return type;
     }
 

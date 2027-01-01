@@ -5,7 +5,7 @@ import sys
 
 dll, root = map(Path, sys.argv[1:])
 source = root / "generated.log"
-if {p.stem for p in dll.parent.glob("*.dll")} != {"LogScan", "Monad.Runtime", "RecordPipeline", "RecordBcl"}:
+if {p.stem for p in dll.parent.glob("*.dll")} != {"LogScan", "Give.Runtime", "RecordPipeline", "RecordBcl"}:
     raise RuntimeError("Unexpected deployment dependencies")
 
 

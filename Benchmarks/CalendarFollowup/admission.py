@@ -28,7 +28,7 @@ BUILD = {
     "production.patch": "0b3bba1fd6976d02e47adf20428b20a2704604d3d94357869bce97858ff863b4",
     "production/Experiments/Library/NumericTarget.cs": "560f181d595b6d7e5373bb46aaf58871d1d376625d7cfb366ded74156021df45",
     "production/Experiments/Library/NumericTarget.Exclusions.cs": "84fb13e96c17ff3cbd7cf752e9696c9fb18cae492f93dcf69b374efaa2088091",
-    "compiler/bin/Library/release/Monad.Library.dll": "98d83b4203be4dfdb3881d3ccb9cc725a63e99a368d8fbadba97348c6be395f0",
+    "compiler/bin/Library/release/Give.Library.dll": "98d83b4203be4dfdb3881d3ccb9cc725a63e99a368d8fbadba97348c6be395f0",
 }
 ENV = dict(CONTROLS, PATH="/usr/bin:/bin", LANG="C", TMPDIR="../temp/")
 

@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-using Monad.Compiler;
+using Give.Compiler;
 
-namespace Monad;
+namespace Give;
 
 /// <summary>Typed return calls use the same binder and permissions as calls in a final binding.</summary>
 internal static class DirectReturnTests

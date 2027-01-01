@@ -3,9 +3,9 @@
 
 using System.Runtime.CompilerServices;
 using System.Text;
-using Monad.Computation;
+using Give.Computation;
 
-namespace Monad.MapExecution;
+namespace Give.MapExecution;
 
 // One execution owns this small working set. Reference identity avoids
 // comparing long equal strings and keeps the cache independent of locale.

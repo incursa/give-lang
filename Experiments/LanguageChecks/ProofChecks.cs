@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text;
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.MapExecution;
+using Give.Compiler;
+using Give.Computation;
+using Give.MapExecution;
 
 internal static class ProofChecks
 {
@@ -222,7 +222,7 @@ internal static class ProofChecks
 
         // An unguarded gate can remain undemanded if the only activity
         // waiting for it skips. Every step on the After path must run.
-        var skip = new ScalarPlan(Monad.Computation.Plan.Create([
+        var skip = new ScalarPlan(Give.Computation.Plan.Create([
             new(1, Form.Argument, "Parameter", "int", [], [], [], Literal: 0),
             new(2, Form.Constant, "Const", "int", [], [], [], Literal: 1),
             new(3, Form.Apply, "Less", "int", [1, 2], [], []),
@@ -255,7 +255,7 @@ internal static class ProofChecks
                 [.. Enumerable.Repeat(2, guards)], [.. after]));
             int add = nodes.Count;
             nodes.Add(new(nodes.Count + 1, Form.Apply, "Copy", "int", [2], [], [add]));
-            var limited = new ScalarPlan(Monad.Computation.Plan.Create([.. nodes], nodes.Count));
+            var limited = new ScalarPlan(Give.Computation.Plan.Create([.. nodes], nodes.Count));
             Check(limited.Proof.Proven(limited.Body, add) == proven);
             Agree(limited, int.MaxValue, typeof(ContractException));
             Agree(limited, 0, 1);

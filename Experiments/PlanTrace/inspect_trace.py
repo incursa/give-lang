@@ -104,10 +104,10 @@ def verify_export(p, f, grouped_document):
 def callbacks(plan, api, export):
     plans, exports = named(plan["exports"]), named(api["exports"])
     check(export in plans and plans.keys() == exports.keys() and len(plans) <= 64, "export mismatch")
-    grouped = plan["schema"] == "monad.computation.v2"
+    grouped = plan["schema"] == "give.computation.v2"
     version = "v2" if grouped else "v1"
-    check(plan["schema"] == "monad.computation." + version and
-          api["schema"] == "monadsharp.library." + version, "wrong schema")
+    check(plan["schema"] == "give.computation." + version and
+          api["schema"] == "give.library." + version, "wrong schema")
     verified = {name: verify_export(item["plan"], exports[name], grouped) for name, item in plans.items()}
     check(grouped == any(shared for _, _, shared in verified.values()), "wrong schema for groups")
     calls, roots, _ = verified[export]

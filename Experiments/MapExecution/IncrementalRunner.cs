@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Collections.Immutable;
-using Monad.Computation;
+using Give.Computation;
 
-namespace Monad.MapExecution;
+namespace Give.MapExecution;
 
 /// <summary>One synchronous pure operation. The callback receives the stable slot ID and
 /// ordered operands. Change Revision whenever its meaning or captured configuration changes.</summary>

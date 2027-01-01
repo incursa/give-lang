@@ -32,7 +32,7 @@ method = driver[driver.index("    private static async Task<int> PairReference("
 alias = next(s for s in driver.splitlines() if s.startswith("using Read ="))
 (dest / "Direct.cs").write_text(alias + "\nsealed partial class Job\n{\n" + method + "}\n")
 trace = Path("Experiments/Runtime/CallbackTrace.cs").read_text()
-(dest / "ControlTrace.cs").write_text("namespace Monad.Runtime;\n\n" + trace[trace.index("public sealed class CallbackTrace"):].replace("CallbackTrace", "ControlTrace"))
+(dest / "ControlTrace.cs").write_text("namespace Give.Runtime;\n\n" + trace[trace.index("public sealed class CallbackTrace"):].replace("CallbackTrace", "ControlTrace"))
 PY
 for mode in jit aot; do
     guard

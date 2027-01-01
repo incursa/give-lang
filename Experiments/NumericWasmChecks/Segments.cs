@@ -5,10 +5,10 @@ using System.Buffers.Binary;
 using System.Reflection;
 using System.Text;
 using System.Text.Json;
-using Monad.Computation;
-using Monad.Library;
-using Monad.MapExecution;
-using Monad.Runtime;
+using Give.Computation;
+using Give.Library;
+using Give.MapExecution;
+using Give.Runtime;
 
 internal static partial class TypedChecks
 {
@@ -61,7 +61,7 @@ internal static partial class TypedChecks
             var plan = SegmentPlan.Read(Encoding.UTF8.GetBytes(original.Write()));
             byte[] wasm = NumericWasm.EmitSegments(plan);
             if (!wasm.SequenceEqual(NumericWasm.EmitSegments(original))) throw new Exception($"Unstable {name} image.");
-            var run = Assembly.Load(Cil.EmitSegments(plan)).GetType("Monad.Generated.SegmentPipeline")!
+            var run = Assembly.Load(Cil.EmitSegments(plan)).GetType("Give.Generated.SegmentPipeline")!
                 .GetMethod("Run")!.CreateDelegate<Func<SegmentSource, CancellationToken, long[][]>>();
             bool packet = plan.Framing == SegmentPlan.PacketContract;
             var vectors = new List<object>();

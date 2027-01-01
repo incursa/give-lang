@@ -18,13 +18,13 @@ const read = (dir,name) => fs.readFileSync(path.join(dir,name));
 const hash = data => createHash("sha256").update(data).digest("hex");
 const page = 65536, MiB = 1<<20;
 const sample = "examples/tables/Lookup.gv";
-const lookupPin = "79cdb6a2463cab83fea57fa66b3c9a943abe9a39bd584eafe0ec161f88567c07";
-const largePin = "ec9fd65ee093452d02bfd1601ea2e4f27580eda4e1ac0368b940815b5ea68ace";
+const lookupPin = "bb8f29ca3dbbc390717e8ec1dc63cf9ce861e5d5f8d2e686e1ab3588aae1c97a";
+const largePin = "989cfaabb591f32f72df8251ca2a2cf35bb0c44d72c6fedce6fe2683dbbe022a";
 
 // Exercise the checkout launcher for deployment. Use its CLI directly for
 // repeated invocations so refusal tests can also inspect stdout and stderr.
 function cli(args,{input="",error,launcher=false} = {}) {
-    const exe = launcher ? ["./give"] : ["dotnet","Experiments/Library/bin/Release/net10.0/Monad.Library.dll"];
+    const exe = launcher ? ["./give"] : ["dotnet","Experiments/Library/bin/Release/net10.0/Give.Library.dll"];
     const p = spawnSync(exe[0],[...exe.slice(1),...args],{encoding:"utf8",input});
     if (p.error) throw p.error;
     assert.equal(p.status,error ? 1 : 0,args.join(" ") + "\n" + p.stderr);

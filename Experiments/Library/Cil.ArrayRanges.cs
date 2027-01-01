@@ -4,12 +4,12 @@
 using System.Diagnostics;
 using System.Reflection;
 using System.Reflection.Emit;
-using Monad.Computation;
-using LoopValue = Monad.Library.ArrayLoops.Node;
+using Give.Computation;
+using LoopValue = Give.Library.ArrayLoops.Node;
 using MemoryOrder = System.Threading.Volatile;
 using static System.Reflection.Emit.OpCodes;
 
-namespace Monad.Library;
+namespace Give.Library;
 
 public static partial class Cil
 {
@@ -493,7 +493,7 @@ public static partial class Cil
             il.Emit(Ldarg_0); Number(0); il.Emit(Ldelem_Ref); Set(input);
             Get(input); il.Emit(Brfalse, bad);
             Get(input); il.Emit(Ldlen); il.Emit(Conv_I4); Set(length);
-            Get(length); Number(counted == null ? capacity : Monad.Runtime.Library.MaxUnits); il.Emit(Bgt, bad);
+            Get(length); Number(counted == null ? capacity : Give.Runtime.Library.MaxUnits); il.Emit(Bgt, bad);
             il.Emit(Ldarg_2); Number(MaxWorkers); il.Emit(Bgt_Un, bad);
             il.Emit(Ldarg_2); Set(workers);
             Get(workers); il.Emit(Brtrue, ready);

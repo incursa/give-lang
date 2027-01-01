@@ -32,7 +32,7 @@ function run(...args) {
 }
 
 function emit(name, source, ...entries) {
-    const library = 'Experiments/Library/bin/Release/net10.0/Monad.Library.dll';
+    const library = 'Experiments/Library/bin/Release/net10.0/Give.Library.dll';
     const checks = 'Experiments/NumericWasmChecks/bin/Release/net10.0/NumericWasmChecks.dll';
     const model = join(output, name + '.json');
     const args = entries.flatMap(entry => ['--entry', entry]);

@@ -4,7 +4,7 @@
 using System.Security.Cryptography;
 using System.Text.Json;
 using Acme;
-using Monad.Runtime;
+using Give.Runtime;
 
 namespace ClrTrace;
 
@@ -31,7 +31,7 @@ internal sealed class SourceMap
             .ToDictionary(file => file, file => File.ReadAllText(Path.Combine(dir, file)));
         using var api = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(dir, "api.json")));
         var root = api.RootElement;
-        if (root.GetProperty("schema").GetString() != "monadsharp.library.v1" ||
+        if (root.GetProperty("schema").GetString() != "give.library.v1" ||
             root.GetProperty("type").GetString() != typeof(Quotes).FullName ||
             root.GetProperty("assemblySha256").GetString() != Hash(typeof(Quotes)) ||
             root.GetProperty("runtimeSha256").GetString() != Hash(typeof(CallbackTrace)))

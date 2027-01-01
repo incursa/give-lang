@@ -134,7 +134,7 @@ await using var scope = new WorkerChecks.EntryLanes(shelf, workers: 2, capacity:
 
 // Each producer submits once. Never wait for capacity on a lane.
 var status = scope.TrySubmit([7, 3], out var reply, token,
-    new Monad.MapExecution.IterationOptions(maxIterations: 64));
+    new Give.MapExecution.IterationOptions(maxIterations: 64));
 if (reply is null)
     Console.WriteLine(status);
 else

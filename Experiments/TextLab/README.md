@@ -6,7 +6,7 @@ From the repository root with the .NET 10 SDK and Node.js, run
 sh Experiments/TextLab/build.sh
 ```
 
-Open `tmp/text-lab/index.html` directly in a browser with WebAssembly enabled. The file works on its own, including offline. It embeds eleven [MonadSharp examples](../Text/examples), their compiled Wasm modules and the [browser runtime](../Text/browser.js). Wasm calls the runtime's typed text, byte and line operations. **View source** shows the exact program and its compiled operation sequence. Edit the corresponding `.msf` file and rebuild to change a program.
+Open `tmp/text-lab/index.html` directly in a browser with WebAssembly enabled. The file works on its own, including offline. It embeds eleven [Give examples](../Text/examples), their compiled Wasm modules and the [browser runtime](../Text/browser.js). Wasm calls the runtime's typed text, byte and line operations. **View source** shows the exact program and its compiled operation sequence. Edit the corresponding `.msf` file and rebuild to change a program.
 
 ## Try it
 
@@ -17,7 +17,7 @@ Open `tmp/text-lab/index.html` directly in a browser with WebAssembly enabled. T
 - **Copy** sends the exact result to the browser clipboard API. If access is denied the displayed text is selected for manual copying. Text areas display and edit line breaks as LF. **Use as input** retains decoded CR and CRLF until you edit. For exact raw stdin and stdout, use the CLI.
 
 ```sh
-printf 'Hello 🌍' | dotnet Experiments/Text/bin/Release/net10.0/Monad.Text.dll run Experiments/Text/examples/hex.msf
+printf 'Hello 🌍' | dotnet Experiments/Text/bin/Release/net10.0/Give.Text.dll run Experiments/Text/examples/hex.msf
 ```
 
 Each text value is limited to 1,048,576 UTF-16 units, each byte buffer to 1,048,576 bytes, and each line list to 65,536 entries with the same aggregate text limit. Intermediate values must fit too. The byte counts refer to UTF-8 for the displayed input and output strings, including original line endings. The lab processes edits synchronously and clears stale results on errors.
@@ -27,7 +27,7 @@ Each text value is limited to 1,048,576 UTF-16 units, each byte buffer to 1,048,
 After building, with Playwright and Chromium available, run
 
 ```sh
-dotnet Experiments/Text/bin/Release/net10.0/Monad.Text.dll test
+dotnet Experiments/Text/bin/Release/net10.0/Give.Text.dll test
 node Experiments/TextLab/browser-test.cjs
 ```
 

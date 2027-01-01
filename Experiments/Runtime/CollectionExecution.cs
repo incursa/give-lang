@@ -3,7 +3,7 @@
 
 using System.Runtime.ExceptionServices;
 
-namespace Monad.Runtime;
+namespace Give.Runtime;
 
 /// <summary>Bounded synchronous operations on stable, concurrently readable collections.</summary>
 public static class CollectionExecution

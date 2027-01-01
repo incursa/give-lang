@@ -4,13 +4,13 @@
 using System.Diagnostics;
 using System.Globalization;
 
-namespace Monad.Remote;
+namespace Give.Remote;
 
 internal static class Program
 {
     private const string Usage = """
-        Monad.Remote demo UNITS [--max-reads 1..256] [--json]
-        Monad.Remote test
+        Give.Remote demo UNITS [--max-reads 1..256] [--json]
+        Give.Remote test
         """;
 
     public static async Task<int> Main(string[] args)

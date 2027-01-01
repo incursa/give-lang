@@ -15,7 +15,7 @@ function seal(namespace, text) {
         const source = namespace+'.gv';
         fs.writeFileSync(path.join(cwd,source),text);
         fs.writeFileSync(path.join(cwd,source+'.json'),JSON.stringify({schema:'give.project.v3',source}));
-        const cli = path.resolve(__dirname,'../../Library/bin/Release/net10.0/Monad.Library.dll');
+        const cli = path.resolve(__dirname,'../../Library/bin/Release/net10.0/Give.Library.dll');
         const raw = execFileSync('dotnet',[cli,'pack',namespace,source],{cwd});
         const sha256 = createHash('sha256').update(raw).digest('hex');
         return {pin:{sha256,bytes:raw.toString('base64')},text,doc:{uri:'give-module:/'+sha256+'/0.gv.txt'}};

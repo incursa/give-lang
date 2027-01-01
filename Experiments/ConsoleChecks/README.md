@@ -59,8 +59,10 @@ before the program can read the answer.
 Pass `-` for stdin or a file name for recorded input. Omitting the input on
 `give run` still supplies /dev/null. A main parameter consumes the existing
 single whole input and excludes console reads. A nullary output-only program
-does not open the input. [Legacy.json](Legacy.json) pins the v1 model from
-33be86d for the complete Legacy source in Program.cs.
+does not open the input. [Legacy.json](Legacy.json) pins the exact
+`give.entries.v1` package and its `give.computation.v1` body for the Legacy
+source in [Program.cs](Program.cs). A reader must reject a body with a
+different schema prefix even if the outer package is valid.
 
 ConsoleHost.Link accepts a single console main. The [portable console extension](../ConsolePortable/README.md) adds style,
 capability and pure Unicode operations. The original five operations use

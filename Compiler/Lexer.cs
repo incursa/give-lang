@@ -3,7 +3,7 @@
 
 using System.Collections.Immutable;
 
-namespace Monad.Compiler;
+namespace Give.Compiler;
 
 /// <summary>Scans .msf text without normalizing line endings or UTF-16 code units.</summary>
 public static partial class Lexer

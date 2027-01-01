@@ -4,7 +4,7 @@
 using System.Collections.Concurrent;
 using System.Diagnostics.Tracing;
 
-namespace Monad.RemoteChecks;
+namespace Give.RemoteChecks;
 
 // Independent of the adapter's own trace. This executable makes no other HTTP calls.
 internal sealed class HttpEvidence : EventListener

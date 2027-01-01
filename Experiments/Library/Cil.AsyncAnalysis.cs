@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Collections.Immutable;
-using Monad.Computation;
+using Give.Computation;
 
-namespace Monad.Library;
+namespace Give.Library;
 
 public static partial class Cil
 {

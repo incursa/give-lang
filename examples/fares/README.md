@@ -348,7 +348,7 @@ work avoided, without estimating elapsed time.
 ## Choose a lifetime
 
 Given the verified `ScalarPlan plan` from the demo, use
-`Monad.MapExecution.ScalarBinding` in a .NET host.
+`Give.MapExecution.ScalarBinding` in a .NET host.
 
 ```csharp
 var tariff = new Dictionary<string, object> { ["cost"] = 30, ["rides"] = 3 };

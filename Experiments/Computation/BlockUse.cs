@@ -4,7 +4,7 @@
 using System.Collections.Immutable;
 using System.Globalization;
 
-namespace Monad.Computation;
+namespace Give.Computation;
 
 // The same step can serve two callers that read different fields. Compute
 // this summary from a verified *call site*, before specializing its slots.

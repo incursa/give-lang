@@ -112,7 +112,7 @@ def probe(mask, variant):
     path = OUT / f"{variant}-{mask}.txt"
     path.write_text("")
     row = run.managed(7, variant, 1, SCAN_MASK=str(mask),
-                      DOTNET_JitDisasm="Monad.Generated.PrefixSearch:Visit",
+                      DOTNET_JitDisasm="Give.Generated.PrefixSearch:Visit",
                       DOTNET_JitDisasmDiffable="1", DOTNET_JitStdOutFile=str(path))
     run.require("Total bytes of code" in path.read_text(), "missing JIT dump")
     return dict(mask=mask, file=path.name, digest=run.digest(path), **row)

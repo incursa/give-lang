@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Collections.Immutable;
-using Monad.Computation;
+using Give.Computation;
 
-namespace Monad.MapExecution;
+namespace Give.MapExecution;
 
 internal readonly record struct LoopCheckpoints(ImmutableArray<int> Fields, int Root, int Width, bool VariableWork,
     Lazy<ImmutableArray<FirstInput?>>? First)

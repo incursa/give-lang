@@ -14,6 +14,6 @@
     <Compile Include="../ServiceBalance/Checks.cs;../ServiceBalance/Matched.cs" />
     <Compile Include="$(Controls)/Counters.cs;$(Controls)/ControlTrace.cs;$(Controls)/Direct.cs" />
     <Reference Include="MatchedFlows" HintPath="$(Rules)/MatchedFlows.dll" />
-    <Reference Include="Monad.Runtime" HintPath="$(Rules)/Monad.Runtime.dll" />
+    <Reference Include="Give.Runtime" HintPath="$(Rules)/Give.Runtime.dll" />
   </ItemGroup>
 </Project>

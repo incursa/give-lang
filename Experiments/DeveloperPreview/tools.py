@@ -14,7 +14,7 @@ import tempfile
 from zipfile import ZipFile, ZipInfo, BadZipFile, ZIP_STORED
 
 ROOT = Path(__file__).resolve().parents[2]
-COMPILER = ROOT / "Experiments/Library/bin/Release/net10.0/Monad.Library.dll"
+COMPILER = ROOT / "Experiments/Library/bin/Release/net10.0/Give.Library.dll"
 RUNNER = ROOT / "Experiments/RecordRunner/bin/Release/net10.0/RecordRunner.dll"
 MIB = 1 << 20
 PLAN_LIMIT = 0x7FFFFFC7  # .NET byte array capacity

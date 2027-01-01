@@ -4,7 +4,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace Monad.Computation;
+namespace Give.Computation;
 
 /// <summary>A pure single-result process boundary. An int is data, never
 /// a console exit code. The nested package retains its existing verifier.</summary>

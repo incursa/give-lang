@@ -4,10 +4,10 @@
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.MapExecution;
-using static Monad.MapExecution.ScalarFailure;
+using Give.Compiler;
+using Give.Computation;
+using Give.MapExecution;
+using static Give.MapExecution.ScalarFailure;
 
 internal static class LoopChecks
 {

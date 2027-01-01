@@ -3,8 +3,8 @@
 
 using System.Collections.Immutable;
 using System.Globalization;
-using Monad.Computation;
-using Monad.MapExecution;
+using Give.Computation;
+using Give.MapExecution;
 
 internal sealed record Build(string? Result, ImmutableDictionary<int, string> Published,
     ImmutableArray<IncrementalVisit> Trace);

@@ -3,10 +3,10 @@
 
 using System.Globalization;
 using System.Text;
-using Monad.Compiler;
-using Monad.MapExecution;
+using Give.Compiler;
+using Give.MapExecution;
 
-namespace Monad.Library;
+namespace Give.Library;
 
 internal static class ComponentCommand
 {

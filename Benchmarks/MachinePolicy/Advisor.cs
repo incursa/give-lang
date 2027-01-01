@@ -1,4 +1,4 @@
-using Monad.Computation;
+using Give.Computation;
 
 namespace MachinePolicy;
 
@@ -17,7 +17,7 @@ internal static class Advisor
     {
         if (limit is < 1 or > 256 || price is < 0 or > 1000)
             throw new InvalidDataException("Worker limit must be 1..256 and CPU price 0..1000.");
-        if (profile.Schema != "monad.profile.v1" || profile.PlanSha256 != hash ||
+        if (profile.Schema != "give.profile.v1" || profile.PlanSha256 != hash ||
             profile.Scope is not ("stream" or "invocation") || string.IsNullOrWhiteSpace(profile.Workload) ||
             profile.Samples is not { Length: > 0 and <= 4096 })
             throw new InvalidDataException("Invalid or mismatched profile.");
@@ -71,7 +71,7 @@ internal static class Advisor
         });
         return new
         {
-            schema = "monad.policy.v1", export = export.Name, planSha256 = hash,
+            schema = "give.policy.v1", export = export.Name, planSha256 = hash,
             profile.Scope, profile.Workload, workerLimit = limit, cpuPrice = price,
             recommendedWorkers = pick.workers, lowestScoreWorkers = best.workers,
             reason = pick.workers == best.workers ? "lowest-measured-score" : "fewer-workers-within-mad",

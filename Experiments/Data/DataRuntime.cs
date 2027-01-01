@@ -4,10 +4,10 @@
 using System.Collections.Immutable;
 using System.Globalization;
 using System.Runtime.ExceptionServices;
-using Monad.Compiler;
-using Monad.Text;
+using Give.Compiler;
+using Give.Text;
 
-namespace Monad.Data;
+namespace Give.Data;
 
 /// <summary>Deferred starts definite work, Prefetch also admits safe candidates,
 /// and Eager demands every enabled node even if the result has already published.</summary>

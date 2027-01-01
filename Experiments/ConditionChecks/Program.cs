@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-using Monad.Compiler;
-using static Monad.Compiler.TokenKind;
+using Give.Compiler;
+using static Give.Compiler.TokenKind;
 
 // Exercise the public editor surface without binding, planning or running providers.
 const string next = "\r\nint Next(){return 7;}";

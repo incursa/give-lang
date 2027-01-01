@@ -8,7 +8,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Fulfillment/Host/FulfillmentHost.csproj" />
-    <ProjectReference Include="../../Compiler/Monad.Compiler.csproj" />
+    <ProjectReference Include="../../Compiler/Give.Compiler.csproj" />
     <Compile Include="../Library/ComponentValues.cs" Link="ComponentValues.cs" />
     <Compile Include="../Library/ComponentCases.cs" Link="ComponentCases.cs" />
     <Compile Include="../Library/ReplayFiles.cs" Link="ReplayFiles.cs" />

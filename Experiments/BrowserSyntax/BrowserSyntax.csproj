@@ -8,7 +8,7 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../Compiler/Monad.Compiler.csproj" />
+    <ProjectReference Include="../../Compiler/Give.Compiler.csproj" />
     <Compile Include="../SyntaxGeneration/Seed.cs" Link="Seed.cs" />
     <Compile Include="../SyntaxGeneration/FrontendComparison.cs" Link="FrontendComparison.cs" />
     <Compile Include="../SyntaxGeneration/Oracle.cs" Link="Oracle.cs" />

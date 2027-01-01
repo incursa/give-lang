@@ -60,7 +60,7 @@ public string Get(int i){return With<string>(Names,i,"ok").a + At<string>(Names,
             fs.writeFileSync(paths[0]+'.json',JSON.stringify({schema:'give.project.v3',source:'Page.gv'}));
             // Bootstrap once through the checkout launcher and use that
             // same CLI binary for the pin and unsaved-source checks.
-            const compiler = path.join(root,'Experiments/Library/bin/Release/net10.0/Monad.Library.dll');
+            const compiler = path.join(root,'Experiments/Library/bin/Release/net10.0/Give.Library.dll');
             const direct = page.text === original
                 ? execFileSync(path.join(root,'give'),['package',...paths],{cwd:root})
                 : execFileSync('dotnet',[compiler,'package',...paths],{cwd:root});

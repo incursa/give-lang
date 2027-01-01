@@ -7,7 +7,7 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../Codec/Monad.ModelLanguage.csproj" />
-    <ProjectReference Include="../../MapExecution/Monad.MapExecution.csproj" />
+    <ProjectReference Include="../Codec/Give.ModelLanguage.csproj" />
+    <ProjectReference Include="../../MapExecution/Give.MapExecution.csproj" />
   </ItemGroup>
 </Project>

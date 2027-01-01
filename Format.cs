@@ -4,7 +4,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace Monad;
+namespace Give;
 
 public static class Format
 {

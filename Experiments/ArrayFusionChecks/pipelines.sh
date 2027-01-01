@@ -6,7 +6,7 @@
 set -eu
 here=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
 lib=$1
-tool="$lib/Monad.Library.dll"
+tool="$lib/Give.Library.dll"
 cp "$here/Tickets.gv" tickets.gv
 cp "$here/Direct.gv" direct.gv
 cp "$here/Signal.gv" signal.gv

@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Security.Cryptography;
-using Monad.Compiler;
-using static Monad.Compiler.GiveSyntax;
-using static Monad.Compiler.TokenKind;
+using Give.Compiler;
+using static Give.Compiler.GiveSyntax;
+using static Give.Compiler.TokenKind;
 
 internal static partial class FrontendChecks
 {

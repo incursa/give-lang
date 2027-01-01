@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-using Monad.Compiler;
-using static Monad.Compiler.TokenKind;
+using Give.Compiler;
+using static Give.Compiler.TokenKind;
 
-namespace Monad.Editor;
+namespace Give.Editor;
 
 internal sealed partial class Document
 {

@@ -7,10 +7,10 @@ global using Microsoft.AspNetCore.Http;
 global using Microsoft.Extensions.DependencyInjection;
 global using Microsoft.Extensions.Hosting;
 using System.Text.Json;
-using Monad.Compiler;
-using Monad.MapExecution;
-using Monad.Web;
-using static Monad.Library.ReplayFiles;
+using Give.Compiler;
+using Give.MapExecution;
+using Give.Web;
+using static Give.Library.ReplayFiles;
 
 namespace Give.HttpDebug;
 

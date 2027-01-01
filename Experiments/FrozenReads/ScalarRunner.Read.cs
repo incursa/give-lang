@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-using Monad.Computation;
+using Give.Computation;
 
-namespace Monad.MapExecution;
+namespace Give.MapExecution;
 
 // This partial class is included only by the candidate project. The verified
 // binding is the sole caller, after all input uses and outputs are checked.

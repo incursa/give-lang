@@ -8,6 +8,6 @@
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="OrderProbe" HintPath="$(FixtureDir)/OrderProbe.dll" />
-    <Reference Include="Monad.Runtime" HintPath="$(FixtureDir)/Monad.Runtime.dll" />
+    <Reference Include="Give.Runtime" HintPath="$(FixtureDir)/Give.Runtime.dll" />
   </ItemGroup>
 </Project>

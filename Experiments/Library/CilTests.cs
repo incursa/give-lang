@@ -3,9 +3,9 @@
 
 using System.Reflection;
 using System.Runtime.CompilerServices;
-using Monad.Compiler;
+using Give.Compiler;
 
-namespace Monad.Library;
+namespace Give.Library;
 
 public static partial class CilTests
 {
@@ -53,7 +53,7 @@ public static partial class CilTests
         Check(api.GetMethods(BindingFlags.Static | BindingFlags.Public).Length == functions.Length);
         Check(api.GetMethod("Choose")!.GetParameters().Select(p => p.Name).SequenceEqual(["flag", "raw"]));
         Check(assembly.GetReferencedAssemblies().All(a =>
-            a.Name is "System.Runtime" or "System.Private.CoreLib" or "Monad.Runtime"));
+            a.Name is "System.Runtime" or "System.Private.CoreLib" or "Give.Runtime"));
 
         T Bind<T>(string name) where T : Delegate => api.GetMethod(name)!.CreateDelegate<T>();
         var choose = Bind<Func<int, string, int>>("Choose");
@@ -89,7 +89,7 @@ public static partial class CilTests
         Parallel.For(0, 128, i => Check(shared(i) == unchecked(i << 20)));
 
         Reject(() => Cil.Emit("Invalid", "Test.Exports", []));
-        Reject(() => Cil.Emit("Monad.Runtime", "Test.Exports", functions));
+        Reject(() => Cil.Emit("Give.Runtime", "Test.Exports", functions));
         Reject(() => Cil.Emit("Invalid", "Test..Exports", functions));
         Reject(() => Cil.Emit("Invalid", "Test.Exports", [functions[0], functions[0]]));
         Reject(() => Cil.Emit("Invalid", "Test.Exports", [functions[0] with { Graph = new([], 0) }]));
@@ -273,7 +273,7 @@ public static partial class CilTests
                 if (decision.Strategy == Cil.Body.AsyncSequence)
                 {
                     var sequence = api.GetNestedType($"<{function.Name}>Sequence", BindingFlags.NonPublic)!;
-                    Check(sequence.IsValueType && typeof(Monad.Runtime.IAsyncSequence).IsAssignableFrom(sequence));
+                    Check(sequence.IsValueType && typeof(Give.Runtime.IAsyncSequence).IsAssignableFrom(sequence));
                     var fields = sequence.GetFields(BindingFlags.Instance | BindingFlags.NonPublic);
                     Check(fields.All(f => f.FieldType == typeof(int) || f.FieldType.IsSubclassOf(typeof(Delegate))));
                     Check(fields.Count(f => f.Name.StartsWith("Provider", StringComparison.Ordinal)) == description.ProviderFields);

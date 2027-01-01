@@ -5,7 +5,7 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 
-namespace Monad.Library.Duplex;
+namespace Give.Library.Duplex;
 
 // The managed and native builds compile identical, deterministic program
 // assemblies. The AOT link uses that assembly as an ordinary IL reference.

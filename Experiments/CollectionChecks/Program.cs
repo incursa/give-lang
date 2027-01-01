@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-using Monad.Runtime;
-using static Monad.Runtime.CollectionExecution;
+using Give.Runtime;
+using static Give.Runtime.CollectionExecution;
 
 internal static class Program
 {

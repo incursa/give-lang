@@ -20,7 +20,7 @@ def tool(project, name):
     return ROOT / "Experiments" / project / "bin/Release/net10.0" / (name + ".dll")
 
 
-LIB = tool("Library", "Monad.Library")
+LIB = tool("Library", "Give.Library")
 HOST = tool("RequestHost", "RequestHost")
 RUNNER = tool("RecordRunner", "RecordRunner")
 MODEL = tool("ModelLanguage/Tool", "ModelTool")

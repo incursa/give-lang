@@ -3,9 +3,9 @@
 
 using System.Collections;
 using System.Text;
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.MapExecution;
+using Give.Compiler;
+using Give.Computation;
+using Give.MapExecution;
 
 // Keep one asymmetric choice in each consumer. A test that passed the same
 // value to both positions would miss a swapped argument or a wrong projection.

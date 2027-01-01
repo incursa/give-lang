@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Collections.Concurrent;
-using Monad.Runtime;
+using Give.Runtime;
 
 sealed record Lease(string Owner, long Expires, long Fence);
 readonly record struct Outcome(bool Accepted, Lease? Current);

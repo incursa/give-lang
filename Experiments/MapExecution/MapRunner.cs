@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-using Monad.Computation;
-using Monad.Runtime;
+using Give.Computation;
+using Give.Runtime;
 
-namespace Monad.MapExecution;
+namespace Give.MapExecution;
 
 /// <summary>The host assigns a CLR representation to each domain-specific label.
 /// Name, labels and effect are checked ordinally against the serialized declaration.</summary>

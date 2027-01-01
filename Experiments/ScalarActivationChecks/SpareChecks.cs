@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-using Monad.Computation;
-using Monad.MapExecution;
-using Monad.Runtime;
-using static Monad.MapExecution.ScalarFailure;
+using Give.Computation;
+using Give.MapExecution;
+using Give.Runtime;
+using static Give.MapExecution.ScalarFailure;
 
 internal static partial class ShiftChecks
 {

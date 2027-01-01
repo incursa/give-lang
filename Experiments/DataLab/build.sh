@@ -6,7 +6,7 @@ set -eu
 cd "$(dirname "$0")/../.."
 
 dotnet build Experiments/Data/Data.csproj -c Release
-host=Experiments/Data/bin/Release/net10.0/Monad.Data.dll
+host=Experiments/Data/bin/Release/net10.0/Give.Data.dll
 work=tmp/data-lab-build
 examples=Experiments/Data/examples
 set -- "$examples/quote.msf" "$examples/serial.msf" "$examples/postage.msf" \

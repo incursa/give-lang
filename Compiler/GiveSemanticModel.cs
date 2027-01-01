@@ -3,7 +3,7 @@
 
 using System.Collections.Immutable;
 
-namespace Monad.Compiler;
+namespace Give.Compiler;
 
 /// <summary>A declaration in an editable document or a verified source module.</summary>
 public sealed record GiveFunctionSymbol(SourceText Document, string Namespace, string? DeclaringType,

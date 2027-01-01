@@ -7,12 +7,12 @@ open System
 open System.IO
 open System.Reflection
 open System.Collections.Immutable
-open Monad.Compiler
+open Give.Compiler
 
 let flags = BindingFlags.Static ||| BindingFlags.NonPublic
 let asm = typeof<Lexer>.Assembly
-let unitType = asm.GetType("Monad.Compiler.GiveUnit",true)
-let templates = asm.GetType("Monad.Compiler.GiveTemplates",true)
+let unitType = asm.GetType("Give.Compiler.GiveUnit",true)
+let templates = asm.GetType("Give.Compiler.GiveTemplates",true)
 let none = templates.GetField("None",flags).GetValue(null)
 let core = unitType.GetMethod("ParseCore",flags)
 let header = unitType.GetMethod("Header",flags)

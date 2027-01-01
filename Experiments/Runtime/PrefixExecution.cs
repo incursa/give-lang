@@ -3,7 +3,7 @@
 
 using System.Runtime.ExceptionServices;
 
-namespace Monad.Runtime;
+namespace Give.Runtime;
 
 public sealed record PrefixReport(long Solutions, long Candidates, long Pairs,
     long Rejected, int Frontier, int MapThreads);

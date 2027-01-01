@@ -3,7 +3,7 @@
 
 using System.Diagnostics;
 
-namespace Monad.Apps;
+namespace Give.Apps;
 
 public sealed record Outcome(string State, int? Value = null, string? Error = null);
 public sealed record Transition(string Kind, string Id, string? Resource, int? Value, string? Error, double Ms);

@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-using Monad.AcceleratorHost;
-using Monad.Computation;
-using Monad.Library;
-using Monad.MapExecution;
+using Give.AcceleratorHost;
+using Give.Computation;
+using Give.Library;
+using Give.MapExecution;
 
 internal static partial class Checks
 {
@@ -206,7 +206,7 @@ internal static partial class Checks
         var unused = new LayerDevice(hardware, -1);
         var guarded = new GraphRunner(plan, unused);
         Throws<IterationLimitException>(() => guarded.Run(inputs, Mode.Automatic, maxIterations: budget - 1, choose: Device));
-        byte[] longTag = new byte[Monad.Runtime.Library.MaxUnits - inputs[0].Length + 1];
+        byte[] longTag = new byte[Give.Runtime.Library.MaxUnits - inputs[0].Length + 1];
         var rejected = guarded.Run([inputs[0], inputs[1], longTag], Mode.Automatic, choose: Device);
         Check(rejected is { Status: 5, Visits.Length: 0, Rejection.Slot: 8 } && rejected.Outputs.All(x => x.Length == 0) &&
             unused.Submitted.Count == 0, "Late join failure published an earlier field or reached a device.");

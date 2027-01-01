@@ -3,7 +3,7 @@
 
 using System.Collections.Immutable;
 
-namespace Monad.Computation;
+namespace Give.Computation;
 
 /// <summary>Required signature and authority at one named host operation.</summary>
 public sealed record HostRequirement(string Name, ImmutableArray<string> Inputs, string Output,

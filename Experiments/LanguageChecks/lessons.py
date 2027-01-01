@@ -16,7 +16,7 @@ from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[2]
 LEARN = ROOT / "examples/learn"
-COMPILER = ROOT / "Experiments/Library/bin/Release/net10.0/Monad.Library.dll"
+COMPILER = ROOT / "Experiments/Library/bin/Release/net10.0/Give.Library.dll"
 RUNNER = ROOT / "Experiments/LocalRequests/bin/Release/net10.0/GiveLocalRequests.dll"
 LIMIT = 1 << 31
 

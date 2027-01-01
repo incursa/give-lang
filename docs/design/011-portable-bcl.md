@@ -349,7 +349,7 @@ Test the resulting image with redirected output as well as a real terminal.
 
 * **CIL.** A portable assembly can dispatch to managed adapters on each supported
   .NET host. The [Console publisher](../../Experiments/Library/ModelCompiler.cs)
-  ships `GiveConsole.dll`, `Monad.Runtime.dll`, runtime configuration and
+  ships `GiveConsole.dll`, `Give.Runtime.dll`, runtime configuration and
   metadata. For one launchable file, evaluate a separate
   [.NET single-file publish](https://learn.microsoft.com/en-us/dotnet/core/deploying/single-file/overview)
   per RID. A framework-dependent bundle still requires .NET. A self-contained

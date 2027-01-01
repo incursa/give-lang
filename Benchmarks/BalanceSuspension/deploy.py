@@ -40,7 +40,7 @@ def verify(root):
             json.loads((HERE.parent / "ScoreCapture/packages.json").read_bytes()), "feed")
     for side in SIDES:
         path = rules(root, side)
-        require(digest(path / "flows/Monad.Runtime.dll") == RUNTIME[side], side)
+        require(digest(path / "flows/Give.Runtime.dll") == RUNTIME[side], side)
         require(digest(path / "flows/MatchedFlows.dll") == prior.FLOW, "service")
         require(digest(path / "flows.json") == INSPECTION, "inspection")
         info = json.loads((path / "flows.json").read_bytes())
@@ -85,7 +85,7 @@ def main():
     guard()
     shutil.copytree(out / "base36/jit", out / "async03/jit")
     guard()
-    shutil.copyfile(rules(root, "async03") / "flows/Monad.Runtime.dll", out / "async03/jit/Monad.Runtime.dll")
+    shutil.copyfile(rules(root, "async03") / "flows/Give.Runtime.dll", out / "async03/jit/Give.Runtime.dll")
     for side in SIDES:
         guard()
         build.deploy(args, side, "aot", rules(root, side))

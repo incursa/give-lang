@@ -53,7 +53,7 @@ Run `./give test Experiments/ExpressionChecks/Rates.gv`. In the [saved requests]
 
 A scalar program using byte slices keeps its existing schema. A view local to a linked scalar alone also preserves the earlier entry schema. An entry body containing a local view selects `give.entries.v6` and [`checked.views.1`](../ModelLanguage/Format.md#local-byte-views). Byte brackets require at least a `give.bundle.v4` reader. A single text index requires `give.bundle.v13` or `give.module.v5` even in an uncalled definition. An older model reader rejects the new tag before execution.
 
-The retained scalar range operation takes a text value and two `int` endpoints. It selects `monad.computation.v7`, `give.scalar.v18`, `give.entries.v16` or `give.composition.v12` in the corresponding model. [GML](../ModelLanguage/Format.md) uses `checked.ranges.1` and `scalar.range`. Source with the new syntax needs `give.module.v21` or `give.bundle.v27` even when the range is dormant. [Parity checks](../PipelineJS/text-ranges.cjs) cover both .NET schedulers and both JavaScript proof modes.
+The retained scalar range operation takes a text value and two `int` endpoints. It selects `give.computation.v7`, `give.scalar.v18`, `give.entries.v16` or `give.composition.v12` in the corresponding model. [GML](../ModelLanguage/Format.md) uses `checked.ranges.1` and `scalar.range`. Source with the new syntax needs `give.module.v21` or `give.bundle.v27` even when the range is dormant. [Parity checks](../PipelineJS/text-ranges.cjs) cover both .NET schedulers and both JavaScript proof modes.
 
 ## Reproduce the checks
 

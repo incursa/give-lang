@@ -5,7 +5,7 @@ using System.Buffers.Binary;
 using System.Text;
 using System.Text.Unicode;
 
-namespace Monad.Computation.Frozen;
+namespace Give.Computation.Frozen;
 
 internal static class ValueCodec
 {

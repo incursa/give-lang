@@ -39,13 +39,13 @@ def read(path):
 def inspect(cli, project, target, version):
     # The plan and the DLL metadata come from separate processes.
     wire = json.loads(run(cli, "plan", project))
-    require(wire["schema"] == f"monad.computation.v{version}", project)
+    require(wire["schema"] == f"give.computation.v{version}", project)
     run(cli, "build", project, target)
     api = read(target / "api.json")
-    require(api["schema"] == f"monadsharp.library.v{version}", (project, api["schema"]))
+    require(api["schema"] == f"give.library.v{version}", (project, api["schema"]))
     source = read(project)
     for filename, field in ((source["assembly"] + ".dll", "assemblySha256"),
-                            ("Monad.Runtime.dll", "runtimeSha256")):
+                            ("Give.Runtime.dll", "runtimeSha256")):
         digest = hashlib.sha256((target / filename).read_bytes()).hexdigest()
         require(api[field].lower() == digest, filename)
     for export_list in (wire["exports"], api["exports"]):
@@ -204,14 +204,14 @@ def runner_checks(cli, runner, work):
         source.write("\ntext Echo(text value){return value;}\n")
     project.write_text(json.dumps(manifest), encoding="utf-8")
     document = json.loads(run(cli, "plan", project))
-    require(document["schema"] == "monad.computation.v2", "Grouped terminal methods")
+    require(document["schema"] == "give.computation.v2", "Grouped terminal methods")
     execute(document, "Pause", 1, "")
     execute(document, "Echo", 0, "")
 
     # Select a supported export. Rejection must come from document validation,
     # even though none of the modified operations would otherwise be executed.
     pause = document["exports"][0]["plan"]
-    for obj, key, forged in ((document, "schema", "monad.computation.v1"),
+    for obj, key, forged in ((document, "schema", "give.computation.v1"),
                              (pause, "roots", [pause["result"]]),
                              (pause["steps"][4], "previous", 4),
                              (pause["steps"][4], "predecessors", []),
@@ -230,7 +230,7 @@ def runner_checks(cli, runner, work):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--library", type=Path, help="Existing Release Monad.Library.dll")
+    parser.add_argument("--library", type=Path, help="Existing Release Give.Library.dll")
     parser.add_argument("--runner", type=Path, help="Existing Release PlanRunner.dll")
     args = parser.parse_args()
     base = EXP.parent / "tmp"
@@ -246,7 +246,7 @@ def main():
                 "--artifacts-path", work / "build", f"-p:RestoreSources={feed}")
             return tool / filename
 
-        cli = args.library or build("Library", "Monad.Library.dll")
+        cli = args.library or build("Library", "Give.Library.dll")
         runner = args.runner or build("PlanRunner", "PlanRunner.dll")
         runner_checks(cli, runner, work)
         rejected(cli, examples(cli, work))

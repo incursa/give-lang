@@ -109,7 +109,7 @@ def check(work, compare):
     if sha256(corpus).hexdigest() != CORPUS:
         raise AssertionError("Corpus differs from the original Incursa.Types run")
     cases = [json.loads(line) for line in corpus.splitlines()]
-    library = build(ROOT / "Experiments/Library", "Monad.Library", work)
+    library = build(ROOT / "Experiments/Library", "Give.Library", work)
     variants = {"original": compile_package(work, library, HERE / "VirtualPath.gv")}
     if compare:
         variants["ranges"] = compile_package(work, library, HERE / "Ranges/VirtualPath.gv")

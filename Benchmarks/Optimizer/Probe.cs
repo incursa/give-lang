@@ -1,9 +1,9 @@
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
-using Monad.Computation;
+using Give.Computation;
 
-namespace Monad.Optimization;
+namespace Give.Optimization;
 
 // Synthetic Track A, written entirely in C#. The host implements both paths.
 // No compiler backend or production scheduler participates in this probe.
@@ -143,7 +143,7 @@ internal static class Probe
         }
         return new
         {
-            schema = "monad.optimization.probe.v1", track = "A", workload = "synthetic-csharp-xorshift32",
+            schema = "give.optimization.probe.v1", track = "A", workload = "synthetic-csharp-xorshift32",
             runtime = RuntimeInformation.FrameworkDescription, os = RuntimeInformation.OSDescription,
             arch = RuntimeInformation.ProcessArchitecture.ToString(), processors = Environment.ProcessorCount,
             tieredCompilation = Environment.GetEnvironmentVariable("DOTNET_TieredCompilation"),

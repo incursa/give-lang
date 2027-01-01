@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.Json.Nodes;
-using Monad.Computation;
+using Give.Computation;
 
-namespace Monad.PlanRunner;
+namespace Give.PlanRunner;
 
 internal static class Checks
 {

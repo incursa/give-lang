@@ -13,7 +13,7 @@ The optional last argument of emit identifies one literal directly inside main t
 
 | File | Entry point or content |
 |---|---|
-| kernel.dll | Static Monad.Generated.Program.Evaluate(int) in a .NET 10 assembly |
+| kernel.dll | Static Give.Generated.Program.Evaluate(int) in a .NET 10 assembly |
 | kernel.wasm | Import-free evaluate(i32) returning i32 |
 | kernel.ll | LLVM function evaluate taking and returning i32 |
 | kernel.json | Original input, reference result and pre-optimization occurrences with UTF-16 spans |
@@ -45,6 +45,6 @@ dotnet run -c Release --project Experiments/Targets -- choice examples/typed/bra
 
 Open `tmp/choice/decision.html` in a browser. It embeds the same module as `decision.wasm`. This separate command accepts only the verified seven-node decision pattern from the sample. It permits changes to the initial number, signed threshold and constant first result. It rejects extra effects, different operands and explicit waits.
 
-Call `Monad.Generated.Decision.Poll` in decision.dll or `poll` in decision.wasm or decision.ll with three 32-bit integers. Pass the number, the host read state (0 pending, 1 supplied, 2 failed) and the supplied payload. The upper half of the 64-bit result is 0 for waiting, 1 for available, 2 for blocked by the producer or 3 for failed validation. Only tag 1 has a signed 32-bit value in the low half.
+Call `Give.Generated.Decision.Poll` in decision.dll or `poll` in decision.wasm or decision.ll with three 32-bit integers. Pass the number, the host read state (0 pending, 1 supplied, 2 failed) and the supplied payload. The upper half of the 64-bit result is 0 for waiting, 1 for available, 2 for blocked by the producer or 3 for failed validation. Only tag 1 has a signed 32-bit value in the low half.
 
 The host supplies snapshots and accounts for the read separately, even after an early result. These outputs implement the decision only. The test command checks 675 snapshots per target against the model and direct expected results at five threshold and return configurations. Pending cases use the simulator. Completed cases also use the independent evaluator.

@@ -69,7 +69,7 @@ elif task=='taskbench':
     tb.require(manifest['commit']==tb.PIN,'wrong Task Bench revision')
     for path in ('Benchmarks/TaskBench/bridge.cc','Benchmarks/TaskBench/run.py'):
         tb.require(digest(path)==manifest['sourceSha256'][path],path)
-    files=[tb.OMP,tb.HOST.parent/'libtbbridge.dylib',tb.HOST,tb.HOST.parent/'Monad.Scheduler.dll']
+    files=[tb.OMP,tb.HOST.parent/'libtbbridge.dylib',tb.HOST,tb.HOST.parent/'Give.Scheduler.dll']
     data=dict(pin=tb.PIN,sha256={str(x):digest(x) for x in files},sources=tb.sources(True),graphs={})
     for shape in tb.SHAPES:
         g=tb.check(shape)

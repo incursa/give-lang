@@ -7,7 +7,7 @@ From the repository root, try the included [fixture](Fixture/Providers.cs).
 ```sh
 dotnet build Experiments/ClrDiscovery/Fixture -c Release
 dotnet build Experiments/ClrDiscovery -c Release
-tool=Experiments/ClrDiscovery/bin/Release/net10.0/Monad.ClrDiscovery.dll
+tool=Experiments/ClrDiscovery/bin/Release/net10.0/Give.ClrDiscovery.dll
 dotnet "$tool" scan Experiments/ClrDiscovery/Fixture/bin/Release/net10.0/Fixture.dll
 ```
 
@@ -15,7 +15,7 @@ Exit 0 writes one JSON report to stdout, even when no method matches. Invalid ar
 
 ## Interpret the report
 
-Schema `monadsharp.clr-discovery.v1` includes the simple `assembly` name and a `methods` array in metadata order. Each row has a hex MethodDef `token`, `declaringType`, `name`, display `signature`, boolean `compatible` and `reasons`. Overloads have distinct tokens. Tokens and suggested names can change on rebuild.
+Schema `give.clr-discovery.v1` includes the simple `assembly` name and a `methods` array in metadata order. Each row has a hex MethodDef `token`, `declaringType`, `name`, display `signature`, boolean `compatible` and `reasons`. Overloads have distinct tokens. Tokens and suggested names can change on rebuild.
 
 Compatible rows include a `proposal` like this one.
 
@@ -58,7 +58,7 @@ The scanner restricts adapter names to ASCII identifiers, skips signatures over 
 ```sh
 python3 Experiments/ClrDiscovery/check.py
 dotnet build Experiments/Library -c Release
-python3 Experiments/ClrDiscovery/check.py --library Experiments/Library/bin/Release/net10.0/Monad.Library.dll
+python3 Experiments/ClrDiscovery/check.py --library Experiments/Library/bin/Release/net10.0/Give.Library.dll
 ```
 
 The test builds a DLL with an execution sentinel and a second DLL spanning 160 value and effect combinations. It checks exclusions, overload selection, deterministic output and malformed input, then compiles all generated method groups without running them. The optional library check verifies rejection of incomplete declarations and compiles a consumer of an emitted library with two explicitly reviewed fixture callbacks.

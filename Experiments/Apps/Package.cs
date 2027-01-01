@@ -3,9 +3,9 @@
 
 using System.Reflection;
 using System.Security.Cryptography;
-using Monad.Compiler;
+using Give.Compiler;
 
-namespace Monad.Apps;
+namespace Give.Apps;
 
 internal sealed record Package(int Version, Flow Graph, Manifest Manifest, string CilHash, string WasmHash,
     Dictionary<string, Site>? Sites = null)
@@ -30,7 +30,7 @@ internal sealed record Package(int Version, Flow Graph, Manifest Manifest, strin
     private static string Hash(byte[] bytes) => Convert.ToHexString(SHA256.HashData(bytes));
 
     internal static Func<int,int,int,int> Load(byte[] cil) =>
-        Assembly.Load(cil).GetType("Monad.Generated.App", true)!.GetMethod("Eval")!
+        Assembly.Load(cil).GetType("Give.Generated.App", true)!.GetMethod("Eval")!
             .CreateDelegate<Func<int,int,int,int>>();
 
     internal static (Package App, byte[] Cil) Read(string dir)
@@ -69,7 +69,7 @@ internal sealed record Package(int Version, Flow Graph, Manifest Manifest, strin
         Browser([(app, wasm, text)], Path.Combine(dir, "index.html"));
 
         // Ship the framework-dependent console host next to the generated code.
-        foreach (var name in new[] { "Apps.dll", "Apps.deps.json", "Apps.runtimeconfig.json", "Monad.Simulation.dll", "Monad.Compiler.dll", "Monad.Computation.dll" })
+        foreach (var name in new[] { "Apps.dll", "Apps.deps.json", "Apps.runtimeconfig.json", "Give.Simulation.dll", "Give.Compiler.dll", "Give.Computation.dll" })
         {
             string from = Path.Combine(AppContext.BaseDirectory, name);
             string to = Path.GetFullPath(Path.Combine(dir, name));

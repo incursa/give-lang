@@ -2,12 +2,12 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Collections.Immutable;
-using Monad.Computation;
-using Monad.MapExecution;
+using Give.Computation;
+using Give.MapExecution;
 using System.Text;
 using System.Text.Json;
 
-namespace Monad.Compiler;
+namespace Give.Compiler;
 
 /// <summary>Check all mixed data functions before expanding program or library entry points.</summary>
 public static partial class DataCompiler
@@ -1389,7 +1389,7 @@ public static partial class DataCompiler
                     if (name == "Count" && call.Arguments.Length == 1)
                         return (CollectionCount(collection, call.Span, scope, Emit), false);
                     if (name == "Contains" && call.Arguments is [_, var key] &&
-                        collection.Kind != Monad.Computation.Frozen.FrozenKind.Array)
+                        collection.Kind != Give.Computation.Frozen.FrozenKind.Array)
                         return (CollectionLookup(collection, await Argument(key, scope), true, key.Span,
                             call.Span, scope, Emit), false);
                     Error("GV2088", call.Span, "Use Count(table) or Contains(setOrMap, key).");

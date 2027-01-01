@@ -27,6 +27,6 @@
     <None Include="../../examples/collections/words/*.gv" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../examples/collections/receiving/*.gv" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../examples/collections/ids/*.gv" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
-    <ProjectReference Include="../../Compiler/Monad.Compiler.csproj" />
+    <ProjectReference Include="../../Compiler/Give.Compiler.csproj" />
   </ItemGroup>
 </Project>

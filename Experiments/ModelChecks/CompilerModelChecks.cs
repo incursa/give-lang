@@ -3,9 +3,9 @@
 
 using System.Text;
 using System.Text.Json;
-using Monad.Computation;
-using Monad.Computation.Frozen;
-using Monad.MapExecution;
+using Give.Computation;
+using Give.Computation.Frozen;
+using Give.MapExecution;
 
 // The browser consumes the saved bodies directly. Verify the compiler's
 // application contract separately from the rules for ordinary entry packages.

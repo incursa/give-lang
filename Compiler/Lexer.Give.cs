@@ -4,9 +4,9 @@
 using System.Globalization;
 using System.Text;
 using System.Text.Json;
-using static Monad.Compiler.TokenKind;
+using static Give.Compiler.TokenKind;
 
-namespace Monad.Compiler;
+namespace Give.Compiler;
 
 // The token retains its exact source spelling. Margin is measured in source
 // units. An editor can relate the decoded text to the same, possibly moved, token.

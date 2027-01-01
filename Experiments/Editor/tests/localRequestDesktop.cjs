@@ -42,10 +42,10 @@ async function exercise(api,dir) {
         await show(doc);
     }
     const [,source]=docs;
-    await api.extensions.getExtension('incursa.monadsharp-research').activate();
+    await api.extensions.getExtension('incursa.give-research').activate();
     const pins=['orders.json','binary.json'].map(name=>({uri:uri(name),sha256:expected[name]}));
     async function bind() {
-        const active=await cmd('monadsharp.bindGiveLibrary',{sources:docs.map(d=>d.uri),
+        const active=await cmd('give.bindGiveLibrary',{sources:docs.map(d=>d.uri),
             modules:pins,recordEntries:['Fulfillment.Gateway.InspectOrder']});
         console.log('Fulfillment binding',JSON.stringify(active));
         assert(active?.valid && active.documents===2);
@@ -57,7 +57,7 @@ async function exercise(api,dir) {
         source.positionAt(source.getText().indexOf('Charge(')+1));
     assert(sites.some(s=>(s.uri ?? s.targetUri).toString()===orders));
     // No local provider bindings are attached to the ordinary package command.
-    assert.equal(await cmd('monadsharp.runGivePackage',{entry:'Fulfillment.Api.Submit',
+    assert.equal(await cmd('give.runGivePackage',{entry:'Fulfillment.Api.Submit',
         input:'["AAAAAAAAABEABwAD"]'}),undefined);
 
     let session;
@@ -76,7 +76,7 @@ async function exercise(api,dir) {
     async function choose(name,accept=true) {
         // Drive a real picker in this test profile. Cancel is the default.
         let settled=false;
-        const action=cmd('monadsharp.'+name+'LocalRequest').finally(()=>{settled=true;});
+        const action=cmd('give.'+name+'LocalRequest').finally(()=>{settled=true;});
         await wait(600);
         if (!settled) {
             if (accept) await cmd('workbench.action.quickOpenSelectNext');
@@ -110,7 +110,7 @@ async function exercise(api,dir) {
     async function chooseInput(ticket,accept) {
         const before=stops.length, previous=session;
         let settled=false;
-        const action=cmd('monadsharp.debugLocalRequest',ticket).finally(()=>{settled=true;});
+        const action=cmd('give.debugLocalRequest',ticket).finally(()=>{settled=true;});
         await wait(600);
         if (!settled) {
             await cmd('workbench.action.acceptSelectedQuickOpenItem');
@@ -139,7 +139,7 @@ async function exercise(api,dir) {
         const pin=receipt.identity.modules.find(m=>m.name===library).sha256;
         const bindDesk=async()=>{
             await show(source);
-            const active=await cmd('monadsharp.bindGiveLibrary',{sources:[source.uri],
+            const active=await cmd('give.bindGiveLibrary',{sources:[source.uri],
                 modules,recordEntries:[]});
             assert(active?.valid && active.documents===1,'Cannot bind the read library');
             const offset=source.getText().indexOf(callee+'(');
@@ -189,16 +189,16 @@ async function exercise(api,dir) {
             console.log('Held table lookup',direct,from.line+1,from.character+1,to.character+1);
         };
         const cancel=async()=>{
-            assert.equal(await cmd('monadsharp.cancelLocalRequest'),'draining');
+            assert.equal(await cmd('give.cancelLocalRequest'),'draining');
             await pending(false);
-            assert.equal(await cmd('monadsharp.drainLocalRequest'),'canceled');
+            assert.equal(await cmd('give.drainLocalRequest'),'canceled');
             assert.equal((await status()).Request,'canceled');
             assert.equal((await status()).Result,undefined);
             await stop();
         };
         const finish=async expected=>{
             await pending();
-            assert.equal(await cmd('monadsharp.releaseLocalRequest'),'completed');
+            assert.equal(await cmd('give.releaseLocalRequest'),'completed');
             const result=await status();
             assert.equal(result.Result,expected);
             assert.equal((await frame(1)).source,undefined);
@@ -256,14 +256,14 @@ async function exercise(api,dir) {
         const range=new api.Range(source.positionAt(offset),source.positionAt(offset+5));
         assert(await editor.edit(edit=>edit.replace(range,'true')));
         assert(await source.save());
-        assert.equal(await bounded('stale lookup',cmd('monadsharp.releaseLocalRequest')),undefined);
+        assert.equal(await bounded('stale lookup',cmd('give.releaseLocalRequest')),undefined);
         await pending(false);
         await cancel();
 
         // The old review cannot launch this project, even for a hit.
         await show(source);
         const count=sessions.size;
-        assert.equal(await bounded('stale approval',cmd('monadsharp.debugLocalRequest','2')),undefined);
+        assert.equal(await bounded('stale approval',cmd('give.debugLocalRequest','2')),undefined);
         assert.equal(sessions.size,count);
         await replaceReview(uri('arrival.json').fsPath);
         await bindDesk();
@@ -298,7 +298,7 @@ async function exercise(api,dir) {
         async function chooseFrame(thread,slot) {
             // Choose in the real picker. Only Code's debug service moves the caret.
             const before=stops.length;
-            const action=cmd('monadsharp.switchLocalRequest');
+            const action=cmd('give.switchLocalRequest');
             await wait(600);
             if (thread===3) await cmd('workbench.action.quickOpenSelectNext');
             await cmd('workbench.action.acceptSelectedQuickOpenItem');
@@ -335,17 +335,17 @@ async function exercise(api,dir) {
                 await chooseFrame(3,slots[1]);
                 await chooseFrame(2,slots[0]);
                 assert.deepEqual(await variables(2),peers);
-            } else if (slots.length===1) assert.equal(await cmd('monadsharp.switchLocalRequest'),false);
+            } else if (slots.length===1) assert.equal(await cmd('give.switchLocalRequest'),false);
         }
         async function unmapped(count) {
-            assert.equal(await cmd('monadsharp.switchLocalRequest'),false);
+            assert.equal(await cmd('give.switchLocalRequest'),false);
             const peers=await variables(2);
             assert.equal(peers.length,count);
             assert(peers.every(p=>p.name.includes('unmapped') && !p.value.includes('inside')));
             for (const {id} of (await dap('threads')).threads) assert.equal((await frame(id)).source,undefined);
         }
         async function release(count,result) {
-            assert.equal(await cmd('monadsharp.releaseLocalRequest'),'completed');
+            assert.equal(await cmd('give.releaseLocalRequest'),'completed');
             assert.equal((await status()).Result,result);
             await unmapped(count);
             for (let i=0;i<=count;i++) await dap('stepBack',{threadId:1});
@@ -357,9 +357,9 @@ async function exercise(api,dir) {
             await stop();
         }
         const cancelBoth=async()=>{
-            assert.equal(await cmd('monadsharp.cancelLocalRequest'),'draining');
+            assert.equal(await cmd('give.cancelLocalRequest'),'draining');
             await unmapped(2);
-            assert.equal(await cmd('monadsharp.drainLocalRequest'),'canceled');
+            assert.equal(await cmd('give.drainLocalRequest'),'canceled');
             await unmapped(2);
             await stop();
         };
@@ -376,7 +376,7 @@ async function exercise(api,dir) {
         await cancelBoth();
         await held([4,10]);
         await replace(original.replace('first + second','second + first'));
-        assert.equal(await bounded('expired order',cmd('monadsharp.releaseLocalRequest')),undefined);
+        assert.equal(await bounded('expired order',cmd('give.releaseLocalRequest')),undefined);
         await unmapped(2);
         await cancelBoth();
 
@@ -396,7 +396,7 @@ async function exercise(api,dir) {
             folder:'desk/',library:'Bookshop.Shelf',entry:'Bookshop.Desk.Order',callee:'Restock',
             labels:{'Bookshop.Shelf':'shelf.json'},provider:/OnHand.*unmapped/
         });
-        assert.equal(await cmd('monadsharp.debugLocalRequest','2147483648'),undefined);
+        assert.equal(await cmd('give.debugLocalRequest','2147483648'),undefined);
         await chooseInput('2',false);
         assert.equal(sessions.size,8);
         await start('1');
@@ -411,12 +411,12 @@ async function exercise(api,dir) {
         await start('2');
         await pending();
         await fs.copyFile(uri('changed/Desk.gv.reads.json').fsPath,table.fsPath);
-        assert.equal(await bounded('no changed table release',cmd('monadsharp.releaseLocalRequest')),undefined);
+        assert.equal(await bounded('no changed table release',cmd('give.releaseLocalRequest')),undefined);
         await cancel();
         // The source, module, case input and compiled package did not change.
         // Reusing the first review would still authorize different data.
         await show(source);
-        assert.equal(await bounded('no changed table launch',cmd('monadsharp.debugLocalRequest','2')),undefined);
+        assert.equal(await bounded('no changed table launch',cmd('give.debugLocalRequest','2')),undefined);
         assert.equal(sessions.size,12);
         await replaceReview(uri('changed/Desk.gv.binding.json').fsPath);
         await bindDesk();
@@ -428,7 +428,7 @@ async function exercise(api,dir) {
         ]) {
             await start(input);
             await pending();
-            assert.equal(await cmd('monadsharp.releaseLocalRequest'),'failed');
+            assert.equal(await cmd('give.releaseLocalRequest'),'failed');
             const result=await status();
             assert.equal(result[field],detail);
             assert.equal(result.Result,undefined);
@@ -446,7 +446,7 @@ async function exercise(api,dir) {
         async function bindQuote(revision) {
             await show(quote);
             const sha256=tariffs[revision].pins['weight.json'];
-            const bound=await cmd('monadsharp.bindGiveLibrary',{sources:[quote.uri],
+            const bound=await cmd('give.bindGiveLibrary',{sources:[quote.uri],
                 modules:[{uri:weight,sha256}],recordEntries:['Counter.Quote']});
             assert(bound?.valid && bound.documents===1,'Cannot bind quote');
             const sites=await cmd('vscode.executeDefinitionProvider',quote.uri,
@@ -474,7 +474,7 @@ async function exercise(api,dir) {
             return session;
         }
         async function finishQuote(cents) {
-            assert.equal(await cmd('monadsharp.releaseLocalRequest'),'completed');
+            assert.equal(await cmd('give.releaseLocalRequest'),'completed');
             const current=await status();
             assert.equal(current.Result,'Available, '+cents+' cents');
             await dap('stepBack',{threadId:1});
@@ -486,7 +486,7 @@ async function exercise(api,dir) {
         }
         const low='9007199254740992', high='9007199254740993';
         await bindQuote(0);
-        assert.equal(await cmd('monadsharp.debugLocalRequest','09'),undefined);
+        assert.equal(await cmd('give.debugLocalRequest','09'),undefined);
         await holdQuote(low,false);
         assert.equal(sessions.size,4);
         const first=await holdQuote(low);
@@ -500,8 +500,8 @@ async function exercise(api,dir) {
         const [canceledId,liveId]=target===first ? [low,high] : [high,low];
         session=target;
         assert.equal((await status())['Request ID'],canceledId);
-        assert.equal(await cmd('monadsharp.cancelLocalRequest'),'draining');
-        assert.equal(await cmd('monadsharp.drainLocalRequest'),'canceled');
+        assert.equal(await cmd('give.cancelLocalRequest'),'draining');
+        assert.equal(await cmd('give.drainLocalRequest'),'canceled');
         assert.equal((await status())['Request ID'],canceledId);
         await stop();
         session=survivor;
@@ -513,9 +513,9 @@ async function exercise(api,dir) {
         await holdQuote(high);
         await fs.copyFile(uri('edited/weight.json').fsPath,weight.fsPath);
         await until('tariff withdrawal',async()=>!(await frame(1))?.source);
-        assert.equal(await bounded('no stale release',cmd('monadsharp.releaseLocalRequest')),undefined);
-        assert.equal(await cmd('monadsharp.cancelLocalRequest'),'draining');
-        assert.equal(await cmd('monadsharp.drainLocalRequest'),'canceled');
+        assert.equal(await bounded('no stale release',cmd('give.releaseLocalRequest')),undefined);
+        assert.equal(await cmd('give.cancelLocalRequest'),'draining');
+        assert.equal(await cmd('give.drainLocalRequest'),'canceled');
         await stop();
         await bindQuote(1);
         await holdQuote(high);
@@ -528,16 +528,16 @@ async function exercise(api,dir) {
         await until('stop',()=>ended.has(s.id));
     }
     try {
-        assert.equal(await cmd('monadsharp.debugLocalRequest','18'),undefined);
+        assert.equal(await cmd('give.debugLocalRequest','18'),undefined);
         assert.equal(await choose('debug',false),false);
         assert(!session);
         await hold();
-        assert.equal(await cmd('monadsharp.cancelLocalRequest'),'draining');
+        assert.equal(await cmd('give.cancelLocalRequest'),'draining');
         assert.match((await status()).Request,/cancellation requested.*draining/);
         const pending=await variables(2);
         assert.match(pending[0].value,/cancellation observed/);
         assert.match(pending[1].value,/pending/);
-        assert.equal(await cmd('monadsharp.drainLocalRequest'),'canceled');
+        assert.equal(await cmd('give.drainLocalRequest'),'canceled');
         assert.equal((await status()).Request,'canceled');
         await dap('stepBack',{threadId:1});
         assert.match((await frame(1)).name,/UnitPrice.*settled/);
@@ -567,11 +567,11 @@ async function exercise(api,dir) {
         try {
             await fs.appendFile(uri('binary.json').fsPath,' ');
             await until('pin withdrawal',async()=>!(await frame(1))?.source);
-            assert.equal(await bounded('blocked publication',cmd('monadsharp.releaseLocalRequest')),undefined);
+            assert.equal(await bounded('blocked publication',cmd('give.releaseLocalRequest')),undefined);
         } finally { await fs.writeFile(uri('binary.json').fsPath,original); }
         assert((await variables(2)).every(v=>v.name.includes('unmapped')));
-        assert.equal(await cmd('monadsharp.cancelLocalRequest'),'draining');
-        assert.equal(await cmd('monadsharp.drainLocalRequest'),'canceled');
+        assert.equal(await cmd('give.cancelLocalRequest'),'draining');
+        assert.equal(await cmd('give.drainLocalRequest'),'canceled');
         assert.equal((await variables(3))[1].value,'Absent');
         await stop();
         await bind();
@@ -580,7 +580,7 @@ async function exercise(api,dir) {
         const editor=await show(docs[0]);
         assert(await editor.edit(edit=>edit.insert(new api.Position(0,0),' ')));
         await until('sibling edit withdrawal',async()=>!(await frame(1))?.source);
-        assert.equal(await bounded('blocked after edit',cmd('monadsharp.releaseLocalRequest')),undefined);
+        assert.equal(await bounded('blocked after edit',cmd('give.releaseLocalRequest')),undefined);
         assert((await variables(2)).every(v=>v.name.includes('unmapped')));
         await stop();
         assert(outputs.some(x=>x.includes('requesting cancellation and drain')));

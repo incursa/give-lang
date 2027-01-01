@@ -3,6 +3,6 @@
   <ItemGroup>
     <Compile Include="Dense.cs" />
     <Reference Include="NativeRules" HintPath="$(LibraryDir)/NativeRules.dll" />
-    <Reference Include="Monad.Runtime" HintPath="$(LibraryDir)/Monad.Runtime.dll" />
+    <Reference Include="Give.Runtime" HintPath="$(LibraryDir)/Give.Runtime.dll" />
   </ItemGroup>
 </Project>

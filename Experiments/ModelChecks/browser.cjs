@@ -33,7 +33,7 @@ async function check() {
     const grouped = structuredClone(touch);
     Object.assign(grouped.activity, {id: 3, name: "host.Other", resource: "disk", groups: ["read"]});
     grouped.predecessors = [];
-    doc.schema = "monad.computation.v2";
+    doc.schema = "give.computation.v2";
     plan.steps.push(grouped);
     plan.roots = [2, 3];
     const scope = new ResourceScope();
@@ -43,7 +43,7 @@ async function check() {
         after:[],effect:"pure",resource:null,literal:null,text:""},previous:null};
     plan.steps.push(unused);
     await assert.rejects(runPlan(doc,wasm,"Probe",[42],providers),/schema/);
-    doc.schema = "monad.computation.v3";
+    doc.schema = "give.computation.v3";
     const mixed = await runPlan(doc,wasm,"Probe",[42],providers);
     assert.equal(mixed.result,42);
     assert.equal(mixed.events.find(e=>e.id === 4).reason,"unused");

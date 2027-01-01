@@ -3,7 +3,7 @@
 
 using System.Text.Json;
 
-namespace Monad.AcceleratorHost;
+namespace Give.AcceleratorHost;
 
 internal static class PlacementReport
 {

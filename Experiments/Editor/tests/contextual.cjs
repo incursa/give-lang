@@ -14,15 +14,15 @@ module.exports = async (session, updates) => {
     async function replace(source) {
         ++doc.version;
         await session.sendNotification('textDocument/didChange',{textDocument:doc, contentChanges:[{text:source}]});
-        await session.sendRequest('monadsharp/profile',{textDocument:doc});
+        await session.sendRequest('give/profile',{textDocument:doc});
         assert.equal(latest.version, doc.version);
         return latest.diagnostics;
     }
     updates.on('update', collect);
     try {
-        await session.sendNotification('textDocument/didOpen',{textDocument:{...doc,languageId:'monadsharp',text}});
+        await session.sendNotification('textDocument/didOpen',{textDocument:{...doc,languageId:'give',text}});
         const manifest = JSON.stringify({schema:'give.project.v3',source:'Count.gv'});
-        assert((await session.sendRequest('monadsharp/giveProject',{textDocument:doc,manifest})).valid);
+        assert((await session.sendRequest('give/giveProject',{textDocument:doc,manifest})).valid);
         for (const word of ['text','bytes']) {
             const use = text.lastIndexOf(word);
             assert.equal((await at('definition',use+1))?.range.start.character,text.indexOf(word));

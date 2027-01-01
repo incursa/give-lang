@@ -13,7 +13,7 @@ require("../PipelineJS/scalar.js");
 const out = path.resolve(process.argv[2]);
 fs.mkdirSync(out);
 const file = name => path.join(out,name);
-const compiler = "Experiments/Library/bin/Release/net10.0/Monad.Library.dll";
+const compiler = "Experiments/Library/bin/Release/net10.0/Give.Library.dll";
 const host = "Experiments/NumericHost/bin/Release/net10.0/GiveApp.dll";
 const hash = bytes => createHash("sha256").update(bytes).digest("hex");
 const min = -2147483648, max = 2147483647;

@@ -1,4 +1,4 @@
-// MonadSharp BCL v1. Integer helpers, no host resources.
+// Give BCL v1. Integer helpers, no host resources.
 
 int BclNegative(int x)
 {

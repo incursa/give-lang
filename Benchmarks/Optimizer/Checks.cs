@@ -1,7 +1,7 @@
 using System.Collections.Immutable;
-using Monad.Computation;
+using Give.Computation;
 
-namespace Monad.Optimization;
+namespace Give.Optimization;
 
 internal static class Checks
 {

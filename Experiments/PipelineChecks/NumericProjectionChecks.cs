@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-using Monad.Computation;
-using Monad.Library;
+using Give.Computation;
+using Give.Library;
 
 internal static partial class NumericChecks
 {

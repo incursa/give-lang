@@ -7,11 +7,11 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
   <ItemGroup>
-    <InternalsVisibleTo Include="Monad.Web" />
-    <InternalsVisibleTo Include="Monad.Remote" />
-    <InternalsVisibleTo Include="Monad.CommitBoundary" />
-    <ProjectReference Include="../../Compiler/Monad.Compiler.csproj" />
-    <ProjectReference Include="../../Simulation/Monad.Simulation.csproj" />
+    <InternalsVisibleTo Include="Give.Web" />
+    <InternalsVisibleTo Include="Give.Remote" />
+    <InternalsVisibleTo Include="Give.CommitBoundary" />
+    <ProjectReference Include="../../Compiler/Give.Compiler.csproj" />
+    <ProjectReference Include="../../Simulation/Give.Simulation.csproj" />
     <EmbeddedResource Include="browser.js;map.js;index.html" />
   </ItemGroup>
 </Project>

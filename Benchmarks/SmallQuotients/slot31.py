@@ -153,7 +153,7 @@ def snapshot(lab):
         "Benchmarks/Matched/Host/", "Benchmarks/Matched/Reference/"))}
     build = {"production/"+k: v for k, v in sources.items()}
     build["full.patch"] = PATCH
-    for p in ("compiler/bin/Library/release/Monad.Library.dll", "provenance/calendar-compiler.dll",
+    for p in ("compiler/bin/Library/release/Give.Library.dll", "provenance/calendar-compiler.dll",
               "provenance/env.sh", "provenance/kernel.sh", "provenance/publish.sh",
               "production/Experiments/Library/NumericTarget.cs", "production/Experiments/Library/Cil.Numeric.cs",
               "production/Experiments/Library/NumericInstructions.cs"):

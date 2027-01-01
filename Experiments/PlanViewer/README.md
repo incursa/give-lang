@@ -17,7 +17,7 @@ From the repository root with the .NET 10 SDK, use the library CLI. Both raw pla
 ```sh
 mkdir -p tmp
 dotnet build Experiments/Library -c Release -m:1
-cli=Experiments/Library/bin/Release/net10.0/Monad.Library.dll
+cli=Experiments/Library/bin/Release/net10.0/Give.Library.dll
 dotnet "$cli" plan Experiments/ResourcePilot/Rules/Cursors.msproj.json > tmp/cursors-plan.json
 python3 Experiments/PlanViewer/build.py tmp/cursors-plan.json -o tmp/cursors.html
 dotnet "$cli" inspect Experiments/StreamPlanChecks/Rules/Encode.msproj.json --stream Encode > tmp/encode.json
@@ -28,7 +28,7 @@ python3 Experiments/PlanViewer/build.py tmp/encode.json -o tmp/encode.html
 
 ## Consume the format
 
-[plan.schema.json](plan.schema.json) describes both inputs in JSON Schema 2020-12. The `monad.inspect.v1` envelope embeds the unchanged execution document in `document`. Extract that field for [PlanDocument.Read](../Computation/PlanDocument.cs). Join `exports` by exact name, then join each `slots[].id` to `plan.steps[].activity.id` inside that export. The same slot number in another export has a different meaning.
+[plan.schema.json](plan.schema.json) describes both inputs in JSON Schema 2020-12. The `give.inspect.v1` envelope embeds the unchanged execution document in `document`. Extract that field for [PlanDocument.Read](../Computation/PlanDocument.cs). Join `exports` by exact name, then join each `slots[].id` to `plan.steps[].activity.id` inside that export. The same slot number in another export has a different meaning.
 
 The CLI hashes the UTF-8 encoding of the parsed source text without a BOM. Range offsets are zero-based UTF-16 units local to `sources[].path`. `callSites` lists outermost callers first. `cpu` describes scheduling. Optional [`cil` annotations](../Library/Cil.md#inspect-the-emitted-method) describe the scalar method that the compiler emits, its reason, the expanded size of the result and any inlining hint. For an async export the viewer distinguishes a verified sequence, two independent integer reads and the general scheduler. It links to the saved value, both independent reads or the operation that prevented a specialized implementation. The builder cross-checks the graph and storage counts against the plan. New sequences identify `cil.sequenceLayout` as `guard-runs`. The viewer checks the earlier per-instruction layout on older sequences and still accepts the original async frame without counts. `stream` is null unless the requested specialization validates. An invalid specialization fails before emitting JSON. The schema checks structure. Use the builder to check relationships and the computation reader to verify a plan before execution.
 
@@ -42,7 +42,7 @@ python3 Experiments/PlanViewer/build.py tmp/stream-trace/inspect.json \
   --trace tmp/stream-trace/trace.json -o tmp/stream-trace/view.html
 ```
 
-Replace `trace.json` with `truncated.json`, `failed.json` or `canceled.json` to inspect separate runs. Supply one drained `monad.stream.trace.v1` snapshot per page. The HTML embeds both files, including source text, thread IDs, sizes and timings. Use raw plans or older inspections without `--trace`.
+Replace `trace.json` with `truncated.json`, `failed.json` or `canceled.json` to inspect separate runs. Supply one drained `give.stream.trace.v1` snapshot per page. The HTML embeds both files, including source text, thread IDs, sizes and timings. Use raw plans or older inspections without `--trace`.
 
 - **Join.** The builder checks the inspection’s `planSha256` against its embedded document, then matches the capture hash, exact export name and stage slots. Preserve the original property order from the CLI. The digest covers the entire UTF-8 `PlanDocument.Write` output with LF line breaks and no trailing newline. The digest identifies plan content. It cannot authenticate the capture, tie it to a specific binary or distinguish source revisions with the same plan.
 - **Timeline.** Each row is one zero-based input ordinal. Use the arrows or type an ordinal to move between groups of eight rows. All rows share an axis from the first recorded event to the last. Gray spans cover admission through release. Stage bars measure elapsed time between recorded events, including waits. Thread IDs identify individual events. Neither indicates CPU utilization. Narrow bars have a minimum visible width. Hover over an event for exact nanoseconds and bytes.
@@ -62,7 +62,7 @@ The initial selection is its result. Pick another export, search by slot number,
 
 ## Validation and tests
 
-The builder accepts `monad.computation.v1`, grouped `monad.computation.v2`, string-bearing `monad.computation.v3`, byte-bearing `monad.computation.v4`, line-bearing `monad.computation.v5`, [columns, text ranges and array lengths](../ColumnModelChecks/README.md) in v6 through v8, and `monad.inspect.v1` up to 16 MiB, 64 exports and 256 slots per export. It checks references, guard visibility, ordered predecessors, completion roots, source coordinates and available source hashes. It cross-checks CIL slot references, result size, unreachable slots, CPU operand links and stream role wiring. This is structural checking. It cannot authenticate a document, prove the compiler mapped the correct expression, or predict runtime results. Extra inspection fields are tolerated.
+The builder accepts `give.computation.v1`, grouped `give.computation.v2`, string-bearing `give.computation.v3`, byte-bearing `give.computation.v4`, line-bearing `give.computation.v5`, [columns, text ranges and array lengths](../ColumnModelChecks/README.md) in v6 through v8, and `give.inspect.v1` up to 16 MiB, 64 exports and 256 slots per export. It checks references, guard visibility, ordered predecessors, completion roots, source coordinates and available source hashes. It cross-checks CIL slot references, result size, unreachable slots, CPU operand links and stream role wiring. This is structural checking. It cannot authenticate a document, prove the compiler mapped the correct expression, or predict runtime results. Extra inspection fields are tolerated.
 
 Run `node Experiments/PlanBrowser/checkLines.cjs` from the repository root for shared Python and Node validation checks. Add `--browser` to check rendering and execution in offline Chromium with Playwright.
 
@@ -94,7 +94,7 @@ python3 -B Experiments/PlanViewer/traversal.py tmp/logscan-trace.json -o tmp/ran
 python3 -B Experiments/PlanViewer/traversal-test.py tmp/search-trace.json tmp/logscan-trace.json
 ```
 
-Each `monad.traversal.v1` scope records one enumeration or traversal. The
+Each `give.traversal.v1` scope records one enumeration or traversal. The
 builder accepts the raw capture or a report with a `trace` field. A completed
 subtree interval includes its local recursion. Its count excludes candidates
 transferred to children. Range indices use absolute byte offsets and lengths.

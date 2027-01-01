@@ -3,8 +3,8 @@
 
 using System.Security.Cryptography;
 using System.Text;
-using Monad.Compiler;
-using Monad.Computation;
+using Give.Compiler;
+using Give.Computation;
 
 int checks = 0;
 void Check(bool ok, string why)

@@ -3,8 +3,8 @@
 
 using System.Reflection;
 using System.Reflection.Emit;
-using Monad.Computation;
-using Monad.Library;
+using Give.Computation;
+using Give.Library;
 
 internal static partial class NumericChecks
 {

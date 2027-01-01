@@ -6,7 +6,7 @@ import sys
 from time import perf_counter_ns
 
 ROOT = Path(__file__).resolve().parents[3]
-SERVER = ROOT / "Experiments/Editor/server/bin/Release/net10.0/Monad.LanguageServer.dll"
+SERVER = ROOT / "Experiments/Editor/server/bin/Release/net10.0/Give.LanguageServer.dll"
 sys.path.insert(0, str(ROOT / "Benchmarks/Tooling"))
 from stdio import frame
 
@@ -56,7 +56,7 @@ class Client:
         start = perf_counter_ns()
         doc["version"] += 1
         if opening:
-            self.notify("textDocument/didOpen", textDocument={**doc, "languageId": "monadsharp", "text": text})
+            self.notify("textDocument/didOpen", textDocument={**doc, "languageId": "give", "text": text})
         else:
             self.notify("textDocument/didChange", textDocument=doc, contentChanges=[{"text": text}])
         while True:
@@ -85,13 +85,13 @@ def session(client, folder, trials):
     customer, schedule = text["Shop00.gv"], text["Tariff00.gv"]
     selected = list(docs.values())
     start = perf_counter_ns()
-    response = client.request("monadsharp/givePackage", textDocuments=selected)
+    response = client.request("give/givePackage", textDocuments=selected)
     initial = (perf_counter_ns() - start) / 1e6
     require(response == dict(documents=50, entries=100, valid=True), response)
     require(all(not item["diagnostics"] for item in client.diagnostics.values()), "package diagnostics")
-    client.request("monadsharp/givePackage", textDocuments=selected[:1] * 2, error=-32602)
-    client.request("monadsharp/givePackage", textDocuments=[shop | {"version": 0}], error=-32801)
-    client.request("monadsharp/run", textDocument=shop, error=-32803)
+    client.request("give/givePackage", textDocuments=selected[:1] * 2, error=-32602)
+    client.request("give/givePackage", textDocuments=[shop | {"version": 0}], error=-32801)
+    client.request("give/run", textDocument=shop, error=-32803)
     constructor = dict(textDocument=shop, position=at(customer, "Batch(sheets)", 2))
     definition = client.request("textDocument/definition", **constructor)
     require(definition["uri"] == tariff["uri"] and definition["range"]["start"] == at(schedule, "Batch"), definition)
@@ -125,8 +125,8 @@ def session(client, folder, trials):
             repair.append(fixed_ms)
             change.append(changed_ms)
             completion.append(response_ms)
-    require(client.request("monadsharp/givePackage", textDocuments=[]) == dict(documents=0), "detach")
-    require(client.request("monadsharp/profile", textDocument=shop) != "give-package", "stale session")
+    require(client.request("give/givePackage", textDocuments=[]) == dict(documents=0), "detach")
+    require(client.request("give/profile", textDocument=shop) != "give-package", "stale session")
     client.request("shutdown")
     client.notify("exit")
     return dict(initialBindMs=initial, invalidEditMs=invalid, recoveryMs=repair, validEditMs=change,

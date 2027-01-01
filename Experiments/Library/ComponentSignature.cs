@@ -4,10 +4,10 @@
 using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
-using Monad.Compiler;
-using Monad.MapExecution;
+using Give.Compiler;
+using Give.MapExecution;
 
-namespace Monad.Library;
+namespace Give.Library;
 
 // A snapshot describes the public value shape. Never bind, compile or
 // execute anything in that file. Walk only the current compiler's finite

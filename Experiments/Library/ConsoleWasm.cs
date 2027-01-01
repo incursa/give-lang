@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text;
-using Monad.Computation;
-using static Monad.Library.WasmEncoding;
+using Give.Computation;
+using static Give.Library.WasmEncoding;
 
-namespace Monad.Library;
+namespace Give.Library;
 
 /// <summary>Compile the complete Console control flow into a WebAssembly
 /// module. Text values are host references. The only imports are the

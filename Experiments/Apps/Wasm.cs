@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-namespace Monad.Apps;
+namespace Give.Apps;
 
 /// <summary>Emit an import-free eval(index, a, b) for the host's verified app graph.</summary>
 public static class Wasm

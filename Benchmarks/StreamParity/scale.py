@@ -57,7 +57,7 @@ def main():
     args = parser.parse_args()
     require(not args.out.exists(), "Choose a fresh report path")
     matrix = json.loads(args.matrix.read_bytes())
-    for name in ("Dedup.dll", "DedupRules.dll", "Monad.Runtime.dll"):
+    for name in ("Dedup.dll", "DedupRules.dll", "Give.Runtime.dll"):
         require(digest(BIN / name) == matrix["assembly_sha256"][name], f"Rebuild matrix for {name}")
     expected = {r["case"]: r for r in matrix["B"] if r["mode"] == "cil" and r["cuts"] == "serial"
                 and r["workers"] == 1 and r["native_exact"] and r["verified"]}

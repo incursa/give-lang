@@ -17,7 +17,7 @@ try:
 finally:
     sys.path.pop(0)
 
-ENCODE = "489094fcbe462bca510772585fb0254a1fc01b678c1e40934457020ca69aa758"
+ENCODE = "daddb5aaadabbf1e874a5807687633a1cf85fb5a1532760dccfc4abf54097226"
 SCHEDULES = ("adaptive", "owned", "rolling", "window")
 # Digests of DedupReference/prepare.py inputs. No data files required for replay.
 INPUTS = {
@@ -166,7 +166,7 @@ def evaluate(decision, held):
 
 
 def replay(data, args):
-    require(data["schema"] == "monad.stream-comparison.v1" and data["track"] == "B" and
+    require(data["schema"] == "give.stream-comparison.v1" and data["track"] == "B" and
             data["reference"] == PIN, "Expected a pinned Track B rolling.py report")
     require(data.get("planSha256", ENCODE) == ENCODE, "Report names a different plan")
     host = {k: data[k] for k in ("host", "machine", "cpus")}
@@ -201,7 +201,7 @@ def replay(data, args):
                             trainingCpuNs=sum(t[1] for rows in train.values() for t in rows),
                             holdoutCpuNs=sum(t[1] for rows in held.values() for t in rows),
                             recommendations=[evaluate(d, held) for d in frozen]))
-    return dict(schema="monad.rolling-policy.v1", track="B", export="Encode", planSha256=ENCODE,
+    return dict(schema="give.rolling-policy.v1", track="B", export="Encode", planSha256=ENCODE,
                 machine=dict(id=args.machine, **host), profile=dict(id=args.profile, **profile),
                 objective="encode_ns + cpuPrice * encoder_cpu_ns", workerLimit=args.limit,
                 window=64, byteLimit=budget, trainingBlocks=list(range(cut)),

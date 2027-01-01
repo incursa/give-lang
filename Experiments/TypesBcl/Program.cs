@@ -5,9 +5,9 @@ using System.Globalization;
 using System.Numerics;
 using System.Security.Cryptography;
 using System.Text;
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.MapExecution;
+using Give.Compiler;
+using Give.Computation;
+using Give.MapExecution;
 
 const string root = "Experiments/TypesBcl";
 var path = Path.Combine(root, "Calendar.gv");

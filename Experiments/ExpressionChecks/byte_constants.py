@@ -15,7 +15,7 @@ from indexing import HERE, LIBRARY, PREVIEW, ROOT, TOOL, check, run, source
 from primitives import HOST, RUNNER, call, rejected
 
 VIEWER = HERE.parent / "PlanViewer/build.py"
-WASM = HERE.parent / "PlanWasm/bin/Release/net10.0/Monad.PlanWasm.dll"
+WASM = HERE.parent / "PlanWasm/bin/Release/net10.0/Give.PlanWasm.dll"
 
 
 def direct(folder):
@@ -28,7 +28,7 @@ def direct(folder):
     check(binary.read_bytes()==raw and listing.read_bytes()==text.read_bytes(), "direct compact and text")
     wire = json.loads(plan.read_bytes())
     body = wire["bodies"][0]
-    check(wire["schema"]=="give.entries.v13" and body["schema"]=="monad.computation.v4" and
+    check(wire["schema"]=="give.entries.v13" and body["schema"]=="give.computation.v4" and
           body["exports"][0]["plan"]["steps"][0]["activity"]["bytes"]=="AP9B", "table encoding")
     call(plan,[("Binary.Test",[],"AP9B",None)])
     out = folder / "invalid.json"
@@ -95,7 +95,7 @@ public {result} main({params}){{{body}}}
         docs.append(p)
         if name=="Raw":
             for old,new in [(b"give.scalar.v15",b"give.scalar.v14"),
-                            (b"monad.computation.v4",b"monad.computation.v3"),
+                            (b"give.computation.v4",b"give.computation.v3"),
                             (b"AP9B",b"AB=="),(b"AP9B",b"AP9B "),(b'"AP9B"',b'null')]:
                 bad = folder / "bad.plan.json"
                 bad.write_bytes(p.read_bytes().replace(old,new))

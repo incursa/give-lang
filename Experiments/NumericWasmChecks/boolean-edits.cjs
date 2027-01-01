@@ -13,7 +13,7 @@ require("../PipelineJS/scalar.js");
 const out = path.resolve(process.argv[2]);
 fs.mkdirSync(out);
 const file = name => path.join(out,name);
-const library = "Experiments/Library/bin/Release/net10.0/Monad.Library.dll";
+const library = "Experiments/Library/bin/Release/net10.0/Give.Library.dll";
 const host = "Experiments/NumericHost/bin/Release/net10.0/GiveApp.dll";
 const cli = (...args)=>execFileSync("dotnet",[library,...args],{maxBuffer:8<<20,stdio:"pipe"});
 const hash = data=>createHash("sha256").update(data).digest("hex");
@@ -64,12 +64,12 @@ function column(port,tail=1) {
     return Buffer.concat([Buffer.from("GIVECOL1"),Buffer.from(type,"hex"),Buffer.from([2,0,0,0,0,tail])]);
 }
 
-// Pre-widening pins for the read-only controls, in plan, CLR, Wasm order.
+// Read-only controls pin the Give plan, then the pre-widening CLR and Wasm images.
 const pins = {
-    bool:["42c2915df8998bcb55bbedef906f9e27dccea6a1b35e04d93f24be4d1b7b7bee",
+    bool:["12769fbc08c8cb5cefaa915bfbbecec07b12ae5ba042a4852d546e6a1bc443ce",
         "233d6e7c03a59e0c0c952f30495833e51cc4a9015a52496440cae18c24cef62d",
         "a4d75cba8da05a08d5c14675778a899aa9064637a9c3a4208aa0ac4662f5e9de"],
-    bit:["1c4dc7500f8035a25d3544d922c484369c23a49bbf56b0b745f1433a335fe6dc",
+    bit:["db191981b995cdfe77a621b118ce7b607ab5d476753acd70891eb429cc944ed6",
         "e917a58b8c23dac5d4b1ca44f28bba01e4ced0fc0961bfb5bb3c22990c265ec8",
         "ed29da8af2556699c3626bd5ea9f132e367434d3dc1cf6f4b0efd93e6f1fa764"]
 };

@@ -12,7 +12,7 @@ require("../PipelineJS/scalar.js");
 
 const out = path.resolve(process.argv[2]);
 fs.mkdirSync(out);
-const compiler = "Experiments/Library/bin/Release/net10.0/Monad.Library.dll";
+const compiler = "Experiments/Library/bin/Release/net10.0/Give.Library.dll";
 const host = "Experiments/RequestHost/bin/Release/net10.0/RequestHost.dll";
 const entry = "Test.main";
 const hash = b=>createHash("sha256").update(b).digest("hex");
@@ -104,7 +104,7 @@ function compare(label,program,expected,version,features) {
         fs.writeFileSync(plan,bytes);
         const doc = JSON.parse(bytes);
         assert.equal(doc.schema,"give.scalar.v"+version);
-        assert.equal(doc.body.schema,"monad.computation.v"+(version===17 ? 6 : 1));
+        assert.equal(doc.body.schema,"give.computation.v"+(version===17 ? 6 : 1));
         assert.deepEqual(doc.body.exports.map(e=>e.name),["main"]);
         const steps = doc.body.exports[0].plan.steps.map(s=>s.activity);
         const names = steps.map(a=>a.name);

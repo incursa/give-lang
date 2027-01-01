@@ -4,7 +4,7 @@
 using System.Security.Cryptography;
 using System.Text;
 
-namespace Monad.Computation.Frozen;
+namespace Give.Computation.Frozen;
 
 /// <summary>External data contract. Neither a layout nor a hash proves a user predicate.</summary>
 public sealed class FrozenShape

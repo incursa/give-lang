@@ -4,10 +4,10 @@
 using System.Collections.Immutable;
 using System.Security.Cryptography;
 using System.Text;
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.MapExecution;
-using static Monad.MapExecution.ScalarFailure;
+using Give.Compiler;
+using Give.Computation;
+using Give.MapExecution;
+using static Give.MapExecution.ScalarFailure;
 
 // Direct model checks, plus a source regression across the module version boundary.
 internal static class ArrayLengthModelChecks
@@ -271,7 +271,7 @@ internal static class ArrayLengthModelChecks
             "unused linked capability");
         foreach (var (from, to) in new[] { ("give.entries.v17", "give.entries.v16"),
             ("give.composition.v13", "give.composition.v12"), ("give.scalar.v19", "give.scalar.v18"),
-            ("monad.computation.v8", "monad.computation.v7"), ("CountAppend", "CountUnknown"),
+            ("give.computation.v8", "give.computation.v7"), ("CountAppend", "CountUnknown"),
             ("CountAppend", "RecordReady") })
             Mutate(json, from, to, b => EntryPackage.Read(b));
 
@@ -282,7 +282,7 @@ internal static class ArrayLengthModelChecks
         Mutate(old.Write(), old.Version, ScalarPlan.LengthSchema, b => ScalarPlan.Read(b));
         Mutate(Compose(old).Write(), Compose(old).Version, ScalarComposition.LengthSchema, b => ScalarComposition.Read(b));
         Mutate(Encoding.UTF8.GetString(oldApp.Write()), oldApp.Version, EntryPackage.LengthSchema, b => EntryPackage.Read(b));
-        Mutate(PlanDocument.Write([new("Old", plain)]), "monad.computation.v1", "monad.computation.v8", b => PlanDocument.Read(b));
+        Mutate(PlanDocument.Write([new("Old", plain)]), "give.computation.v1", "give.computation.v8", b => PlanDocument.Read(b));
 
         var step = Body(Arg(1), Arg(2), Op(3, "CountReplace", "int", 1, 2));
         var main = Plan.Create([Arg(1), Num(2, 0), Op(3, "Fold.Step", "int", 2, 1)], 1);
@@ -336,7 +336,7 @@ internal static class ArrayLengthModelChecks
             Check(Convert.ToHexStringLower(SHA256.HashData(Bytes(historical))) == pin, "generic bytes " + name);
             var generic = PlanDocument.ReadGeneric(Bytes(historical));
             Check(!generic[0].Plan.UsesArrayLengths && PlanDocument.WriteGeneric(generic) == historical &&
-                historical.Replace("monad.computation.v1", "monad.computation.v8") == typed &&
+                historical.Replace("give.computation.v1", "give.computation.v8") == typed &&
                 PlanDocument.Read(Bytes(typed))[0].Plan.UsesArrayLengths, "generic contract " + name);
             Reject(() => PlanDocument.Read(Bytes(historical)), "generic as typed " + name);
             Reject(() => PlanDocument.ReadGeneric(Bytes(typed)), "typed as generic " + name);

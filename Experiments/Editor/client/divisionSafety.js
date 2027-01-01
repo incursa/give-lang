@@ -62,7 +62,7 @@ function register(api,context,client) {
     }
     async function explain(doc,ready) {
         clear();
-        if (!doc || doc.languageId !== 'monadsharp' || doc.uri.scheme!=='file' || doc.uri.authority ||
+        if (!doc || doc.languageId !== 'give' || doc.uri.scheme!=='file' || doc.uri.authority ||
             !/\.(gv|give)$/.test(doc.uri.fsPath) || !api.workspace.isTrusted || api.env.remoteName ||
             profiles.selection(doc)!=='auto' || profiles.members.has(doc))
             throw new Error('Open an ordinary standalone Give source in Auto in a trusted local workspace.');
@@ -71,7 +71,7 @@ function register(api,context,client) {
         const textDocument = {uri:doc.uri.toString(),version:doc.version,selection:'auto'};
         const request = active = {doc,version:doc.version};
         try {
-            const reply = await client.sendRequest('monadsharp/explainDivisionSafety',
+            const reply = await client.sendRequest('give/explainDivisionSafety',
                 {textDocument,expectedManifest:profiles.projects.get(doc) ?? null});
             if (request!==active || doc.isClosed || doc.version!==request.version || profiles.members.has(doc)) return;
             guard();
@@ -91,7 +91,7 @@ function register(api,context,client) {
     context.subscriptions.push(output,
         api.workspace.onDidChangeTextDocument(e=>{ if (e.contentChanges.length) clear(e.document); }),
         api.workspace.onDidCloseTextDocument(clear), client.onDidChangeState(()=>clear()),
-        api.languages.registerHoverProvider({language:'monadsharp',scheme:'file'}, {
+        api.languages.registerHoverProvider({language:'give',scheme:'file'}, {
             provideHover(doc,position) {
                 if (doc!==active?.doc || doc.version!==active.version || !active.details) return;
                 const {sites,scope,domain} = active.details;

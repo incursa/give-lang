@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Collections.Immutable;
-using Monad.Computation;
+using Give.Computation;
 
-namespace Monad.ModelLanguage;
+namespace Give.ModelLanguage;
 
 /// <summary>A checked, closed and profile-representable package. No bindings or code.</summary>
 public sealed class CheckedModel

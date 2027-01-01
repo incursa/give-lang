@@ -33,12 +33,12 @@ def provenance(variants):
     require(regular["revision"] == hooks["revision"] == PIN, "Stale native revision")
     require(digest(HERE / "roi.py") == hooks["build_script_sha256"], "Stale ROI builder")
     require(regular["package_tree"] == hooks["package_tree"], "Package mismatch")
-    files = [DLL, DLL.with_name("Monad.Runtime.dll"), DLL.with_name("DedupRules.dll"),
+    files = [DLL, DLL.with_name("Give.Runtime.dll"), DLL.with_name("DedupRules.dll"),
              HERE / "compare_roi.py", HERE / "roi.py", HERE / "run.py"]
     if any(v.startswith("aot-") for v in variants):
         aot = json.loads(AOT.with_name("build.json").read_bytes())
         require(digest(AOT) == aot["native_sha256"], "Stale AOT host")
-        for name in ("DedupRules.dll", "Monad.Runtime.dll"):
+        for name in ("DedupRules.dll", "Give.Runtime.dll"):
             require(digest(DLL.with_name(name)) == aot["dlls"][name], "Mismatched AOT input")
         require({f.name: digest(f) for f in (HERE.parent / "Dedup").glob("*.cs")} == aot["host"],
                 "AOT and JIT host sources differ")
@@ -69,9 +69,9 @@ def command(variant, cuts):
 
 def read_details(proc, variant, cuts, expected):
     if variant == "native":
-        messages = [line for line in proc.stderr.splitlines() if line.startswith(b"MONAD_ROI ")]
+        messages = [line for line in proc.stderr.splitlines() if line.startswith(b"GIVE_ROI ")]
         require(len(messages) == 1, "Missing or repeated native timer")
-        details = json.loads(messages[0][len(b"MONAD_ROI "):])
+        details = json.loads(messages[0][len(b"GIVE_ROI "):])
     else:
         details = json.loads(proc.stdout)
         engine, schedule = variant.split("-")
@@ -164,7 +164,7 @@ def main():
                        runtimes=[line.split()[1] for line in subprocess.check_output(
                            ["dotnet", "--list-runtimes"], text=True).splitlines() if line.startswith("Microsoft.NETCore.App ")],
                        processor_override=os.getenv("DOTNET_PROCESSOR_COUNT"))
-    report = dict(schema="monad.dedup-roi.v1", reference=PIN, track="B", seed=22, repeat=args.repeat,
+    report = dict(schema="give.dedup-roi.v1", reference=PIN, track="B", seed=22, repeat=args.repeat,
                   warmup_blocks=1, variants=args.variants, cases=args.cases, cuts=args.cuts,
                   environment=environment, artifacts=artifacts, native_build=hooks,
                   verification="every archive byte-matched to uninstrumented native and decoded outside ROI",

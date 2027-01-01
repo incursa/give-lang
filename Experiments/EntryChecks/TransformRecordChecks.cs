@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text;
-using Monad.Computation;
-using Monad.MapExecution;
+using Give.Computation;
+using Give.MapExecution;
 
 // Source-free admission, wire and flattening checks for record transforms.
 internal static class TransformRecordChecks

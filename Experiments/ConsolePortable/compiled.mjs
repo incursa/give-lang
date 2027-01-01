@@ -12,7 +12,7 @@ import path from "node:path";
 import {fileURLToPath, pathToFileURL} from "node:url";
 
 const experiments = fileURLToPath(new URL("../", import.meta.url));
-const compiler = path.join(experiments, "Library/bin/Release/net10.0/Monad.Library.dll");
+const compiler = path.join(experiments, "Library/bin/Release/net10.0/Give.Library.dll");
 const checked = path.join(experiments, "RecordRunner/bin/Release/net10.0/RecordRunner.dll");
 const scratch = fs.mkdtempSync(path.join(os.tmpdir(), "give-console-"));
 const model = path.join(scratch, "model.json");

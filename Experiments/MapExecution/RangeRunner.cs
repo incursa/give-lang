@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-using Monad.Computation;
-using Monad.Runtime;
+using Give.Computation;
+using Give.Runtime;
 
-namespace Monad.MapExecution;
+namespace Give.MapExecution;
 
 public sealed record RangeBinding(string Reset, string Cut, int Minimum,
     PrefixLength NextRegion, PrefixLength NextRecord);

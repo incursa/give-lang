@@ -59,7 +59,7 @@ module.exports = async function typedFrozenHost(api, until) {
     async function check(doc,tables) {
         await show(doc);
         const {version,isDirty} = doc, text = doc.getText();
-        const result = await cmd('monadsharp.checkFrozen');
+        const result = await cmd('give.checkFrozen');
         assert.deepEqual(result,{uri:doc.uri.toString(),version,valid:tables>0,tables});
         if (tables) await until(()=>!api.languages.getDiagnostics(doc.uri).length);
         assert.equal(doc.version,version);
@@ -73,7 +73,7 @@ module.exports = async function typedFrozenHost(api, until) {
         await definition(doc,'Quote);');
     }
     try {
-        await api.extensions.getExtension('incursa.monadsharp-research').activate();
+        await api.extensions.getExtension('incursa.give-research').activate();
         const header = await open('Inventory.gv.json',manifest);
         const stock = await open('Inventory.gv',inventory);
         await issue(stock,'GVFROZENCHECK');
@@ -92,7 +92,7 @@ module.exports = async function typedFrozenHost(api, until) {
         const watch = api.debug.onDidStartDebugSession(s=>starts.push(s.type));
         try {
             for (const action of ['runGive','replayGive']) {
-                assert.equal(await cmd('monadsharp.'+action,{input:'0'}),undefined);
+                assert.equal(await cmd('give.'+action,{input:'0'}),undefined);
                 assert.equal(api.window.activeTextEditor.document,stock);
             }
         } finally { watch.dispose(); }
@@ -126,9 +126,9 @@ module.exports = async function typedFrozenHost(api, until) {
         // This override lives only on the open buffer. Returning to Auto at
         // the exact same version must not recover the previous check.
         const sameVersion = shop.version;
-        assert.equal((await cmd('monadsharp.selectProfile','integer')).selection,'integer');
-        assert.equal(await cmd('monadsharp.checkFrozen'),undefined);
-        assert.equal((await cmd('monadsharp.selectProfile','auto')).profile,'give-frozen');
+        assert.equal((await cmd('give.selectProfile','integer')).selection,'integer');
+        assert.equal(await cmd('give.checkFrozen'),undefined);
+        assert.equal((await cmd('give.selectProfile','auto')).profile,'give-frozen');
         await issue(shop,'GVFROZENCHECK');
         assert.equal(shop.version,sameVersion);
         await withdrawn(shop);

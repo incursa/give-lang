@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-using Monad.Compiler;
+using Give.Compiler;
 
-namespace Monad.Apps;
+namespace Give.Apps;
 
 /// <summary>One-based UTF-16 coordinates with an exclusive end, in the compiled source snapshot.</summary>
 public sealed record Site(int Line, int Column, int EndLine, int EndColumn, string Function, string[] Calls)

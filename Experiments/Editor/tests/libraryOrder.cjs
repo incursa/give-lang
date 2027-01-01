@@ -9,7 +9,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const rpc = require('../client/node_modules/vscode-jsonrpc/node');
 
-const server = process.argv[2] ?? path.join(__dirname, '../client/server/Monad.LanguageServer.dll');
+const server = process.argv[2] ?? path.join(__dirname, '../client/server/Give.LanguageServer.dll');
 const read = name => fs.readFileSync(path.join(__dirname, '../../Dialogue/Rules', name), 'utf8');
 const dialogue = JSON.parse(read('Dialogue.msproj.json'));
 const conversation = read('Conversation.msf');
@@ -34,7 +34,7 @@ async function test() {
     session.onNotification('textDocument/publishDiagnostics', () => {});
     session.listen();
     let version = 1;
-    const explain = (project = dialogue, sources) => session.sendRequest('monadsharp/explainLibrary',
+    const explain = (project = dialogue, sources) => session.sendRequest('give/explainLibrary',
         { textDocument: { uri, version }, manifest: JSON.stringify(project), sources });
     const edit = text => session.sendNotification('textDocument/didChange',
         { textDocument: { uri, version: ++version }, contentChanges: [{ text }] });
@@ -42,7 +42,7 @@ async function test() {
         await session.sendRequest('initialize', { capabilities: {} });
         await session.sendNotification('initialized', {});
         await session.sendNotification('textDocument/didOpen', {
-            textDocument: { uri, version, languageId: 'monadsharp', text: conversation }
+            textDocument: { uri, version, languageId: 'give', text: conversation }
         });
         const result = await explain();
         assert.deepEqual(result.diagnostics, []);

@@ -42,7 +42,7 @@ def files(out):
         args = rsp.read_text().splitlines()
         require(args[0] == str(caller), "linker input")
         link = {"caller": digest(caller), "response": digest(rsp)}
-        for name in ("MatchedFlows.dll", "Monad.Runtime.dll"):
+        for name in ("MatchedFlows.dll", "Give.Runtime.dll"):
             dll = rules(out.parent, side) / "flows" / name
             require([s for s in args if s.endswith("/" + name)] == ["-r:" + str(dll)], name)
             link[name] = digest(dll)
@@ -57,12 +57,12 @@ def validate_files(data, legacy):
     old_jit.pop("JoinRun.pdb")
     for side in SIDES:
         dep = data["deployment"][side]
-        require(dep["jit"] == {**old_jit, "JoinRun.dll": CALLER, "Monad.Runtime.dll": RUNTIME[side]},
+        require(dep["jit"] == {**old_jit, "JoinRun.dll": CALLER, "Give.Runtime.dll": RUNTIME[side]},
                 "JIT deployment")
         require(dep["aot"]["JoinRun"] == NATIVE[side], "native image")
         link = data["linker"][side]
         require(link["caller"] == CALLER and link["MatchedFlows.dll"] == prior.FLOW and
-                link["Monad.Runtime.dll"] == RUNTIME[side], "linker inputs")
+                link["Give.Runtime.dll"] == RUNTIME[side], "linker inputs")
 
 
 def verbs():

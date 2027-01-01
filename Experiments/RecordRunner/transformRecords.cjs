@@ -12,7 +12,7 @@ const path = require('node:path');
 const {spawnSync} = require('node:child_process');
 const {decode} = require('../Editor/client/giveOperations');
 const dll = (project,name)=>path.resolve(__dirname,'..',project,'bin/Release/net10.0',name+'.dll');
-const library = dll('Library','Monad.Library');
+const library = dll('Library','Give.Library');
 const runner = dll('RecordRunner','RecordRunner');
 const dir = fs.mkdtempSync(path.join(os.tmpdir(),'give-record-transform-'));
 const file = path.join(dir,'App.gv');

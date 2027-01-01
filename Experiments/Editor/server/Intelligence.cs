@@ -3,10 +3,10 @@
 
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using Monad.Compiler;
-using static Monad.Compiler.TokenKind;
+using Give.Compiler;
+using static Give.Compiler.TokenKind;
 
-namespace Monad.Editor;
+namespace Give.Editor;
 
 internal sealed partial class Document
 {

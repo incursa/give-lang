@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Collections.Immutable;
-using Monad.Computation;
-using Monad.Computation.Frozen;
+using Give.Computation;
+using Give.Computation.Frozen;
 
-namespace Monad.Compiler;
+namespace Give.Compiler;
 
 /// <summary>Advisory scalar facts for one verified entry package. A fact means
 /// every reachable invocation of that body can produce that slot's same value

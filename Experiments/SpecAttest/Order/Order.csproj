@@ -9,9 +9,9 @@
   <ItemGroup>
     <!-- The enclosing SpecAttest project globs *.cs. Keep its original test isolated. -->
     <Compile Include="*.csx" />
-    <Reference Include="Monad" HintPath="$(CliDir)/Monad.dll" />
-    <Reference Include="Monad.Compiler" HintPath="$(CliDir)/Monad.Compiler.dll" />
-    <Reference Include="Monad.Simulation" HintPath="$(CliDir)/Monad.Simulation.dll"
-               Condition="Exists('$(CliDir)/Monad.Simulation.dll')" />
+    <Reference Include="Give" HintPath="$(CliDir)/Give.dll" />
+    <Reference Include="Give.Compiler" HintPath="$(CliDir)/Give.Compiler.dll" />
+    <Reference Include="Give.Simulation" HintPath="$(CliDir)/Give.Simulation.dll"
+               Condition="Exists('$(CliDir)/Give.Simulation.dll')" />
   </ItemGroup>
 </Project>

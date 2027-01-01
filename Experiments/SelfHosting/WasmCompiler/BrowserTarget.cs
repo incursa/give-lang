@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-using Monad.Computation;
-using Monad.Library;
+using Give.Computation;
+using Give.Library;
 
 // The same reopened package feeds the checked runner and both Wasm entries.
 // This driver links the unmodified browser backend separately so a checkout

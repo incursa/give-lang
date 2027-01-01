@@ -3,7 +3,7 @@
 
 using System.Runtime.InteropServices;
 using Give.Offline;
-using Monad.Computation;
+using Give.Computation;
 
 return Session.Launch(() => new Session(EntryPackage.Read(ProgramImage.Read())).Run(args));
 

@@ -4,10 +4,10 @@
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.Computation.Frozen;
-using Monad.MapExecution;
+using Give.Compiler;
+using Give.Computation;
+using Give.Computation.Frozen;
+using Give.MapExecution;
 
 public static class ReaderChecks
 {
@@ -57,7 +57,7 @@ public static class ReaderChecks
         var old = FrozenReader.Create(ScalarPlan.Read(Encoding.UTF8.GetBytes(plan.Write())), table.Index);
         Check(reader.Pin == old.Pin && reader.Inputs.IsEmpty && reader.Plan.Write() == plan.Write(), "canonical plan");
         // Independent Python hashlib vector for the canonical checked plan and frame.
-        const string approved = "4dbcb736e12749efb004fa5bfcf6fa7c720112bbba4f4f114d448e220019a631";
+        const string approved = "d2f51e4f1b4905f5e569700ee784d4bbe1508e7da9e86dead2662974b24abb3e";
         Check(reader.Pin == approved, "approval framing");
         var runner = new FrozenRunner(reader, table, approved);
         Check((int)runner.Run() == 22 && (int)runner.RunChecked() == 22, "no arguments");

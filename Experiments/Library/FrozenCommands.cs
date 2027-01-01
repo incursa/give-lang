@@ -5,12 +5,12 @@ using System.Collections.Immutable;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.Computation.Frozen;
-using Monad.MapExecution;
+using Give.Compiler;
+using Give.Computation;
+using Give.Computation.Frozen;
+using Give.MapExecution;
 
-namespace Monad.Library;
+namespace Give.Library;
 
 internal static partial class FrozenCommands
 {

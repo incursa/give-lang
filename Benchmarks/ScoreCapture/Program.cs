@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
-using Monad.Runtime;
+using Give.Runtime;
 
 if (args.Length != 3 || !int.TryParse(args[0], out int size) || size is < 4 or > 12
     || !int.TryParse(args[1], out int cutoff) || cutoff is < 1 or > 3
@@ -10,7 +10,7 @@ if (args.Length != 3 || !int.TryParse(args[0], out int size) || size is < 4 or >
 
 using var budget = CpuExecution.Limit(workers);
 long start = Stopwatch.GetTimestamp();
-PrefixReport result = Monad.Generated.PrefixSearch.Run(size, size, cutoff, workers, default);
+PrefixReport result = Give.Generated.PrefixSearch.Run(size, size, cutoff, workers, default);
 long ticks = Stopwatch.GetTimestamp() - start;
 
 using var writer = new Utf8JsonWriter(Console.OpenStandardOutput());

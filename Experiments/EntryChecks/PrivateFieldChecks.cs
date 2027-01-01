@@ -3,8 +3,8 @@
 
 using System.Text;
 using System.Text.Json;
-using Monad.Computation;
-using Monad.MapExecution;
+using Give.Computation;
+using Give.MapExecution;
 
 // Construct the ports and slots without a compiler. Every negative must be
 // detected by the consumer, including in a body with no path from the export.

@@ -9,7 +9,7 @@
     <Inventory>../../examples/collections/inventory</Inventory>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../Compiler/Monad.Compiler.csproj" />
+    <ProjectReference Include="../../Compiler/Give.Compiler.csproj" />
     <EmbeddedResource Include="$(Inventory)/bins/typed/frozen/Stock.gv;$(Inventory)/bins/typed/frozen/Locations.gv" LogicalName="indexed.%(Filename)%(Extension)" />
     <EmbeddedResource Include="Dispatch.gv;Shelf.gv;Printer.gv;../../examples/collections/FrozenDictionary.gv;$(Inventory)/Length.gv;$(Inventory)/bins/Locations.gv;$(Inventory)/bins/frozen/Stock.gv;$(Inventory)/bins/supply/order/Order.gv" LogicalName="%(Filename)%(Extension)" />
     <EmbeddedResource Include="../../examples/fares/Tariff.gv;../../examples/fares/Trip.gv;../../examples/fares/trips.json" LogicalName="%(Filename)%(Extension)" />

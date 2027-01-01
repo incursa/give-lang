@@ -6,7 +6,7 @@ guard() { if test -e /private/tmp/give-next.MXkuG1tV/HOLD; then echo "HOLD" >&2;
 guard
 export TMPDIR="$out/temp/" DOTNET_CLI_HOME="$out/home" NUGET_PACKAGES="$out/packages"
 export DOTNET_PROCESSOR_COUNT=2 DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=true DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE=true MSBUILDDISABLENODEREUSE=1
-cmp "$out/Quote/lib/Monad.Runtime.dll" "$out/extra/lib/Monad.Runtime.dll"
+cmp "$out/Quote/lib/Give.Runtime.dll" "$out/extra/lib/Give.Runtime.dll"
 mkdir "$out/latency"
 # Reuse the exact three historical reference methods. No top-level benchmark loop imported.
 python3 -B - "$out/latency/References.cs" <<'PY'

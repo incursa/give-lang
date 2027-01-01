@@ -1,9 +1,9 @@
 {
   "folders": [{ "name": "Give", "path": "../.." }],
   "settings": {
-    "files.associations": { "*.gv": "monadsharp" },
+    "files.associations": { "*.gv": "give" },
     "workbench.startupEditor": "none",
-    "[monadsharp]": {
+    "[give]": {
       "editor.tabSize": 4,
       "editor.insertSpaces": true,
       "editor.quickSuggestions": { "other": "on", "comments": "off", "strings": "off" }

@@ -85,7 +85,7 @@ def check_package(name, package, manifest):
 
 def execute(dll, work):
     common = [f"{p.name}-sha256:{digest(p)}" for p in
-              (dll, dll.with_name("Monad.Simulation.dll"), dll.with_name("Monad.Compiler.dll"), dll.with_name("Monad.Computation.dll")) if p.is_file()]
+              (dll, dll.with_name("Give.Simulation.dll"), dll.with_name("Give.Compiler.dll"), dll.with_name("Give.Computation.dll")) if p.is_file()]
     groups = {}
 
     def record(group, label, action):

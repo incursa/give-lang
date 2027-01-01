@@ -9,7 +9,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="Grocery" HintPath="$(GroceryDir)/Grocery.dll" Private="true" />
-    <Reference Include="Monad.Runtime" HintPath="$(GroceryDir)/Monad.Runtime.dll" Private="true" />
+    <Reference Include="Give.Runtime" HintPath="$(GroceryDir)/Give.Runtime.dll" Private="true" />
     <None Include="../fixtures/*.csv" Link="fixtures/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

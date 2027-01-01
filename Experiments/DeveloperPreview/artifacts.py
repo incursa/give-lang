@@ -11,7 +11,7 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[2]
-LIBRARY = ROOT / "Experiments/Library/bin/Release/net10.0/Monad.Library.dll"
+LIBRARY = ROOT / "Experiments/Library/bin/Release/net10.0/Give.Library.dll"
 MATCHED = ROOT / "Benchmarks/Matched/Give"
 PERIOD = ROOT / "examples/periods"
 

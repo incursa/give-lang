@@ -28,7 +28,7 @@ ARCHIVE = ROOT / "tmp/give-preview/release-82371e0/source.tar"
 ARCHIVE_SHA = "c13f78f8887424134f3d43ba58c48286f169180a244253fe083a49432de49f60"
 PROTOCOL_SHA = "aa443a5b8bff61567dd1253138ffa3de022a7da71e5dedec1552bceaf0b65b01"
 LINKER = ROOT / "tmp/rust19/rustup/toolchains/1.90.0-aarch64-apple-darwin/lib/rustlib/aarch64-apple-darwin/bin/gcc-ld/wasm-ld"
-LIBRARY = OUT / "build/bin/Library/release/Monad.Library.dll"
+LIBRARY = OUT / "build/bin/Library/release/Give.Library.dll"
 ARMS = ("jit","cs-jit","aot","cs-aot","native","wasm","c-wasm","proof","checked")
 CONTROLS = dict(LC_ALL="C", DOTNET_PROCESSOR_COUNT="1", DOTNET_TieredCompilation="0")
 ENV = os.environ | dict(TMPDIR=str(OUT)+"/", DOTNET_CLI_HOME=str(OUT/"home"), DOTNET_NOLOGO="true",
@@ -95,8 +95,8 @@ def identity():
     files = [HERE/n for n in ("campaign.py","fixtures.py","publish.sh","native.sh","Protocol.md")]
     for sub in ("Give","Host","Reference"):
         files.extend(p for p in (HERE/sub).iterdir() if p.is_file())
-    files.extend([LIBRARY, *LIBRARY.parent.glob("Monad.*.dll"), OUT/"control/Measure",
-                  *sorted((OUT/"control").glob("Monad.*.dll")), OUT/"control/Measure.dll"])
+    files.extend([LIBRARY, *LIBRARY.parent.glob("Give.*.dll"), OUT/"control/Measure",
+                  *sorted((OUT/"control").glob("Give.*.dll")), OUT/"control/Measure.dll"])
     for family in FAMILIES:
         d = OUT/family
         api = read(d/"kernel/api.json")

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-using Monad.Compiler;
+using Give.Compiler;
 
 // Syntax only. No rule names, premise references or types are resolved here.
 static void Check(bool ok, string reason)

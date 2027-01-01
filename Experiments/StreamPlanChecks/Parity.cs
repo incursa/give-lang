@@ -3,11 +3,11 @@
 
 using System.Reflection;
 using System.Text;
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.Library;
-using Monad.Runtime;
-using Monad.StreamExecution;
+using Give.Compiler;
+using Give.Computation;
+using Give.Library;
+using Give.Runtime;
+using Give.StreamExecution;
 
 namespace StreamPlanChecks;
 

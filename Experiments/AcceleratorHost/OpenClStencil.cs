@@ -3,10 +3,10 @@
 
 using System.Globalization;
 using System.Text;
-using Monad.Library;
-using Expr = Monad.Library.ByteTransform.Expr;
+using Give.Library;
+using Expr = Give.Library.ByteTransform.Expr;
 
-namespace Monad.AcceleratorHost;
+namespace Give.AcceleratorHost;
 
 // Consume the proved expression, margins and pass order directly. No
 // source text, names from a package or device-specific proof shortcuts.

@@ -3,9 +3,9 @@
 
 using System.Reflection;
 using System.Text;
-using Monad.Computation;
-using Monad.Library;
-using Monad.MapExecution;
+using Give.Computation;
+using Give.Library;
+using Give.MapExecution;
 
 /// <summary>Source-free controls for the two checked array-length gates.</summary>
 internal static class ArrayLengthCilChecks

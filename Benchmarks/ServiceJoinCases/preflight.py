@@ -119,7 +119,7 @@ def inputs(out, manifest):
     alias = next(line for line in driver.splitlines() if line.startswith("using Read ="))
     trace = (ROOT / "Experiments/Runtime/CallbackTrace.cs").read_text()
     files = {"Direct.cs": alias + "\nsealed partial class Job\n{\n" + method + "}\n",
-             "ControlTrace.cs": "namespace Monad.Runtime;\n\n" +
+             "ControlTrace.cs": "namespace Give.Runtime;\n\n" +
              trace[trace.index("public sealed class CallbackTrace"):].replace("CallbackTrace", "ControlTrace")}
     for name, source in files.items():
         require(sha(source.encode()) == reference[name], name)
@@ -134,7 +134,7 @@ def inputs(out, manifest):
 def admission(build, root):
     rules = root / "flows"
     require(digest(rules / "MatchedFlows.dll") == FLOW and
-            digest(rules / "Monad.Runtime.dll") == RUNTIME[build], build)
+            digest(rules / "Give.Runtime.dll") == RUNTIME[build], build)
     require(digest(root / "flows.json") == "5c514f028987861a238c6f52b06a614de2c61503dee044488438d91296091e8e",
             "inspection")
     info = json.loads((root / "flows.json").read_bytes())
@@ -157,12 +157,12 @@ def deploy(out, feed, stage, trial):
     guard()
     shutil.copytree(out / "stage27", out / "join03")
     guard()
-    shutil.copyfile(trial / "flows/Monad.Runtime.dll", out / "join03/Monad.Runtime.dll")
+    shutil.copyfile(trial / "flows/Give.Runtime.dll", out / "join03/Give.Runtime.dll")
     files = {b: {str(p.relative_to(out / b)): digest(p) for p in (out / b).rglob("*") if p.is_file()}
              for b in BUILDS}
     for b in BUILDS:
-        require(files[b]["MatchedFlows.dll"] == FLOW and files[b]["Monad.Runtime.dll"] == RUNTIME[b], b)
-    require(files["stage27"] == {**files["join03"], "Monad.Runtime.dll": RUNTIME["stage27"]},
+        require(files[b]["MatchedFlows.dll"] == FLOW and files[b]["Give.Runtime.dll"] == RUNTIME[b], b)
+    require(files["stage27"] == {**files["join03"], "Give.Runtime.dll": RUNTIME["stage27"]},
             "unexpected caller or dependency change")
     return files
 

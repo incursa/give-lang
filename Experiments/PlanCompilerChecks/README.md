@@ -6,7 +6,7 @@ Run from the repository root with the .NET 10 SDK.
 dotnet run -c Release --project Experiments/PlanCompilerChecks
 ```
 
-The executable references only `Monad.Compiler`, which brings in `Monad.Computation`.
+The executable references only `Give.Compiler`, which brings in `Give.Computation`.
 It loads [the fixture](Rules/Checks.msproj.json) with `LibraryProject.Load`, binds
 with `DataCompiler.AnalyzeLibrary` and calls `LibraryPlanning.Create` for each
 export. The expected steps are hand-written, so deliberate changes to expansion
@@ -17,7 +17,7 @@ these commands after the standalone check.
 
 ```sh
 dotnet build -c Release Experiments/Library/Library.csproj
-dotnet Experiments/Library/bin/Release/net10.0/Monad.Library.dll plan Experiments/PlanCompilerChecks/Rules/Checks.msproj.json | dotnet Experiments/PlanCompilerChecks/bin/Release/net10.0/PlanCompilerChecks.dll --stdin
+dotnet Experiments/Library/bin/Release/net10.0/Give.Library.dll plan Experiments/PlanCompilerChecks/Rules/Checks.msproj.json | dotnet Experiments/PlanCompilerChecks/bin/Release/net10.0/PlanCompilerChecks.dll --stdin
 ```
 
 ## What the fixtures exercise

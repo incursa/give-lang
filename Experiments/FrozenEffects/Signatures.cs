@@ -3,7 +3,7 @@
 
 using System.Collections.Immutable;
 using FrozenContracts;
-using Monad.Computation;
+using Give.Computation;
 
 namespace FrozenEffects;
 

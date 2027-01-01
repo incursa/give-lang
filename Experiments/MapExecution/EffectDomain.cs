@@ -1,11 +1,11 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-using Monad.Runtime;
+using Give.Runtime;
 using System.Runtime.CompilerServices;
-using Monad.Computation;
+using Give.Computation;
 
-namespace Monad.MapExecution;
+namespace Give.MapExecution;
 
 /// <summary>Application-local admission for ordered host callbacks.
 /// Supply the same domain to independent links sharing physical receivers.</summary>

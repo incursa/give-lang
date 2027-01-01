@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.Json;
-using Monad.Compiler;
+using Give.Compiler;
 
-namespace Monad.Targets;
+namespace Give.Targets;
 
 internal static class BrowserDemo
 {

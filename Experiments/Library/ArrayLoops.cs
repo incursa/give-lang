@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-using Monad.Computation;
-using Monad.Computation.Frozen;
+using Give.Computation;
+using Give.Computation.Frozen;
 
-namespace Monad.Library;
+namespace Give.Library;
 
 // A target-independent description of finite private columns. Node identity
 // preserves sharing across inlined calls. No source names or wire hints.
@@ -22,7 +22,7 @@ internal sealed partial class ArrayLoops
         internal Node? Filter => Args.Length == 4 ? Args[3] : null;
         // A direct fold has no intermediate column and pays no column header.
         internal bool Direct;
-        internal int Capacity => Direct ? Monad.Runtime.Library.MaxUnits : ColumnOperation.Capacity(Number == 8 ? "ulong" : "int");
+        internal int Capacity => Direct ? Give.Runtime.Library.MaxUnits : ColumnOperation.Capacity(Number == 8 ? "ulong" : "int");
         internal bool Pipeline => Direct || Filter != null || Parent != null;
 
         // A materialized predecessor starts a new streaming segment.

@@ -2,11 +2,11 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Reflection;
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.Computation.Frozen;
-using Monad.MapExecution;
-using static Monad.Computation.Frozen.OwnedColumn;
+using Give.Compiler;
+using Give.Computation;
+using Give.Computation.Frozen;
+using Give.MapExecution;
+using static Give.Computation.Frozen.OwnedColumn;
 
 internal static class ApplicationChecks
 {

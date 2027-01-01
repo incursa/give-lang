@@ -3,7 +3,7 @@
 
 using System.Runtime.ExceptionServices;
 
-namespace Monad.AcceleratorHost;
+namespace Give.AcceleratorHost;
 
 // One in-order queue. The device lock covers submission, the event wait
 // and any drain. A successful enqueue can leave work in flight even if

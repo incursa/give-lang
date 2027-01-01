@@ -29,7 +29,7 @@ module.exports = async function frozen(session, updates) {
         const lines=source.slice(0,offset).split('\n');
         return {line:lines.length-1,character:lines.at(-1).length};
     }
-    const send=(method,args={})=>session.sendRequest('monadsharp/'+method,{textDocument:doc,...args});
+    const send=(method,args={})=>session.sendRequest('give/'+method,{textDocument:doc,...args});
     const query=(method,token)=>session.sendRequest('textDocument/'+method,{textDocument:doc,position:at(token)});
     const hover=async token=>(await query('hover',token))?.contents.value;
     const check=(expectedManifest=null)=>send('checkFrozen',{expectedManifest});
@@ -58,7 +58,7 @@ module.exports = async function frozen(session, updates) {
 
     updates.on('update', receive);
     try {
-        await session.sendNotification('textDocument/didOpen',{textDocument:{...doc,text:source,languageId:'monadsharp'}});
+        await session.sendNotification('textDocument/didOpen',{textDocument:{...doc,text:source,languageId:'give'}});
         await pending();
         assert.deepEqual((await query('completion','Page);')).map(c=>c.label),['Page']);
         assert.equal((await query('signatureHelp','Page);')).activeParameter,1);
@@ -130,7 +130,7 @@ module.exports = async function frozen(session, updates) {
         // A source-defined type with the same spelling stays ordinary,
         // including when the type is supplied by an explicitly bound package.
         const lib={uri:'file:///offline/frozen/Library.gv',version:1};
-        await session.sendNotification('textDocument/didOpen',{textDocument:{...lib,languageId:'monadsharp',
+        await session.sendNotification('textDocument/didOpen',{textDocument:{...lib,languageId:'give',
             text:'namespace Ordinary; public record FrozenBytes { int value; }'}});
         await change('namespace Ordinary; private const FrozenBytes Codes=FrozenBytes(7); ' +
             'public int main(){return Codes.value;}');

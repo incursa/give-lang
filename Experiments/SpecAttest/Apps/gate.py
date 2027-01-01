@@ -61,7 +61,7 @@ def write_source(work, name, source, manifest):
 def execute(dll, work):
     """Run all independent probes even when one app cannot build."""
     refs = ["cli-sha256:" + digest(dll)]
-    for filename in ("Monad.Simulation.dll", "Monad.Compiler.dll", "Monad.Computation.dll"):
+    for filename in ("Give.Simulation.dll", "Give.Compiler.dll", "Give.Computation.dll"):
         path = dll.with_name(filename)
         if path.is_file():
             refs.append(filename + "-sha256:" + digest(path))

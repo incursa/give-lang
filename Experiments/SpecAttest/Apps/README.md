@@ -32,7 +32,7 @@ The oracle compares event positions. It checks matching starts and settlements, 
 
 ## Local evidence check
 
-The nine files in `records/` target SpecAttest Standard 0.1.0-rc.1. Each revision-1 draft rule links to a planned verification with the reverse membership. The snapshot uses requirement IDs and verification references. For optional validation, copy those records into `examples/monadsharp/` in a disposable Standard tree containing the edition's model, schemas and artifact ID policy. With `tool` set to the path to SpecTrace.Tool.dll and `root` to that tree, run from the repo root.
+The nine files in `records/` target SpecAttest Standard 0.1.0-rc.1. Each revision-1 draft rule links to a planned verification with the reverse membership. The snapshot uses requirement IDs and verification references. For optional validation, copy those records into `examples/give/` in a disposable Standard tree containing the edition's model, schemas and artifact ID policy. With `tool` set to the path to SpecTrace.Tool.dll and `root` to that tree, run from the repo root.
 
 ```sh
 for profile in core traceable auditable; do

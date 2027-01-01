@@ -3,7 +3,7 @@
 
 using System.Security.Cryptography;
 using System.Text;
-using Monad.Computation;
+using Give.Computation;
 
 int checks = 0;
 void Check(bool valid, string label)
@@ -33,7 +33,8 @@ foreach (var (label, wire) in LegacyDocuments.All())
     using var document = System.Text.Json.JsonDocument.Parse(wire);
     Check(document.RootElement.GetProperty("schema").GetString() == label, label);
     var input = Bytes(wire);
-    string restored = label.Split('.')[1] switch
+    var family = label.Split('.')[1];
+    string restored = family switch
     {
         "computation" => PlanDocument.Write(PlanDocument.Read(input)),
         "scalar" => ScalarPlan.Read(input).Write(),
@@ -42,15 +43,15 @@ foreach (var (label, wire) in LegacyDocuments.All())
         _ => throw new Exception("unknown fixture")
     };
     Check(restored == wire, "legacy round trip " + label);
-    if (label.StartsWith("monad.", StringComparison.Ordinal))
+    if (family == "computation")
         Check(PlanDocument.WriteGeneric(PlanDocument.ReadGeneric(input)) == wire, "generic " + label);
     previous.Append(wire).Append('\n');
 }
-Check(Hash(previous.ToString()) == "037d2a9f0d0a620667bcf8d51bb8a843b71d593394a6e9d2001960db945bd6b2",
+Check(Hash(previous.ToString()) == "d560a36b8d570dcb79bf0a62117f9a8935702195376ebdba83f1648936308cab",
     "legacy labels changed");
 
-// Exact SHA-256s from the pre-column model at 1ce28382. A name on a
-// definition, call, host or part cannot itself opt into a new wire profile.
+// Pin the Give encoding of pre-column operations. A definition, call,
+// host or part name cannot itself opt into a new wire profile.
 var opaque = Raw(Data(1, "GIVECOL1"u8.ToArray()));
 var line = Raw(new(1, Form.Constant, "Lines", "lines", [], [], []) { Bytes = LineConstants.Encode(["hi", ""]) });
 var host = Plan.Create([Arg(1, "bytes"), Op(2, "host.ColumnCount.int", "int", 1)], 2);
@@ -60,20 +61,20 @@ var legacy = new EntryPackage([new("ColumnCount.int", Raw(Arg(1, "bytes"))), new
 var lib = ScalarComposition.Create([new("ColumnGet.text", new(line))], [new("Test.Data", ["ColumnGet.text"])]);
 Check(!legacy.UsesColumns && !lib.UsesColumns && !opaque.UsesColumns, "misclassified user names or opaque bytes");
 Check(Hash(PlanDocument.Write([new("ColumnGet.text", host)])) ==
-    "ed25d97e65dc54cf49936801c4415079ddd85c2a713f1847ec8ccd6bf2bfcbea", "plan pin");
+    "6c3071e76d16cf0f0ce436bff164df2d1043e057e94aee592346c25e196a1926", "plan pin");
 Check(Hash(new ScalarPlan(opaque).Write()) ==
-    "aa5d5b58ee0a24d7e07ce610f9dd63ceac3b524dc61be45a24125fcda5997612", "opaque bytes pin");
+    "4834faadd7d7c11672563b4cab8a5b2023cab3ec27143fc4625f4175a9d2f9b5", "opaque bytes pin");
 Check(Hash(lib.Write()) ==
-    "1f1707588d355e9dbccd28a506868da3ba813fc71adfbf40156ac57673ddc481", "composition pin");
+    "6937b8f023b34f65fbe0ddccb8311702fe3986d16d158040f443e8ccdc84592f", "composition pin");
 Check(Hash(Encoding.UTF8.GetString(legacy.Write())) ==
-    "4eb1acae457cf5a0d69dd9ef2686060596a147b0d56790c378008b555ab91b20", "entry pin");
+    "5858fabf03b183ae556393afefa7aa99a215457977be291c1f47317945f9fa4a", "entry pin");
 Check(legacy.Analyze("Test.Host").Requirements is [{ Name: "host.ColumnCount.int" }] &&
     legacy.Analyze("Test.Call").Dependencies is [{ Name: "ColumnCount.int" }], "lost binding");
 Reject(() => legacy.Link(["Test.Host"], []), "missing host provider");
 
 const string count = "ColumnCount.int";
 var capability = MapPlan.Unary(count, "bytes", "int").Write();
-Check(Hash(capability) == "f67f5716c8712c035c08bb482c3082c52490adfcffdf039fa2f8486116346008" &&
+Check(Hash(capability) == "96cb99229209b968d7b2610ac4bef45f65a027d6f733bbfd1972bd2d2310ffae" &&
     MapPlan.Read(Bytes(capability)).Operation?.Name == count, "ordinary map capability");
 
 foreach (string port in new[] { "text", "bytes", "lines", "bool", "bit", "char", "sbyte", "byte",
@@ -106,7 +107,7 @@ foreach (string port in new[] { "text", "bytes", "lines", "bool", "bit", "char",
         var scalar = new ScalarPlan(body);
         string wire = scalar.Write();
         Check(body.UsesColumns && scalar.UsesColumns && scalar.Version == "give.scalar.v17" &&
-            wire.Contains("monad.computation.v6", StringComparison.Ordinal) &&
+            wire.Contains("give.computation.v6", StringComparison.Ordinal) &&
             ScalarPlan.Read(Bytes(wire)).Write() == wire && scalar.Proof.UsesDynamicChecks, "scalar " + name);
         var entry = Package(Plan.Create([Arg(1, "bytes"), Arg(2, "int"), Arg(3, port), Op(4, name, result, ids)], 4));
         byte[] encoded = entry.Write();
@@ -166,7 +167,7 @@ var direct = Plan.Create([Arg(1, "bytes"), Op(2, count, "int", 1)], 2);
 // Identical spelling, arity and types, two explicit contracts. Neither
 // reader falls back to the other after a failed version check.
 string historical = PlanDocument.WriteGeneric([new("External", direct)]);
-Check(Hash(historical) == "32f7c927653595285c042711ab763180939afdd0242fa6f94aefa44f5cda7bae", "generic pin");
+Check(Hash(historical) == "62036bd900f2671a4b2157dcdecd591ac1a7cc005c2322907ad49e2711106db2", "generic pin");
 var generic = PlanDocument.ReadGeneric(Bytes(historical));
 Check(!generic[0].Plan.UsesColumns && PlanDocument.WriteGeneric(generic) == historical, "generic round trip");
 Reject(() => PlanDocument.Read(Bytes(historical)), "old label on a typed column");
@@ -227,9 +228,12 @@ void Mutate(string json, string from, string to, Action<byte[]> read)
 string linkedJson = Encoding.UTF8.GetString(linked.Write());
 foreach (var (current, prior) in new[] { ("give.entries.v15", "give.entries.v14"),
     ("give.composition.v11", "give.composition.v10"), ("give.scalar.v17", "give.scalar.v16"),
-    ("monad.computation.v6", "monad.computation.v5"), (count, "ColumnCount.unknown"), (count, "ColumnGet.int") })
+    ("give.computation.v6", "give.computation.v5"), (count, "ColumnCount.unknown"), (count, "ColumnGet.int") })
     Mutate(linkedJson, current, prior, b => EntryPackage.Read(b));
-Mutate(mixed, "monad.computation.v6", "monad.computation.v5", b => PlanDocument.Read(b));
+Mutate(mixed, "give.computation.v6", "give.computation.v5", b => PlanDocument.Read(b));
+Mutate(mixed, "give.computation.v6", "other.computation.v6", b => PlanDocument.Read(b));
+Mutate(historical, "give.computation.v1", "other.computation.v1", b => PlanDocument.ReadGeneric(b));
+Mutate(capability, "give.map.v1", "other.map.v1", b => MapPlan.Read(b));
 Mutate(lib.Write(), "give.composition.v10", "give.composition.v11", b => ScalarComposition.Read(b));
 Mutate(new ScalarPlan(line).Write(), "give.scalar.v16", "give.scalar.v17", b => ScalarPlan.Read(b));
 Mutate(Encoding.UTF8.GetString(Package(line).Write()), "give.entries.v14", "give.entries.v15", b => EntryPackage.Read(b));

@@ -6,7 +6,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace Monad.Computation;
+namespace Give.Computation;
 
 public sealed record NamedPlan(string Name, Plan Plan);
 
@@ -40,14 +40,14 @@ public static partial class PlanDocument
         }
     }
 
-    private const string Schema = "monad.computation.v1";
-    private const string SharedSchema = "monad.computation.v2";
-    private const string TextSchema = "monad.computation.v3";
-    private const string BytesSchema = "monad.computation.v4";
-    private const string LinesSchema = "monad.computation.v5";
-    private const string ColumnsSchema = "monad.computation.v6";
-    private const string TextRangeSchema = "monad.computation.v7";
-    private const string LengthSchema = "monad.computation.v8";
+    private const string Schema = "give.computation.v1";
+    private const string SharedSchema = "give.computation.v2";
+    private const string TextSchema = "give.computation.v3";
+    private const string BytesSchema = "give.computation.v4";
+    private const string LinesSchema = "give.computation.v5";
+    private const string ColumnsSchema = "give.computation.v6";
+    private const string TextRangeSchema = "give.computation.v7";
+    private const string LengthSchema = "give.computation.v8";
     private static string Version(ImmutableArray<NamedPlan> exports, bool generic) =>
         !generic && exports.Any(e => e.Plan.UsesArrayLengths) ? LengthSchema :
         !generic && exports.Any(e => e.Plan.UsesTextRanges) ? TextRangeSchema :
@@ -146,7 +146,7 @@ public static partial class PlanDocument
             ? JsonSerializer.Deserialize<Document>(bytes, Json)
             : JsonSerializer.Deserialize(bytes, Generated.Value.Document);
         if (document == null || document.Schema is not (Schema or SharedSchema or TextSchema or BytesSchema or LinesSchema or ColumnsSchema or TextRangeSchema or LengthSchema))
-            throw new InvalidDataException("Unsupported computation schema. Expected monad.computation.v1 through v8.");
+            throw new InvalidDataException("Unsupported computation schema. Expected give.computation.v1 through v8.");
         CheckNames(document.Exports.Select(e => e?.Name));
         var result = ImmutableArray.CreateBuilder<NamedPlan>(document.Exports.Length);
         foreach (var export in document.Exports)

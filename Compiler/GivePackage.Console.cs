@@ -3,7 +3,7 @@
 
 using System.Collections.Immutable;
 
-namespace Monad.Compiler;
+namespace Give.Compiler;
 
 public sealed partial class GivePackage
 {

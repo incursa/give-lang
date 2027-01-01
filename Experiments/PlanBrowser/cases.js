@@ -43,7 +43,7 @@
         const argument = { id: 1, form: "argument", name: "Parameter", type: "int", inputs: [], guards: [],
             after: [], effect: "pure", resource: null, literal: 0 };
         const plan = { steps: [{ activity: argument, previous: null }, ...steps], result, roots };
-        return { document: { schema: "monad.computation.v2", exports: [{ name: "Use", plan }] },
+        return { document: { schema: "give.computation.v2", exports: [{ name: "Use", plan }] },
             bytes: [0, 97, 115, 109, 1, 0, 0, 0] };
     }
     function claim(id, name, groups, predecessors = [], guards = [], resource = "pair") {
@@ -134,7 +134,7 @@
             await rejects(run(join, "Use", [1], { ...bindings, Last: last }), error);
 
         for (const [mutate, error] of [
-            [(d, p) => { d.schema = "monad.computation.v1"; }, /schema/],
+            [(d, p) => { d.schema = "give.computation.v1"; }, /schema/],
             [(d, p) => { p.roots.push(6); }, /roots/],
             [(d, p) => { p.steps[4].predecessors.reverse(); }, /predecessors/],
             [(d, p) => { p.steps[4].predecessors.pop(); }, /predecessors/],
@@ -169,7 +169,7 @@
         same(failure.failures, [{id:3,error:"closed"}], "terminal failure");
         same(failure.events.find(e=>e.id===4).reason, "after", "text after failure");
         for (const [edit, why] of [
-            [(a,d) => { d.schema="monad.computation.v1"; }, /schema/],
+            [(a,d) => { d.schema="give.computation.v1"; }, /schema/],
             [a => { a.text="\ud800"; }, /text constant/],
             [a => { a.text=null; }, /text constant/],
             [a => { delete a.text; }, /text constant/],
@@ -366,7 +366,7 @@
         same(attempts, 0, "reject before effects");
         await groupCases(run);
         const mixed = structuredClone(dialogue);
-        mixed.document.schema = "monad.computation.v2";
+        mixed.document.schema = "give.computation.v2";
         await rejects(run(mixed, "Pause", ["Enter", "stdin", "Ready"], {}), /schema/);
         mixed.document.exports.push(grouped([claim(2, "Left", ["left"])], [2], 2).document.exports[0]);
         completed(await run(mixed, "Pause", ["Enter", "stdin", "Ready"],

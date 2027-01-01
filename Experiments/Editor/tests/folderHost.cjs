@@ -27,27 +27,27 @@ exports.run = async () => {
     const record = line=>fs.appendFileSync(path.join(box,'events'),line+'\n');
     const [library,caller,cases]=JSON.parse(fs.readFileSync(path.join(box,'lesson.json')));
     const uri=name=>api.Uri.file(path.join(root,name));
-    const command=(name,...args)=>api.commands.executeCommand('monadsharp.'+name,...args);
+    const command=(name,...args)=>api.commands.executeCommand('give.'+name,...args);
     const trusted=fs.existsSync(path.join(box,'trusted'));
     assert.equal(api.workspace.isTrusted,trusted);
-    const extension=api.extensions.getExtension('incursa.monadsharp-research');
+    const extension=api.extensions.getExtension('incursa.give-research');
     if (extension) {
         assert(extension.extensionPath.startsWith(path.join(box,'extensions')+path.sep));
         await extension.activate();
     }
     if (!trusted) {
         const registered=await api.commands.getCommands(true);
-        assert(!registered.includes('monadsharp.replayGiveLinked') || !extension?.isActive ||
+        assert(!registered.includes('give.replayGiveLinked') || !extension?.isActive ||
             !await command('replayGiveLinked',{input:'12'}));
-        assert(!registered.includes('monadsharp.testGiveBound') || !extension?.isActive ||
+        assert(!registered.includes('give.testGiveBound') || !extension?.isActive ||
             !await command('testGiveBound'));
-        assert(!registered.includes('monadsharp.testGiveComponent') || !extension?.isActive ||
+        assert(!registered.includes('give.testGiveComponent') || !extension?.isActive ||
             !await command('testGiveComponent'));
-        assert(!registered.includes('monadsharp.runGiveInput') || !extension?.isActive ||
+        assert(!registered.includes('give.runGiveInput') || !extension?.isActive ||
             !await command('runGiveInput','7'));
-        assert(!registered.includes('monadsharp.replayGiveRun') || !extension?.isActive ||
+        assert(!registered.includes('give.replayGiveRun') || !extension?.isActive ||
             !await command('replayGiveRun'));
-        assert(!registered.includes('monadsharp.debugGiveHttp') || !extension?.isActive ||
+        assert(!registered.includes('give.debugGiveHttp') || !extension?.isActive ||
             !await command('debugGiveHttp'));
         assert.deepEqual(fs.readdirSync(root),[]);
         record('PASS Restricted Mode, no workspace changes or launch');
@@ -58,7 +58,7 @@ exports.run = async () => {
     const tasks=[];
     const started=api.tasks.onDidStartTask(e=>tasks.push(e.execution.task.name));
     async function create(name,content) {
-        const draft=await api.workspace.openTextDocument({language:'monadsharp',content});
+        const draft=await api.workspace.openTextDocument({language:'give',content});
         await show(draft);
         const destination=uri(name);
         if (name==='Length.gv') {
@@ -175,8 +175,8 @@ exports.run = async () => {
         const nested=path.join(root,'Experiments/Editor/client');
         fs.mkdirSync(nested,{recursive:true});
         fs.mkdirSync(path.join(root,'Compiler'));
-        fs.writeFileSync(path.join(nested,'package.json'),JSON.stringify({name:'monadsharp-research',publisher:'incursa'}));
-        for (const mark of ['Monad.csproj','Compiler/Monad.Compiler.csproj']) fs.writeFileSync(path.join(root,mark),'');
+        fs.writeFileSync(path.join(nested,'package.json'),JSON.stringify({name:'give-research',publisher:'incursa'}));
+        for (const mark of ['Give.csproj','Compiler/Give.Compiler.csproj']) fs.writeFileSync(path.join(root,mark),'');
         for (const name of ['give','dotnet']) fs.writeFileSync(path.join(root,name),
             '#!/bin/sh\ntouch invoked\nexit 99\n',{mode:0o700});
         await bind(lib,app);

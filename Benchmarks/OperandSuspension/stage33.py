@@ -51,7 +51,7 @@ def verify_managed(root):
 
 def jit_reference(side, m):
     jit = old.read()["manifest"]["files"]["deployment"]["async03"]["jit"]
-    return {**jit, "Monad.Runtime.dll": m["observedFiles"][side]["runtime"]}
+    return {**jit, "Give.Runtime.dll": m["observedFiles"][side]["runtime"]}
 
 
 def files(folder):
@@ -69,7 +69,7 @@ def linker(out, side):
     require(len(refs) == 175 and sha(encode(refs)) == REFERENCES, "ILC references")
     return dict(caller=digest(obj/"JoinRun.dll"), response=digest(rsp), normalized=RESPONSE,
                 references=sha(encode(refs)), service=digest(flows/"MatchedFlows.dll"),
-                runtime=digest(flows/"Monad.Runtime.dll"))
+                runtime=digest(flows/"Give.Runtime.dll"))
 
 
 def artifacts(out):
@@ -127,7 +127,7 @@ def publish():
     guard()
     shutil.copytree(LAB/BASE/"jit", LAB/NEW/"jit")
     guard()
-    shutil.copyfile(rules(ROOT, NEW)/"flows/Monad.Runtime.dll", LAB/NEW/"jit/Monad.Runtime.dll")
+    shutil.copyfile(rules(ROOT, NEW)/"flows/Give.Runtime.dll", LAB/NEW/"jit/Give.Runtime.dll")
     for side in SIDES:
         guard()
         require(files(LAB/side/"jit") == jit_reference(side, m), "JIT")

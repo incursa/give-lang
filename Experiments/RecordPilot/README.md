@@ -6,7 +6,7 @@ Run from the repository root with the .NET 10 SDK and a POSIX shell.
 sh Experiments/RecordPilot/run.sh
 ```
 
-Use `demo` or `test` as the last argument to run just one part. All rates are local fixtures. Each run builds [Delivery.msf](Delivery/Delivery.msf) with the [library CLI](../Library/README.md) in a fresh `tmp/record-pilot/run.*/lib` directory. It copies the [C# consumer](Consumer/) into a sibling directory and compiles it with just `DeliveryRules.dll` and `Monad.Runtime.dll` as local references. To try the consumer separately, keep those two directories together and run `dotnet run -c Release --project Consumer` from their parent.
+Use `demo` or `test` as the last argument to run just one part. All rates are local fixtures. Each run builds [Delivery.msf](Delivery/Delivery.msf) with the [library CLI](../Library/README.md) in a fresh `tmp/record-pilot/run.*/lib` directory. It copies the [C# consumer](Consumer/) into a sibling directory and compiles it with just `DeliveryRules.dll` and `Give.Runtime.dll` as local references. To try the consumer separately, keep those two directories together and run `dotnet run -c Release --project Consumer` from their parent.
 
 ## Caller contract
 
@@ -30,7 +30,7 @@ static Task<int> Lookup(string zone, CancellationToken token) => Task.FromResult
 
 [Delivery.OfferAsync](Consumer/Delivery.cs) returns a `Task<Decision>`. Approval carries a reconstructed `Quote`. A rejection carries a reason and, when pricing succeeded, the quote. The optional override is an `int?`. Passing null and omitting it both mean use the supplier. A supplier returning zero leaves the override absent. The provider delegate is required on every call. Exceptions propagate to the caller and cooperative cancellation produces a canceled task.
 
-The facade rejects a missing shipment, a zone outside 1–32 ASCII letters, digits or hyphens, a parcel count outside 1–10,000 or an override outside 0–100,000 cents. A supplier rate outside that range faults the task. These bounds cap the product at 1,000,000,000 before the generated integer multiplication. The rule in MonadSharp approves totals through 50,000 cents.
+The facade rejects a missing shipment, a zone outside 1–32 ASCII letters, digits or hyphens, a parcel count outside 1–10,000 or an override outside 0–100,000 cents. A supplier rate outside that range faults the task. These bounds cap the product at 1,000,000,000 before the generated integer multiplication. The rule in Give approves totals through 50,000 cents.
 
 ## Boundary and limitations
 

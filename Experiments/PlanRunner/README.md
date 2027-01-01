@@ -1,6 +1,6 @@
 # Run a computation without its source
 
-This .NET 10 reference host depends only on Monad.Computation. It can also create a plan directly. From the repository root run
+This .NET 10 reference host depends only on Give.Computation. It can also create a plan directly. From the repository root run
 
 ```sh
 mkdir -p tmp
@@ -19,7 +19,7 @@ dotnet "$runner" run tmp/words.json Words | od -An -tx1
 python3 -B Experiments/PlanViewer/build.py tmp/words.json -o tmp/words.html
 ```
 
-The write contains a light bulb, `e`, a combining acute accent, a NUL and the host newline. On a Unix terminal the bytes are `f0 9f 92 a1 65 cc 81 00 0a`. The unused message remains dormant. The empty result waits for the write to succeed. This is a bare `monad.computation.v3` document. The checked [entry package](../ModelLanguage/examples/Words.gasm) has its own import and arithmetic contracts.
+The write contains a light bulb, `e`, a combining acute accent, a NUL and the host newline. On a Unix terminal the bytes are `f0 9f 92 a1 65 cc 81 00 0a`. The unused message remains dormant. The empty result waits for the write to succeed. This is a bare `give.computation.v3` document. The checked [entry package](../ModelLanguage/examples/Words.gasm) has its own import and arithmetic contracts.
 
 The authored plan and [compiled Pause](../Dialogue/Rules/Conversation.msf) agree on two completion obligations. The constant result is available immediately. The final write also needs to finish. Its predecessor is the read, even though no operation uses the text. A failed input blocks the confirmation.
 
@@ -27,7 +27,7 @@ To produce a second plan document using the source compiler, run
 
 ```sh
 dotnet build -c Release Experiments/Library
-dotnet Experiments/Library/bin/Release/net10.0/Monad.Library.dll plan Experiments/Dialogue/Rules/Dialogue.msproj.json > tmp/dialogue.json
+dotnet Experiments/Library/bin/Release/net10.0/Give.Library.dll plan Experiments/Dialogue/Rules/Dialogue.msproj.json > tmp/dialogue.json
 printf 'Ada\nBath\n' | dotnet "$runner" run tmp/dialogue.json Meet 'What is your name?' 'Which city are you in?' stdin en ' from '
 python3 Experiments/PlanChecks/check.py
 ```

@@ -5,9 +5,9 @@ using System.Globalization;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using Monad.Compiler;
+using Give.Compiler;
 
-namespace Monad.Apps;
+namespace Give.Apps;
 
 public sealed record Input(string Name, string Label, int Value, int DelayMs = 0, bool Cancelable = false,
     string[]? Choices = null, string Provider = "external");

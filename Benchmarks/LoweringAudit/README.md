@@ -5,7 +5,7 @@ Use this inventory to find real consumers of a CIL cutoff before timing syntheti
 ```sh
 mkdir -p tmp
 dotnet build Experiments/Library -c Release -m:2
-dll=Experiments/Library/bin/Release/net10.0/Monad.Library.dll
+dll=Experiments/Library/bin/Release/net10.0/Give.Library.dll
 python3 -B Benchmarks/LoweringAudit/test_audit.py
 python3 -B Benchmarks/LoweringAudit/audit.py "$dll" > tmp/before.json
 ```

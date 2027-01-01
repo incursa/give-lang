@@ -37,7 +37,7 @@ const client = 'namespace Buyer; import AliasLists; private int alias(int n){ret
 function pack(text) {
     const cwd=fs.mkdtempSync(path.join(os.tmpdir(),'give-alias-'));
     try {
-        const cli=path.resolve(__dirname,'../../Library/bin/Release/net10.0/Monad.Library.dll');
+        const cli=path.resolve(__dirname,'../../Library/bin/Release/net10.0/Give.Library.dll');
         const source='Aliases.gv';
         fs.writeFileSync(path.join(cwd,source),text);
         fs.writeFileSync(path.join(cwd,source+'.json'),JSON.stringify({schema:'give.project.v3',source}));

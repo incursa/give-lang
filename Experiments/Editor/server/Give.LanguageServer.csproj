@@ -7,9 +7,9 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
   <ItemGroup>
-    <InternalsVisibleTo Include="Monad.Editor.SemanticChecks" />
-    <ProjectReference Include="../../../Compiler/Monad.Compiler.csproj" />
-    <ProjectReference Include="../../../Simulation/Monad.Simulation.csproj" />
-    <ProjectReference Include="../../EmbeddedLanguages/Monad.EmbeddedLanguages.csproj" />
+    <InternalsVisibleTo Include="Give.Editor.SemanticChecks" />
+    <ProjectReference Include="../../../Compiler/Give.Compiler.csproj" />
+    <ProjectReference Include="../../../Simulation/Give.Simulation.csproj" />
+    <ProjectReference Include="../../EmbeddedLanguages/Give.EmbeddedLanguages.csproj" />
   </ItemGroup>
 </Project>

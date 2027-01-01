@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Collections.Immutable;
-using Monad.Computation;
-using Monad.Computation.Frozen;
+using Give.Computation;
+using Give.Computation.Frozen;
 
-namespace Monad.MapExecution;
+namespace Give.MapExecution;
 
 /// <summary>One declared alternative of a public Give union.</summary>
 public sealed class ComponentAlternative

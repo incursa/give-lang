@@ -6,7 +6,7 @@ using System.Runtime.InteropServices;
 
 [assembly: DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
 
-namespace Monad.AcceleratorHost;
+namespace Give.AcceleratorHost;
 
 // OpenCL 1.2. Use the system loader, one in-order GPU queue and blocking
 // host transfers. No native operation may retain a pointer to a managed span.

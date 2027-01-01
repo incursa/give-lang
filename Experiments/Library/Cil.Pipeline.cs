@@ -3,10 +3,10 @@
 
 using System.Reflection;
 using System.Reflection.Emit;
-using Monad.Computation;
-using Monad.Runtime;
+using Give.Computation;
+using Give.Runtime;
 
-namespace Monad.Library;
+namespace Give.Library;
 
 public static partial class Cil
 {
@@ -17,7 +17,7 @@ public static partial class Cil
         ArgumentNullException.ThrowIfNull(plan);
         var assembly = new PersistedAssemblyBuilder(
             new AssemblyName("RecordPipeline") { Version = new Version(1, 0, 0, 0) }, typeof(object).Assembly);
-        var api = assembly.DefineDynamicModule("RecordPipeline.dll").DefineType("Monad.Generated.RecordPipeline",
+        var api = assembly.DefineDynamicModule("RecordPipeline.dll").DefineType("Give.Generated.RecordPipeline",
             TypeAttributes.Public | TypeAttributes.Abstract | TypeAttributes.Sealed, Contract(typeof(object)));
         var methods = plan.Stages.Select((stage, index) =>
             MapRule(api, $"Stage{index}", stage.Body, stage.Checked, allowDivision: plan.ExplicitArithmetic)).ToArray();

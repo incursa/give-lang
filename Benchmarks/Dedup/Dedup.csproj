@@ -6,10 +6,10 @@
     <Nullable>enable</Nullable>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <TieredCompilation>false</TieredCompilation>
-    <MonadSharpStream>Encode</MonadSharpStream>
+    <GiveStream>Encode</GiveStream>
   </PropertyGroup>
   <ItemGroup>
-    <MonadSharpProject Include="Rules.msproj.json" />
+    <GiveProject Include="Rules.msproj.json" />
   </ItemGroup>
-  <Import Project="../../Experiments/BuildIntegration/MonadSharp.targets" />
+  <Import Project="../../Experiments/BuildIntegration/Give.targets" />
 </Project>

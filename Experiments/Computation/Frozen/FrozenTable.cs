@@ -3,7 +3,7 @@
 
 using System.Security.Cryptography;
 
-namespace Monad.Computation.Frozen;
+namespace Give.Computation.Frozen;
 
 /// <summary>A private snapshot. Only verified full frames can be made resident.</summary>
 public sealed class FrozenTable

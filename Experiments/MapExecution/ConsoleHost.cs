@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text;
-using Monad.Computation;
-using Monad.Runtime;
+using Give.Computation;
+using Give.Runtime;
 
-namespace Monad.MapExecution;
+namespace Give.MapExecution;
 
 /// <summary>Explicit console authority for one application. Linking checks the
 /// complete contract before the caller needs to open either stream.</summary>

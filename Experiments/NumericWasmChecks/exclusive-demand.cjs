@@ -12,7 +12,7 @@ const path = require("node:path");
 const out = path.resolve(process.argv[2]);
 fs.mkdirSync(out);
 const file = name => path.join(out,name);
-const compiler = "Experiments/Library/bin/Release/net10.0/Monad.Library.dll";
+const compiler = "Experiments/Library/bin/Release/net10.0/Give.Library.dll";
 const checked = "Experiments/NumericHost/bin/Release/net10.0/GiveApp.dll";
 const cli = (...args) => execFileSync("dotnet",[compiler,...args]);
 const hash = bytes => createHash("sha256").update(bytes).digest("hex");
@@ -110,12 +110,12 @@ sys.stdout.buffer.write(csv(probes(family) if kind == "boundary" else labels(fam
 }
 
 for (const [name,pin] of Object.entries({
-    capacity:"48d8c551ce2b108842e5e2938076f8bfc9158d73a1ca233e65a489b4e8ca4ab0",
-    route:"b779e7c0e7a0b57197f68eec6792891a9ee33abcf8aa8039e999406b6fd3907a",
+    capacity:"e547770b135d972279cd53a27f34e7293dfca13e225ddb3aa5eeee14cb305983",
+    route:"a32efaa0e5978c53c9d52c515711f729622f8f08e3853ba890f0b47de0c0b617",
     // The earlier Alpha manifest before small constant quotients was
     // 122045a1ddf2d355420d7e121f14352016750ff0e7181c01fefd59e088eafebb.
-    alpha:"5bdb50ee67ec6bb10ae7f90efa6da3c2082dd2c8c06e0baac45882c2671355ec",
-    orient:"800415f74560c5bfddcf759b4b98bd0875f5b9d3859be9cc6eea041e4d5a3448"
+    alpha:"b1fde610f728c86c382fb6b11da1591c7ad92df336b5efe143bf3ba4113a724a",
+    orient:"1031d34b8e112b86b0a4cf418b5cd11d9ace7f9829a79c4a8c4013aa44703226"
 })) {
     const artifact = build(name,matched+"/Give/"+name+".gv.json");
     assert.equal(hash(artifact.manifest),pin,name+" changed");
@@ -123,7 +123,7 @@ for (const [name,pin] of Object.entries({
 }
 
 const civil = build("civil",matched+"/Give/civil.gv.json");
-assert.equal(civil.api.planSha256,"84472d40f50e319781c5c61e332e5d5c720b1237eb2b59a7f989b308de46febf");
+assert.equal(civil.api.planSha256,"8616a9f18bdceb3653ace921f3416747e5fa724065592774bd8b8bbd33a62268");
 assert.equal(civil.api.wasmSha256,"4fd18b04d00a17be233e1f9c8a37f24ef031b76ee16f890741e3a28358c2c167");
 // Prior Civil DLL 99c2d6a43cf1d8972c75f2c92b7b831bcbd95283a23cf98926ab5b1a14d0e764.
 // SmallQuotient alone produced e1d1a8411168c0ec52d0f358e4d99acefa663c7d89b9901c019741c60328e483.

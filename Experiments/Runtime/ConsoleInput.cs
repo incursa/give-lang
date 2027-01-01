@@ -4,7 +4,7 @@
 using System.Buffers;
 using System.Text;
 
-namespace Monad.Runtime;
+namespace Give.Runtime;
 
 /// <summary>One UTF-8 reader per borrowed Console input stream. A line ends
 /// at LF or CR. Skip an optional LF only when another read is demanded.</summary>

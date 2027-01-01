@@ -5,7 +5,7 @@ using System.Collections.Immutable;
 using System.Text;
 using System.Text.Json;
 
-namespace Monad.EmbeddedLanguages;
+namespace Give.EmbeddedLanguages;
 
 /// <summary>Check JSON structure without evaluating a Give expression.</summary>
 public sealed class JsonLanguage : IEmbeddedLanguage

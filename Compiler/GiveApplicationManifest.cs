@@ -4,9 +4,9 @@
 using System.Collections.Immutable;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using Monad.Computation;
+using Give.Computation;
 
-namespace Monad.Compiler;
+namespace Give.Compiler;
 
 /// <summary>The CLI and editor parse the same manifest. Each caller owns
 /// path resolution and decides which sources or artifacts it can supply.</summary>

@@ -12,7 +12,7 @@ import subprocess
 from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[2]
-TOOL = ROOT / "Experiments/Library/bin/Release/net10.0/Monad.Library.dll"
+TOOL = ROOT / "Experiments/Library/bin/Release/net10.0/Give.Library.dll"
 FOLDER = ROOT / "examples/collections"
 CALLER = FOLDER / "words/Occurrences.gv"
 ENTRY = "Occurrences.main"

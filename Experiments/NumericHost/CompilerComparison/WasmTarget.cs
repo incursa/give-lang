@@ -5,8 +5,8 @@ global using System;
 global using System.Collections.Generic;
 global using System.IO;
 global using System.Linq;
-using Monad.Computation;
-using Monad.Library;
+using Give.Computation;
+using Give.Library;
 
 namespace CompilerComparison;
 

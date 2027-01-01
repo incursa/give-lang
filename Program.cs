@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-using Monad.Compiler;
+using Give.Compiler;
 
-namespace Monad;
+namespace Give;
 
 internal static class Program
 {
@@ -80,7 +80,7 @@ internal static class Program
 
         if (args is ["test-boundaries"] or ["test-boundaries", "--stress"])
         {
-            if (args.Length == 2) Environment.SetEnvironmentVariable("MONADSHARP_STRESS", "1");
+            if (args.Length == 2) Environment.SetEnvironmentVariable("GIVE_STRESS", "1");
             TestBoundaries();
             return 0;
         }

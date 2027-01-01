@@ -8,7 +8,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="AsyncCases" HintPath="$(ChecksDir)/AsyncCases.dll" />
-    <Reference Include="Monad.Runtime" HintPath="$(ChecksDir)/Monad.Runtime.dll" />
+    <Reference Include="Give.Runtime" HintPath="$(ChecksDir)/Give.Runtime.dll" />
     <Reference Include="Quoting" HintPath="$(QuoteDir)/Quoting.dll" />
     <Reference Include="MatchedFlows" HintPath="$(BalanceDir)/MatchedFlows.dll" />
   </ItemGroup>

@@ -3,9 +3,9 @@
 
 using System.Reflection.Emit;
 using System.Text;
-using Monad.Compiler;
+using Give.Compiler;
 
-namespace Monad.Text;
+namespace Give.Text;
 
 /// <summary>Both backends compile the operand graph. Values stay inside the
 /// invocation's library. No handles cross from one browser invocation to another.</summary>
@@ -31,7 +31,7 @@ internal static class Emit
     public static Func<string,string> Cil(TextPlan plan)
     {
         Verify(plan);
-        var method = new DynamicMethod("MonadTextMain", typeof(string), [typeof(string)], typeof(Emit));
+        var method = new DynamicMethod("GiveTextMain", typeof(string), [typeof(string)], typeof(Emit));
         var il = method.GetILGenerator();
         var apply = typeof(TextLibrary).GetMethod(nameof(TextLibrary.Apply))!;
         var locals = new List<LocalBuilder>();

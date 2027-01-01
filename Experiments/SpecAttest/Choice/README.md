@@ -4,7 +4,7 @@ Run from the repository root with Bash and the .NET 10 SDK. Pass an absolute pat
 
 ```sh
 dotnet build -c Release
-cli="$PWD/bin/Release/net10.0/Monad.dll"
+cli="$PWD/bin/Release/net10.0/Give.dll"
 bash Experiments/SpecAttest/Choice/run.sh "$cli" --self-test
 mkdir -p tmp
 bash Experiments/SpecAttest/Choice/run.sh "$cli" > tmp/choice.evidence.json
@@ -27,4 +27,4 @@ A serial caller must wait even for number 1. Separately, an arm can return a val
 
 The draft specification and reciprocal verification records are in `records/`. The seven rules additionally probe signed limits, forwarded values in both arms, nonzero and failed conditions, arm privacy, and Flow v1 select layout with and without an enclosing guard. The three invalid JSON cases require a visibility diagnostic naming the offending reference. The pre-feature parser's unknown-operation error is insufficient.
 
-For optional SpecAttest 0.1.0-rc.1 validation, copy the eight records into `examples/monadsharp/` in an isolated Standard validator tree and supply the emitted snapshot separately to `validate-evidence`. A structurally valid snapshot may contain failing observations. No import or publication is performed.
+For optional SpecAttest 0.1.0-rc.1 validation, copy the eight records into `examples/give/` in an isolated Standard validator tree and supply the emitted snapshot separately to `validate-evidence`. A structurally valid snapshot may contain failing observations. No import or publication is performed.

@@ -152,7 +152,7 @@ async function run(api, context, client, appPaths, doc, options, read) {
         current();
     };
     const textDocuments = members.map(m => ({uri:m.doc.uri.toString(), version:m.version}));
-    const plan = await client.sendRequest('monadsharp/givePackagePlan',{id:binding.id,textDocuments});
+    const plan = await client.sendRequest('give/givePackagePlan',{id:binding.id,textDocuments});
     current();
     const entry = options?.entry ?? (plan.entries.length === 1 ? plan.entries[0] :
         await api.window.showQuickPick(plan.entries,{title:'Give · Select a package entry'}));

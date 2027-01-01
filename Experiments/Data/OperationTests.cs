@@ -2,11 +2,11 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Collections.Immutable;
-using Monad.Compiler;
-using Monad.Text;
-using static Monad.Compiler.TextKind;
+using Give.Compiler;
+using Give.Text;
+using static Give.Compiler.TextKind;
 
-namespace Monad.Data;
+namespace Give.Data;
 
 public static class OperationTests
 {

@@ -24,7 +24,7 @@ if [ -n "${GIVE_TYPES_REFERENCE:-}" ]; then
     python3 -B Experiments/FastId/inferred.py --evidence "$report/inferred"
     python3 -B Experiments/FastId/proofs.py --types "$GIVE_TYPES_REFERENCE" --evidence "$report/proofs"
 fi
-python3 -B Benchmarks/LoweringAudit/audit.py Experiments/Library/bin/Release/net10.0/Monad.Library.dll > "$report/lowerings.json"
+python3 -B Benchmarks/LoweringAudit/audit.py Experiments/Library/bin/Release/net10.0/Give.Library.dll > "$report/lowerings.json"
 python3 -B Experiments/NumericHost/check.py --aot
 python3 -B Experiments/NumericHost/fixed_edits.py --aot
 python3 -B Experiments/NumericHost/frozen.py --aot
@@ -40,7 +40,7 @@ dotnet build Experiments/Apps -c Release -m:2 -v:q
 dotnet build Experiments/Data -c Release -m:2 -v:q
 host=Experiments/Apps/bin/Release/net10.0/Apps.dll
 node Experiments/Editor/tests/origins.cjs "$host" Experiments/Bcl/bin/Release/net10.0/Bcl.dll
-node Experiments/Editor/tests/dataTrace.cjs Experiments/Data/bin/Release/net10.0/Monad.Data.dll
+node Experiments/Editor/tests/dataTrace.cjs Experiments/Data/bin/Release/net10.0/Give.Data.dll
 node Experiments/Editor/tests/live.cjs
 node Experiments/Editor/tests/debugState.cjs "$host"
 node Experiments/Editor/tests/debugAdapter.cjs "$host"

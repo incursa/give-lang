@@ -5,7 +5,7 @@ using System.Globalization;
 using System.Text;
 using System.Text.Json;
 
-namespace Monad;
+namespace Give;
 
 /// <summary>Explains one complete simulator trace over a verified Flow v1 graph.</summary>
 public static class Explain

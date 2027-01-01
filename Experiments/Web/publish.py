@@ -13,7 +13,7 @@ import sys
 from tempfile import TemporaryDirectory
 
 HERE = Path(__file__).resolve().parent
-COMPILER = HERE.parent / "Library/bin/Release/net10.0/Monad.Library.dll"
+COMPILER = HERE.parent / "Library/bin/Release/net10.0/Give.Library.dll"
 
 
 def compile_step(*args):

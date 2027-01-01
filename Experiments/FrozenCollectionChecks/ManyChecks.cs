@@ -1,11 +1,11 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.Computation.Frozen;
-using Monad.MapExecution;
-using Schema = Monad.Computation.Frozen.FrozenCollectionSchema;
+using Give.Compiler;
+using Give.Computation;
+using Give.Computation.Frozen;
+using Give.MapExecution;
+using Schema = Give.Computation.Frozen.FrozenCollectionSchema;
 
 public static class ManyChecks
 {

@@ -4,9 +4,9 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 using System.Runtime.ExceptionServices;
-using Monad.Computation;
+using Give.Computation;
 
-namespace Monad.MapExecution;
+namespace Give.MapExecution;
 
 /// <summary>In-process CIL for a closed, pure integer entry with private
 /// columns. Each body compiles once. A call owns all its pending work.</summary>

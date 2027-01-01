@@ -7,7 +7,7 @@ const {createHash} = require('node:crypto');
 const profiles = require('../client/profile');
 const {register} = require('../client/entrySafety');
 
-const method = 'monadsharp/explainEntrySafety';
+const method = 'give/explainEntrySafety';
 const entry = 'Api.Main';
 
 module.exports = async function entrySafety(session,updates) {
@@ -42,11 +42,11 @@ module.exports = async function entrySafety(session,updates) {
     }));
     const snapshot = ()=>docs.map(({uri,version,text})=>({uri,version,
         sha256:createHash('sha256').update(text).digest('hex')}));
-    const bind = ()=>session.sendRequest('monadsharp/givePackage',{
+    const bind = ()=>session.sendRequest('give/givePackage',{
         textDocuments:snapshot(),library:{modules:[],recordEntries:[]}});
     let id;
     const ask = (name=entry,extra={})=>session.sendRequest(method,{id,textDocuments:snapshot(),entry:name,...extra});
-    const plan = ()=>session.sendRequest('monadsharp/givePackagePlan',{id,textDocuments:snapshot()});
+    const plan = ()=>session.sendRequest('give/givePackagePlan',{id,textDocuments:snapshot()});
     const edit = async (text,index=2)=>{
         const doc=docs[index];
         doc.text=text;
@@ -59,7 +59,7 @@ module.exports = async function entrySafety(session,updates) {
     updates.on('update',watch);
     try {
         for (const {uri,version,text} of docs) await session.sendNotification('textDocument/didOpen',{
-            textDocument:{uri,version,text,languageId:'monadsharp'}});
+            textDocument:{uri,version,text,languageId:'give'}});
         ({id}=await bind());
         const original=await plan(), count=notices.length;
         const list=await session.sendRequest(method,{id,textDocuments:snapshot()});
@@ -117,14 +117,14 @@ module.exports = async function entrySafety(session,updates) {
         assert.match((await ask()).unknownReason,/host/);
         assert.equal((await ask('Api.Pure')).verdict,'Proved');
         await assert.rejects(plan(),e=>e.code===-32602);
-        await session.sendRequest('monadsharp/givePackage',{textDocuments:[]});
+        await session.sendRequest('give/givePackage',{textDocuments:[]});
         await assert.rejects(ask(),stale);
         console.log('PASS entry safety, checked paths, contract sites, lazy context, opt-in partitions, unknown and stale buffers');
     } finally {
         updates.off('update',watch);
         for (const {uri} of docs) await session.sendNotification('textDocument/didClose',{textDocument:{uri}});
         // Drain didClose diagnostics before the next fixture subscribes.
-        await session.sendRequest('monadsharp/givePackage',{textDocuments:[]});
+        await session.sendRequest('give/givePackage',{textDocuments:[]});
     }
 };
 
@@ -181,7 +181,7 @@ async function presentation(session,docs,id) {
     let command, output='', shown, select=entry, duringPicker, beforeReport;
     const api={
         workspace:{isTrusted:true,onDidChangeTextDocument:f=>events.change=f,onDidCloseTextDocument:f=>events.close=f},
-        env:{},commands:{registerCommand(name,f){assert.equal(name,'monadsharp.explainEntrySafety');command=f;}},
+        env:{},commands:{registerCommand(name,f){assert.equal(name,'give.explainEntrySafety');command=f;}},
         CancellationTokenSource:class {cancel(){} dispose(){}},
         Range:class {constructor(start,end){Object.assign(this,{start,end});}},
         window:{activeTextEditor:{document:docs[0]},

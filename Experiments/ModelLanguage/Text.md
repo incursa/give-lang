@@ -86,7 +86,7 @@ For literal-only changes the table below gives the smallest enclosing formats. [
 
 | Layer | Version when required | Meaning |
 | --- | --- | --- |
-| [Computation](../Computation/PlanDocument.cs) | `monad.computation.v3` | An activity carries a `Text` constant. Other definitions can keep v1 or v2. |
+| [Computation](../Computation/PlanDocument.cs) | `give.computation.v3` | An activity carries a `Text` constant. Other definitions can keep v1 or v2. |
 | [Checked scalar](../Computation/ScalarPlan.cs) | `give.scalar.v9` | The main graph or a fold step contains a text constant. |
 | [Scalar composition](../Computation/ScalarComposition.cs) | `give.composition.v3` | At least one part uses v9. A library retains each part and any module identities on its ports. |
 | [Entry package](../Computation/EntryPackage.cs) | `give.entries.v4` | A retained body or its embedded library contains a text constant. |

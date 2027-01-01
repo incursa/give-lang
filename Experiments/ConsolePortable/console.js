@@ -95,7 +95,7 @@
             throw new TypeError("Expected a flat console entry.");
         const name = app.exports[0], body = app.bodies[0];
         if (!name.endsWith(".main") || body.exports.length !== 1 || body.exports[0].name !== name ||
-            body.schema !== (app.schema === "give.entries.v1" ? "monad.computation.v1" : "monad.computation.v3"))
+            body.schema !== (app.schema === "give.entries.v1" ? "give.computation.v1" : "give.computation.v3"))
             throw new TypeError("Invalid console entry.");
         const { steps, result } = body.exports[0].plan;
         const prefix = "host." + name.slice(0, -5) + ".Console.";

@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Collections.Immutable;
-using Monad.Computation;
+using Give.Computation;
 
-namespace Monad.ModelLanguage;
+namespace Give.ModelLanguage;
 
 // Both readers use this adapter. Rebuild with the existing verifier before
 // accepting any redundant edge, signature, visibility or host declaration.

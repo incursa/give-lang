@@ -5,8 +5,8 @@ using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using Monad.Compiler;
-using Monad.Computation;
+using Give.Compiler;
+using Give.Computation;
 
 namespace LocalRequests;
 

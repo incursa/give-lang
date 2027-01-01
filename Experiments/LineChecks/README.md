@@ -15,6 +15,6 @@ The shell wrapper builds with at most two jobs and a local empty package feed. B
 
 Four two-lane cases hold block A while block B finishes, throws, or cancels. Both callbacks must drain before the method returns. The checks cover cancellation observed and ignored by the callbacks, failure order, and admission of a second wave on success. The 15-second watchdog detects stalls. No elapsed time determines correctness.
 
-Run `MONADSHARP_STRESS=1 sh Experiments/LineChecks/run.sh` to generate exactly 4 GiB of LF bytes and then one byte over the limit. A synthetic reducer charges one minimum signed integer per byte. This exercises absolute block origins, the minimum valid 64-bit sum and the admission cap without a large file. The test copies about 8 GiB cumulatively. The regular suite leaves it off.
+Run `GIVE_STRESS=1 sh Experiments/LineChecks/run.sh` to generate exactly 4 GiB of LF bytes and then one byte over the limit. A synthetic reducer charges one minimum signed integer per byte. This exercises absolute block origins, the minimum valid 64-bit sum and the admission cap without a large file. The test copies about 8 GiB cumulatively. The regular suite leaves it off.
 
 These are direct C# checks of the synchronous runtime API. The [cross-engine suite](../RecordChecks/check.py) covers compiled Give programs.

@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Collections.Immutable;
-using Monad.Computation.Frozen;
+using Give.Computation.Frozen;
 
-namespace Monad.Computation;
+namespace Give.Computation;
 
 public sealed partial class GroupedRows
 {

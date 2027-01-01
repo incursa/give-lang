@@ -23,7 +23,7 @@ module.exports = async function check({root,tools,folder,api,docs,invoke,reject,
         const location=path.join(root,dir,basename);
         await fs.mkdir(path.dirname(location),{recursive:true});
         const text=await fs.readFile(origin,'utf8');
-        const doc={uri:file(location),version:1,languageId:'monadsharp',text,getText:()=>doc.text};
+        const doc={uri:file(location),version:1,languageId:'give',text,getText:()=>doc.text};
         docs.push(doc);
         await fs.writeFile(location,'\uFEFF'+text);
         const manifest=JSON.stringify({schema:'give.project.v3',source:basename});
@@ -175,7 +175,7 @@ module.exports = async function check({root,tools,folder,api,docs,invoke,reject,
     assert.equal(loop.planSha256,undefined);
     assert.match(cli('Desk.main',desk,[stock]),/PASS Desk.main · 1 case,/);
     function replay(helper=stock) {
-        return runFolderTool([path.join(tools,'Monad.Library.dll'),'linked-source-trace',
+        return runFolderTool([path.join(tools,'Give.Library.dll'),'linked-source-trace',
             pathOf(helper),pathOf(desk),'-'],{input:'3',timeout:10000});
     }
     const refused=replay();

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-namespace Monad.Runtime;
+namespace Give.Runtime;
 
 /// <summary>Compiled async operations. Generated code initializes a private plan
 /// once per export. Only indices and static operations belong in the plan.</summary>

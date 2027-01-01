@@ -127,7 +127,7 @@ is the corresponding Release DLL under `Experiments`. Whole PRs and other target
 | #14 `2d55b8a` | `ScalarActivationChecks --block-state` and `SemanticChecks --strict --filter block/ --filter iterate/ --filter demand/ --filter read/` | Verified 3,680 loop checks, 6 delayed page totals, 21 live-set samples and 77 matrix cases. |
 | #15 `9158b52` | `FrontendChecks --filter construction,editing,incremental,semantics,recovery,regression` and `SemanticChecks --strict --filter header/ --filter reject/ --filter pair/ --filter block/` | Verified 15,502 service checks, navigation and recovery groups. Matrix subset 101 Verified and 6 Failing. Both headers were Failing on `25346f1` and Verified on `9158b52` with namespace `Transit`, import `Kit` and 7 giving 8. |
 | #16 `321bd37` | `text` with source and binary libraries | Verified 42 observations including the distinct Contract and InvalidValue faults. |
-| #17 `b216fe7` | `py -3 -IB Experiments/NumericHost/publish_paths.py` and `Library/Monad.Library.dll test`, then `OfflineKit/target_checks.py` function `console_streams` | Verified 11 simulated SDK path tests, 13,464 three-way CIL checks and 512 concurrent calls. At `99a3675` the emitted CIL sample passed six redirected stream cases and private Windows console checks with code page 437. The `b216fe7` follow-up changed a check and documentation only. Native AOT deployment and missing linker behavior Untested. |
+| #17 `b216fe7` | `py -3 -IB Experiments/NumericHost/publish_paths.py` and `Library/Give.Library.dll test`, then `OfflineKit/target_checks.py` function `console_streams` | Verified 11 simulated SDK path tests, 13,464 three-way CIL checks and 512 concurrent calls. At `99a3675` the emitted CIL sample passed six redirected stream cases and private Windows console checks with code page 437. The `b216fe7` follow-up changed a check and documentation only. Native AOT deployment and missing linker behavior Untested. |
 | #18 `ac3c314` | `node Experiments/NumericWasmChecks/typed.cjs` | Verified 83 Wasm modules across records, writers, arrays, transforms, maps and segments. Exclude 72 reference-only map cases from Wasm coverage. |
 | #20 `a26d718` | `WorkerChecks --admission` | Verified withdrawal with zero unexpected visits, survivors in order `[Overflow,6858]`, 1 and 2 active lanes and 8 handoff races per mode under [X09 and X10](../specs/execution.md#observable-execution). |
 | #21 `0a950b0` | `DictionaryExamples --filter pairs` | Verified 41 ordered pair checks including reversed keys and fallback. |
@@ -159,7 +159,7 @@ This isolates an integration issue. No controls reached the combined binder.
 
 ### Other combined checks
 
-- **Verified** #20 admission using #14's `Monad.MapExecution`.
+- **Verified** #20 admission using #14's `Give.MapExecution`.
   Both runner modes retained zero unexpected visits and the same survivor order.
 - Combine the independent `Experiments/Library` changes at #17 `d7c3ee5`,
   #18 `ac3c314`, #22 `8f991c2`, #24 `a3c713d` and #25 `471d762` plus the
@@ -215,7 +215,7 @@ and [revision project](../../Experiments/SemanticRevisionChecks/SemanticRevision
 The runs reused restored framework assets and built only changed projects
 against the selected Release dependencies. Isolated draft test builds used
 temporary MSBuild references to those binaries. For each matrix replay,
-copy the test output to its own directory, replace the four `Monad.*`
+copy the test output to its own directory, replace the four `Give.*`
 assemblies with the candidate set and check the test DLL is byte-identical
 to the reference harness. No expected hashes or fixture pins were replaced.
 

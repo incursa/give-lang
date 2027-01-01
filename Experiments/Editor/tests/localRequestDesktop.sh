@@ -20,7 +20,7 @@ fi
     --extensionDevelopmentPath="$PWD/Experiments/Editor/client" \
     --extensionTestsPath="$PWD/Experiments/Editor/tests/localRequestDesktop.cjs" \
     --skip-welcome --skip-release-notes --disable-updates || {
-    grep -riE 'monadsharp|[fF]ulfillment|Counter|[Qq]uote|Error:|unknown method' "$profile/data/logs" | cut -c1-300 | tail -24
+    grep -riE 'give|[fF]ulfillment|Counter|[Qq]uote|Error:|unknown method' "$profile/data/logs" | cut -c1-300 | tail -24
     exit 1
 }
 test -s "$work/result"

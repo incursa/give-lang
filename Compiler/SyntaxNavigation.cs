@@ -3,7 +3,7 @@
 
 using System.Collections.Immutable;
 
-namespace Monad.Compiler;
+namespace Give.Compiler;
 
 /// <summary>Navigation over the original typed nodes. Tokens and trivia remain on the syntax tree.</summary>
 public static class SyntaxNavigation

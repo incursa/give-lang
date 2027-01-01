@@ -3,10 +3,10 @@
 
 using System.Text;
 using System.Text.Json;
-using Monad.Compiler;
-using Monad.Computation;
+using Give.Compiler;
+using Give.Computation;
 
-namespace Monad.Library;
+namespace Give.Library;
 
 internal static class PackageCommands
 {

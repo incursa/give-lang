@@ -90,9 +90,9 @@ def pins():
     files = [HERE / name for name in ("Orders.msf", "Orders.msproj.json", "Program.cs", "Rollup.csproj",
                                       "publish.sh", "reference.py", "run.py")]
     files += [WORK / name for name in ("api.json", "jit/Rollup", "aot/Rollup", "jit/Rollup.dll",
-                                      "jit/libcoreclr.dylib", "compiler/bin/Library/release/Monad.Library.dll")]
+                                      "jit/libcoreclr.dylib", "compiler/bin/Library/release/Give.Library.dll")]
     for folder in ("jit", "build-aot/bin/Rollup/release_osx-arm64"):
-        for name, key in (("OrderRules", "assemblySha256"), ("Monad.Runtime", "runtimeSha256")):
+        for name, key in (("OrderRules", "assemblySha256"), ("Give.Runtime", "runtimeSha256")):
             path = WORK / folder / (name + ".dll")
             require(sha(path.read_bytes()) == api[key].lower(), f"assembly mismatch: {path}")
             files.append(path)

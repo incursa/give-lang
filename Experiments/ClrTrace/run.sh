@@ -18,6 +18,6 @@ build() {
         { cat "$work/build.log" >&2; exit 1; }
 }
 build Experiments/Library compiler
-dotnet "$work/compiler/Monad.Library.dll" build "$work/source/Quotes.msproj.json" "$work/lib" >/dev/null
+dotnet "$work/compiler/Give.Library.dll" build "$work/source/Quotes.msproj.json" "$work/lib" >/dev/null
 build Experiments/ClrTrace cli
 dotnet "$work/cli/ClrTrace.dll" "$@"

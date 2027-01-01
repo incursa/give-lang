@@ -8,10 +8,10 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.MapExecution;
-using Monad.Runtime;
+using Give.Compiler;
+using Give.Computation;
+using Give.MapExecution;
+using Give.Runtime;
 
 internal enum AttemptAction { Start, Finish, Fail }
 internal sealed record AttemptCommand(string Key, string Id, AttemptAction Command, long ExpectedVersion,

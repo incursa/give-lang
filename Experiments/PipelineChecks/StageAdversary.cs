@@ -5,11 +5,11 @@ using System.Reflection;
 using System.Text;
 using System.Text.Json.Nodes;
 using Give.Bcl;
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.Library;
-using Monad.MapExecution;
-using Monad.Runtime;
+using Give.Compiler;
+using Give.Computation;
+using Give.Library;
+using Give.MapExecution;
+using Give.Runtime;
 
 /// <summary>Source-free v2 regression checks against both byte-array engines and the stream host.</summary>
 internal static class StageAdversary
@@ -44,7 +44,7 @@ internal static class StageAdversary
     {
         yield return (bytes, source, token) => PipelineRunner.Run(plan, bytes, source, new(2, 1 << 20), token);
         var assembly = Assembly.Load(Cil.EmitPipeline(plan));
-        var cil = assembly.GetType("Monad.Generated.RecordPipeline")!.GetMethod("Run")!
+        var cil = assembly.GetType("Give.Generated.RecordPipeline")!.GetMethod("Run")!
             .CreateDelegate<Func<byte[], RecordSource, RangeOptions, CancellationToken, long[]>>();
         yield return (bytes, source, token) => cil(bytes, source, new(2, 1 << 20), token);
         if (!includeStream) yield break;
@@ -112,7 +112,7 @@ internal static class StageAdversary
                 {
                     // The standalone map accepts a closed body, independent of stream decoding.
                     var body = plan.Stages[^1].Body;
-                    var compiled = Assembly.Load(Cil.EmitMap(body)).GetType("Monad.Generated.IntegerMap")!
+                    var compiled = Assembly.Load(Cil.EmitMap(body)).GetType("Give.Generated.IntegerMap")!
                         .GetMethod("Run")!.CreateDelegate<Func<int[], CancellationToken, int[]>>();
                     int[] counts = Enumerable.Range(0, 32).ToArray();
                     var expected = counts.Select(n => 7 | (op switch
@@ -196,7 +196,7 @@ internal static class StageAdversary
         Check(Read(v1).Write() == v1, "Legacy wire changed");
         // Author v2 by retaining only the shared v1 contracts, independent of the v2 writer.
         var doc = JsonNode.Parse(v1)!.AsObject();
-        doc["schema"] = "monad.pipeline.v2";
+        doc["schema"] = "give.pipeline.v2";
         doc.Remove("filter");
         doc.Remove("map");
         static JsonObject Stage(string kind, MapPlan body) =>
@@ -276,7 +276,7 @@ internal static class StageAdversary
         foreach (Action<JsonObject> forge in new Action<JsonObject>[]
         {
             x => x.Remove("take"), x => x["take"] = -1, x => x["take"] = 2147483648L,
-            x => x["take"] = "0", x => x["filter"] = null, x => x["schema"] = "monad.pipeline.v1",
+            x => x["take"] = "0", x => x["filter"] = null, x => x["schema"] = "give.pipeline.v1",
             x => x["stages"] = new JsonArray(), x => x["stages"]![0] = null,
             x => x["stages"]![3]!["kind"] = "Filter", x => x["stages"]![3]!["extra"] = 0,
             x => x["stages"]![3]!["body"] = JsonNode.Parse(MapPlan.Unary("host.Read", "int", "int", Effect.Read).Write()),

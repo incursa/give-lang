@@ -3,10 +3,10 @@
 
 using System.Collections.Immutable;
 using System.Security.Cryptography;
-using Monad.Compiler;
-using Monad.Computation;
+using Give.Compiler;
+using Give.Computation;
 
-namespace Monad.Library;
+namespace Give.Library;
 
 /// <summary>Build independently scoped source units or reuse pinned scalar plans.
 /// Resolution is relative to this manifest. No global namespace or directory scan.</summary>

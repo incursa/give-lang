@@ -62,7 +62,7 @@ def verify(work, native):
         out = work / target
         run(GIVE, "publish-frozen", data, pin, target, out)
         require(json.loads((out / "api.json").read_bytes()) == api, f"{target} changed deployment")
-        require(not list(out.glob("Monad.*")), "unexpected interpreter dependency")
+        require(not list(out.glob("Give.*")), "unexpected interpreter dependency")
         if target != "aot":
             file, digest = (("GiveNumeric.dll", "assemblySha256") if target == "jit" else
                             ("GiveNumeric.wasm", "wasmSha256"))

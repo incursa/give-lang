@@ -5,9 +5,9 @@ using System.Buffers.Binary;
 using System.Security.Cryptography;
 using System.Text;
 using FrozenResources;
-using Monad.Computation;
-using Monad.MapExecution;
-using Bcl = Monad.Runtime.Library;
+using Give.Computation;
+using Give.MapExecution;
+using Bcl = Give.Runtime.Library;
 
 namespace FrozenReads;
 

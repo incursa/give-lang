@@ -3,8 +3,8 @@
 
 using System.Security.Cryptography;
 using System.Text;
-using Monad.Compiler;
-using Monad.MapExecution;
+using Give.Compiler;
+using Give.MapExecution;
 
 internal static class ConstantInferenceChecks
 {

@@ -26,7 +26,7 @@
   </ItemGroup>
   <ItemGroup Condition="'$(KernelDir)' == ''">
     <Compile Include="Checked.cs" />
-    <ProjectReference Include="../MapExecution/Monad.MapExecution.csproj" />
+    <ProjectReference Include="../MapExecution/Give.MapExecution.csproj" />
   </ItemGroup>
   <Target Name="ValidateCompiledKernel" BeforeTargets="PrepareForBuild" Condition="'$(KernelDir)' != ''">
     <Error Condition="!Exists('$(KernelDir)/GiveNumeric.dll')"

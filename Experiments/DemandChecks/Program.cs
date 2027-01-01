@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Collections.Concurrent;
-using Monad.Compiler;
-using Monad.Data;
+using Give.Compiler;
+using Give.Data;
 
-namespace Monad.DemandChecks;
+namespace Give.DemandChecks;
 
 internal static class Program
 {

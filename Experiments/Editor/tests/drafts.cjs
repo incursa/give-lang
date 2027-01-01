@@ -9,7 +9,7 @@ module.exports = async (session, updates) => {
     const sample = 'int main(){ Console.WriteLine("Hello!"); }';
     const heading = 'namespace Learn;\nimport Give.Console;\n\npublic ';
     let doc, text;
-    const send = (method, extra={}) => session.sendRequest('monadsharp/'+method, {textDocument:doc, ...extra});
+    const send = (method, extra={}) => session.sendRequest('give/'+method, {textDocument:doc, ...extra});
     async function diagnostics(action) {
         const pending = once(updates,'update');
         await action();
@@ -22,7 +22,7 @@ module.exports = async (session, updates) => {
         doc = {uri,version:1};
         text = value;
         return diagnostics(()=>session.sendNotification('textDocument/didOpen',{
-            textDocument:{...doc,languageId:'monadsharp',text}
+            textDocument:{...doc,languageId:'give',text}
         }));
     }
     function edit(value) {

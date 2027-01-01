@@ -3,10 +3,10 @@
 
 using System.Security.Cryptography;
 using System.Text;
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.Computation.Proofs;
-using Monad.MapExecution;
+using Give.Compiler;
+using Give.Computation;
+using Give.Computation.Proofs;
+using Give.MapExecution;
 
 public static class Applications
 {

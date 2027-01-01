@@ -32,8 +32,8 @@ The numbers exclude initial layout capture and binding. They don't measure elaps
 ## Work with snapshots
 
 ```csharp
-using Monad.Compiler;
-using static Monad.Compiler.GiveSyntax;
+using Give.Compiler;
+using static Give.Compiler.GiveSyntax;
 
 var sum = new Binary(new Name("n"), TokenKind.Plus, new Number(1));
 var result = new Binary(sum, TokenKind.Star, new Number(4));

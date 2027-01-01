@@ -3,7 +3,7 @@
 
 using System.Text.RegularExpressions;
 
-namespace Monad;
+namespace Give;
 
 /// <summary>Checks Flow v1 structure. Only a comparison with source can establish lowering fidelity.</summary>
 public static class Verifier

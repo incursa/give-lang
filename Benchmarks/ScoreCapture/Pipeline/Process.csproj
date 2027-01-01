@@ -13,7 +13,7 @@
   <ItemGroup>
     <Compile Include="Program.cs.in" />
     <Reference Include="$(Pipeline)" HintPath="$(RuleDir)/$(Pipeline).dll" />
-    <Reference Include="Monad.Runtime" HintPath="$(RuleDir)/Monad.Runtime.dll" />
+    <Reference Include="Give.Runtime" HintPath="$(RuleDir)/Give.Runtime.dll" />
     <Reference Include="RecordBcl" HintPath="$(BclDir)/RecordBcl.dll" />
   </ItemGroup>
 </Project>

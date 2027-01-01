@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-using Monad.Computation;
-using static Monad.Library.WasmEncoding;
+using Give.Computation;
+using static Give.Library.WasmEncoding;
 
-namespace Monad.Library;
+namespace Give.Library;
 
 public static partial class BrowserWasm
 {

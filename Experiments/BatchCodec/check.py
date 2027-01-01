@@ -15,7 +15,7 @@ import contextlib
 here = Path(__file__).resolve().parent
 root = here.parents[1]
 binary = root / "Experiments/TypesBcl/Binary"
-compiler = root / "Experiments/Library/bin/Release/net10.0/Monad.Library.dll"
+compiler = root / "Experiments/Library/bin/Release/net10.0/Give.Library.dll"
 host = root / "Experiments/RequestHost/bin/Release/net10.0/RequestHost.dll"
 files = [binary / (s+".gv") for s in ["BitOperations","Endian","TypedEndian","Reinterpret","VarInt"]]
 rng = random.Random(2049)

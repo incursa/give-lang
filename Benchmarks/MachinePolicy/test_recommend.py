@@ -32,7 +32,7 @@ def fixture():
                 zeros["rows"].append(dict(schedule=schedule, workers=width, block=block,
                                           process_ns=9_000_000, encode_ns=elapsed, result=r))
     pins = {k: "b" * 64 for k in ("Dedup.dll", "DedupRules.dll", "pthreads", "rolling.py")}
-    return dict(schema="monad.stream-comparison.v1", track="B", reference=policy.PIN, seed=1,
+    return dict(schema="give.stream-comparison.v1", track="B", reference=policy.PIN, seed=1,
                 host="test", machine="test", cpus=8, sdk="test", runtimes=["test"],
                 zlib="synthetic", timing="test", sha256=pins, runs=[zeros])
 

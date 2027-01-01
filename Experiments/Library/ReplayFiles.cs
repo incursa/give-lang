@@ -3,10 +3,10 @@
 
 using System.Security.Cryptography;
 using System.Text;
-using Monad.Compiler;
-using Monad.Computation;
+using Give.Compiler;
+using Give.Computation;
 
-namespace Monad.Library;
+namespace Give.Library;
 
 // Read each selected document once. The raw digest covers a possible
 // UTF-8 BOM. The compiler and the editor use the decoded text for spans.

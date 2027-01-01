@@ -18,7 +18,7 @@ def step(slot, name, *inputs, literal=None, guard=(), effect="pure", resource=No
 
 def body(name, steps, roots):
     plan = dict(steps=steps, result=roots[0], roots=roots)
-    return dict(schema="monad.computation.v1", exports=[dict(name=name, plan=plan)])
+    return dict(schema="give.computation.v1", exports=[dict(name=name, plan=plan)])
 
 
 def quote(use_header, name="Pricing.Quote", omit_unused=False):

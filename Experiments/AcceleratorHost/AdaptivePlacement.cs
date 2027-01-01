@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-using Monad.Library;
+using Give.Library;
 
-namespace Monad.AcceleratorHost;
+namespace Give.AcceleratorHost;
 
 // One runner, device and verified model. Keep only size and timings, never
 // inputs, outputs, authority or a fact that could make a region eligible.

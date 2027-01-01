@@ -4,8 +4,8 @@
 open System
 open System.IO
 open System.Collections.Immutable
-open Monad.Computation
-open Monad.MapExecution
+open Give.Computation
+open Give.MapExecution
 
 let runner path (name:string) =
     let package = EntryPackage.Read(ReadOnlySpan<byte>(File.ReadAllBytes(path)))

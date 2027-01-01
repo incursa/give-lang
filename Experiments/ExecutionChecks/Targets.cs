@@ -3,8 +3,8 @@
 
 using System.Diagnostics;
 using System.Reflection;
-using Monad.Computation;
-using Monad.Library;
+using Give.Computation;
+using Give.Library;
 using static Verify;
 using static TestProcess;
 

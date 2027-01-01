@@ -13,6 +13,6 @@
   <ItemGroup>
     <Reference Include="Kernels" HintPath="$(LibraryDir)/Kernels.dll" />
     <Reference Include="Shipping" HintPath="$(LibraryDir)/Shipping.dll" />
-    <Reference Include="Monad.Runtime" HintPath="$(LibraryDir)/Monad.Runtime.dll" />
+    <Reference Include="Give.Runtime" HintPath="$(LibraryDir)/Give.Runtime.dll" />
   </ItemGroup>
 </Project>

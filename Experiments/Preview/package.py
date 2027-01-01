@@ -36,9 +36,9 @@ def check(condition, message):
 
 def pack(work):
     payload = NOTICES.copy()
-    for project, name in (("Library", "Monad.Library"), ("ClrDiscovery", "Monad.ClrDiscovery"),
+    for project, name in (("Library", "Give.Library"), ("ClrDiscovery", "Give.ClrDiscovery"),
                           ("Adapters/Generator", "Generator"), ("PlanRunner", "PlanRunner"),
-                          ("PlanWasm", "Monad.PlanWasm")):
+                          ("PlanWasm", "Give.PlanWasm")):
         out = work / project
         run(EXP, "dotnet", "publish", project, "-c", "Release", "-m:1", "-o", out,
             "--no-self-contained", "-p:UseAppHost=false", "--artifacts-path", work / "artifacts",
@@ -46,9 +46,9 @@ def pack(work):
             "-p:IncludeSourceRevisionInInformationalVersion=false", "-p:EnableSourceControlManagerQueries=false")
         for file in (name + ".dll", name + ".deps.json", name + ".runtimeconfig.json"):
             payload["Tools/" + file] = out / file
-    for file in ("Monad.Compiler.dll", "Monad.Computation.dll", "Monad.MapExecution.dll", "Monad.Runtime.dll"):
+    for file in ("Give.Compiler.dll", "Give.Computation.dll", "Give.MapExecution.dll", "Give.Runtime.dll"):
         payload["Tools/" + file] = work / "Library" / file
-    payload["Tools/MonadSharp.targets"] = EXP / "BuildIntegration/MonadSharp.targets"
+    payload["Tools/Give.targets"] = EXP / "BuildIntegration/Give.targets"
     payload["Host/Preview.csproj"] = HERE / "Preview.csproj"
     payload["README.md"] = HERE / "QuickStart.md"
     payload["CallbackGuide.md"] = EXP / "ClrDiscovery/README.md"
@@ -56,9 +56,9 @@ def pack(work):
     for pattern in ("Host/*.cs", "Rules/*.msf", "Rules/*.msproj.json", "fixtures/*.csv"):
         for file in (EXP / "BatchPilot").glob(pattern):
             payload[file.parent.name + "/" + file.name] = file
-    run(work, "dotnet", payload["Tools/Monad.Library.dll"], "build",
+    run(work, "dotnet", payload["Tools/Give.Library.dll"], "build",
         EXP / "BatchPilot/Rules/Grocery.msproj.json", work / "compiled")
-    for file in ("Grocery.dll", "Monad.Runtime.dll", "Grocery.xml", "api.json"):
+    for file in ("Grocery.dll", "Give.Runtime.dll", "Grocery.xml", "api.json"):
         payload["Compiled/" + file] = work / "compiled" / file
     for name in ("Stock.csproj", "Program.cs", "Rules/Stock.msf", "Rules/Stock.msproj.json"):
         payload["Stock/" + name] = HERE / "Stock" / name
@@ -72,9 +72,9 @@ def pack(work):
             payload["StreamPilot/" + file.relative_to(pilot).as_posix()] = file
     plan = work / "dialogue.json"
     module = work / "dialogue.wasm"
-    plan.write_text(run(work, "dotnet", payload["Tools/Monad.Library.dll"], "plan",
+    plan.write_text(run(work, "dotnet", payload["Tools/Give.Library.dll"], "plan",
         EXP / "Dialogue/Rules/Dialogue.msproj.json"), encoding="utf8")
-    run(work, "dotnet", payload["Tools/Monad.PlanWasm.dll"], "build", plan, module)
+    run(work, "dotnet", payload["Tools/Give.PlanWasm.dll"], "build", plan, module)
     payload["Plans/dialogue.json"] = plan
     payload["Plans/dialogue.wasm"] = module
     viewer = EXP / "PlanViewer"
@@ -86,7 +86,7 @@ def pack(work):
         ("Latency", pilot / "Rules/Latency.msproj.json", ["--stream", "Route"]),
     ):
         data, page_path = work / (name + ".inspect.json"), work / (name + ".html")
-        data.write_text(run(work, "dotnet", payload["Tools/Monad.Library.dll"], "inspect",
+        data.write_text(run(work, "dotnet", payload["Tools/Give.Library.dll"], "inspect",
                             project, *flags), encoding="utf8")
         run(work, sys.executable, viewer / "build.py", data, "-o", page_path)
         payload["Plans/" + data.name] = data
@@ -107,9 +107,9 @@ def pack(work):
     # shipped with the DLL, and verify the generated source after extraction.
     adapters = EXP / "Adapters"
     lib = work / "dispatch"
-    run(work, "dotnet", payload["Tools/Monad.Library.dll"], "build",
+    run(work, "dotnet", payload["Tools/Give.Library.dll"], "build",
         adapters / "Delivery/Delivery.msproj.json", lib)
-    for file in ("DispatchRules.dll", "Monad.Runtime.dll", "DispatchRules.xml", "api.json"):
+    for file in ("DispatchRules.dll", "Give.Runtime.dll", "DispatchRules.xml", "api.json"):
         payload["Typed/lib/" + file] = lib / file
     for pattern in ("Delivery/*.msf", "Delivery/*.json", "Consumer/*.cs", "Consumer/*.csproj"):
         for file in adapters.glob(pattern):
@@ -120,7 +120,7 @@ def pack(work):
             adapters / ("Delivery/" + schema + ".json"), source)
         payload["Typed/Consumer/" + source.name] = source
     payload["Typed/Guide.md"] = adapters / "README.md"
-    archive = work / "MonadSharp-Preview.zip"
+    archive = work / "Give-Preview.zip"
     with ZipFile(archive, "w") as package:
         for path, source in sorted(payload.items()):
             package.writestr(ZipInfo(path), source.read_bytes(), compress_type=ZIP_DEFLATED)
@@ -162,7 +162,7 @@ def verify(archive, work):
           ["host.Summarize", "host.Escalate", "host.Detail", "host.Publish"], "Incorrect stream metadata")
     # Even a case-only edit must invalidate an otherwise identical successful build.
     invalid = run(sample, "dotnet", "build", "StreamPilot", "-c", "Release",
-                  "-p:MonadSharpStream=route", expect=1)
+                  "-p:GiveStream=route", expect=1)
     check("Stream item must be an exported function" in invalid and not stream_api.exists(),
           "Stale stream artifact survived an invalid property")
     check("packets=7" in run(sample, *stream), "Stream build did not recover")
@@ -204,7 +204,7 @@ def verify(archive, work):
     error = run(sample, "dotnet", "build", "-c", "Release", "Host", expect=1)
     check("Orders.msf" in error and "CasePrice" in error, error)
     discounts.write_bytes(original_discount)
-    scan = json.loads(run(sample, "dotnet", tool / "Monad.ClrDiscovery.dll", "scan", "Compiled/Monad.Runtime.dll"))
+    scan = json.loads(run(sample, "dotnet", tool / "Give.ClrDiscovery.dll", "scan", "Compiled/Give.Runtime.dll"))
     check(any(m["compatible"] for m in scan["methods"]), "No candidate callbacks")
     rule = sample / "Rules/Orders.msf"
     original = rule.read_bytes()
@@ -222,7 +222,7 @@ def verify(archive, work):
     run(sample, "dotnet", "publish", "-c", "Release", "Host", "-o", target)
     for name, source in NOTICES.items():
         check((target / name).read_bytes() == source.read_bytes(), f"Incorrect published notice: {name}")
-    check(not list(target.glob("Monad.Compiler*")), "Compiler leaked into deployed app")
+    check(not list(target.glob("Give.Compiler*")), "Compiler leaked into deployed app")
     check((target / "Grocery.dll").read_bytes() == (sample / "Compiled/Grocery.dll").read_bytes(),
           "Rebuilt library differs from included DLL")
     sample.rename(work / "moved")

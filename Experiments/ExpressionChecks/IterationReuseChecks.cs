@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-using Monad.Computation;
-using Monad.MapExecution;
+using Give.Computation;
+using Give.MapExecution;
 
 // Source-free parity for request-local prepared iteration frame reuse.
 internal static class IterationReuseChecks

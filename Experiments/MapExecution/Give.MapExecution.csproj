@@ -7,11 +7,11 @@
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="GiveHttpDebug" />
-    <InternalsVisibleTo Include="Monad.Compiler" />
+    <InternalsVisibleTo Include="Give.Compiler" />
     <InternalsVisibleTo Include="ScalarActivationChecks" />
     <InternalsVisibleTo Include="WorkerChecks" />
-    <ProjectReference Include="../Computation/Monad.Computation.csproj" />
-    <ProjectReference Include="../Runtime/Monad.Runtime.csproj" />
+    <ProjectReference Include="../Computation/Give.Computation.csproj" />
+    <ProjectReference Include="../Runtime/Give.Runtime.csproj" />
     <None Include="../ConsolePortable/Unicode-LICENSE.txt" Link="Unicode-LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

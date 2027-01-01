@@ -7,7 +7,7 @@ This additive component stores immutable bytes. It has no compiler or runtime de
 The trusted deployment binds the checked plan, table pin and expected references for every slot together. For a single raw byte input the use site can look like this.
 
 ```csharp
-using Monad.Computation.Frozen;
+using Give.Computation.Frozen;
 
 static int Lookup(Stream frame, string approvedPin, string approvedId, int index)
 {

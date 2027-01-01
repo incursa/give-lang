@@ -3,7 +3,7 @@
 
 using System.Runtime.InteropServices;
 
-namespace Monad.Runtime;
+namespace Give.Runtime;
 
 /// <summary>Length of the next nonempty prefix. Borrowed bytes are stable until return.</summary>
 public delegate int PrefixLength(ReadOnlySpan<byte> bytes, CancellationToken token);

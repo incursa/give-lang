@@ -20,7 +20,7 @@ const checkout = path.join(root, 'give');
 const offline = path.join(root, 'Experiments/OfflineKit');
 const tool = ['dotnet', path.join(offline, 'Tool/bin/Release/net10.0/give.dll')];
 const driver = (project, name) => ['dotnet', path.join(root,'Experiments',project,'bin/Release/net10.0',name)];
-const compiler = driver('Library','Monad.Library.dll');
+const compiler = driver('Library','Give.Library.dll');
 const runner = driver('RecordRunner','RecordRunner.dll');
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const read = file => JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -246,10 +246,10 @@ test('the split shop preserves the prompt, price, failures and model across depl
 test('the editor reads a relocated v1 tool stamp and rejects changed or missing tools', async t => {
     // Match the native realpath used by the editor, including mapped drives.
     const extension = fs.realpathSync.native(workspace(t));
-    assert.equal(manifest.publisher + '.' + manifest.name, 'incursa.monadsharp-research');
+    assert.equal(manifest.publisher + '.' + manifest.name, 'incursa.give-research');
     const tools = path.join(extension, 'server', 'tools');
     fs.mkdirSync(tools, {recursive:true});
-    const name = 'Monad.Library.dll';
+    const name = 'Give.Library.dll';
     const file = path.join(tools, name);
     const bytes = Buffer.from('fixture');
     fs.writeFileSync(file, bytes);
@@ -269,9 +269,9 @@ test('the editor reads a relocated v1 tool stamp and rejects changed or missing 
 if (process.argv.includes('--published')) test('published and checkout tools agree before and after a saved edit', async t => {
     const cwd = workspace(t);
     const extension = fs.realpathSync(process.env.GIVE_EDITOR_ROOT || path.join(__dirname,'../client'));
-    const tools = await installed(extension,'Monad.Library.dll');
+    const tools = await installed(extension,'Give.Library.dll');
     await installed(extension,'RecordRunner.dll');
-    const published = ['dotnet',path.join(tools,'Monad.Library.dll')];
+    const published = ['dotnet',path.join(tools,'Give.Library.dll')];
     const player = ['dotnet',path.join(tools,'RecordRunner.dll')];
     invoke(cwd,launcher(checkout),['new','First project']);
     const name = 'First project/Booklet.gv';

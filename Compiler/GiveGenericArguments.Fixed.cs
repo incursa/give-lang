@@ -1,13 +1,13 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-namespace Monad.Compiler;
+namespace Give.Compiler;
 
 public static partial class DataCompiler
 {
     // In an open declaration these are fixed, concrete scalars, not a
     // promise that a type variable can be converted to or from an integer.
-    internal static bool FixedWord(string? name) => name == "long" || Monad.Computation.Integral.Extended(name);
+    internal static bool FixedWord(string? name) => name == "long" || Give.Computation.Integral.Extended(name);
 
     // A unary declaration may fill one position of an ordered pair with a
     // scalar. The other position is always its own parameter. Keep the slot

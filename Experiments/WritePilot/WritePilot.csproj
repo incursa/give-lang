@@ -8,6 +8,6 @@
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="DispatchPlan" HintPath="$(PlanDir)/DispatchPlan.dll" />
-    <Reference Include="Monad.Runtime" HintPath="$(PlanDir)/Monad.Runtime.dll" />
+    <Reference Include="Give.Runtime" HintPath="$(PlanDir)/Give.Runtime.dll" />
   </ItemGroup>
 </Project>

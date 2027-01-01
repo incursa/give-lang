@@ -16,13 +16,13 @@ for name, pin in json.loads(Path("Benchmarks/ScoreCapture/packages.json").read_b
 PY
 export NUGET_PACKAGES="$work/packages" DOTNET_PROCESSOR_COUNT=2 DOTNET_CLI_TELEMETRY_OPTOUT=1
 dotnet build Experiments/Library -c Release -m:2 --source "$work/feed" --artifacts-path "$work/compiler"
-tool="$work/compiler/bin/Library/release/Monad.Library.dll"
+tool="$work/compiler/bin/Library/release/Give.Library.dll"
 project=Benchmarks/Ripgrep/Exists.msproj.json
 dotnet "$tool" plan "$project" > "$work/plan.json"
 generation=$(mktemp -d "$work/emit.XXXXXX")
 dotnet "$tool" build "$project" "$generation"
 mkdir -p "$work/rules"
-cp "$generation/ExistsRules.dll" "$generation/Monad.Runtime.dll" "$generation/api.json" "$work/rules/"
+cp "$generation/ExistsRules.dll" "$generation/Give.Runtime.dll" "$generation/api.json" "$work/rules/"
 for mode in jit aot; do
     aot=false
     if [ "$mode" = aot ]; then aot=true; fi

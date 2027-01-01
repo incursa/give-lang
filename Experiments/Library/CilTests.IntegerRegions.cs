@@ -3,9 +3,9 @@
 
 using System.Numerics;
 using System.Reflection;
-using Monad.Compiler;
+using Give.Compiler;
 
-namespace Monad.Library;
+namespace Give.Library;
 
 public static partial class CilTests
 {

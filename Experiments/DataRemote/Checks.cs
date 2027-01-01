@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-using Monad.Compiler;
-using Monad.Data;
+using Give.Compiler;
+using Give.Data;
 
-namespace Monad.DataRemote;
+namespace Give.DataRemote;
 
 internal static class Checks
 {

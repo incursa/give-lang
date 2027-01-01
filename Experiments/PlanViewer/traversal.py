@@ -13,7 +13,7 @@ FIELDS = {"Kind", "Ordinal", "Offset", "Length", "Count", "Bytes", "StartNs", "E
 
 def validate(trace):
     require(isinstance(trace, dict) and set(trace) == {"Schema", "Events", "Truncated"} and
-            trace["Schema"] == "monad.traversal.v1" and type(trace["Truncated"]) is bool, "Unknown capture")
+            trace["Schema"] == "give.traversal.v1" and type(trace["Truncated"]) is bool, "Unknown capture")
     events = trace["Events"]
     require(isinstance(events, list) and len(events) <= 65536, "Invalid event count")
     seen = set()

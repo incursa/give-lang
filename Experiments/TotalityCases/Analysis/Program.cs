@@ -3,8 +3,8 @@
 
 using System.Numerics;
 using System.Text.Json;
-using Monad.Computation;
-using Monad.MapExecution;
+using Give.Computation;
+using Give.MapExecution;
 
 if (args.Length != 1) throw new ArgumentException("Expected one checked entry package path.");
 var package = EntryPackage.Read(File.ReadAllBytes(args[0]));

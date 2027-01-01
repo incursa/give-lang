@@ -12,7 +12,7 @@ open System.Reflection
 open System.Collections
 open System.Collections.Immutable
 open System.Text.Json
-open Monad.Compiler
+open Give.Compiler
 
 let hidden = BindingFlags.NonPublic ||| BindingFlags.Static
 let lex = typeof<Lexer>.GetMethod("LexGive", hidden)

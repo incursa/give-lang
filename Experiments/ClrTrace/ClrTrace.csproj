@@ -8,7 +8,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="Quotes" HintPath="$(QuotesDir)/Quotes.dll" />
-    <Reference Include="Monad.Runtime" HintPath="$(QuotesDir)/Monad.Runtime.dll" />
+    <Reference Include="Give.Runtime" HintPath="$(QuotesDir)/Give.Runtime.dll" />
     <Compile Include="../ClrInterop/Consumer/RateJson.cs" Link="RateJson.cs" />
     <None Include="$(QuotesDir)/api.json" Link="api.json" CopyToOutputDirectory="Always" />
     <None Include="$(QuotesDir)/../source/*.msf" Link="%(Filename)%(Extension)" CopyToOutputDirectory="Always" />

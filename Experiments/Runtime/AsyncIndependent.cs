@@ -1,7 +1,7 @@
 using System.Runtime.CompilerServices;
 using System.Runtime.ExceptionServices;
 
-namespace Monad.Runtime;
+namespace Give.Runtime;
 
 /// <summary>Checked integer operation after two independent read occurrences.</summary>
 public enum IndependentIntOperation { Add, Sub, Mul, Less, Div, Mod }

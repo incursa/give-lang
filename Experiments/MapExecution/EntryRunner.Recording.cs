@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Globalization;
-using Monad.Computation;
-using Monad.Computation.Frozen;
+using Give.Computation;
+using Give.Computation.Frozen;
 
-namespace Monad.MapExecution;
+namespace Give.MapExecution;
 
 /// <summary>Bounded observations of a metered closed entry. No payloads,
 /// cell references, host calls or extra demands cross this boundary.</summary>

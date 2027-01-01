@@ -4,7 +4,7 @@
 using System.Collections.Immutable;
 using System.Text.Json;
 
-namespace Monad.Computation.Proofs;
+namespace Give.Computation.Proofs;
 
 /// <summary>Checks conditional, typed equations over the closed checked v1
 /// primitives. A checked theorem proves no premise at a use site and grants no

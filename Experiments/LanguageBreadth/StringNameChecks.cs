@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Security.Cryptography;
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.MapExecution;
+using Give.Compiler;
+using Give.Computation;
+using Give.MapExecution;
 
 // Pre-alias artifacts and consumers from 0feab4a. Reproduce the exact bytes
 // from the original source (including LF), then read using the original pin.

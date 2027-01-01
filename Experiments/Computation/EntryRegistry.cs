@@ -4,7 +4,7 @@
 using System.Collections.Immutable;
 using System.Numerics;
 
-namespace Monad.Computation;
+namespace Give.Computation;
 
 /// <summary>One definition's open analysis, shared by all callers. Dependencies and host
 /// requirements include dormant declarations. Slots are possible demand, never a schedule.</summary>

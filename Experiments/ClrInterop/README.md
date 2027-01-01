@@ -6,7 +6,7 @@ Use the .NET 10 SDK and a POSIX shell from the repository root.
 sh Experiments/ClrInterop/run.sh
 ```
 
-The script builds [Quotes.msproj.json](Quotes/Quotes.msproj.json) into a fresh directory under `tmp/clr-interop/` and passes its path to [Consumer.csproj](Consumer/Consumer.csproj). The C# project references `Quotes.dll` and `Monad.Runtime.dll` by file. It starts a temporary Kestrel supplier on IPv4 loopback, prints the following comparison and runs the tests.
+The script builds [Quotes.msproj.json](Quotes/Quotes.msproj.json) into a fresh directory under `tmp/clr-interop/` and passes its path to [Consumer.csproj](Consumer/Consumer.csproj). The C# project references `Quotes.dll` and `Give.Runtime.dll` by file. It starts a temporary Kestrel supplier on IPv4 loopback, prints the following comparison and runs the tests.
 
 ```text
 JSON for 10 units    direct C# 140, generated PriceJson 140

@@ -22,7 +22,7 @@ fi
     --extensionDevelopmentPath="$PWD/Experiments/Editor/client" \
     --extensionTestsPath="$PWD/Experiments/Editor/tests/preview.cjs" \
     --skip-welcome --skip-release-notes --disable-updates || {
-    grep -riE 'monadsharp|Error:|unknown method' "$profile/data/logs" | tail -25
+    grep -riE 'give|Error:|unknown method' "$profile/data/logs" | tail -25
     exit 1
 }
 test -s "$GIVE_PREVIEW_RESULT"

@@ -9,7 +9,7 @@ sh Experiments/ClrTrace/run.sh failure --json
 sh Experiments/ClrTrace/run.sh test
 ```
 
-The launcher builds [Quotes](../ClrInterop/Quotes/Quotes.msproj.json) from a private copy of its source, then compiles [a C# consumer](Program.cs) against the emitted `Quotes.dll` and `Monad.Runtime.dll`. It uses local fixture replies and the [consumer's JSON parser](../ClrInterop/Consumer/RateJson.cs). No supplier server, HTTP requests or package feeds are needed. Build artifacts under `tmp/clr-trace` are removed on exit.
+The launcher builds [Quotes](../ClrInterop/Quotes/Quotes.msproj.json) from a private copy of its source, then compiles [a C# consumer](Program.cs) against the emitted `Quotes.dll` and `Give.Runtime.dll`. It uses local fixture replies and the [consumer's JSON parser](../ClrInterop/Consumer/RateJson.cs). No supplier server, HTTP requests or package feeds are needed. Build artifacts under `tmp/clr-trace` are removed on exit.
 
 ## Read the trace
 

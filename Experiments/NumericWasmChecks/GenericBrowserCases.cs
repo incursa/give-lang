@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Security.Cryptography;
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.Library;
+using Give.Compiler;
+using Give.Computation;
+using Give.Library;
 
 internal static partial class TypedChecks
 {

@@ -8,7 +8,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../../Experiments/RecordBcl/RecordBcl.csproj" />
-    <ProjectReference Include="../../Experiments/Runtime/Monad.Runtime.csproj" />
+    <ProjectReference Include="../../Experiments/Runtime/Give.Runtime.csproj" />
     <ProjectReference Include="../../Experiments/Library/Library.csproj" PrivateAssets="all"
                       ReferenceOutputAssembly="false" Private="false" OutputItemType="_Compiler" />
   </ItemGroup>

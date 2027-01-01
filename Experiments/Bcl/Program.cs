@@ -3,10 +3,10 @@
 
 using System.Security.Cryptography;
 using System.Text;
-using Monad.Apps;
-using Monad.Compiler;
+using Give.Apps;
+using Give.Compiler;
 
-namespace Monad.Bcl;
+namespace Give.Bcl;
 
 internal static class Program
 {
@@ -45,7 +45,7 @@ internal static class Program
 
         var utf8 = new UTF8Encoding(false, true);
         var app = Parse(File.ReadAllText(input, utf8), input);
-        using var core = typeof(Program).Assembly.GetManifestResourceStream("Monad.Bcl.Core.msf")
+        using var core = typeof(Program).Assembly.GetManifestResourceStream("Give.Bcl.Core.msf")
             ?? throw new InvalidDataException("Missing embedded BCL source.");
         using var reader = new StreamReader(core, utf8);
         var library = Parse(reader.ReadToEnd(), "Core.msf");

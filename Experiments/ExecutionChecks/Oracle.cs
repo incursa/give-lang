@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Numerics;
-using Monad.MapExecution;
+using Give.MapExecution;
 
 internal readonly record struct Outcome(int Status, long Value = 0)
 {

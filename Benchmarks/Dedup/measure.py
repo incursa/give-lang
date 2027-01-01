@@ -194,7 +194,7 @@ def main():
                             ["dotnet", "--version"], text=True).strip(), "tiered_compilation": False},
         "source_sha256": {p.name: sha(p.read_bytes()) for p in sorted(HERE.iterdir()) if p.is_file()},
         "assembly_sha256": {n: sha((BIN / n).read_bytes()) for n in
-                            ("Dedup.dll", "DedupRules.dll", "Monad.Runtime.dll")},
+                            ("Dedup.dll", "DedupRules.dll", "Give.Runtime.dll")},
         "reference": {k: reference[k] for k in ("revision", "binary_sha256", "compiler", "fixes",
                                                 "package_tree", "prepare_sha256")} if reference else None,
         "scope": {"A": "warm serial cuts + SHA-1 + claim + decision capture, no I/O or compression",

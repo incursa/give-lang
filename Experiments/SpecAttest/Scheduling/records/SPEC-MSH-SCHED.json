@@ -2,7 +2,7 @@
   "artifact_id": "SPEC-MSH-SCHED",
   "artifact_type": "specification",
   "title": "Provisional delayed read admission",
-  "domain": "monadsharp",
+  "domain": "give",
   "capability": "Console scheduling controls",
   "status": "draft",
   "owner": "Incursa",

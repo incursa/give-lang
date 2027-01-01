@@ -25,7 +25,7 @@ tmp/dedup-aot/Dedup roi --input tmp/dedup-reference/inputs/mixed.dat \
 ```
 
 Use a fresh archive path for each run. The build copies only `DedupRules.dll`
-and `Monad.Runtime.dll` as file references. The native executable contains
+and `Give.Runtime.dll` as file references. The native executable contains
 the compiled code and needs no adjacent assemblies or runtime compiler.
 A 64 KiB zero-input smoke test runs before installation. The sibling
 `build.json` records SDK, runtime, target and SHA-256 hashes for the

@@ -5,7 +5,7 @@ using System.Collections.Immutable;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace Monad.Computation.Proofs;
+namespace Give.Computation.Proofs;
 
 public sealed record ProofParameter(string Name, string Type);
 

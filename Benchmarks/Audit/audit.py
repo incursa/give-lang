@@ -1,4 +1,4 @@
-"""Offline, cross-variant check of two monadsharp.benchmark.v1 process reports."""
+"""Offline, cross-variant check of two give.benchmark.v1 process reports."""
 import argparse
 import hashlib
 import json
@@ -10,7 +10,7 @@ from pathlib import Path
 
 from xorshift import pair
 
-SCHEMA = "monadsharp.benchmark.v1"
+SCHEMA = "give.benchmark.v1"
 THREAD_ENV = ("DOTNET_PROCESSOR_COUNT", "OMP_NUM_THREADS", "RAYON_NUM_THREADS")
 COMMON = ("name", "track", "input", "inputs", "units", "unit", "workers", "warmup", "repeat",
           "expect_json", "harness_sha256", "metrics_key")

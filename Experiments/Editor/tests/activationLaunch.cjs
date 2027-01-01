@@ -68,7 +68,7 @@ PATH=$GIVE_TEST_PATH exec dotnet "$@"
     const context={extensionPath:path.resolve(__dirname,'../client'),subscriptions:[]};
     const replay=register(api,context);
     const client={sendRequest:async(method,args)=>{
-        assert.equal(method,'monadsharp/profile');
+        assert.equal(method,'give/profile');
         assert.equal(args.expectedManifest,manifest);
         return {inputs:1,consoleApp:false};
     }};

@@ -3,10 +3,10 @@
 
 using System.Collections.Immutable;
 using System.Text.Json;
-using Monad.Compiler;
-using Monad.EmbeddedLanguages;
+using Give.Compiler;
+using Give.EmbeddedLanguages;
 
-namespace Monad.Editor;
+namespace Give.Editor;
 
 internal sealed partial class Program
 {

@@ -24,7 +24,7 @@ IMAGES = {
     "companion": ("0903fd8657ca2ca18b5a1c7446d79355fb07f3381a4ca728399e5459d5a33519",
                   "819fda2e6e94f7545aee90724a3b9e8d49bc8606fdbaaca0aad3c9842388771a"),
 }
-LIBS = ("Quoting.dll", "Monad.Runtime.dll")
+LIBS = ("Quoting.dll", "Give.Runtime.dll")
 REVISION = "a989ea8be2d53627a4ac3f937565207552820cebf2a20a5cad1bee38659ded57"
 
 
@@ -54,7 +54,7 @@ def freeze(work):
     for suffix in ("msf", "msproj.json"):
         name = "Quote." + suffix
         require(run.digest(compiler / "Rules" / name) == run.digest(HERE.parent / "MatchedNext/Service" / name), name)
-    require(run.digest(compiler / "Monad.Runtime.dll") == IMAGES["companion"][1], "emitter runtime")
+    require(run.digest(compiler / "Give.Runtime.dll") == IMAGES["companion"][1], "emitter runtime")
     for lib, digest in zip(LIBS, IMAGES["companion"], strict=True):
         require(run.digest(work / "lib" / lib) == digest, lib)
     return dict(common=common(), host=capture.host(), compiler=files(compiler), generated=files(work / "sources"),
@@ -67,7 +67,7 @@ def verify(fixed):
         bins = fixed["images"][image]
         require(tuple(bins["jit"][name] for name in LIBS) == pair, image)
         require(all(bins[rt]["Closed"] for rt in run.RUNTIMES), "missing driver")
-    require(fixed["compiler"]["Monad.Runtime.dll"] == IMAGES["companion"][1], "compiler runtime")
+    require(fixed["compiler"]["Give.Runtime.dll"] == IMAGES["companion"][1], "compiler runtime")
     h = fixed["host"]
     require((h["cpu"], h["arch"], h["sdk"], h["runtime"]) ==
             ("Apple M4 Pro", "arm64", "10.0.302", "10.0.16"), "host")

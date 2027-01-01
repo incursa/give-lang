@@ -60,7 +60,7 @@ def survey(doc, families):
         if f == "uts-ref" and m["variant"] == "native":
             yield row("UTS", "Tree " + case, "Process", 1, "Native C", revision,
                       "One worker. Give controls branching. The managed host owns DFS and SHA-1.",
-                      *group(["native", "MonadCil-1"]))
+                      *group(["native", "GiveCil-1"]))
         if f == "native" and case == "dense" and m["variant"] == "cpp":
             yield row("Dense", "65,536 records", "Process", 1, "C++", revision,
                       "130-slot plan. Includes launch, input and JIT.", *group(["cpp", "cil"]))

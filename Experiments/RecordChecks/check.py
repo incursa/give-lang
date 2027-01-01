@@ -30,8 +30,8 @@ def operation(name, failure):
 
 def standalone():
     # No Give source or compiler output. Check both accepted and out-of-range bins.
-    return dict(schema="monad.pipeline.v1", reduction="histogram", bins=3, filter=None,
-                range=dict(schema="monad.ranges.v1", order="input", reset="Lines.NextBlock",
+    return dict(schema="give.pipeline.v1", reduction="histogram", bins=3, filter=None,
+                range=dict(schema="give.ranges.v1", order="input", reset="Lines.NextBlock",
                            cut="Lines.NextLine", minimum=1),
                 reset=operation("Lines.NextBlock", "total"), cut=operation("Lines.NextLine", "total"),
                 decode=operation("Numbers.Int32", "abort"),
@@ -46,9 +46,9 @@ def check(work):
         run("dotnet", "build", f"Experiments/{name}", "-c", "Release", "-m:2", "-v:q")
     def dll(name, assembly=None):
         return root / f"Experiments/{name}/bin/Release/net10.0/{assembly or name}.dll"
-    tool = dll("Library", "Monad.Library")
+    tool = dll("Library", "Give.Library")
     runner = dll("RecordRunner")
-    if any((runner.parent / f"Monad.{name}.dll").exists() for name in ("Library", "Compiler", "Simulation")):
+    if any((runner.parent / f"Give.{name}.dll").exists() for name in ("Library", "Compiler", "Simulation")):
         raise RuntimeError("Compiler or simulator dependency shipped with runner")
     log = work / "log.json"
     total = work / "total.json"
@@ -123,7 +123,7 @@ def check(work):
                        .replace("Filter(shifted", "CheckedFilter(shifted"))
     checked.write_bytes(run("dotnet", tool, "project-plan", project))
     doc = json.loads(checked.read_bytes())
-    if doc["schema"] != "monad.pipeline.v3" or [s["arithmetic"] for s in doc["stages"]] != [
+    if doc["schema"] != "give.pipeline.v3" or [s["arithmetic"] for s in doc["stages"]] != [
             "wrap-i32", "checked-i32", "checked-i32", "wrap-i32"]:
         raise RuntimeError("Wrong arithmetic mode")
     compare(checked, b"-1\n0\n1\n2\n500000", [-21])
@@ -151,7 +151,7 @@ def check(work):
     histogram = standalone()
     stage = dict(kind="map", body=histogram.pop("map"))
     del histogram["filter"]
-    histogram.update(schema="monad.pipeline.v2", stages=[stage, stage], take=3)
+    histogram.update(schema="give.pipeline.v2", stages=[stage, stage], take=3)
     chain.write_text(json.dumps(histogram))
     compare(chain, b"-2\n-1\n0\n9", [1, 1, 1])
     for plan, bad in [(total, b"1\n-0"), (total, b"2147483648"), (log, b"200\n099"), (independent, b"2")]:

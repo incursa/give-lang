@@ -5,10 +5,10 @@ using System.Collections.Immutable;
 using System.Globalization;
 using System.Text;
 using System.Text.Json;
-using Monad.Computation;
-using Monad.Computation.Frozen;
+using Give.Computation;
+using Give.Computation.Frozen;
 
-namespace Monad.MapExecution;
+namespace Give.MapExecution;
 
 public sealed record ScalarEvent(string Function, int Iteration, int Slot, string Operation,
     string Phase, string Value, bool Proven)

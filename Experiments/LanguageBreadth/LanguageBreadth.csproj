@@ -7,7 +7,7 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../MapExecution/Monad.MapExecution.csproj" />
-    <ProjectReference Include="../../Compiler/Monad.Compiler.csproj" />
+    <ProjectReference Include="../MapExecution/Give.MapExecution.csproj" />
+    <ProjectReference Include="../../Compiler/Give.Compiler.csproj" />
   </ItemGroup>
 </Project>

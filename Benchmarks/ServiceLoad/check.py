@@ -19,7 +19,7 @@ def check(folder, rt, manifest, trusted_sha):
     pins = json.loads(manifest.read_bytes())
     checks = pins["checks"]["ordinary"]["final"]["balance"]["controls"][rt]
     expected = pins["pins"]["ordinary"]["final"]["drivers"]["balance"]
-    for name in ("Monad.Runtime.dll", "MatchedFlows.dll"):
+    for name in ("Give.Runtime.dll", "MatchedFlows.dll"):
         require(digest((folder / "jit" / name).read_bytes()) == expected["files"]["jit"][name], name)
     hold = Path(os.environ["GIVE_LAB_HOLD"])
     require(hold.is_absolute(), "explicit external hold")

@@ -3,11 +3,11 @@
 
 using System.Security.Cryptography;
 using System.Text.Json;
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.MapExecution;
-using static Monad.Compiler.GiveSyntax;
-using static Monad.Compiler.TokenKind;
+using Give.Compiler;
+using Give.Computation;
+using Give.MapExecution;
+using static Give.Compiler.GiveSyntax;
+using static Give.Compiler.TokenKind;
 
 internal static partial class FrontendChecks
 {

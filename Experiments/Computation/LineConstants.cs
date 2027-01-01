@@ -5,7 +5,7 @@ using System.Buffers;
 using System.Buffers.Binary;
 using System.Text;
 
-namespace Monad.Computation;
+namespace Give.Computation;
 
 /// <summary>An ordered snapshot of strings. Each item has a four-byte
 /// little-endian UTF-8 length. There is no delimiter or normalization.</summary>

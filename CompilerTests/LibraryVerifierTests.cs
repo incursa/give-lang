@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-using static Monad.Compiler.TextKind;
+using static Give.Compiler.TextKind;
 
-namespace Monad.Compiler;
+namespace Give.Compiler;
 
 public static class LibraryVerifierTests
 {

@@ -65,10 +65,10 @@ def build(work):
     folder = work / "balance"
     files = {str(p.relative_to(folder)): run.digest(p) for rt in run.RUNTIMES
              for p in sorted((folder / rt).iterdir()) if p.is_file() and p.suffix != ".pdb"}
-    for name, key in (("MatchedFlows.dll", "assemblySha256"), ("Monad.Runtime.dll", "runtimeSha256")):
+    for name, key in (("MatchedFlows.dll", "assemblySha256"), ("Give.Runtime.dll", "runtimeSha256")):
         require(files["jit/" + name] == api[key].lower() == run.digest(extra / "lib" / name), name)
     require(all(files[rt + "/Balance"] for rt in run.RUNTIMES), "missing executable")
-    require(files["jit/Monad.Runtime.dll"] == compiler["Monad.Runtime.dll"], "runtime")
+    require(files["jit/Give.Runtime.dll"] == compiler["Give.Runtime.dll"], "runtime")
     return dict(host=parent["host"], source=parent["source"], compiler=compiler, route=route,
                 plan=info["planSha256"], inspection=run.digest(extra / "inspect.json"),
                 generated={p.name: run.digest(p) for p in sorted(folder.glob("*.cs"))}, files=files)
@@ -87,7 +87,7 @@ def verify(fixed):
         require(before[key] == prior["quoteBuild"][key], "previous " + key)
     for key in ("source", "host", "generated"):
         require(before[key] == after[key], "different " + key)
-    for name in ("MatchedFlows.dll", "Monad.Runtime.dll"):
+    for name in ("MatchedFlows.dll", "Give.Runtime.dll"):
         require(before["files"]["jit/" + name] == prior["files"]["latency/jit/" + name], "prior " + name)
     for side, strategy, reason in ((before, "async-frame", "independent-admissions"),
                                    (after, "async-independent", "independent-int-pair")):

@@ -14,11 +14,11 @@ with tempfile.TemporaryDirectory(dir=scratch) as folder:
     case = Path(folder)
     (case / "Escape.csproj").write_text("""<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup>
-  <ItemGroup><ProjectReference Include="../../Experiments/Runtime/Monad.Runtime.csproj" /></ItemGroup>
+  <ItemGroup><ProjectReference Include="../../Experiments/Runtime/Give.Runtime.csproj" /></ItemGroup>
 </Project>
 """)
     (case / "Escape.cs").write_text("""using System;
-using Monad.Runtime;
+using Give.Runtime;
 class Attempts
 {
     static BorrowedBytes Return() => BorrowedBytes.With("xx"u8, b => b.Slice(0, 1));

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-namespace Monad.Runtime;
+namespace Give.Runtime;
 
 /// <summary>A provider owns one scope per shared state identity. A request
 /// claims all of its groups together and releases them when its task settles.</summary>

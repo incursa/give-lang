@@ -241,7 +241,7 @@ if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("Run without -O to enable graph and result checks")
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--library", type=Path, default=ROOT / "Experiments/Library/bin/Release/net10.0/Monad.Library.dll")
+    parser.add_argument("--library", type=Path, default=ROOT / "Experiments/Library/bin/Release/net10.0/Give.Library.dll")
     parser.add_argument("--runner", type=Path, default=ROOT / "Experiments/RecordRunner/bin/Release/net10.0/RecordRunner.dll")
     parser.add_argument("--requests", type=Path, help="Also test checked and prepared retained packages")
     parser.add_argument("--targets", action="store_true", help="Also check batch, JIT and Node Wasm")

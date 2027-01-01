@@ -12,6 +12,9 @@ debugged and distributed in the environment they chose.
 
 ## Direction and options
 
+[ADR 0008](../decisions/0008-give-identifiers.md) defines the identifiers
+that connect a checkout, editor, runtime and saved packages.
+
 The [compiler command contract](../decisions/0001-compilation.md#command-compatibility)
 is settled. The open question is which programs and capabilities each selected
 deployment can deliver. Keep [migration checks](../specs/execution.md#compiler-command-migration)

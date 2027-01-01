@@ -1,11 +1,11 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-using Monad.Compiler;
+using Give.Compiler;
 
-namespace Monad;
+namespace Give;
 
-/// <summary>Parser-only edit and depth oracles. MONADSHARP_STRESS=1 adds all
+/// <summary>Parser-only edit and depth oracles. GIVE_STRESS=1 adds all
 /// contiguous token deletions in the seeds and increases nesting to 16,384.</summary>
 internal static class ParserBoundaryTests
 {
@@ -15,7 +15,7 @@ internal static class ParserBoundaryTests
 
     public static void Test()
     {
-        bool stress = Environment.GetEnvironmentVariable("MONADSHARP_STRESS") == "1";
+        bool stress = Environment.GetEnvironmentVariable("GIVE_STRESS") == "1";
         DeepSyntaxTests.Test(stress ? 16384 : 2048);
         int edits = ChoiceEdits();
         int limits = Limits(stress ? 16384 : 1024);

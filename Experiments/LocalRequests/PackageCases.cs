@@ -4,10 +4,10 @@
 using System.Globalization;
 using System.Text;
 using System.Text.Json;
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.MapExecution;
-using static Monad.Library.ReplayFiles;
+using Give.Compiler;
+using Give.Computation;
+using Give.MapExecution;
+using static Give.Library.ReplayFiles;
 
 namespace LocalRequests;
 

@@ -3,10 +3,10 @@
 
 using System.Collections.Immutable;
 using System.Text;
-using Monad.Computation;
-using Monad.MapExecution;
+using Give.Computation;
+using Give.MapExecution;
 
-namespace Monad.Compiler;
+namespace Give.Compiler;
 
 public static partial class DataCompiler
 {

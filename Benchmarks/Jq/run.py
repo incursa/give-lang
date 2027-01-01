@@ -38,13 +38,13 @@ def prepare(work, binaries, jq_only):
     if jq_only:
         return None
     if binaries:
-        compiler = binaries / "Monad.Library.dll"
+        compiler = binaries / "Give.Library.dll"
         runner = binaries / "RecordRunner.dll"
     else:
         for project in ("Library", "RecordRunner"):
             success(invoke(["dotnet", "build", f"Experiments/{project}", "-c", "Release",
                             "-m:2", "-v:q", "--artifacts-path", str(ROOT / work / "build")]))
-        compiler = work / "build/bin/Library/release/Monad.Library.dll"
+        compiler = work / "build/bin/Library/release/Give.Library.dll"
         runner = work / "build/bin/RecordRunner/release/RecordRunner.dll"
 
     # Keep both cases identical except for the terminal prefix operation.
@@ -58,7 +58,7 @@ def prepare(work, binaries, jq_only):
     for mode, folder in zip(MODES, (CASE, work)):
         plan = success(invoke(["dotnet", compiler, "project-plan", folder / "Case.gv.json"]))
         doc = json.loads(plan)
-        if (doc["schema"] != "monad.pipeline.v2" or doc["decode"]["name"] != "Numbers.Int32"
+        if (doc["schema"] != "give.pipeline.v2" or doc["decode"]["name"] != "Numbers.Int32"
                 or [s["kind"] for s in doc["stages"]] != ["filter", "map", "filter", "map"]
                 or doc.get("take") != (10 if mode == "take10" else None)
                 or doc["reduction"] != "sum" or doc["bins"] != 1):

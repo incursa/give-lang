@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-namespace Monad.Runtime;
+namespace Give.Runtime;
 
 /// <summary>A synchronous versioned provider. The visitor borrows the slice
 /// for one call. Returning false terminates the source without lookahead.</summary>

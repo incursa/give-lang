@@ -16,11 +16,19 @@ A checked application uses an exact, case-sensitive name ending in a dot and one
 | ColumnAppend.P | bytes, P | bytes |
 | ColumnSet.P | bytes, int, P | bytes |
 
-Every retained operation matters, including a dormant branch or an uninvoked linked part. In the absence of a newer operation, a column use selects `monad.computation.v6`, `give.scalar.v17`, `give.composition.v11` and `give.entries.v15` at the corresponding boundaries. Each reader rederives its own version. A byte literal alone carries no column meaning. Ordinary literal budgets still apply. Column-containing bodies keep dynamic checks. Payload shape, indexing, failure handling and evaluation belong to the runtime.
+Every retained operation matters, including a dormant branch or an uninvoked linked part. In the absence of a newer operation, a column use selects `give.computation.v6`, `give.scalar.v17`, `give.composition.v11` and `give.entries.v15` at the corresponding boundaries. Each reader rederives its own version. A byte literal alone carries no column meaning. Ordinary literal budgets still apply. Column-containing bodies keep dynamic checks. Payload shape, indexing, failure handling and evaluation belong to the runtime.
 
 For a legacy producer that defines its own activity names, explicitly use `PlanDocument.ReadGeneric` and `WriteGeneric` for v1 through v5. This includes unary map capabilities. An exact signature collision stays opaque on this path. Checked scalar and entry validation reject implicit reinterpretation of those plans. Never retry a rejected checked document through the generic reader. An exact pure column application requires at least v6 on the ordinary plan reader. Qualified host, scalar and user calls keep their existing meaning.
 
-The 48 fixtures in `LegacyDocuments.cs` cover all preceding computation, scalar, composition and entry labels including the three wide variants. The reference SHA-256 was computed on archive `1ce28382` by joining the emitted JSON documents in fixture order, normalizing line endings to LF and appending LF after every document. Additional hashes cover individual capability collisions and opaque data. The project references only the computation model.
+The 48 fixtures in [LegacyDocuments.cs](LegacyDocuments.cs) cover the pre-column
+computation, scalar, composition and entry versions, including the three wide
+variants. Each reader must reproduce its input exactly. Only the computation
+fixtures also pass through the generic reader. To reproduce the aggregate
+SHA-256, join the emitted Give JSON documents in fixture order, normalize
+line endings to LF and append LF after every document. Individual hashes
+cover capability collisions and opaque data. Readers reject a different
+schema prefix even when the version number matches. The project references
+only the computation model.
 
 ## Record array lengths
 

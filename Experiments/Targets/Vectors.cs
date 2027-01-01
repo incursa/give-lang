@@ -6,7 +6,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 
-namespace Monad.Targets;
+namespace Give.Targets;
 
 public static class Vectors
 {

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-namespace Monad.Computation.Frozen;
+namespace Give.Computation.Frozen;
 
 /// <summary>One exact-length producer. Reuse this instance to share one enumeration across slots.</summary>
 public sealed record FrozenSource(FrozenCollectionSchema Schema, int Count, IEnumerable<FrozenItem> Items);

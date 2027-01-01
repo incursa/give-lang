@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Runtime.ExceptionServices;
-using Monad.Computation;
-using Monad.Runtime;
+using Give.Computation;
+using Give.Runtime;
 
-namespace Monad.MapExecution;
+namespace Give.MapExecution;
 
 // One-shot internal observation, separate from the user's ordered cursor
 // observer. Tests can rendezvous inside the actual evaluators.

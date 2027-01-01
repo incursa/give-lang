@@ -3,7 +3,7 @@
 
 using System.Runtime.CompilerServices;
 
-namespace Monad.Runtime;
+namespace Give.Runtime;
 
 /// <summary>Continuation used only after an export has captured an absent recorder.</summary>
 public interface IUntracedSequence

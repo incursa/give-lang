@@ -5,7 +5,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace Monad.Computation;
+namespace Give.Computation;
 
 /// <summary>Bounded byte-string search. For each extension test i &lt; j in
 /// lexicographic order, stopping at the first nonzero pair result. The next
@@ -14,7 +14,7 @@ public sealed class PrefixSearchPlan
 {
     public Plan Pair { get; }
     public Plan Decide { get; }
-    private const string Schema = "monad.prefix-search.v1";
+    private const string Schema = "give.prefix-search.v1";
 
     public PrefixSearchPlan(Plan pair, Plan decide)
     {

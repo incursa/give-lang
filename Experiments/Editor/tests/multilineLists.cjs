@@ -58,7 +58,7 @@ public int main(int n){
 // template. Deliberately supply the dependency last when binding the editor.
 function artifacts() {
     const cwd=fs.mkdtempSync(path.join(os.tmpdir(),'give-lists-'));
-    const cli=path.resolve(__dirname,'../../Library/bin/Release/net10.0/Monad.Library.dll');
+    const cli=path.resolve(__dirname,'../../Library/bin/Release/net10.0/Give.Library.dll');
     const run=(...args)=>execFileSync('dotnet',[cli,...args],{cwd});
     const pins=items=>items.flatMap(m=>['--module',m.file,m.pin.sha256]);
     function pack(name,text,version,...dependencies) {

@@ -5,9 +5,9 @@ using System.Buffers;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using Monad.Computation;
-using Monad.MapExecution;
-using Monad.Runtime;
+using Give.Computation;
+using Give.MapExecution;
+using Give.Runtime;
 
 namespace FrozenModel;
 

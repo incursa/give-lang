@@ -7,10 +7,10 @@ using System.Collections.Immutable;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Text;
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.MapExecution;
-using static Monad.Computation.Frozen.OwnedColumn;
+using Give.Compiler;
+using Give.Computation;
+using Give.MapExecution;
+using static Give.Computation.Frozen.OwnedColumn;
 
 internal static class CharTransferChecks
 {

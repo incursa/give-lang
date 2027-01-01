@@ -3,7 +3,7 @@ using System.Reflection.Emit;
 using System.Security.Cryptography;
 
 var folder = Path.GetFullPath(args[0]);
-var file = Path.Combine(folder, "Monad.Runtime.dll");
+var file = Path.Combine(folder, "Give.Runtime.dll");
 Console.WriteLine(Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(file))));
 
 var assembly = Assembly.LoadFrom(file);
@@ -11,7 +11,7 @@ var codes = typeof(OpCodes).GetFields(BindingFlags.Static | BindingFlags.Public)
     .Select(f => (OpCode)f.GetValue(null)!).ToDictionary(c => unchecked((ushort)c.Value));
 const BindingFlags flags = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance |
                            BindingFlags.Static | BindingFlags.DeclaredOnly;
-var owner = assembly.GetType("Monad.Runtime.AsyncIndependent", true)!;
+var owner = assembly.GetType("Give.Runtime.AsyncIndependent", true)!;
 foreach (var name in new[] { "Operands", "Join" })
 {
     var entry = owner.GetMethod(name, flags)!;

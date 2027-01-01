@@ -35,7 +35,7 @@ def check(work, jit, inputs):
     native = AOT / "Dedup"
     info = json.loads((AOT / "build.json").read_bytes())
     require(sha(native) == info["native_sha256"], "stale native executable")
-    for name in ("DedupRules.dll", "Monad.Runtime.dll"):
+    for name in ("DedupRules.dll", "Give.Runtime.dll"):
         require(sha(jit / name) == info["dlls"][name], f"JIT and AOT used different {name}")
     rows = []
     for i, (name, cuts, schedule, workers, mode) in enumerate(CASES):

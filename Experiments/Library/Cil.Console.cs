@@ -3,12 +3,12 @@
 
 using System.Reflection;
 using System.Reflection.Emit;
-using Monad.Computation;
-using Monad.Runtime;
+using Give.Computation;
+using Give.Runtime;
 using static System.Reflection.Emit.OpCodes;
-using Bcl = Monad.Runtime.Library;
+using Bcl = Give.Runtime.Library;
 
-namespace Monad.Library;
+namespace Give.Library;
 
 public static partial class Cil
 {

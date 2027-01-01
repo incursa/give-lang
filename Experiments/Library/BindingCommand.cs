@@ -3,13 +3,13 @@
 
 using System.Collections.Immutable;
 using System.Text.Json;
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.MapExecution;
-using static Monad.Library.ReplayFiles;
+using Give.Compiler;
+using Give.Computation;
+using Give.MapExecution;
+using static Give.Library.ReplayFiles;
 using Fields = System.Collections.Generic.Dictionary<string, object>;
 
-namespace Monad.Library;
+namespace Give.Library;
 
 // A single verified plan, an immutable snapshot per batch and bounded calls.
 // The prediction mode never instantiates a frame. Execution and display share

@@ -21,7 +21,7 @@ def formal(manifest, raw, approval):
         row = data["pair"][side]
         link = manifest["deployment"]["files"]["links"][side]
         image = manifest["deployment"]["files"]["deployments"][side]["aot"]["JoinRun"]
-        require(row["flows/Monad.Runtime.dll"] == link["runtime"] and row["native"] == image
+        require(row["flows/Give.Runtime.dll"] == link["runtime"] and row["native"] == image
                 and row["caller"] == link["caller"] and row["flows/MatchedFlows.dll"] == link["service"]
                 and row["flows.json"] == a.INSPECTION, "formal deployment")
     return stamps

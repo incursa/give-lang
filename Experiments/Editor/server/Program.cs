@@ -3,9 +3,9 @@
 
 using System.Text;
 using System.Text.Json;
-using Monad.Compiler;
+using Give.Compiler;
 
-namespace Monad.Editor;
+namespace Give.Editor;
 
 // A sequential stdio server. Only one snapshot per open URI is retained.
 // Full sync is the default. A batch of ranged changes publishes one snapshot.
@@ -76,7 +76,7 @@ internal sealed partial class Program
         if (method == "workspace/didChangeConfiguration")
         {
             if (args.TryGetProperty("settings", out var settings) && settings.ValueKind == JsonValueKind.Object &&
-                settings.TryGetProperty("monadsharp", out var section) && section.ValueKind == JsonValueKind.Object &&
+                settings.TryGetProperty("give", out var section) && section.ValueKind == JsonValueKind.Object &&
                 section.TryGetProperty("embeddedLanguages", out var languages) && languages.ValueKind == JsonValueKind.Object &&
                 languages.TryGetProperty("enabled", out var option) && option.ValueKind is JsonValueKind.True or JsonValueKind.False &&
                 option.GetBoolean() != embeddedEnabled)
@@ -174,22 +174,22 @@ internal sealed partial class Program
             } };
         }
         if (method == "shutdown") { shutdown = true; return null; }
-        if (method == "monadsharp/givePackage") return BindPackage(args);
-        if (method == "monadsharp/givePackagePlan") return PackagePlan(args, false);
-        if (method == "monadsharp/giveConsolePlan") return PackagePlan(args, true);
-        if (method == "monadsharp/explainEntrySafety") return ExplainEntrySafety(args);
+        if (method == "give/givePackage") return BindPackage(args);
+        if (method == "give/givePackagePlan") return PackagePlan(args, false);
+        if (method == "give/giveConsolePlan") return PackagePlan(args, true);
+        if (method == "give/explainEntrySafety") return ExplainEntrySafety(args);
         if (method is not ("textDocument/hover" or "textDocument/definition" or
             "textDocument/completion" or "textDocument/signatureHelp" or "textDocument/codeAction" or
             "textDocument/prepareRename" or "textDocument/rename" or "textDocument/formatting" or "textDocument/documentHighlight" or
             "textDocument/references" or "textDocument/documentSymbol" or "textDocument/semanticTokens/full" or
-            "monadsharp/flow" or "monadsharp/run" or "monadsharp/trace" or
-            "monadsharp/explainData" or "monadsharp/explainLibrary" or "monadsharp/explainDivisionSafety" or
-            "monadsharp/checkFrozen" or "monadsharp/giveProject" or "monadsharp/profile" or "monadsharp/selectProfile" or "monadsharp/hostArgument"))
+            "give/flow" or "give/run" or "give/trace" or
+            "give/explainData" or "give/explainLibrary" or "give/explainDivisionSafety" or
+            "give/checkFrozen" or "give/giveProject" or "give/profile" or "give/selectProfile" or "give/hostArgument"))
             throw new RpcError(-32601, "Unknown method.");
         var doc = args.GetProperty("textDocument");
         string uri = doc.GetProperty("uri").GetString()!;
         if (!documents.TryGetValue(uri, out var snapshot)) throw new RpcError(-32602, "Document closed.");
-        if (method.StartsWith("monadsharp/", StringComparison.Ordinal)
+        if (method.StartsWith("give/", StringComparison.Ordinal)
             ? doc.GetProperty("version").GetInt32() != snapshot.Version
             : doc.TryGetProperty("version", out var v) && v.ValueKind == JsonValueKind.Number && v.GetInt32() != snapshot.Version)
             throw new RpcError(-32801, "Document changed. Retry on the current version.");
@@ -197,15 +197,15 @@ internal sealed partial class Program
             throw new RpcError(-32801, "Profile changed. Retry with the current selection.");
         if (package?.Members.Contains(uri) == true)
         {
-            if (method is "monadsharp/giveProject" or "monadsharp/selectProfile")
+            if (method is "give/giveProject" or "give/selectProfile")
             {
                 Detach();
                 snapshot = documents[uri];
             }
-            else if (method.StartsWith("monadsharp/", StringComparison.Ordinal) && method != "monadsharp/profile")
+            else if (method.StartsWith("give/", StringComparison.Ordinal) && method != "give/profile")
                 throw new RpcError(-32803, "Use give package and give serve for the active source package.");
         }
-        if (method == "monadsharp/checkFrozen")
+        if (method == "give/checkFrozen")
         {
             if (!snapshot.IsFrozen)
                 throw new RpcError(-32803, "Open a standalone frozen table source in Auto.");
@@ -216,7 +216,7 @@ internal sealed partial class Program
             PublishFile(uri);
             return new { uri, version = next.Version, valid = !next.Diagnostics().Any(), tables = next.FrozenCount };
         }
-        if (method == "monadsharp/profile" && args.TryGetProperty("expectedManifest", out var manifest))
+        if (method == "give/profile" && args.TryGetProperty("expectedManifest", out var manifest))
         {
             if (snapshot.IsFrozen) throw new RpcError(-32803, Document.FrozenRunMessage);
             if (snapshot.Profile == "give-draft" && manifest.ValueKind == JsonValueKind.Null)
@@ -228,7 +228,7 @@ internal sealed partial class Program
             if (args.TryGetProperty("describeEntry", out var detail) && detail.ValueKind == JsonValueKind.True)
                 return snapshot.DescribeGiveEntry();
         }
-        if (method == "monadsharp/giveProject")
+        if (method == "give/giveProject")
         {
             if (!Uri.TryCreate(uri, UriKind.Absolute, out var file) || !file.IsFile || file.IsUnc ||
                 Path.GetExtension(file.LocalPath) is not (".gv" or ".give"))
@@ -238,7 +238,7 @@ internal sealed partial class Program
             PublishFile(uri);
             return new { uri, version = next.Version, profile = next.Profile, valid = !next.Diagnostics().Any() };
         }
-        if (method == "monadsharp/selectProfile")
+        if (method == "give/selectProfile")
         {
             var selection = args.GetProperty("profile").GetString();
             if (selection is not ("auto" or "integer" or "text" or "data"))
@@ -250,16 +250,16 @@ internal sealed partial class Program
         }
         return method switch
         {
-            "monadsharp/explainDivisionSafety" => snapshot.ExplainDivisionSafety(args.GetProperty("expectedManifest").GetString()),
-            "monadsharp/explainData" => snapshot.ExplainData(args.TryGetProperty("position", out var position) ? position : null),
-            "monadsharp/explainLibrary" => snapshot.ExplainLibrary(args.GetProperty("manifest").GetString()
+            "give/explainDivisionSafety" => snapshot.ExplainDivisionSafety(args.GetProperty("expectedManifest").GetString()),
+            "give/explainData" => snapshot.ExplainData(args.TryGetProperty("position", out var position) ? position : null),
+            "give/explainLibrary" => snapshot.ExplainLibrary(args.GetProperty("manifest").GetString()
                 ?? throw new RpcError(-32602, "Expected manifest JSON as a string."),
                 args.TryGetProperty("sources", out var sources) ? sources : null),
-            "monadsharp/profile" => snapshot.Profile,
-            "monadsharp/hostArgument" => snapshot.HostArgument(args.GetProperty("position")),
-            "monadsharp/flow" => snapshot.Inspect(),
-            "monadsharp/trace" => snapshot.Trace(args.GetProperty("id").GetString()!),
-            "monadsharp/run" => snapshot.Run(args.TryGetProperty("fault", out var fault) ? fault.GetString() : null,
+            "give/profile" => snapshot.Profile,
+            "give/hostArgument" => snapshot.HostArgument(args.GetProperty("position")),
+            "give/flow" => snapshot.Inspect(),
+            "give/trace" => snapshot.Trace(args.GetProperty("id").GetString()!),
+            "give/run" => snapshot.Run(args.TryGetProperty("fault", out var fault) ? fault.GetString() : null,
                 args.TryGetProperty("hold", out var hold) ? hold.GetString() : null),
             "textDocument/codeAction" => snapshot.Fixes(args),
             "textDocument/semanticTokens/full" => snapshot.GiveTokens(),

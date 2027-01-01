@@ -24,7 +24,7 @@ Every implementation tries every column in order for each valid partial board. E
 | [Queens.msf](Rules/Queens.msf) | `Attacks` decides each pair. `Decide` rejects, counts a solution, queues a prefix or continues the search. Both compile to synchronous 13-node graphs with guards, arithmetic and selections, without CLR imports. |
 | [Direct CIL](../../Experiments/Library/PrefixSearch.md) | `direct` executes both rules and the recursive traversal in PrefixSearch.dll. The .NET runtime library allocates private storage, queues prefixes, invokes Map and combines counts. The host passes sizes and prints results. |
 | [C# host](Program.cs) | For `cil`, `host` and `call`, owns the recursive traversal, byte arrays, pair enumeration, early exits, action dispatch, copies, counters, summation and process I/O. Each queued board has its own array. The host selects a depth, calls Map once and sets the worker limit. |
-| [Monad.Runtime](../../Experiments/Runtime/CollectionExecution.cs) | `CollectionExecution.Map` distributes valid prefixes within `CpuExecution.Limit`, including the caller. Each subtree then runs locally. The compiler exposes no CPU fork here. The direct mode wraps the two rule plans in a prefix search plan. Explore the [separate predicate controls](../QueensProfile/) to isolate expression and counter costs. |
+| [Give.Runtime](../../Experiments/Runtime/CollectionExecution.cs) | `CollectionExecution.Map` distributes valid prefixes within `CpuExecution.Limit`, including the caller. Each subtree then runs locally. The compiler exposes no CPU fork here. The direct mode wraps the two rule plans in a prefix search plan. Explore the [separate predicate controls](../QueensProfile/) to isolate expression and counter costs. |
 | C# controls | `host` runs ordinary C# predicates. `call` wraps the same predicates in two non-inlined integer methods matching the generated signatures. All three use the same generic traversal and counters. |
 | Upstream C | Separate serial and OpenMP BOTS kernels. Manual cutoff three spawns each candidate before testing it, including invalid candidates. OpenMP uses nested tasks and waits. The managed host instead constructs a flat frontier of accepted prefixes serially. |
 
@@ -53,7 +53,7 @@ mkdir -p tmp
 old=$(mktemp -d "$PWD/tmp/queens-base.XXXXXX")
 git archive 9c93bc3 | tar -xf - -C "$old"
 dotnet build "$old/Experiments/Library" -c Release -m:2
-python3 -B Benchmarks/Queens/compare.py --repeat 6 --baseline-compiler "$old/Experiments/Library/bin/Release/net10.0/Monad.Library.dll"
+python3 -B Benchmarks/Queens/compare.py --repeat 6 --baseline-compiler "$old/Experiments/Library/bin/Release/net10.0/Give.Library.dll"
 ```
 
 The paired driver requires identical exported graph descriptions and checks the

@@ -2,8 +2,8 @@
 // scheduling, framing and staged publication use the production source.
 global using EntryRunner = Benchmarks.CalendarControl;
 using System.Runtime.CompilerServices;
-using Monad.Computation;
-using Monad.MapExecution;
+using Give.Computation;
+using Give.MapExecution;
 
 if (args is not (["--serve", _, "--calendar", "--workers", _] or ["--profile", _, _]))
     throw new ArgumentException("Expected --serve PACKAGE --calendar --workers COUNT");

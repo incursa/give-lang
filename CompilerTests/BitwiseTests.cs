@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-namespace Monad.Compiler;
+namespace Give.Compiler;
 
 /// <summary>Give v3 syntax and binding checks independent of the execution backend.</summary>
 internal static class BitwiseTests

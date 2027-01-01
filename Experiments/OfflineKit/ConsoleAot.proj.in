@@ -14,7 +14,7 @@
     <TrimmerSingleWarn>false</TrimmerSingleWarn>
   </PropertyGroup>
   <ItemGroup>
-    <Reference Include="Monad.Runtime" HintPath="image/Monad.Runtime.dll" />
+    <Reference Include="Give.Runtime" HintPath="image/Give.Runtime.dll" />
     <LinkerArg Include="-Wl,-dead_strip_dylibs" Condition="'$(RuntimeIdentifier)' == 'osx-arm64' Or '$(RuntimeIdentifier)' == 'osx-x64'" />
   </ItemGroup>
   <!-- The Give compiler supplied the complete executable CIL. -->

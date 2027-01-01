@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Collections.Immutable;
-using Monad.MapExecution;
+using Give.MapExecution;
 
-namespace Monad.Compiler;
+namespace Give.Compiler;
 
 /// <summary>Original declaration and local UTF-16 coordinates. A pinned
 /// source is the file inside the verified module, with a virtual path.</summary>

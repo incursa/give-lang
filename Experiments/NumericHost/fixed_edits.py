@@ -83,7 +83,7 @@ def test(work, native):
     run("dotnet", "build", HOST, "-c", "Release", "-m:2", "-nr:false", "-p:KernelDir=" + str(kernel),
         "--artifacts-path", work / "obj", "-o", jit)
     require(sha256((jit / "GiveNumeric.dll").read_bytes()).hexdigest() == api["assemblySha256"] and
-            not list(jit.glob("Monad.*")), "Expected a direct static Run call")
+            not list(jit.glob("Give.*")), "Expected a direct static Run call")
     compare("jit", "dotnet", jit / "GiveApp.dll")
     if native:
         out = work / "native"

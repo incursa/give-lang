@@ -64,7 +64,7 @@ async function test(browser) {
     });
     await page.goto(url);
     assert.equal(page.url(), url);
-    assert.equal(await page.title(), "Toolbox · MonadSharp");
+    assert.equal(await page.title(), "Toolbox · Give");
     await page.locator("#runtime.ready").waitFor();
     assert.equal(await page.getByRole("heading", { level: 2 }).count(), 2);
     assert.equal(await page.getByRole("checkbox").count(), 9);

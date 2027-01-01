@@ -3,10 +3,10 @@
 
 using System.Reflection;
 using System.Security.Cryptography;
-using Monad.Computation;
-using Monad.Computation.Frozen;
-using static Monad.Computation.Frozen.OwnedColumn;
-using Schema = Monad.Computation.Frozen.FrozenCollectionSchema;
+using Give.Computation;
+using Give.Computation.Frozen;
+using static Give.Computation.Frozen.OwnedColumn;
+using Schema = Give.Computation.Frozen.FrozenCollectionSchema;
 
 int checks = 0;
 void Check(bool ok, string reason)

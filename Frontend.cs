@@ -3,7 +3,7 @@
 
 using System.Collections.Immutable;
 
-namespace Monad;
+namespace Give;
 
 /// <summary>Validate the complete source, then expand only the occurrences rooted at main.</summary>
 public static class Frontend

@@ -87,9 +87,9 @@ for target, key, value, reason in [
     sections = dict(plan=p, step=p["steps"][-1], api=a, access=a["access"][-1], contract=a["clrImports"][-1])
     sections[target][key] = value
     inspect(damaged_plan, damaged_api, trace, reason)
-inspect(dict(plan, schema="monad.computation.v1"), api, trace, "wrong schema")
-inspect(plan, dict(api, schema="monadsharp.library.v1"), trace, "wrong schema")
-inspect(dict(plan, schema="monad.computation.v1"), dict(api, schema="monadsharp.library.v1"), trace, "wrong schema for groups")
+inspect(dict(plan, schema="give.computation.v1"), api, trace, "wrong schema")
+inspect(plan, dict(api, schema="give.library.v1"), trace, "wrong schema")
+inspect(dict(plan, schema="give.computation.v1"), dict(api, schema="give.library.v1"), trace, "wrong schema for groups")
 
 # The guarded snapshot may have been skipped. Slot 10 still owes successful
 # settlement to both slots 6 and 7 across that missing joint occurrence.

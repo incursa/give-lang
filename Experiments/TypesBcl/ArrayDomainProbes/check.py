@@ -9,7 +9,7 @@ import subprocess
 from tempfile import TemporaryDirectory
 
 EXPERIMENTS = Path(__file__).resolve().parents[2]
-LIB = EXPERIMENTS / "Library/bin/Release/net10.0/Monad.Library.dll"
+LIB = EXPERIMENTS / "Library/bin/Release/net10.0/Give.Library.dll"
 HOST = EXPERIMENTS / "RequestHost/bin/Release/net10.0/RequestHost.dll"
 
 

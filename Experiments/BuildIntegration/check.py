@@ -32,11 +32,11 @@ def verify(directory):
     shutil.copytree(TOOLS, tools)
     shutil.copytree(HERE / "Freight Rules", directory / "Freight Rules")
     shutil.copytree(HERE / "Consumer", directory / "Consumer", ignore=shutil.ignore_patterns("bin", "obj"))
-    shutil.copy(HERE / "MonadSharp.targets", directory)
-    compiler = tools / "Monad.Library.dll"
+    shutil.copy(HERE / "Give.targets", directory)
+    compiler = tools / "Give.Library.dll"
     consumer = directory / "Consumer"
-    settings = ["-c", "Release", f"-p:MonadSharpCompiler={compiler}"]
-    cache = consumer / "obj/Release/net10.0/MonadSharp/Dispatch.csproj"
+    settings = ["-c", "Release", f"-p:GiveCompiler={compiler}"]
+    cache = consumer / "obj/Release/net10.0/Give/Dispatch.csproj"
     artifacts = cache / "compiled"
     stamp = cache / "fingerprint"
     output = consumer / "bin/Release/net10.0"
@@ -53,13 +53,13 @@ def verify(directory):
             assert stamp.stat().st_mtime_ns == before
         api = json.loads((artifacts / "api.json").read_text())
         assert api["assembly"] == assembly
-        for name, field in [(assembly, "assemblySha256"), ("Monad.Runtime", "runtimeSha256")]:
+        for name, field in [(assembly, "assemblySha256"), ("Give.Runtime", "runtimeSha256")]:
             image = (output / f"{name}.dll").read_bytes()
             assert hashlib.sha256(image).hexdigest().upper() == api[field]
         assert (output / f"{assembly}.xml").exists() == docs
         if docs:
             assert b"delivery charge" in (output / f"{assembly}.xml").read_bytes()
-        assert {p.stem for p in output.glob("*.dll")} == {"Dispatch", assembly, "Monad.Runtime"}
+        assert {p.stem for p in output.glob("*.dll")} == {"Dispatch", assembly, "Give.Runtime"}
         assert not (output / "api.json").exists()
         result = execute(directory, output / "Dispatch.dll")
         assert result.strip() == f"Pickup 0 cents, delivery {amount} cents, supplier calls 1", result
@@ -84,7 +84,7 @@ def verify(directory):
     shutil.copy(HERE / "Freight Rules/Charge.msf", source)
     shutil.copy(HERE / "Freight Rules/Freight.msproj.json", manifest)
     build(570)
-    for target in ["Freight.Rules.xml", "Monad.Runtime.dll", "api.json"]:
+    for target in ["Freight.Rules.xml", "Give.Runtime.dll", "api.json"]:
         (artifacts / target).unlink()
         build(570)
     (artifacts / "Freight.Rules.dll").write_bytes(b"damaged")
@@ -114,7 +114,7 @@ def verify(directory):
     assert not list(output.glob("*.dll")) and not list(output.glob("*.xml"))
     build(570)
     compiler.unlink()
-    execute(consumer, "build", *settings, failure="Could not locate Monad.Library.dll")
+    execute(consumer, "build", *settings, failure="Could not locate Give.Library.dll")
     print("PASS copied runtime and documentation, clean, rebuild and missing compiler")
 
 

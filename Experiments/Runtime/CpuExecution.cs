@@ -3,7 +3,7 @@
 
 using System.Diagnostics;
 
-namespace Monad.Runtime;
+namespace Give.Runtime;
 
 /// <summary>Execution policy for synchronous pure CIL forks. The caller computes
 /// one operand. Related calls share a nonblocking budget for extra pool work.</summary>

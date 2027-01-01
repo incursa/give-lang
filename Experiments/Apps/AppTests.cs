@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-using Monad.Compiler;
+using Give.Compiler;
 
-namespace Monad.Apps;
+namespace Give.Apps;
 
 internal static class AppTests
 {

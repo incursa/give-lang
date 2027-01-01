@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-namespace Monad;
+namespace Give;
 
 /// <summary>Extract an effectful choice arm while preserving its fault and event IDs.</summary>
 public static class ExtractionFuzzTests

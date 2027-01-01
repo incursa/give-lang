@@ -7,7 +7,7 @@ import sys
 
 # The archived scale.py file did not embed its plan. Pin both artifacts together.
 REPORT = "3f6c51a4705787f9ab6e26ecf926d65d721a7d89bb0d18cb0b33b4cf260bed57"
-PLAN = "489094fcbe462bca510772585fb0254a1fc01b678c1e40934457020ca69aa758"
+PLAN = "daddb5aaadabbf1e874a5807687633a1cf85fb5a1532760dccfc4abf54097226"
 STAGES = {2: "hash_ticks", 3: "claim_ticks", 7: "prepare_ticks", 9: "write_ticks"}
 
 
@@ -36,7 +36,7 @@ def extract(report, destination):
                     train.append(dict(**sample, peak=trial["peak"], stageNs={k: m[v] for k, v in STAGES.items()}))
                 else:
                     holdout[name].append(sample)
-        profile = dict(schema="monad.profile.v1", planSha256=PLAN, scope="stream", workload=name)
+        profile = dict(schema="give.profile.v1", planSha256=PLAN, scope="stream", workload=name)
         with (destination / (name + ".json")).open("x") as output:
             output.write(json.dumps(profile)[:-1] + ', "samples":[\n')
             output.write(",\n".join(json.dumps(t) for t in train) + "\n]}\n")

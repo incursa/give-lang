@@ -9,7 +9,7 @@ from tempfile import TemporaryDirectory
 
 from preview import GIVE, HOST, MAX_TICK, ROOT, SOURCES, require, run
 
-LIB = ROOT / "Experiments/Library/bin/Release/net10.0/Monad.Library.dll"
+LIB = ROOT / "Experiments/Library/bin/Release/net10.0/Give.Library.dll"
 RUNNER = ROOT / "Experiments/RecordRunner/bin/Release/net10.0/RecordRunner.dll"
 NAME = "Lookup.Read"
 

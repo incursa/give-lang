@@ -7,7 +7,7 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../Compiler/Monad.Compiler.csproj" />
-    <ProjectReference Include="../EmbeddedLanguages/Monad.EmbeddedLanguages.csproj" />
+    <ProjectReference Include="../../Compiler/Give.Compiler.csproj" />
+    <ProjectReference Include="../EmbeddedLanguages/Give.EmbeddedLanguages.csproj" />
   </ItemGroup>
 </Project>

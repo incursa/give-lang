@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.Json;
-using Monad.Computation;
-using Monad.MapExecution;
+using Give.Computation;
+using Give.MapExecution;
 
 // Test fixture for typed calls with an application-scoped publication. The
 // host never implements Decimal arithmetic or accesses its representation.

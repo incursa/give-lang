@@ -2,18 +2,18 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.RegularExpressions;
-using Monad.Compiler;
-using static Monad.Compiler.TokenKind;
-using static Monad.Compiler.TriviaKind;
+using Give.Compiler;
+using static Give.Compiler.TokenKind;
+using static Give.Compiler.TriviaKind;
 
-namespace Monad;
+namespace Give;
 
 /// <summary>Exercise the same UTF-16 input in code, comments and diagnostic excerpts.</summary>
 public static class LexerBoundaryTests
 {
     public static void Test()
     {
-        bool stress = Environment.GetEnvironmentVariable("MONADSHARP_STRESS") == "1";
+        bool stress = Environment.GetEnvironmentVariable("GIVE_STRESS") == "1";
         int unicode = Unicode(stress);
         int breaks = LineEndings(stress ? 13 : 9);
         int edits = EditSeams();

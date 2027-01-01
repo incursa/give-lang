@@ -3,9 +3,9 @@
 
 using System.Security.Cryptography;
 using System.Text;
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.MapExecution;
+using Give.Compiler;
+using Give.Computation;
+using Give.MapExecution;
 
 // A serial caller waits for each helper's result, including results it does
 // not use. That wait must not reach the private operands of the helper.

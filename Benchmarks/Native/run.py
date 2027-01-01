@@ -47,7 +47,7 @@ def build(work):
     project("Experiments/Library")
     project(SRC / "Emitter")
     manifest = SRC / "Rules.msproj.json"
-    tool = ["dotnet", out / "bin/Library/release/Monad.Library.dll"]
+    tool = ["dotnet", out / "bin/Library/release/Give.Library.dll"]
     plan = work / "plan.json"
     plan.write_text(run(*tool, "plan", manifest))
     run(*tool, "build", manifest, work / "rules")
@@ -191,7 +191,7 @@ def harness(args, work, track, calls, input_file):
         extra = ["--metrics-key", "metrics"] if kernel else []
         units = (expected["reps"] + 1) * expected["rounds"] * 2 if kernel else expected["rows"]
         if variant == "cil":
-            for name in ("Cil.dll", "NativeRules.dll", "Monad.Runtime.dll"):
+            for name in ("Cil.dll", "NativeRules.dll", "Give.Runtime.dll"):
                 extra.extend(["--artifact", cmd[1].parent / name])
         run(sys.executable, args.harness, "--track", track, "--variant", variant,
             "--name", "native-spin" if kernel else "native-dense-file",
@@ -230,7 +230,7 @@ def main():
                   dotnet=run("dotnet", "--version").strip(), checks=checked, seeds=SEEDS,
                   flags="-O3 no LTO, C++17 -pthread", exploratory=True,
                   sha256={str(p): sha(p) for p in [work/"native", work/"plan.ll", work/"plan.json", data,
-                                                    cil, cil.parent/"NativeRules.dll", cil.parent/"Monad.Runtime.dll"]},
+                                                    cil, cil.parent/"NativeRules.dll", cil.parent/"Give.Runtime.dll"]},
                   A={n: sample(VARIANTS, args.samples, calls, True) for n, calls in a.items()},
                   B=sample(list(b), args.samples, b, False))
     if args.harness:

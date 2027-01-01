@@ -9,7 +9,7 @@ const {spawn} = require('node:child_process');
 const {once} = require('node:events');
 const path = require('node:path');
 const rpc = require('../client/node_modules/vscode-jsonrpc/node');
-const server = process.argv[2] ?? path.join(__dirname, '../client/server/Monad.LanguageServer.dll');
+const server = process.argv[2] ?? path.join(__dirname, '../client/server/Give.LanguageServer.dll');
 
 async function check(support) {
     const proc = spawn('dotnet', [server], {stdio: ['pipe','pipe','inherit']});
@@ -40,7 +40,7 @@ async function check(support) {
     const source = 'namespace Supply;public int CountBoxes(int x){return x+1;}';
     const caller = 'namespace Buy;import Supply;public int main(int x){return CountBoxes(x);}';
     const open = (doc,text) => connection.sendNotification('textDocument/didOpen', {
-        textDocument:{...doc, languageId:'monadsharp', text}
+        textDocument:{...doc, languageId:'give', text}
     });
     const change = text => {
         supplier.version++;
@@ -48,7 +48,7 @@ async function check(support) {
             textDocument:{...supplier}, contentChanges:[{text}]
         });
     };
-    const bind = textDocuments => connection.sendRequest('monadsharp/givePackage', {textDocuments});
+    const bind = textDocuments => connection.sendRequest('give/givePackage', {textDocuments});
     const tokens = async () => (await connection.sendRequest('textDocument/semanticTokens/full',
         {textDocument:consumer})).data;
     // Each RPC is a stream barrier. Avoid assumptions about ordering between

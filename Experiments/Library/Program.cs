@@ -6,10 +6,10 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using Monad.Compiler;
-using Monad.Computation;
+using Give.Compiler;
+using Give.Computation;
 
-namespace Monad.Library;
+namespace Give.Library;
 
 internal static class Program
 {
@@ -433,7 +433,7 @@ internal static class Program
                     {
                         schema = NumericTarget.PayloadWriterVersion, assembly = "GiveWriter", type = "Give.Generated.Writer",
                         method = "Run", valueNamespace = "Give.Generated.WriterValues", input = plan.Input,
-                        output = plan.Output, payloadField = payload.Name, maxBytes = Monad.Runtime.Library.MaxUnits,
+                        output = plan.Output, payloadField = payload.Name, maxBytes = Give.Runtime.Library.MaxUnits,
                         maxGeneratedBytes = NumericTarget.MaxWriterBytes, overlap = NumericTarget.Overlap,
                         insufficientCapacity = NumericTarget.ShortDestination,
                         planSha256 = ReplayFiles.Hash(bytes), assemblySha256 = ReplayFiles.Hash(writer)
@@ -466,7 +466,7 @@ internal static class Program
                 var (name, dll) = command == "build-map"
                     ? ("IntegerMap", Cil.EmitMap(MapPlan.Read(bytes)))
                     : ("PrefixSearch", Cil.EmitSearch(PrefixSearchPlan.Read(bytes)));
-                var library = File.ReadAllBytes(typeof(Monad.Runtime.Library).Assembly.Location);
+                var library = File.ReadAllBytes(typeof(Give.Runtime.Library).Assembly.Location);
                 var description = ModelCompiler.DescribeLibrary(name, bytes, dll, library);
                 Publish(args[2], name, dll, library, description, null);
                 Console.WriteLine($"Built {name}.dll");
@@ -511,7 +511,7 @@ internal static class Program
             }
 
             var image = Cil.Emit(project.Assembly, project.Type, analysis.Functions, stream);
-            var runtime = File.ReadAllBytes(typeof(Monad.Runtime.Library).Assembly.Location);
+            var runtime = File.ReadAllBytes(typeof(Give.Runtime.Library).Assembly.Location);
             var api = Describe(project, analysis.Functions, image, runtime, stream);
             var xml = Documentation.Create(project, analysis.Functions);
             Publish(args[2], project.Assembly, image, runtime, api, xml);
@@ -550,7 +550,7 @@ internal static class Program
         using var plan = JsonDocument.Parse(document);
         return JsonSerializer.Serialize(new
         {
-            schema = "monad.inspect.v1",
+            schema = "give.inspect.v1",
             planSha256 = Convert.ToHexStringLower(SHA256.HashData(
                 System.Text.Encoding.UTF8.GetBytes(document.ReplaceLineEndings("\n")))),
             document = plan.RootElement,
@@ -580,7 +580,7 @@ internal static class Program
         return JsonSerializer.SerializeToUtf8Bytes(new
         {
             schema = functions.Any(f => f.ClrImports.Any(i => !i.Groups.IsDefault))
-                ? "monadsharp.library.v2" : "monadsharp.library.v1",
+                ? "give.library.v2" : "give.library.v1",
             project.Assembly, project.Type,
             assemblySha256 = Convert.ToHexString(SHA256.HashData(image)),
             runtimeSha256 = Convert.ToHexString(SHA256.HashData(runtime)),
@@ -615,7 +615,7 @@ internal static class Program
 
     private static object DescribeStream(string name, StreamPlan stream) => new
     {
-        schema = "monad.stream.v1",
+        schema = "give.stream.v1",
         method = name + "Stream", decisions = name + "Decisions", owned = name + "Owned",
         stream.Project, stream.Decide, stream.Tag, stream.Transform, stream.Payload, stream.Commit, stream.Invert,
         bindings = new[] { stream.Project, stream.Decide, stream.Transform, stream.Commit }
@@ -633,12 +633,12 @@ internal static class Program
         if (output.Exists && (output.LinkTarget != null || output.EnumerateFileSystemInfos().Any()))
             throw new IOException("Choose a new or empty output directory.");
         parent.Create();
-        string stage = Path.Combine(parent.FullName, $".monad-{Guid.NewGuid():N}");
+        string stage = Path.Combine(parent.FullName, $".give-{Guid.NewGuid():N}");
         Directory.CreateDirectory(stage);
         try
         {
             File.WriteAllBytes(Path.Combine(stage, assembly + ".dll"), image);
-            if (runtime != null) File.WriteAllBytes(Path.Combine(stage, "Monad.Runtime.dll"), runtime);
+            if (runtime != null) File.WriteAllBytes(Path.Combine(stage, "Give.Runtime.dll"), runtime);
             if (wasm != null) File.WriteAllBytes(Path.Combine(stage, assembly + ".wasm"), wasm);
             if (runtimeConfig != null) File.WriteAllBytes(Path.Combine(stage, assembly + ".runtimeconfig.json"), runtimeConfig);
             File.WriteAllBytes(Path.Combine(stage, "api.json"), api);

@@ -3,7 +3,7 @@
 
 using System.Collections.Immutable;
 
-namespace Monad.Computation;
+namespace Give.Computation;
 
 /// <summary>Intervals describe successful evaluations only. A safe check never
 /// licenses skipping its operands, guards, predecessors, or their possible faults.

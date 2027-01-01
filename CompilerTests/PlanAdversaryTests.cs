@@ -2,16 +2,16 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Collections.Immutable;
-using Monad.Computation;
+using Give.Computation;
 
-namespace Monad;
+namespace Give;
 
 /// <summary>Independent, source-free checks of plan visibility, completion and stream specialization.</summary>
 public static class PlanAdversaryTests
 {
     public static void Test()
     {
-        bool stress = Environment.GetEnvironmentVariable("MONADSHARP_STRESS") == "1";
+        bool stress = Environment.GetEnvironmentVariable("GIVE_STRESS") == "1";
         int visibility = Visibility(stress ? 32 : 16);
         DeepScopes();
         int permissions = Histories(stress ? 6 : 4);

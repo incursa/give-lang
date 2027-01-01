@@ -4,7 +4,7 @@
 using System.Buffers;
 using System.Numerics;
 
-namespace Monad.Runtime;
+namespace Give.Runtime;
 
 /// <summary>Borrow the input and write a prefix of destination. Return the number of bytes written.</summary>
 public delegate int BufferKernel(ReadOnlySpan<byte> input, Span<byte> destination);

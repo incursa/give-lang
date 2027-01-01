@@ -6,6 +6,7 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../Computation/Monad.Computation.csproj" />
+    <ProjectReference Include="../Computation/Give.Computation.csproj" />
+    <ProjectReference Include="../Runtime/Give.Runtime.csproj" />
   </ItemGroup>
 </Project>

@@ -17,8 +17,8 @@ module.exports = async (session, updates) => {
         return event.diagnostics;
     };
     const open = (target,text) => session.sendNotification('textDocument/didOpen',
-        {textDocument:{...target,languageId:'monadsharp',text}});
-    const profile = (textDocument, extra = {}) => session.sendRequest('monadsharp/profile',{textDocument,...extra});
+        {textDocument:{...target,languageId:'give',text}});
+    const profile = (textDocument, extra = {}) => session.sendRequest('give/profile',{textDocument,...extra});
     const edit = async (textDocument,text) => {
         ++textDocument.version;
         await session.sendNotification('textDocument/didChange',{textDocument,contentChanges:[{text}]});
@@ -26,7 +26,7 @@ module.exports = async (session, updates) => {
     };
     const option = async enabled => {
         await session.sendNotification('workspace/didChangeConfiguration',
-            {settings:{monadsharp:{embeddedLanguages:{enabled}}}});
+            {settings:{give:{embeddedLanguages:{enabled}}}});
         await profile(value);
     };
     const fixes = (range,only=['quickfix']) => session.sendRequest('textDocument/codeAction',
@@ -36,7 +36,7 @@ module.exports = async (session, updates) => {
     const manifest = JSON.stringify({schema:'give.project.v3',source:'Cards.gv'});
     try {
         await open(value,source);
-        const attached = await session.sendRequest('monadsharp/giveProject',{textDocument:value,manifest});
+        const attached = await session.sendRequest('give/giveProject',{textDocument:value,manifest});
         assert(attached.valid);
         const [warning] = diagnostics(value);
         assert.equal(warning.code,'JSON003');
@@ -66,7 +66,7 @@ module.exports = async (session, updates) => {
         const order = 'namespace Cart; import Core; public string Label(int n){return Send("?",$$"""{"n":{{n}},"🚲":!}""");}';
         await open(api,spec);
         await open(client,order);
-        assert((await session.sendRequest('monadsharp/givePackage',{textDocuments:[api,client]})).valid);
+        assert((await session.sendRequest('give/givePackage',{textDocuments:[api,client]})).valid);
         const starts = () => diagnostics(client).map(d => d.range.start.character);
         assert.deepEqual(starts(),[order.indexOf('!')]);
         await edit(api,spec.replace('data json','name json'));
@@ -80,7 +80,7 @@ module.exports = async (session, updates) => {
         assert.deepEqual(starts(),[]);
         await edit(api,spec);
         assert.deepEqual(starts(),[order.indexOf('!')]);
-        await session.sendRequest('monadsharp/givePackage',{textDocuments:[]});
+        await session.sendRequest('give/givePackage',{textDocuments:[]});
         console.log('PASS advisory JSON, escaped quick fix, Run eligibility, opt out and cross-file metadata edits');
     } finally {
         updates.off('update', on);

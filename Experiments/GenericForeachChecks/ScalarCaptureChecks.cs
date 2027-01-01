@@ -4,9 +4,9 @@
 using System.Collections.Immutable;
 using System.Security.Cryptography;
 using System.Text;
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.MapExecution;
+using Give.Compiler;
+using Give.Computation;
+using Give.MapExecution;
 
 internal static class ScalarCaptureChecks
 {
@@ -62,12 +62,12 @@ internal static class ScalarCaptureChecks
             return (Pin(module.Write()), plan);
         }
 
-        // Original .37 digests for the two previously successful links.
+        // Keep the .37 module digests and pin the Give plans for both links.
         var clean = Example(identity, 7);
         Check(clean == ("da2537550c5da080a3a46db55a1de9caf416d056c9b8bba89e46c578d198d054",
-            "c54eb317263159b4b43853d25705aed5922ccd8a56edddae2acf74625f6dd704"), "Generic image changed.");
+            "198e18695dc43f2fe6e9fa6c54107d4bcb5b755ffa510a26bf3d3afdf0b58fb3"), "Generic image changed.");
         Check(Example(ordinary, 8) == ("a951fb1edfab494d3982ed0d0104ba7256429202a218b9ce41b973f775340ec0",
-            "5ad9b9764619231158f97f5ef1ae79e6e59f9e20fe74793e340893d391eddead"), "Ordinary image changed.");
+            "28bb205c3050ff746a638cc662c7d5dd08a7af3df87845e65c512bd52a705946"), "Ordinary image changed.");
 
         foreach (string name in new[] { "T", "x" })
         {

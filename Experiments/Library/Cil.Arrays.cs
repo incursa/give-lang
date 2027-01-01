@@ -5,10 +5,10 @@ using System.Buffers.Binary;
 using System.Reflection;
 using System.Reflection.Emit;
 using System.Text.Json;
-using Monad.Computation;
-using LoopValue = Monad.Library.ArrayLoops.Node;
+using Give.Computation;
+using LoopValue = Give.Library.ArrayLoops.Node;
 
-namespace Monad.Library;
+namespace Give.Library;
 
 public static partial class Cil
 {
@@ -144,7 +144,7 @@ public static partial class Cil
                 il.Emit(OpCodes.Ldarg_0); Number(i); il.Emit(OpCodes.Ldelem_Ref); Set(buffers[i]);
                 Input(i); Fail(OpCodes.Brfalse, 5);
                 Input(i); il.Emit(OpCodes.Ldlen); il.Emit(OpCodes.Conv_I4);
-                Number(Monad.Runtime.Library.MaxUnits); Fail(OpCodes.Bgt, 5);
+                Number(Give.Runtime.Library.MaxUnits); Fail(OpCodes.Bgt, 5);
             }
             var result = Demand(loops.Result);
             il.Emit(OpCodes.Ldarg_1); Get(result); il.Emit(OpCodes.Stind_I4);

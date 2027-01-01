@@ -8,7 +8,7 @@
     <CheckForOverflowUnderflow>true</CheckForOverflowUnderflow>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../../Compiler/Monad.Compiler.csproj" />
+    <ProjectReference Include="../../../Compiler/Give.Compiler.csproj" />
     <None Update="*.gv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../../examples/collections/Sequences.gv;../../../examples/collections/Stack.gv;../../../examples/collections/IndexedDictionary.gv;../../../examples/collections/Dictionary.gv"
           Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />

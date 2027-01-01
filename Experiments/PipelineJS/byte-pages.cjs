@@ -17,7 +17,7 @@ const out = path.resolve(process.argv[2]);
 fs.mkdirSync(out);
 
 function compile(...args) {
-    const tool = "Experiments/Library/bin/Release/net10.0/Monad.Library.dll";
+    const tool = "Experiments/Library/bin/Release/net10.0/Give.Library.dll";
     const result = spawnSync("dotnet", [tool, ...args], {timeout:30000});
     if (result.error) throw result.error;
     assert.equal(result.status, 0, args.join(" ") + "\n" + result.stderr);

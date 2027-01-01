@@ -111,18 +111,18 @@ def bodies(doc):
 
 def controls(folder, listing):
     ordinary = json.loads(convert(folder, "gasm", ORDINARY, "json", "owned"))
-    require(ordinary["schema"] == "give.entries.v1" and bodies(ordinary) == ["monad.computation.v1"] * 2,
+    require(ordinary["schema"] == "give.entries.v1" and bodies(ordinary) == ["give.computation.v1"] * 2,
             "A named call was mistaken for a range")
     primary = roundtrip(folder, listing, binary())
-    require(bodies(primary) == ["monad.computation.v7"], "Range body label")
+    require(bodies(primary) == ["give.computation.v7"], "Range body label")
     op = primary["bodies"][0]["exports"][0]["plan"]["steps"][-1]["activity"]
     require((op["name"], op["form"], op["effect"], op["type"], op["inputs"]) ==
             ("CodePointRange", "apply", "pure", "text", [1, 2, 3]), "Wrong range instruction")
     previous = (HERE / "examples/Columns.gasm").read_bytes()
     require(convert(folder, "gasm", previous, "gmb", "columns") == column_binary(), "Profile 15 changed")
     combo = roundtrip(folder, HEADER + previous[len(COLUMN_HEADER):] + listing[len(HEADER):])
-    require(bodies(combo) == ["monad.computation.v6", "monad.computation.v7"], "Mixed body labels")
-    require(bodies(roundtrip(folder, MIXED)) == ["monad.computation.v7"], "Mixed operation precedence")
+    require(bodies(combo) == ["give.computation.v6", "give.computation.v7"], "Mixed body labels")
+    require(bodies(roundtrip(folder, MIXED)) == ["give.computation.v7"], "Mixed operation precedence")
     # A range in an entry leaves unrelated embedded scalar labels alone.
     split = roundtrip(folder, HEADER + COLUMN_LINKED[len(COLUMN_HEADER):] + listing[len(HEADER):])
     require(split["library"]["schema"] == "give.composition.v11" and
@@ -134,11 +134,11 @@ def controls(folder, listing):
     site = dormant["bodies"][0]["exports"][0]["plan"]["steps"][3]["activity"]
     require(site["guards"] == [2] and site["after"] == [3], "Lost obligations")
     step = roundtrip(folder, ITERATION)
-    require(bodies(step) == ["monad.computation.v7", "monad.computation.v1"], "Step labels")
+    require(bodies(step) == ["give.computation.v7", "give.computation.v1"], "Step labels")
     linked = roundtrip(folder, LINKED)
     part = linked["library"]["parts"][0]["plan"]
     require(linked["library"]["schema"] == "give.composition.v12" and part["schema"] == "give.scalar.v18"
-            and part["body"]["schema"] == "monad.computation.v7" and bodies(linked) == ["monad.computation.v1"],
+            and part["body"]["schema"] == "give.computation.v7" and bodies(linked) == ["give.computation.v1"],
             "Linked range labels")
     return primary, linked
 
@@ -163,11 +163,11 @@ def mutations(listing, primary, linked, prior_json):
     yield "gasm", (HERE / "examples/Columns.gasm").read_bytes().replace(COLUMN_HEADER, HEADER), "ranges"
     for new, old in [(b"give.composition.v12", b"give.composition.v11"),
                      (b"give.scalar.v18", b"give.scalar.v17"),
-                     (b"monad.computation.v7", b"monad.computation.v6")]:
+                     (b"give.computation.v7", b"give.computation.v6")]:
         nested = json.dumps(linked).encode()
         require(new in nested, "Missing linked label")
         yield "json", nested.replace(new, old), "ranges"
-    yield "json", data.replace(b"monad.computation.v7", b"monad.computation.v6"), "ranges"
+    yield "json", data.replace(b"give.computation.v7", b"give.computation.v6"), "ranges"
     yield "json", data.replace(b'"pure"', b'"read"'), "ranges"
     yield "json", data.replace(b'CodePointRange', b'CodePointRange.text'), "ranges"
     for bad in (b"scalar.range.i32", b"scalar.Range", b"CodePointRange", b"scalar.at"):

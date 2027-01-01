@@ -3,7 +3,7 @@
 
 using System.Runtime.ExceptionServices;
 
-namespace Monad.Runtime;
+namespace Give.Runtime;
 
 /// <summary>Bounded waves over a borrowed synchronous stream. Only for pure reductions
 /// over independent LF records. Return a private complete vector per block.

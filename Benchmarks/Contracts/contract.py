@@ -146,14 +146,14 @@ def check(requirement: Requirement, value: Value) -> list[Issue]:
 
 def from_export(api, export: str) -> tuple[Method, ...]:
     """Decode only what public CIL library metadata can establish."""
-    if api["schema"] not in ("monadsharp.library.v1", "monadsharp.library.v2"):
+    if api["schema"] not in ("give.library.v1", "give.library.v2"):
         raise ValueError("Unknown library schema")
     selected, = (item for item in api["exports"] if item["name"] == export)
     methods = []
     for declaration in selected["clrImports"]:
         effect = declaration["effect"]
         groups = tuple(declaration.get("groups", ()))
-        if "groups" in declaration and (not groups or api["schema"] != "monadsharp.library.v2"):
+        if "groups" in declaration and (not groups or api["schema"] != "give.library.v2"):
             raise ValueError("Invalid grouped declaration")
         method = Method(declaration["name"],
                         tuple(declaration[k] for k in ("input", "secondInput") if k in declaration),

@@ -13,7 +13,7 @@ export DOTNET_PROCESSOR_COUNT=2
 work=$(mktemp -d)
 mkdir "$work/feed"
 dotnet build Experiments/Library -c Release -m:2 -nr:false --source "$work/feed" -p:NuGetAudit=false
-dotnet Experiments/Library/bin/Release/net10.0/Monad.Library.dll build \
+dotnet Experiments/Library/bin/Release/net10.0/Give.Library.dll build \
   Benchmarks/MatchedNext/Service/Quote.msproj.json "$work/lib"
 dotnet build Experiments/ServiceParity -c Release -m:2 -nr:false --source "$work/feed" \
   -p:NuGetAudit=false -p:RuleDir="$work/lib" --artifacts-path "$work/check"

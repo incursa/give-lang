@@ -1,14 +1,14 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-using Monad.Compiler;
+using Give.Compiler;
 
-namespace Monad;
+namespace Give;
 
 /// <summary>Cross-check source expectations at binding, emission and execution boundaries.</summary>
 /// <remarks>
 /// The normal suite enumerates all binary callback kind pairs for an int result.
-/// MONADSHARP_STRESS=1 widens nominal identity, identifier edits and arithmetic vectors.
+/// GIVE_STRESS=1 widens nominal identity, identifier edits and arithmetic vectors.
 /// Execution uses the default schedule. Identifier edits check agreement between layers,
 /// while the extraction cases additionally predict values, effects and failures directly.
 /// </remarks>
@@ -16,7 +16,7 @@ internal static class SemanticBoundaryTests
 {
     public static void Test()
     {
-        bool stress = Environment.GetEnvironmentVariable("MONADSHARP_STRESS") == "1";
+        bool stress = Environment.GetEnvironmentVariable("GIVE_STRESS") == "1";
         DeepBindingTests.Test(stress ? 20000 : 4096);
         int errors = ScopeAndDiagnostics();
         int nominal = NominalMatrix(stress ? 24 : 6);

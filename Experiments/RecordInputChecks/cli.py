@@ -9,7 +9,7 @@ import subprocess
 from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[1]
-LIB = ROOT / "Library/bin/Release/net10.0/Monad.Library.dll"
+LIB = ROOT / "Library/bin/Release/net10.0/Give.Library.dll"
 RUN = ROOT / "RecordRunner/bin/Release/net10.0/RecordRunner.dll"
 
 

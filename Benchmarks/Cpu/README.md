@@ -69,11 +69,11 @@ cannot assume. The host does not pin a physical core.
 The emitted library handles dependency evaluation and addition. C# performs
 the inner loop in every variant. This experiment isolates scheduling and
 interop on a deterministic compute workload. It does not measure native
-MonadSharp loop throughput, I/O scalability or cross-program performance.
+Give loop throughput, I/O scalability or cross-program performance.
 
 ## Read the JSON
 
-The executable writes one compact `monadsharp.cpu-a.v1` object per invocation.
+The executable writes one compact `give.cpu-a.v1` object per invocation.
 It checks the first result and compares all later results against it. The
 first call and three warmups precede the baseline pass. Keep tiny and heavy
 runs in separate processes so one profile cannot train the other.

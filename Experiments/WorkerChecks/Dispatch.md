@@ -59,7 +59,7 @@ var receipt = await runner.RunScheduledAsync(
 Console.WriteLine($"{receipt} from {work.Starts} traversals and {work.Hits} reuses");
 ```
 
-Use `Monad.Runtime` and `Monad.MapExecution`. Supply a fresh `ReadyLoops` for each invocation and read its counters after completion. Pass `reference: true` for checked execution. Existing `RunAsync` and `RunCheckedAsync` keep their original behavior. The ambient CPU policy limits spare helpers across related calls. Each external caller still supplies a lane. `maxPending` separately bounds admitted host operations per request.
+Use `Give.Runtime` and `Give.MapExecution`. Supply a fresh `ReadyLoops` for each invocation and read its counters after completion. Pass `reference: true` for checked execution. Existing `RunAsync` and `RunCheckedAsync` keep their original behavior. The ambient CPU policy limits spare helpers across related calls. Each external caller still supplies a lane. `maxPending` separately bounds admitted host operations per request.
 
 [The scheduler](../MapExecution/EntryRunner.ReadyLoops.cs) considers up to 32 direct root calls to host-free integer helpers containing a loop, each fed by one existing integer, text or byte argument. It keys a successful result by the verified callee and input slot within this request. Equal bytes in different slots stay distinct. Even a host marked pure excludes a helper. A call quota, iteration options (including a user observer), or linked scalar composition keeps ordinary execution.
 

@@ -46,8 +46,8 @@ public int main(int n)
 // project is a separate action and never overwrites an existing file.
 function register(api, context, editorFor, appPaths, sync, onDidChangeProfile) {
     const folder = folderSession.get(context);
-    const selector = [{language:'monadsharp',scheme:'file',pattern:'**/*.{gv,give}'},
-        {language:'monadsharp',scheme:'untitled'}];
+    const selector = [{language:'give',scheme:'file',pattern:'**/*.{gv,give}'},
+        {language:'give',scheme:'untitled'}];
     const standalone = doc => profiles.isDraft(doc) || (profiles.isGive(doc) && !profiles.members.has(doc));
     const canCreate = doc => profiles.isDraft(doc) && !doc.uri.authority &&
         api.workspace.isTrusted && !api.env.remoteName;
@@ -56,9 +56,9 @@ function register(api, context, editorFor, appPaths, sync, onDidChangeProfile) {
         changed, onDidChangeProfile(()=>changed.fire()),
         api.workspace.onDidGrantWorkspaceTrust(()=>changed.fire()),
         api.workspace.onDidSaveTextDocument(doc=>{ if (profiles.isDraft(doc)) changed.fire(); }),
-        api.commands.registerCommand('monadsharp.suggest', async target => {
+        api.commands.registerCommand('give.suggest', async target => {
             const editor = editorFor(target);
-            if (!editor || editor.document.languageId !== 'monadsharp') return;
+            if (!editor || editor.document.languageId !== 'give') return;
             if (editor !== api.window.activeTextEditor)
                 await api.window.showTextDocument(editor.document, editor.viewColumn);
             return api.commands.executeCommand('editor.action.triggerSuggest');
@@ -98,17 +98,17 @@ function register(api, context, editorFor, appPaths, sync, onDidChangeProfile) {
                 const lenses = [];
                 const header = new api.Range(0,0,0,0);
                 if (empty) lenses.push(new api.CodeLens(header, {
-                    title:'Show Give suggestions',command:'monadsharp.suggest',arguments:[doc.uri]
+                    title:'Show Give suggestions',command:'give.suggest',arguments:[doc.uri]
                 }));
                 if (canCreate(doc))
                     lenses.push(new api.CodeLens(header, {
                         title:doc.isUntitled || doc.isDirty ? 'Save as Give project' : 'Create Give project',
-                        command:'monadsharp.createProject',arguments:[doc.uri]
+                        command:'give.createProject',arguments:[doc.uri]
                     }));
                 return lenses;
             }
         }),
-        api.commands.registerCommand('monadsharp.createProject', async target => {
+        api.commands.registerCommand('give.createProject', async target => {
             try {
                 const doc = editorFor(target)?.document;
                 let project = await createProject(api,context,appPaths,doc,target?.destination);
@@ -116,8 +116,8 @@ function register(api, context, editorFor, appPaths, sync, onDidChangeProfile) {
                 if (project !== doc) {
                     // A file association such as Graphviz can own .gv outside
                     // Give 101. Only switch the newly requested document.
-                    if (project.languageId !== 'monadsharp')
-                        project = await api.languages.setTextDocumentLanguage(project,'monadsharp');
+                    if (project.languageId !== 'give')
+                        project = await api.languages.setTextDocumentLanguage(project,'give');
                     await api.window.showTextDocument(project,{preview:false});
                 }
                 await sync(project);

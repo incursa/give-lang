@@ -26,7 +26,7 @@ module.exports = async function applicationReplayHost(api,until) {
         docs.push(doc);
         await show(doc);
         await until(async()=>!(await command('vscode.executeCodeLensProvider',doc.uri))
-            .some(lens=>lens.command?.command==='monadsharp.createProject'));
+            .some(lens=>lens.command?.command==='give.createProject'));
         return doc;
     }
 
@@ -42,7 +42,7 @@ module.exports = async function applicationReplayHost(api,until) {
         });
         const closed=api.debug.onDidTerminateDebugSession(s=>{ if (s.id===session?.id) ended=true; });
         try {
-            assert(await command('monadsharp.replayGiveRun',doc.uri));
+            assert(await command('give.replayGiveRun',doc.uri));
             await until(()=>stops.length);
             assert.equal(session.configuration.name,'Give last run');
             assert.equal(typeof session.configuration.capture,'string');
@@ -102,20 +102,20 @@ module.exports = async function applicationReplayHost(api,until) {
     }
 
     try {
-        await api.extensions.getExtension('incursa.monadsharp-research').activate();
+        await api.extensions.getExtension('incursa.give-research').activate();
         const chain=Array.from({length:150},(_,i)=>'var v'+i+' = '+(i?'v'+(i-1):'n')+' + 1;').join('\n');
         const split=await project('Split','namespace Orders;\npublic int main(int n){\n'+chain+'\nreturn v149;\n}\n');
-        const value=await command('monadsharp.runGive',{input:'4'});
+        const value=await command('give.runGive',{input:'4'});
         assert.equal(Number(JSON.parse(value)),154);
         await inspect(split,0,value,'154',[[3,'n +','Add'],[152,'v148 +','Add']]);
 
         const receipt=await project('Receipt',await fs.readFile(path.join(root,'examples/learn/Receipt.gv'),'utf8'));
-        const text=await command('monadsharp.runGive',{input:'0'});
+        const text=await command('give.runGive',{input:'0'});
         assert.match(text,/positive box count/);
         await inspect(receipt,3,text,undefined,[[5,'Console.WriteLine','WriteLine'],[10,'Console.WriteLine','WriteLine']],7);
 
         const ask=await project('Prompt',await fs.readFile(path.join(root,'Experiments/ConsoleChecks/Prompt.gv'),'utf8'));
-        running=command('monadsharp.runGive',ask.uri);
+        running=command('give.runGive',ask.uri);
         await until(()=>consoles.length);
         consoles[0].sendText('Tess🪁');
         consoles[0].sendText('4');

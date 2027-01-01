@@ -4,9 +4,9 @@
 using System.Collections.Immutable;
 using System.Security.Cryptography;
 using System.Text;
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.MapExecution;
+using Give.Compiler;
+using Give.Computation;
+using Give.MapExecution;
 
 // The first failed field ends a private whole-record observation. A later
 // pure field must not open a cursor, even if the caller observes only a tag.

@@ -46,7 +46,7 @@ module.exports = async function linkedReplayHost(api,until,root,extension) {
         const caller=path.join(dir,'ThermalUnits.gv');
         await fs.writeFile(caller,body);
         await fs.writeFile(caller+'.json',JSON.stringify({schema:'give.project.v3',source:'ThermalUnits.gv'}));
-        const bytes=execFileSync('dotnet',[path.join(extension,'server/tools/Monad.Library.dll'),
+        const bytes=execFileSync('dotnet',[path.join(extension,'server/tools/Give.Library.dll'),
             'pack','ThermalUnits',caller]);
         await fs.writeFile(uri.fsPath,bytes);
         return {uri,sha256:createHash('sha256').update(bytes).digest('hex')};
@@ -57,7 +57,7 @@ module.exports = async function linkedReplayHost(api,until,root,extension) {
     const {sessions,show,view,capture,finish,selected,toggle,dispose} = require('./linkedSession.cjs')(api,until);
     const bind = async (doc,version=pin)=>{
         await show(doc);
-        const reply=await cmd('monadsharp.bindGiveLibrary',{sources:[doc.uri],modules:[version],recordEntries:[]});
+        const reply=await cmd('give.bindGiveLibrary',{sources:[doc.uri],modules:[version],recordEntries:[]});
         assert.equal(reply?.valid,true);
     };
     const narrowed='Narrow(numerator / Five)';
@@ -69,10 +69,10 @@ module.exports = async function linkedReplayHost(api,until,root,extension) {
         assert.equal(data['Lexical site 1'],'Compare.gv:'+(visit+4)+':'+(visit===1?17:18));
         const call='ReadingFahrenheitTenths(CelsiusReadingTenths('+(visit===1?'n':'n + 5')+'))';
         await until('pinned Narrow',()=>selected(lib,narrowed));
-        await cmd('monadsharp.showGiveReplaySite');
+        await cmd('give.showGiveReplaySite');
         await until('exact spelling of call '+visit,()=>selected(doc,call));
         assert.equal(doc.offsetAt(api.window.activeTextEditor.selection.start),source.indexOf(call));
-        await cmd('monadsharp.showGiveReplaySite');
+        await cmd('give.showGiveReplaySite');
         await until('return to verified operation',()=>selected(lib,narrowed));
         assert.equal((await s.info()).Event,data.Event);
     };
@@ -107,7 +107,7 @@ module.exports = async function linkedReplayHost(api,until,root,extension) {
         assert(caller && normal.replies.some(r=>r.request_seq===caller.seq &&
             r.body?.breakpoints.some(bp=>bp.verified && bp.line===7)));
         const model=recorded['Plan SHA-256'];
-        assert.equal(model,'209e35d392ba031ddce83f0a7807f088769d0433c1947a73f68ba6e3d1caaa41');
+        assert.equal(model,'c10571ea09e3a90800b19966e34eceda07b5320ba543a0e3a62cafc5516c4e27');
         assert(!await normal.verified(local.uri.fsPath,14,12));
         assert(!await normal.verified(b.uri.fsPath,7,12));
         for (const n of [1,2]) {
@@ -153,9 +153,9 @@ module.exports = async function linkedReplayHost(api,until,root,extension) {
         // The first response may arrive only after the replacement is live.
         await fs.writeFile(path.join(box,'hold-linked'),'1',{flag:'wx'});
         await show(a);
-        const late=cmd('monadsharp.replayGiveLinked',{input:'5'});
+        const late=cmd('give.replayGiveLinked',{input:'5'});
         await until('completed old linked trace',()=>fs.stat(path.join(box,'linked-ready')).then(()=>true,()=>false));
-        await cmd('monadsharp.detachGivePackage');
+        await cmd('give.detachGivePackage');
         await bind(b);
         const peer=await capture(b,5);
         await fs.writeFile(path.join(box,'release-linked'),'1',{flag:'wx'});
@@ -205,19 +205,19 @@ module.exports = async function linkedReplayHost(api,until,root,extension) {
         const mixed=await pack(mixedSource);
         await bind(single,mixed);
         const count=sessions.length;
-        assert.equal(await cmd('monadsharp.replayGiveLinked',{input:'5'}),undefined);
+        assert.equal(await cmd('give.replayGiveLinked',{input:'5'}),undefined);
         assert.equal(sessions.length,count);
         const normalized=await api.workspace.openTextDocument(api.Uri.parse(address(mixed)));
         assert.equal(normalized.getText(),movedSource);
         assert.notEqual(normalized.getText(),mixedSource);
         assert.equal(normalized.languageId,'plaintext');
         await show(single);
-        assert.equal(await cmd('monadsharp.replayGiveLinked',{input:'5'}),undefined);
+        assert.equal(await cmd('give.replayGiveLinked',{input:'5'}),undefined);
         assert.equal(sessions.length,count);
         assert.equal(await calls(),original+'plan\n'.repeat(9));
         const logs=path.join(box,'profile/logs');
         for (const filename of await fs.readdir(logs,{recursive:true})) {
-            if (!filename.endsWith('-MonadSharp.log')) continue;
+            if (!filename.endsWith('-Give.log')) continue;
             const messages=(await fs.readFile(path.join(logs,filename),'utf8')).split('\n');
             assert(!messages.some(m=>m.includes('"method":"textDocument/didOpen"') && m.includes('"uri":"give-module:')));
         }
@@ -226,6 +226,6 @@ module.exports = async function linkedReplayHost(api,until,root,extension) {
         const points=api.debug.breakpoints.filter(bp=>bp===sub || bp.location?.uri.toString()===address(pin));
         if (points.length) api.debug.removeBreakpoints(points);
         await dispose();
-        await cmd('monadsharp.detachGivePackage');
+        await cmd('give.detachGivePackage');
     }
 };

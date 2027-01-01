@@ -4,9 +4,9 @@
 using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.MapExecution;
+using Give.Compiler;
+using Give.Computation;
+using Give.MapExecution;
 
 // A read-bearing module is a source-backed contract. The saved body never
 // grants host authority; the consuming application must bind that authority.

@@ -6,13 +6,13 @@ From the repository root with a .NET 10 SDK and POSIX shell, run
 
 ```sh
 sh Benchmarks/UTS/run.sh --check
-sh Benchmarks/UTS/run.sh --once T3 MonadCil 2 256
+sh Benchmarks/UTS/run.sh --once T3 GiveCil 2 256
 sh Benchmarks/UTS/run.sh --repeat 3 > tmp/uts-A.json
 python3 Benchmarks/UTS/oracle.py
 python3 Benchmarks/UTS/reference.py > tmp/uts-B.json
 ```
 
-Run the check first to create `tmp/` before redirecting output. Build logs go to stderr. All build products and the optional reference download stay under `tmp/`. The Python checks use the standard library. The last command requires macOS or Linux, Python 3.10+, a C compiler named `cc` and network access on first use. No input files are needed. For a single case, choose `T1|T3 CSharp|MonadCil workers cutoff`. Workers include the caller (1–8). Cutoff zero disables transfers. Positive cutoffs up to 4,130,071 count visits between checks, independent of depth. For repeated launches, use `dotnet tmp/uts-build/bin/UTS/release/UTS.dll --once T3 MonadCil 2 256` after building.
+Run the check first to create `tmp/` before redirecting output. Build logs go to stderr. All build products and the optional reference download stay under `tmp/`. The Python checks use the standard library. The last command requires macOS or Linux, Python 3.10+, a C compiler named `cc` and network access on first use. No input files are needed. For a single case, choose `T1|T3 CSharp|GiveCil workers cutoff`. Workers include the caller (1–8). Cutoff zero disables transfers. Positive cutoffs up to 4,130,071 count visits between checks, independent of depth. For repeated launches, use `dotnet tmp/uts-build/bin/UTS/release/UTS.dll --once T3 GiveCil 2 256` after building.
 
 ## Inputs and checks
 
@@ -36,7 +36,7 @@ A state is the SHA-1 digest of 16 zero bytes followed by a big-endian 32-bit see
 
 ## Interpreting the JSON
 
-**A, matched kernels.** [Program.cs](Program.cs) runs one full warmup per case and reverses case order each round. Release builds disable tiered compilation. Each sample times root initialization through final reduction, including thread creation, queue operations, checksumming and joins. The process CPU and precise managed allocation deltas bracket that interval. Collection counts are by generation. Peak working set covers the entire process and is null when the platform reports zero. Allocations exclude native costs. Compare CSharp and MonadCil at equal worker count and cutoff to probe the compiled decision cost. Compare scheduling policies within an engine.
+**A, matched kernels.** [Program.cs](Program.cs) runs one full warmup per case and reverses case order each round. Release builds disable tiered compilation. Each sample times root initialization through final reduction, including thread creation, queue operations, checksumming and joins. The process CPU and precise managed allocation deltas bracket that interval. Collection counts are by generation. Peak working set covers the entire process and is null when the platform reports zero. Allocations exclude native costs. Compare CSharp and GiveCil at equal worker count and cutoff to probe the compiled decision cost. Compare scheduling policies within an engine.
 
 The team entries show worker results, peak stack length, batches, transfers, transferred roots and milliseconds waiting for work. The initial root is credited to worker zero outside the batches. The max/mean node ratio measures final load distribution. Monitor wait time includes wakeup and reacquisition, excludes initial lock contention and is zero for static assignment even when one worker finishes early. The skipped inverse-CDF count is inferred from T1 depth-ten visits, where the guard prevents 3,098,802 calls. T3 has no such operation. Hash and branch counts follow from one of each per node. No cancellations or dropped work are modeled.
 
@@ -47,9 +47,9 @@ If the shared benchmark harness is installed in the checkout, this separate proc
 ```sh
 python3 Benchmarks/Harness/run.py --name uts --variant t3-cil-256 --track B \
     --workers 2 --source 9b6188d --input T3 --units 4112897 --unit nodes \
-    --expect-json '{"tree":"T3","engine":"MonadCil","workers":2,"cutoff":256,"result":{"nodes":4112897,"leaves":3599034,"depth":1572,"checksum":"30cc16e1abec82e3"}}' \
+    --expect-json '{"tree":"T3","engine":"GiveCil","workers":2,"cutoff":256,"result":{"nodes":4112897,"leaves":3599034,"depth":1572,"checksum":"30cc16e1abec82e3"}}' \
     --version-cmd 'dotnet --version' --out tmp/uts-harness.json --warmup 1 --repeat 3 \
-    -- dotnet tmp/uts-build/bin/UTS/release/UTS.dll --once T3 MonadCil 2 256
+    -- dotnet tmp/uts-build/bin/UTS/release/UTS.dll --once T3 GiveCil 2 256
 ```
 
 ## Exploratory measurements and next steps
@@ -61,9 +61,9 @@ These are three-run wall-time medians in milliseconds under contention on macOS 
 | Tree and decision | One worker | Two static | Two, every node | Two, every 256 | Two, every 65,536 |
 |---|---:|---:|---:|---:|---:|
 | T1 C# | 714 | 597 | 407 | 367 | 513 |
-| T1 MonadSharp CIL | 704 | 605 | 420 | 389 | 513 |
+| T1 Give CIL | 704 | 605 | 420 | 389 | 513 |
 | T3 C# | 694 | 443 | 394 | 357 | 363 |
-| T3 MonadSharp CIL | 689 | 453 | 397 | 363 | 360 |
+| T3 Give CIL | 689 | 453 | 397 | 363 | 360 |
 
 T1 static workers visited 3,513,379 and 616,692 nodes. T3 split into 2,655,393 and 1,457,504. At 256 visits between checks, the median C# max/mean ratio fell from 1.701 to 1.001 on T1 and from 1.291 to 1.002 on T3. T1 C# required 278 transfers versus 16 on T3. Polling every node raised T1 C# CPU time from 722 to 811 ms. Polling every 65,536 visits gave almost exact final balance but 286 ms of combined worker wait versus 10 ms at 256. Node distribution alone hides idle gaps.
 

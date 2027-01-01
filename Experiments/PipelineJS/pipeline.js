@@ -97,8 +97,8 @@
         fields(map, "schema order input output item", role);
         fields(map.item, "schema exports", role + " item");
         const entries = map.item.exports;
-        check(map.schema === "monad.map.v1" && map.order === "input" && map.input === "int" &&
-            map.output === "int" && map.item.schema === "monad.computation.v1" &&
+        check(map.schema === "give.map.v1" && map.order === "input" && map.input === "int" &&
+            map.output === "int" && map.item.schema === "give.computation.v1" &&
             Array.isArray(entries) && entries.length === 1, "Expected closed integer " + role + ".");
         fields(entries[0], "name plan", role + " export");
         const plan = entries[0].plan;
@@ -353,8 +353,8 @@
 
     function stagesFor(doc, wasm) {
         const isSegment = isSegmentSchema(doc.schema);
-        const explicit = isSegment || doc.schema === "monad.pipeline.v3";
-        const stages = doc.schema === "monad.pipeline.v1" ? [
+        const explicit = isSegment || doc.schema === "give.pipeline.v3";
+        const stages = doc.schema === "give.pipeline.v1" ? [
             ...(doc.filter === null ? [] : [{ kind: "filter", body: doc.filter }]),
             { kind: "map", body: doc.map }
         ] : doc.stages;
@@ -450,16 +450,16 @@
         const doc = document(bytes);
         check(typeof wasm === "boolean", "Expected a boolean wasm option.");
         if (wasm) check(typeof WebAssembly !== "undefined", "WebAssembly unavailable.");
-        const legacy = doc?.schema === "monad.pipeline.v1";
+        const legacy = doc?.schema === "give.pipeline.v1";
         const take = legacy ? null : doc?.take;
         check(take === null || (Number.isInteger(take) && take >= 0), "Invalid take.");
         if (isSegmentSchema(doc.schema)) return segments(doc, wasm);
-        check(legacy || doc.schema === "monad.pipeline.v2" || doc.schema === "monad.pipeline.v3",
-            "Expected monad.pipeline.v1/v2/v3 or give.segments.v1/v2.");
+        check(legacy || doc.schema === "give.pipeline.v2" || doc.schema === "give.pipeline.v3",
+            "Expected give.pipeline.v1/v2/v3 or give.segments.v1/v2.");
         fields(doc, "schema range reset cut decode reduction bins " + (legacy ? "filter map" : "stages take"), "pipeline");
         const { range, reduction, bins } = doc;
         fields(range, "schema order reset cut minimum", "range");
-        check(range.schema === "monad.ranges.v1" &&
+        check(range.schema === "give.ranges.v1" &&
             range.order === "input" && range.minimum === 1 && range.reset === "Lines.NextBlock" &&
             range.cut === "Lines.NextLine", "Expected an ordered line binding.");
         contract(doc.reset, range.reset, "total");

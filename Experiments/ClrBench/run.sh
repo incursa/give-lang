@@ -21,6 +21,6 @@ build_clrbench_project() {
 }
 printf 'SDK %s\n' "$(dotnet --version)"
 build_clrbench_project Experiments/Library "$work/tool"
-dotnet "$work/tool/Monad.Library.dll" build Experiments/ClrBench/Baseline.msproj.json "$work/lib" >&2
+dotnet "$work/tool/Give.Library.dll" build Experiments/ClrBench/Baseline.msproj.json "$work/lib" >&2
 build_clrbench_project Experiments/ClrBench "$work/bench" -p:BaselineDir="$work/lib"
 dotnet "$work/bench/ClrBench.dll" "$@"

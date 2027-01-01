@@ -47,12 +47,12 @@ function graph(...body) {
         previous: null
     }));
     const plan = { steps, roots: [steps.length], result: steps.length };
-    return { schema: "monad.map.v1", order: "input", input: "int", output: "int",
-        item: { schema: "monad.computation.v1", exports: [{ name: "Item", plan }] } };
+    return { schema: "give.map.v1", order: "input", input: "int", output: "int",
+        item: { schema: "give.computation.v1", exports: [{ name: "Item", plan }] } };
 }
 const base = JSON.parse(readFileSync(logPlan, "utf8"));
 // Keep the v1 suite even if the project exporter emits ordered stages.
-base.schema = "monad.pipeline.v1";
+base.schema = "give.pipeline.v1";
 delete base.stages;
 delete base.take;
 base.decode.name = "Numbers.Int32";
@@ -85,13 +85,13 @@ assert.deepEqual(histogram(Buffer.from("1\n0\n1")), [1n, 2n]);
 for (const bad of ["-1", "2"]) assert.throws(() => histogram(Buffer.from(bad)), /Histogram index/);
 
 const rejected = [
-    d => { d.schema = "monad.pipeline.v2"; }, d => { d.range.minimum = 2; },
+    d => { d.schema = "give.pipeline.v2"; }, d => { d.range.minimum = 2; },
     d => { d.range.cut = d.range.reset; }, d => { d.reset.failure = "abort"; },
     d => { d.cut.ownership = "owned"; }, d => { d.decode.effect = "read"; },
     d => { d.decode.name = "Other.Read"; }, d => { d.decode.failure = "total"; },
     d => { d.filter = {}; }, d => { delete d.filter; }, d => { d.map.input = "text"; },
     d => { d.extra = null; }, d => { d.bins = 2; }, d => { d.reduction = "min"; },
-    d => { d.reduction = "histogram"; d.bins = 65537; }, d => { d.map.item.schema = "monad.computation.v2"; },
+    d => { d.reduction = "histogram"; d.bins = 65537; }, d => { d.map.item.schema = "give.computation.v2"; },
     d => { d.map.item.exports[0].name = "Other"; }, d => { d.map.item.exports[0].plan.roots = [1, 1]; },
     d => { delete d.map.item.exports[0].plan.steps[0].activity.effect; },
     d => { d.map.item.exports[0].plan.steps[0].activity.literal = 1; },
@@ -125,7 +125,7 @@ const map = body => ({ kind: "map", body });
 const filter = body => ({ kind: "filter", body });
 function v2(stages, take = null) {
     const { map, filter, ...doc } = base;
-    return { ...doc, schema: "monad.pipeline.v2", stages, take };
+    return { ...doc, schema: "give.pipeline.v2", stages, take };
 }
 const inc = map(binary("Add", 1));
 const less = filter(binary("Less", 4));
@@ -178,7 +178,7 @@ assert.throws(() => read(Buffer.from(rawV2.replace('"take":2', '"take":0,"take":
 // invocation and must still be avoided by an unselected branch or filter.
 const checked = stage => ({ ...stage, arithmetic: "checked-i32" });
 const wrap = stage => ({ ...stage, arithmetic: "wrap-i32" });
-const v3 = (stages, take = null) => ({ ...v2(stages, take), schema: "monad.pipeline.v3" });
+const v3 = (stages, take = null) => ({ ...v2(stages, take), schema: "give.pipeline.v3" });
 for (const [op, arg, rhs, wrapped] of [
     ["Add", max, 1, -2147483648n], ["Add", min, -1, 2147483647n],
     ["Sub", min, 1, 2147483647n], ["Sub", max, -1, -2147483648n],

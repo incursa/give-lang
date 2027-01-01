@@ -22,10 +22,10 @@ exports.run = async () => {
     // A desktop host may restore the user's login PATH at startup.
     process.env.PATH = box+path.delimiter+process.env.PATH;
     process.env.TMPDIR = box;
-    const extension = api.extensions.getExtension('incursa.monadsharp-research');
+    const extension = api.extensions.getExtension('incursa.give-research');
     assert(extension, 'Missing local extension');
     const expected = api.workspace.isTrusted ?
-        path.join(box,'extensions','incursa.monadsharp-research-'+extension.packageJSON.version) :
+        path.join(box,'extensions','incursa.give-research-'+extension.packageJSON.version) :
         path.join(box,'unpacked','extension');
     assert.equal(extension.extensionPath,expected);
     assert.equal(api.workspace.workspaceFolders[0].uri.fsPath, root);
@@ -37,13 +37,13 @@ exports.run = async () => {
     const read = file=>fs.readFile(path.join(box,file),'utf8');
     const write = (file,data)=>fs.writeFile(path.join(box,file),data);
     const output = pattern=>api.workspace.textDocuments.some(d=>d.uri.scheme==='output' && pattern.test(d.getText()));
-    const draft = await api.workspace.openTextDocument({language:'monadsharp',content:
+    const draft = await api.workspace.openTextDocument({language:'give',content:
         'namespace Demo; import Give.Console; public int main(){Console.WriteLine("From package");return 0;}'});
     await api.window.showTextDocument(draft,{preview:false});
-    const create = destination=>cmd('monadsharp.createProject',{destination});
+    const create = destination=>cmd('give.createProject',{destination});
     if (!api.workspace.isTrusted) {
         const lenses = await cmd('vscode.executeCodeLensProvider',draft.uri);
-        assert(!lenses.some(lens=>lens.command?.command==='monadsharp.createProject'));
+        assert(!lenses.some(lens=>lens.command?.command==='give.createProject'));
         assert.equal(await create(inside('Blocked.gv')),undefined);
         await assert.rejects(read('workspace/Blocked.gv'),{code:'ENOENT'});
         await assert.rejects(read('workspace/Blocked.gv.json'),{code:'ENOENT'});
@@ -51,10 +51,10 @@ exports.run = async () => {
         await write('workspace/Closed.gv.json',JSON.stringify({schema:'give.project.v3',source:'Closed.gv'}));
         const closed = await api.workspace.openTextDocument(inside('Closed.gv'));
         await api.window.showTextDocument(closed);
-        assert.equal(await cmd('monadsharp.runGive',closed.uri),undefined);
-        assert.equal(await cmd('monadsharp.replayGiveBuild',closed.uri),undefined);
-        assert.equal(await cmd('monadsharp.replayGiveLinked',{input:'5'}),undefined);
-        assert.equal(await cmd('monadsharp.debugLocalRequest'),undefined);
+        assert.equal(await cmd('give.runGive',closed.uri),undefined);
+        assert.equal(await cmd('give.replayGiveBuild',closed.uri),undefined);
+        assert.equal(await cmd('give.replayGiveLinked',{input:'5'}),undefined);
+        assert.equal(await cmd('give.debugLocalRequest'),undefined);
         assert.equal(await read('calls'),'');
         await write('passed','PASS packaged Give in Restricted Mode · no project creation or execution');
         return;
@@ -71,10 +71,10 @@ exports.run = async () => {
     assert.equal(await create(inside('Trial.gv')),true);
     const editor = api.window.activeTextEditor;
     const doc = editor.document;
-    const run = ()=>cmd('monadsharp.runGive',doc.uri);
+    const run = ()=>cmd('give.runGive',doc.uri);
     assert.equal(doc.uri.fsPath,inside('Trial.gv').fsPath);
     assert.equal(doc.getText(),draft.getText());
-    assert.equal(doc.languageId,'monadsharp');
+    assert.equal(doc.languageId,'give');
     assert(!draft.isClosed);
     assert.equal(await read('calls'),'');
     await write('mode','wait');

@@ -1,4 +1,4 @@
-# Task Bench graphs through Monad.Computation
+# Task Bench graphs through Give.Computation
 
 From the repository root, use Python 3.10+, Git, .NET SDK 10, a C/C++ toolchain and OpenMP. On macOS the driver uses Apple Clang with an existing Homebrew libomp or `LIBOMP_PREFIX`. Linux assumes a compiler with `-fopenmp`. The first build fetches the pinned upstream commit into `tmp/taskbench/upstream`. All generated files stay under `tmp/taskbench/`.
 
@@ -16,7 +16,7 @@ The last command includes the sibling `Benchmarks/Scheduler` project. Omit `--sc
 
 [StanfordLegion/task-bench at 36aa777](https://github.com/StanfordLegion/task-bench/tree/36aa7770655213789a1e46104397a42d0b0bbba8) supplies the unmodified C++ graph, kernels and OpenMP main. The local [bridge](bridge.cc) prebinds one upstream output pair per point and ordered pointers to its inputs. It looks up inclusive dependency spans in the preceding active timestep, including clipped domains. The native serial loop is a local control. It shares the same compiled upstream point implementation with the managed hosts.
 
-[Program.cs](Program.cs) directly builds a plan and portable v1 document. There is no MonadSharp source, frontend or generated CIL backend in this experiment. Each pure Apply named `p<t>_<x>` returns the one-based ID of its graph-local buffer. `Inputs` carries the upstream ordering. Bindings own the graph and kernel configuration, which must match the export. A final int constant 0 has `After` edges to **all** sinks, including otherwise dead points in trees. This extra completion slot consumes one of 256 slots and contributes no upstream point or input edge.
+[Program.cs](Program.cs) directly builds a plan and portable v1 document. There is no Give source, frontend or generated CIL backend in this experiment. Each pure Apply named `p<t>_<x>` returns the one-based ID of its graph-local buffer. `Inputs` carries the upstream ordering. Bindings own the graph and kernel configuration, which must match the export. A final int constant 0 has `After` edges to **all** sinks, including otherwise dead points in trees. This extra completion slot consumes one of 256 slots and contributes no upstream point or input edge.
 
 ```text
 OpenMP -vv  ── forward lists, reverse lists, totals ──┐

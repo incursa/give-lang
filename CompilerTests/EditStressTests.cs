@@ -4,7 +4,7 @@
 using System.Collections.Immutable;
 using System.Globalization;
 
-namespace Monad.Compiler;
+namespace Give.Compiler;
 
 /// <summary>Compare full analysis of edited snapshots with independently reconstructed text.</summary>
 public static class EditStressTests

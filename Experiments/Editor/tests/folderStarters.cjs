@@ -43,7 +43,7 @@ test('an empty folder offers the runnable pair, with an explicit save for each d
     t.after(()=>fs.rm(dir,{recursive:true,force:true}));
     const api=editor(), root=path.join(dir,'My projects'), runtime=path.join(dir,'dotnet');
     const context={extensionPath:path.join(dir,'extension'),subscriptions:[]};
-    const draft=text=>({uri:new api.Uri('Untitled-1','untitled'),languageId:'monadsharp',isUntitled:true,
+    const draft=text=>({uri:new api.Uri('Untitled-1','untitled'),languageId:'give',isUntitled:true,
         version:1,lineCount:1,lineAt:()=>({text}),getText:()=>text});
     const suggest=(text='')=>api.languages.provider.provideCompletionItems(draft(text),
         {line:0,character:text.length,translate(){}});
@@ -58,7 +58,7 @@ test('an empty folder offers the runnable pair, with an explicit save for each d
     api.workspace.workspaceFolders=[{uri:api.Uri.file(root)}];
     const server=path.join(context.extensionPath,'server');
     await fs.mkdir(path.join(server,'tools'),{recursive:true});
-    for (const file of [runtime,path.join(server,'Monad.LanguageServer.dll'),path.join(server,'tools/Monad.Library.dll')])
+    for (const file of [runtime,path.join(server,'Give.LanguageServer.dll'),path.join(server,'tools/Give.Library.dll')])
         await fs.writeFile(file,'');
     await fs.writeFile(path.join(context.extensionPath,'give-folder.json'),
         JSON.stringify({schema:'give.folder.v1',root,runtime}));

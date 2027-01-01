@@ -43,7 +43,7 @@ module.exports = async function live(api, {app,lib,box,record,show,selected,comm
         assert(log.includes(app.fileName) && log.includes(lib.fileName));
         assert(log.includes("curl -q --noproxy '*' -sS -i ") && log.includes(url+'/run'));
         const plan=log.match(/Plan +([0-9a-f]{64})/)[1];
-        assert.equal(plan==='78343e1ff5fbaa4db484c932a4bd0f2e3ad068ac478d30627cd4d89a3a5d1bf4',factor==='254');
+        assert.equal(plan==='8ec816f3af9dd37d672da5767efdc13a08b2a4199d68839d8812652323ed14ad',factor==='254');
         await until('HTTP breakpoint',()=>s.messages.some(r=>
             r.arguments?.source?.path===lib.fileName && r.arguments.breakpoints.some(b=>b.line===11) &&
             s.messages.some(a=>a.request_seq===r.seq && a.body.breakpoints.some(b=>b.verified))));

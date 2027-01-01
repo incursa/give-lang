@@ -3,9 +3,9 @@
 
 using System.Security.Cryptography;
 using System.Text;
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.MapExecution;
+using Give.Compiler;
+using Give.Computation;
+using Give.MapExecution;
 
 // A row has a construction gate and one independently failing field. Evaluate
 // the small domain directly, without interpreting any compiler instructions.

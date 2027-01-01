@@ -8,12 +8,12 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 
 module.exports = async function giveConsoleHost(api,until,root = path.resolve(__dirname,'../../..')) {
-    const extension=api.extensions.getExtension('incursa.monadsharp-research');
+    const extension=api.extensions.getExtension('incursa.give-research');
     await extension.activate();
     // Observe the saved-project transition through VS Code. The test driver
     // and an installed extension can have separate module caches.
     const attached = async doc => !(await api.commands.executeCommand('vscode.executeCodeLensProvider',doc.uri))
-        .some(lens=>lens.command?.command==='monadsharp.createProject');
+        .some(lens=>lens.command?.command==='give.createProject');
     const fixtures=path.resolve(__dirname,'../../ConsoleChecks');
     const dir = await fs.mkdtemp(path.join(root,'tmp/console-host.'));
     const docs = [];
@@ -27,7 +27,7 @@ module.exports = async function giveConsoleHost(api,until,root = path.resolve(__
         const doc=await api.workspace.openTextDocument(api.Uri.file(file(name)));
         docs.push(doc);
         await show(doc);
-        assert.equal(doc.languageId,'monadsharp');
+        assert.equal(doc.languageId,'give');
         await until(()=>attached(doc));
         return doc;
     }
@@ -61,15 +61,15 @@ module.exports = async function giveConsoleHost(api,until,root = path.resolve(__
         assert(await replace(original));
         await until(async()=>!errors(doc).length && await hover());
         assert(await doc.save());
-        assert.equal(doc.languageId,'monadsharp');
+        assert.equal(doc.languageId,'give');
         await until(()=>attached(doc));
-        assert.equal(await command('monadsharp.runGive',doc.uri),'Value of x: 5\nNew value of x: 15\n');
+        assert.equal(await command('give.runGive',doc.uri),'Value of x: 5\nNew value of x: 15\n');
         const prompt=await fs.readFile(path.join(fixtures,'Prompt.gv'),'utf8');
         const ask=await project('Ask',prompt);
         await until(()=>!errors(ask).length);
-        assert.equal(await command('monadsharp.runGive',{input:'Kim\r\n3\r\n'}),'Name? Count? Kim: 3');
+        assert.equal(await command('give.runGive',{input:'Kim\r\n3\r\n'}),'Name? Count? Kim: 3');
         assert.equal(terminal,undefined);
-        running=command('monadsharp.runGive',ask.uri);
+        running=command('give.runGive',ask.uri);
         await until(()=>terminal);
         terminal.sendText('Jo🪁');
         terminal.sendText('4');
@@ -79,12 +79,12 @@ module.exports = async function giveConsoleHost(api,until,root = path.resolve(__
         const details=await fs.readFile(path.join(fixtures,'Details.gv'),'utf8');
         const status=await project('Details',details);
         await until(()=>!errors(status).length);
-        assert.equal(await command('monadsharp.runGive',{input:'🙂x\n'}),
+        assert.equal(await command('give.runGive',{input:'🙂x\n'}),
             'false\nfalse\nfalse\n42\n👩🏽‍💻\n128578\nx\n');
         const caps=await project('Caps','namespace Learn; import Give.Console; public int main(){'+
             'Console.WriteLine(Console.IsInteractive()); Console.WriteLineStyled(Console.DisplayWidth("界"), "bold");return 0;}');
         await until(()=>!errors(caps).length);
-        assert.equal(await command('monadsharp.runGive',caps.uri),'false\n2\n');
+        assert.equal(await command('give.runGive',caps.uri),'false\n2\n');
         assert(!openedForCaps && !api.window.terminals.some(t=>t.name==='Give · Caps.gv'));
         console.log('PASS VS Code redirected Console capabilities, plain styles and grapheme calls');
         console.log('PASS VS Code typed local, direct text + int, reverse FormatInt fix, saved Run, Console pipes and interactive terminal');

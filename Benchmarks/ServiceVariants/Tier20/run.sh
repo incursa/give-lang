@@ -24,5 +24,5 @@ for mode in jit aot; do
     DOTNET_PROCESSOR_COUNT=1 DOTNET_TieredCompilation=0 "$dest/$mode/Route" >"$dest/$mode.txt" 2>&1
     grep -E 'DynamicCodeCompiled|^PASS|ProviderActivation|Await(One|Two)Untraced' "$dest/$mode.txt"|cut -c1-140|head -20
 done
-for lib in Quoting.dll Monad.Runtime.dll; do cmp "$rules/$lib" "$dest/jit/$lib"; done
+for lib in Quoting.dll Give.Runtime.dll; do cmp "$rules/$lib" "$dest/jit/$lib"; done
 python3 -B validate.py "$dest"

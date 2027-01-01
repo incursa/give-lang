@@ -37,7 +37,7 @@ def extract(work):
     for folder in ["Compiler", "Experiments/Computation", "Experiments/Runtime", "Experiments/Library",
                    "Experiments/PlanRunner", "Experiments/Dialogue"]:
         shutil.copytree(ROOT / folder, src / folder, ignore=shutil.ignore_patterns("bin", "obj"))
-    for file in ["Contracts.cs", "Format.cs", "Frontend.cs", "Experiments/BuildIntegration/MonadSharp.targets"]:
+    for file in ["Contracts.cs", "Format.cs", "Frontend.cs", "Experiments/BuildIntegration/Give.targets"]:
         (src / file).parent.mkdir(exist_ok=True)
         shutil.copyfile(ROOT / file, src / file)
 
@@ -53,18 +53,18 @@ catch (EndOfStreamException) { return 2; }
     for project, dest in [("Dialogue", "Meet"), ("Pause", "Pause"), ("PlanRunner", "runner")]:
         dotnet(exp, "build", project, "-c", "Release", "-m:1")
         shutil.copytree(exp / project / release, work / dest)
-    cli = exp / "Library" / release / "Monad.Library.dll"
+    cli = exp / "Library" / release / "Give.Library.dll"
     wire = dotnet(exp, cli, "plan", "Dialogue/Rules/Dialogue.msproj.json").stdout
     shutil.rmtree(src)
     runner = work / "runner"
     require(not list(work.rglob("*.msf")) and not list(work.rglob("*.msproj.json")), "Source still present")
-    require({p.name for p in runner.glob("*.dll")} == {"PlanRunner.dll", "Monad.Computation.dll"},
+    require({p.name for p in runner.glob("*.dll")} == {"PlanRunner.dll", "Give.Computation.dll"},
             "Unexpected dependencies in the portable reference host")
     (runner / "dialogue.json").write_bytes(wire)
     authored = dotnet(runner, "PlanRunner.dll", "author").stdout
     (runner / "pause.json").write_bytes(authored)
     document = json.loads(wire)
-    require(document["schema"] == "monad.computation.v1" and
+    require(document["schema"] == "give.computation.v1" and
             [x["name"] for x in document["exports"]] == ["Meet", "Pause"], "Unexpected Dialogue exports")
     require(json.loads(authored) == {"schema": document["schema"], "exports": document["exports"][1:]},
             "The independently authored Pause differs from the compiler plan")

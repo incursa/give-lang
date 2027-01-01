@@ -4,9 +4,9 @@
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using Monad.Compiler;
+using Give.Compiler;
 
-namespace Monad.Editor;
+namespace Give.Editor;
 
 internal sealed partial class Program
 {

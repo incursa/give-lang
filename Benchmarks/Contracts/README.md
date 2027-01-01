@@ -1,6 +1,6 @@
 # What a method signature leaves unsaid
 
-A console read and a localized greeting both map text to text. A caller can discard an unused greeting. Dropping a line read changes which answer the next prompt receives. [This prototype](contract.py) makes the difference part of the requested view of a value. It adds no MonadSharp syntax or runtime features.
+A console read and a localized greeting both map text to text. A caller can discard an unused greeting. Dropping a line read changes which answer the next prompt receives. [This prototype](contract.py) makes the difference part of the requested view of a value. It adds no Give syntax or runtime features.
 
 Run from the repository root with Python 3.10+ and the .NET 10 SDK. Builds use a temporary directory and an empty local package feed.
 

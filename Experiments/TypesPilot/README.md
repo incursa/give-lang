@@ -1,6 +1,6 @@
 # Consume a local Incursa.Types build
 
-This optional test uses an existing Incursa.Types.dll without rebuilding, copying source from, or modifying its repository. On a machine with that library and the .NET 10 SDK, set the absolute path to the assembly and run from the MonadSharp checkout.
+This optional test uses an existing Incursa.Types.dll without rebuilding, copying source from, or modifying its repository. On a machine with that library and the .NET 10 SDK, set the absolute path to the assembly and run from the Give checkout.
 
 ```sh
 export INCURSA_TYPES="$(cd ../types && pwd)/Incursa.Types/bin/Debug/net8.0/Incursa.Types.dll"

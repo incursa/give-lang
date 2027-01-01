@@ -20,7 +20,7 @@ module.exports = async function packageHost(api,until) {
     }
     const [codec,parse,consumer] = docs;
     const pins = modules.map(m => ({uri:api.Uri.file(m.file),sha256:m.sha256}));
-    const bind = modules => cmd('monadsharp.bindGiveLibrary',{sources:docs.map(d=>d.uri),modules,recordEntries:[entry]});
+    const bind = modules => cmd('give.bindGiveLibrary',{sources:docs.map(d=>d.uri),modules,recordEntries:[entry]});
     assert.deepEqual(await bind(pins),{documents:3,entries:1,valid:true});
     function position(doc, text) {
         const start = doc.getText().indexOf(text);
@@ -37,7 +37,7 @@ module.exports = async function packageHost(api,until) {
     assert((await definitions(parse,'TryParseInt64')).includes(pinned));
     const view = await api.workspace.openTextDocument(api.Uri.parse(pinned));
     assert.equal(view.getText(),await fs.readFile(path.join(dir,'Integers.gv'),'utf8'));
-    const run = () => cmd('monadsharp.runGivePackage',{entry,input:'["80"]'});
+    const run = () => cmd('give.runGivePackage',{entry,input:'["80"]'});
     const result = async encoded => {
         const response = JSON.parse(await run());
         assert.equal(response.failure,null);
@@ -71,5 +71,5 @@ module.exports = async function packageHost(api,until) {
     await fs.writeFile(file,saved);
     assert.equal((await bind(pins)).valid,true);
     await result(alphabet);
-    assert.equal((await cmd('monadsharp.detachGivePackage')).documents,0);
+    assert.equal((await cmd('give.detachGivePackage')).documents,0);
 };

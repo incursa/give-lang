@@ -42,7 +42,7 @@ public int main(int seed) {
             const parts=text.slice(0,offset).split('\n');
             return {line:parts.length-1,character:parts.at(-1).length};
         }};
-    const built=invoke('Library','Monad.Library',[consoleApp?'project-observed':'project-trace',file]);
+    const built=invoke('Library','Give.Library',[consoleApp?'project-observed':'project-trace',file]);
     fs.writeFileSync(plan,built.stdout);
     const run=seed=>invoke('RecordRunner','RecordRunner',[consoleApp?'--observe':'--trace',plan,'-'],seed);
     if (!consoleApp) return {doc,trace:seed=>JSON.parse(run(seed).stdout)};

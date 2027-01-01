@@ -4,7 +4,7 @@ cd "$(dirname "$0")/../.."
 mkdir -p tmp
 export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE=true
 dotnet build Benchmarks/Scheduler -c Release -m:2 --nologo
-app=Benchmarks/Scheduler/bin/Release/net10.0/Monad.Scheduler.dll
+app=Benchmarks/Scheduler/bin/Release/net10.0/Give.Scheduler.dll
 dotnet "$app" --check > tmp/scheduler-checks.json
 cat tmp/scheduler-checks.json
 dotnet "$app" --plan > tmp/scheduler-plan.json

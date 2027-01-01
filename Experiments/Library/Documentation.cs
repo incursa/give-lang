@@ -4,9 +4,9 @@
 using System.Collections.Immutable;
 using System.Xml;
 using System.Xml.Linq;
-using Monad.Compiler;
+using Give.Compiler;
 
-namespace Monad.Library;
+namespace Give.Library;
 
 /// <summary>Translate adjacent plain-text /// comments to CLR XML documentation.
 /// The member IDs use the public CLR signature, independent of lowering details.</summary>
@@ -83,7 +83,7 @@ internal static class Documentation
         string signature = import.Effect == ClrEffect.Pure
             ? $"System.Func{{{input},{output}}}"
             : $"System.Func{{{input},System.Threading.CancellationToken,System.Threading.Tasks.Task{{{output}}}}}";
-        return import.Groups.IsDefault ? signature : $"Monad.Runtime.ResourceMethod{{{signature}}}";
+        return import.Groups.IsDefault ? signature : $"Give.Runtime.ResourceMethod{{{signature}}}";
     }
 
     private static string Clr(TextKind kind) => kind switch

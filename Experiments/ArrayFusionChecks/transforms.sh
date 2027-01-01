@@ -5,7 +5,7 @@
 # Run in the fusion suite scratch directory.
 set -eu
 here=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
-tool="$1/Monad.Library.dll"
+tool="$1/Give.Library.dll"
 cp "$here/Contrast.gv" Contrast.gv
 # Odd pitch gives nonempty neighborhoods on the checked runner's tiny cases
 # and forces a mix of full 16-byte blocks and tails across worker boundaries.

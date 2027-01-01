@@ -3,7 +3,7 @@
 
 using System.Collections.Immutable;
 
-namespace Monad.Compiler;
+namespace Give.Compiler;
 
 public enum TextKind { Text, Bytes, Lines, Int, Long, Ints, Longs, Slices, Indexed, Counts, View, Record, Bool, SByte, Byte, Short, UShort, UInt, ULong, Char, Bit }
 

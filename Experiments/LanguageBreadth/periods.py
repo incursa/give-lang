@@ -15,7 +15,7 @@ TIME = ROOT / "examples/periods"
 MOVE = TIME / "Move.gv"
 AGENDA = TIME / "Agenda.gv"
 MAX = 3155378975999999999
-LIB = ROOT / "Experiments/Library/bin/Release/net10.0/Monad.Library.dll"
+LIB = ROOT / "Experiments/Library/bin/Release/net10.0/Give.Library.dll"
 RUNNER = ROOT / "Experiments/RecordRunner/bin/Release/net10.0/RecordRunner.dll"
 HOST = ROOT / "Experiments/RequestHost/bin/Release/net10.0/RequestHost.dll"
 

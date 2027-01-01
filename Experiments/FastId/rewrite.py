@@ -45,7 +45,7 @@ def exercise(root, folder, cases, modern, publish=False):
     directory = SOURCE / "primitives" if modern else SOURCE
     parts = [directory / (name + ".gv") for name in PARTS]
     client = SOURCE / "Api.gv"
-    library = root / "Experiments/Library/bin/Release/net10.0/Monad.Library.dll"
+    library = root / "Experiments/Library/bin/Release/net10.0/Give.Library.dll"
     tool = root / "Experiments/ModelLanguage/Tool/bin/Release/net10.0/ModelTool.dll"
     host = root / "Experiments/RequestHost/bin/Release/net10.0/RequestHost.dll"
     folder.mkdir()

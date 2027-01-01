@@ -5,7 +5,7 @@ using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Text.Json;
 
-namespace Monad.Targets;
+namespace Give.Targets;
 
 internal static class ChoiceChecks
 {
@@ -83,7 +83,7 @@ internal static class ChoiceChecks
 
     private static void Execute(ChoiceKernel kernel, List<Case> cases, string dir)
     {
-        var poll = Assembly.Load(kernel.Cil()).GetType("Monad.Generated.Decision", true)!
+        var poll = Assembly.Load(kernel.Cil()).GetType("Give.Generated.Decision", true)!
             .GetMethod("Poll")!.CreateDelegate<Func<int, int, int, long>>();
         foreach (var c in cases)
             if (poll(c.Number, c.State, c.Payload) != c.Result) throw new Exception($"CIL failed {c}.");

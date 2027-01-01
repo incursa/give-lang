@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Reflection;
-using Monad.Compiler;
-using Monad.Library;
-using Monad.Runtime;
+using Give.Compiler;
+using Give.Library;
+using Give.Runtime;
 using Provider = System.Func<int, System.Threading.CancellationToken, System.Threading.Tasks.Task<int>>;
 
 internal static partial class Program

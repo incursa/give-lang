@@ -19,7 +19,7 @@ DRIVERS = dict(quote=("variants/attribution", "Attribution", "Quoting.dll"),
                balance=("balance", "Balance", "MatchedFlows.dll"))
 PLANS = dict(Quote="188a87449ac02fc9cb70ed8d2fc582e1be82058882861cd13eb741b0cd73f623",
              extra=directory.PLAN)
-RUNTIME = "Monad.Runtime.dll"
+RUNTIME = "Give.Runtime.dll"
 
 
 @lru_cache(None)
@@ -127,7 +127,7 @@ def verify_ordinary(builds):
                 require(actual == pinned, name + " seq deployment")
     for version, candidate in builds.items():
         runtime = candidate["compiler"][RUNTIME]
-        require("Monad.Library.dll" in candidate["compiler"], "compiler missing")
+        require("Give.Library.dll" in candidate["compiler"], "compiler missing")
         for name, (_, exe, lib) in DRIVERS.items():
             project = "Quote" if name == "quote" else "extra"
             info = candidate["projects"][project]

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-using Monad.Computation;
+using Give.Computation;
 
 // These are two descriptions of each small program. The left side specifies
 // demand and value directly. Only the right side constructs a Give plan.

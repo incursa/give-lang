@@ -9,7 +9,7 @@
     <AppHostDotNetSearch>AppLocal</AppHostDotNetSearch>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../MapExecution/Monad.MapExecution.csproj" />
+    <ProjectReference Include="../../MapExecution/Give.MapExecution.csproj" />
     <Compile Include="../Session.cs;../../RecordRunner/UnixOutput.cs" />
   </ItemGroup>
 </Project>

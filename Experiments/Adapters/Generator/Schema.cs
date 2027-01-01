@@ -71,7 +71,7 @@ internal static class Schema
 
     private static void Validate(Contract c)
     {
-        Require(c.Schema == "monadsharp.adapter.v1" && c.Version > 0, "Expected adapter.v1 and positive receipt version.");
+        Require(c.Schema == "give.adapter.v1" && c.Version > 0, "Expected adapter.v1 and positive receipt version.");
         Require(c.Inputs.Length is >= 1 and <= 32 && c.Outputs.Length is >= 1 and <= 32 &&
             c.Rejections.Length is >= 1 and <= 32 && c.Callbacks.Length <= 16, "Invalid contract dimensions.");
         foreach (var path in new[] { c.Assembly, c.Type, c.Namespace })
@@ -159,7 +159,7 @@ internal static class Schema
 
     private static void Match(Contract c, JsonElement root)
     {
-        Require(root.GetProperty("schema").GetString() == "monadsharp.library.v1" &&
+        Require(root.GetProperty("schema").GetString() == "give.library.v1" &&
             root.GetProperty("assembly").GetString() == c.Assembly && root.GetProperty("type").GetString() == c.Type,
             "Library schema, assembly or type mismatch.");
         var exports = root.GetProperty("exports").EnumerateArray()

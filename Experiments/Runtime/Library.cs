@@ -4,7 +4,7 @@
 using System.Globalization;
 using System.Text;
 
-namespace Monad.Runtime;
+namespace Give.Runtime;
 
 /// <summary>Pure operations shared by generated CIL libraries and the graph hosts.
 /// Array operands are borrowed read-only. Validate snapshots arrays at both export boundaries.</summary>

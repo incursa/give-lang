@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Security.Cryptography;
-using Monad.Compiler;
-using Monad.MapExecution;
+using Give.Compiler;
+using Give.MapExecution;
 
 // A direct ordinary import plus a private helper used to bypass the
 // representation check when linking a single scalar graph.
@@ -37,7 +37,7 @@ internal static class OrdinaryArgumentOwnerChecks
                 var pinned = new GivePackage([caller], entries: ["App.main"], modules: [kit]);
                 if (!direct.Model.Write().SequenceEqual(pinned.Model.Write()))
                     throw new Exception("Lost retained owner " + body);
-                var model = Monad.Computation.EntryPackage.Read(pinned.Model.Write());
+                var model = Give.Computation.EntryPackage.Read(pinned.Model.Write());
                 var runner = new EntryRunner(model.Link(["App.main"], [])["App.main"],
                     (_, _) => throw new Exception("Unexpected host call."));
                 if (!runner.RunChecked([7]).Equals(7) || !runner.Run([7]).Equals(7))

@@ -29,8 +29,8 @@ def binary(name, rhs):
         wire.step(3, "apply", name, "int", [1, 2])])
 
 
-plan = {"schema": "monad.pipeline.v1",
-        "range": {"schema": "monad.ranges.v1", "order": "input", "reset": "Bytes.Block",
+plan = {"schema": "give.pipeline.v1",
+        "range": {"schema": "give.ranges.v1", "order": "input", "reset": "Bytes.Block",
                   "cut": "Bytes.One", "minimum": 1},
         "reset": op("Bytes.Block", "total"), "cut": op("Bytes.One", "total"),
         "decode": op("Bytes.Value", "abort"), "filter": binary("Less", 128),
@@ -47,7 +47,7 @@ with (out / "numeric.jsonl").open("wb") as output:
 subprocess.run(["node", "Experiments/PipelineChecks/numeric.cjs", out / "numeric.jsonl"], cwd=root, check=True, timeout=60)
 
 here = Path(__file__).resolve().parent
-compiler = ["dotnet", out / "build/bin/Library/release/Monad.Library.dll"]
+compiler = ["dotnet", out / "build/bin/Library/release/Give.Library.dll"]
 
 
 # A separate Roslyn build catches metadata/signature errors that reflection
@@ -173,6 +173,6 @@ with tempfile.TemporaryDirectory(dir=out) as scratch:
             raise RuntimeError(f"Incorrect handling of {field}")
     destination = Path(scratch) / "publish"
     subprocess.run([*compiler, "compile-plan", "--target", "cil", compiled, destination], check=True, timeout=30)
-    if {p.name for p in destination.iterdir()} != {"RecordPipeline.dll", "Monad.Runtime.dll", "api.json"}:
+    if {p.name for p in destination.iterdir()} != {"RecordPipeline.dll", "Give.Runtime.dll", "api.json"}:
         raise RuntimeError("Unexpected pipeline deployment")
 print("PASS source-free and bound recipes, four recipe rejections and compiler-free deployment")

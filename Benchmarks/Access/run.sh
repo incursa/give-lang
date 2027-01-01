@@ -12,6 +12,6 @@ build_access() {
         -p:NuGetAudit=false --artifacts-path "$work/build" >&2
 }
 build_access Experiments/Library -o "$work/tool"
-dotnet "$work/tool/Monad.Library.dll" build Benchmarks/Access/Access.msproj.json "$work/rules" >&2
+dotnet "$work/tool/Give.Library.dll" build Benchmarks/Access/Access.msproj.json "$work/rules" >&2
 build_access Benchmarks/Access -o "$work/app" -p:RulesDir="$work/rules"
 DOTNET_TieredCompilation=0 dotnet "$work/app/Access.dll" "$work/data" "$@"

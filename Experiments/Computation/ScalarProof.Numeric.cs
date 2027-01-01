@@ -3,7 +3,7 @@
 
 using System.Collections.Immutable;
 
-namespace Monad.Computation;
+namespace Give.Computation;
 
 public sealed partial class ScalarProof
 {

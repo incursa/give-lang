@@ -3,9 +3,9 @@
 
 using System.Text;
 using System.Text.Json;
-using Monad.Computation;
+using Give.Computation;
 
-namespace Monad.Library.Duplex;
+namespace Give.Library.Duplex;
 
 // Emit one typed computation per live occurrence. Roslyn supplies the IL
 // state machines. The delivered assembly contains no plan or evaluator.

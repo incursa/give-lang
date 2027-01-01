@@ -4,7 +4,7 @@
 using System.Diagnostics;
 using System.Runtime.ExceptionServices;
 
-namespace Monad.Runtime;
+namespace Give.Runtime;
 
 /// <summary>The invoking thread owns the source, both ordered resources and
 /// the ring. Helpers may publish only the result of one pure stage at a time.

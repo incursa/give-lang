@@ -4,7 +4,7 @@
 using System.Collections.Immutable;
 using System.Text.Json.Serialization;
 
-namespace Monad.Computation;
+namespace Give.Computation;
 
 public enum Effect { Pure, Read, Ordered }
 public enum Form { Argument, Constant, Select, Apply }

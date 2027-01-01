@@ -11,7 +11,7 @@ const { spawnSync } = require("node:child_process");
 require("./browser.js");
 
 const root = path.resolve(__dirname, "../..");
-const driver = path.join(__dirname, "bin/Release/net10.0/Monad.Text.dll");
+const driver = path.join(__dirname, "bin/Release/net10.0/Give.Text.dll");
 const max = 1_048_576;
 const maxLines = 65_536;
 

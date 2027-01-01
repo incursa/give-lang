@@ -3,8 +3,8 @@
 
 using System.Globalization;
 using Give.ScopedTrial;
-using Monad.MapExecution;
-using Monad.ModelLanguage;
+using Give.MapExecution;
+using Give.ModelLanguage;
 
 namespace ScopedStudy;
 

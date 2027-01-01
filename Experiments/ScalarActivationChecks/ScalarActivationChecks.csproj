@@ -30,7 +30,7 @@
           Link="warehouse/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../TypesBcl/Binary/Pages.gv;../TypesBcl/ScalarText/Cursor.gv;../TypesBcl/ScalarText/checks/FirstField.gv;../../examples/text/FieldLog.gv"
           Link="text/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
-    <ProjectReference Include="../../Compiler/Monad.Compiler.csproj" />
-    <ProjectReference Include="../MapExecution/Monad.MapExecution.csproj" />
+    <ProjectReference Include="../../Compiler/Give.Compiler.csproj" />
+    <ProjectReference Include="../MapExecution/Give.MapExecution.csproj" />
   </ItemGroup>
 </Project>

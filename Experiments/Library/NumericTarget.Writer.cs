@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-using Monad.Computation;
+using Give.Computation;
 
-namespace Monad.Library;
+namespace Give.Library;
 
 internal abstract partial class NumericTarget
 {
@@ -105,7 +105,7 @@ internal abstract partial class NumericTarget
                     {
                         // Both operands have already passed the owned value
                         // limit. Check their sum here, before any later demand.
-                        Set(dst); Get(dst); Literal(Monad.Runtime.Library.MaxUnits); Emit(Op.Gt); FailIf(5);
+                        Set(dst); Get(dst); Literal(Give.Runtime.Library.MaxUnits); Emit(Op.Gt); FailIf(5);
                         return;
                     }
                     break;

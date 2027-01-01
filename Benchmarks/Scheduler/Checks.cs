@@ -1,7 +1,7 @@
-using Monad.Computation;
-using static Monad.Scheduler.Workloads;
+using Give.Computation;
+using static Give.Scheduler.Workloads;
 
-namespace Monad.Scheduler;
+namespace Give.Scheduler;
 
 internal static class Checks
 {

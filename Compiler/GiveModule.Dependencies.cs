@@ -5,7 +5,7 @@ using System.Collections.Immutable;
 using System.Security.Cryptography;
 using System.Text.Json;
 
-namespace Monad.Compiler;
+namespace Give.Compiler;
 
 /// <summary>One direct namespace dependency and the digest of its original artifact.</summary>
 public sealed record GiveModuleDependency(string Name, string Sha256);

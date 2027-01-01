@@ -9,7 +9,7 @@ import json
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
-LIBRARY = ROOT / "Library/bin/Release/net10.0/Monad.Library.dll"
+LIBRARY = ROOT / "Library/bin/Release/net10.0/Give.Library.dll"
 RUNNER = ROOT / "RecordRunner/bin/Release/net10.0/RecordRunner.dll"
 
 

@@ -50,7 +50,7 @@ def artifacts(args):
     old = prior["ordinary"]["final"]["drivers"]["balance"]
     for f in ("ControlTrace.cs", "Direct.cs"):
         require(sha(args.lab / "balance" / f) == old["generated"][f], f)
-    for f in ("Monad.Runtime.dll", "MatchedFlows.dll"):
+    for f in ("Give.Runtime.dll", "MatchedFlows.dll"):
         require(sha(args.lab / "extra/lib" / f) == sha(args.out / "jit" / f) == old["files"]["jit"][f], f)
     for f in ("Checks.cs", "Matched.cs"):
         path = HERE.parent / "ServiceBalance" / f

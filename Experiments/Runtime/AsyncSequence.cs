@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-namespace Monad.Runtime;
+namespace Give.Runtime;
 
 /// <summary>Generated integer exports whose active operations form one dependency
 /// chain. A true return requests exactly one await. On resumption value holds

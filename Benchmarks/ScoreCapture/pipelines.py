@@ -32,7 +32,7 @@ def build():
     WORK.mkdir(parents=True, exist_ok=True)
     compiler = q.BUILD / "bin/Library/release"
     jq.prepare(WORK, compiler, False)
-    tool = ["dotnet", compiler / "Monad.Library.dll"]
+    tool = ["dotnet", compiler / "Give.Library.dll"]
     (WORK / "frames.json").write_bytes(subprocess.check_output(
         [*tool, "project-plan", "Benchmarks/Discovery/Frames.gv"]))
     for case in CASES:
@@ -82,7 +82,7 @@ def pins():
         files += [api, plan]
         dll = "SegmentPipeline.dll" if case == "frames" else "RecordPipeline.dll"
         for file, digest in [(WORK / case / dll, manifest["assemblySha256"]),
-                             (WORK / case / "Monad.Runtime.dll", manifest["runtimeSha256"]), (bcl, q.digest(bcl))]:
+                             (WORK / case / "Give.Runtime.dll", manifest["runtimeSha256"]), (bcl, q.digest(bcl))]:
             copies = [file, WORK / f"{case}-jit" / file.name,
                       WORK / f"build-{case}-aot/bin/Process/release_osx-arm64" / file.name]
             require(all(q.digest(f) == digest for f in copies), f"generated assembly mismatch in {case}")

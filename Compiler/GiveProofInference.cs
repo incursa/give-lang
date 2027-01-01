@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Collections.Immutable;
-using Monad.Computation.Proofs;
+using Give.Computation.Proofs;
 
-namespace Monad.Compiler;
+namespace Give.Compiler;
 
 /// <summary>Small deterministic search over explicit neutral proof steps. This
 /// helper supplies no new axiom: every candidate is accepted only by the

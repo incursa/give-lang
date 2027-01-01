@@ -98,7 +98,7 @@ Each cell shows baseline → candidate bytes (change). Where the two comparisons
     table(["Entry and engine", "Input", "Package read", "Binding", "First invocation"], setup)
     print(f"""## Coverage and limits
 
-Four processes ran 1,242 invocations each, including the initial call, three warm-up batches and nine steady batches per cell. All 4,968 invocations and all 72 rows are retained. The preflight matched 59 checks per arm, eight package wires and the frozen Slot 27 caller. Only Monad.MapExecution.dll changed among 201 deployment files. The candidate selector runtime31A is the original caller's assertion switch. Assembly digests and source trees identify the actual revision.
+Four processes ran 1,242 invocations each, including the initial call, three warm-up batches and nine steady batches per cell. All 4,968 invocations and all 72 rows are retained. The preflight matched 59 checks per arm, eight package wires and the frozen Slot 27 caller. Only Give.MapExecution.dll changed among 201 deployment files. The candidate selector runtime31A is the original caller's assertion switch. Assembly digests and source trees identify the actual revision.
 
 These results cover synchronous managed allocations on an Apple M4 Pro with self-contained arm64 .NET 10.0.16 JIT, tiering disabled and one logical processor exposed. They do not measure latency, retained memory or Native AOT. This candidate combines multiple runtime changes. This pairing cannot isolate stack costs or separate the two identity crossings. Slot 27 samples are excluded from all Slot 28 deltas.
 

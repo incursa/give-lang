@@ -5,7 +5,7 @@ using System.Collections.Concurrent;
 using System.Net;
 using System.Text.Json;
 
-namespace Monad.Remote;
+namespace Give.Remote;
 
 /// <summary>One read, with separate evidence of HTTP delivery and supplier settlement.</summary>
 internal sealed class Exchange(int delayMs, Probe? probe, Action<string> mark)

@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-using Monad.Compiler;
+using Give.Compiler;
 
-namespace Monad;
+namespace Give;
 
 /// <summary>Source-level predictions independent of the binder, verifier and reference evaluator.</summary>
 internal static class SemanticAdversaryTests
@@ -174,7 +174,7 @@ internal static class SemanticAdversaryTests
     private static void NestedCalls()
     {
         int[] edges = [int.MinValue, -1, 0, 1, int.MaxValue];
-        bool stress = Environment.GetEnvironmentVariable("MONADSHARP_STRESS") == "1";
+        bool stress = Environment.GetEnvironmentVariable("GIVE_STRESS") == "1";
         foreach (bool serial in new[] { false, true })
         {
             string source = $$"""

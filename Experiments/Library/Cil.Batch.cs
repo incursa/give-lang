@@ -6,10 +6,10 @@ using Stopwatch = System.Diagnostics.Stopwatch;
 using System.Reflection;
 using System.Reflection.Emit;
 using System.Text.Json;
-using Monad.Computation;
+using Give.Computation;
 using static System.Reflection.Emit.OpCodes;
 
-namespace Monad.Library;
+namespace Give.Library;
 
 public static partial class Cil
 {

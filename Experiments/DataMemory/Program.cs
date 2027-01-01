@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text;
-using Monad.Data;
+using Give.Data;
 
-namespace Monad.DataMemory;
+namespace Give.DataMemory;
 
 internal static class Program
 {

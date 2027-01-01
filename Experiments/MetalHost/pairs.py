@@ -21,7 +21,7 @@ reference = runpy.run_path(str(HERE / "stencils.py"))["reference"]
 PROGRAM = single["PROGRAMS"] / "Monitor.gv"
 ENV = dict(os.environ, DOTNET_PROCESSOR_COUNT="4", DOTNET_TieredCompilation="0")
 dll = Path("bin/Release/net10.0")
-compiler = HERE.parent / "Library" / dll / "Monad.Library.dll"
+compiler = HERE.parent / "Library" / dll / "Give.Library.dll"
 server = HERE.parent / "RequestHost" / dll / "RequestHost.dll"
 
 

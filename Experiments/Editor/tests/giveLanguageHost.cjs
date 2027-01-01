@@ -11,8 +11,8 @@ module.exports = async function giveLanguageHost(api,until) {
     const source = path.resolve(__dirname,'../../../examples/learn/Freight.gv');
     const text = await fs.readFile(source,'utf8');
     const cmd = (name,...args)=>api.commands.executeCommand('vscode.'+name,...args);
-    await api.extensions.getExtension('incursa.monadsharp-research').activate();
-    const doc = await api.workspace.openTextDocument({language:'monadsharp',content:text});
+    await api.extensions.getExtension('incursa.give-research').activate();
+    const doc = await api.workspace.openTextDocument({language:'give',content:text});
     const editor = await api.window.showTextDocument(doc,{preview:false});
     const at = (needle,delta=0)=>{
         const index = doc.getText().indexOf(needle);

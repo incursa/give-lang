@@ -20,7 +20,7 @@ module.exports = async (session, updates) => {
     const change = async text => {
         ++doc.version;
         await session.sendNotification('textDocument/didChange',{textDocument:doc,contentChanges:[{text}]});
-        await session.sendRequest('monadsharp/profile',{textDocument:doc});
+        await session.sendRequest('give/profile',{textDocument:doc});
         return diagnostics();
     };
     const at = (method,character) => session.sendRequest('textDocument/'+method,
@@ -40,8 +40,8 @@ module.exports = async (session, updates) => {
     };
     updates.on('update',collect);
     try {
-        await session.sendNotification('textDocument/didOpen',{textDocument:{...doc,languageId:'monadsharp',text:source}});
-        assert((await session.sendRequest('monadsharp/giveProject',{textDocument:doc,manifest})).valid);
+        await session.sendNotification('textDocument/didOpen',{textDocument:{...doc,languageId:'give',text:source}});
+        assert((await session.sendRequest('give/giveProject',{textDocument:doc,manifest})).valid);
         await verify();
         const bad = source.replace('.basePrice','.unknown');
         assert((await change(bad)).some(d=>d.code==='MS5100' && d.range.start.character===bad.indexOf('unknown')));

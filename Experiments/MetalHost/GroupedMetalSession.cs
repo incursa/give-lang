@@ -3,9 +3,9 @@
 
 using System.Runtime.InteropServices;
 using Microsoft.Win32.SafeHandles;
-using Monad.Computation;
+using Give.Computation;
 
-namespace Monad.MetalHost;
+namespace Give.MetalHost;
 
 /// <summary>Reuse a grouped Metal pipeline and its private buffers across
 /// consecutive equal-sized batches. Each call checks its own proof and

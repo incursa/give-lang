@@ -5,9 +5,9 @@ using System.Buffers.Binary;
 using System.Globalization;
 using System.Text;
 using System.Text.Json;
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.MapExecution;
+using Give.Compiler;
+using Give.Computation;
+using Give.MapExecution;
 
 var source = File.ReadAllText("examples/decimal/Providers.gv");
 using var vectors = args is [var path] ? new StreamWriter(path, false, new UTF8Encoding(false)) : null;

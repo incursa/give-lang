@@ -3,9 +3,9 @@
 
 using System.Collections.Immutable;
 using System.Globalization;
-using Monad.Computation;
+using Give.Computation;
 
-namespace Monad.Library;
+namespace Give.Library;
 
 /// <summary>Lower the same checked, demand-driven scalar program to structured
 /// integer instructions. Both backends use i64 cells. Narrow signed values
@@ -216,7 +216,7 @@ internal abstract partial class NumericTarget
             // the Give bytes limit even when no read will be demanded.
             if (SpanInput || payload != null)
             {
-                Get(payload?.Offset ?? 0); Literal(Monad.Runtime.Library.MaxUnits); Emit(Op.Gt); FailIf(5);
+                Get(payload?.Offset ?? 0); Literal(Give.Runtime.Library.MaxUnits); Emit(Op.Gt); FailIf(5);
             }
             for (int i = 0; i < inputs.Length; i++)
             {
@@ -477,7 +477,7 @@ internal abstract partial class NumericTarget
                 // Retain is observable even when its only consumer reads a
                 // single byte. Check the owned value limit at its demand.
                 visitChecks.Add(a.Id);
-                Length(); Literal(Monad.Runtime.Library.MaxUnits); Emit(Op.Gt); FailIf(5);
+                Length(); Literal(Give.Runtime.Library.MaxUnits); Emit(Op.Gt); FailIf(5);
                 Get(origin);
             }
             else if (action == "Slice")

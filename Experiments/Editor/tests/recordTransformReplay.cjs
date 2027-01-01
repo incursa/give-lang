@@ -59,16 +59,16 @@ async function test(dir) {
     const file = path.join(dir,'Check.gv'), plan = path.join(dir,'plan.json');
     fs.writeFileSync(file,source);
     fs.writeFileSync(file+'.json',manifest);
-    const evaluation=invoke('Library','Monad.Library',['project-build-trace',file]);
+    const evaluation=invoke('Library','Give.Library',['project-build-trace',file]);
     assert.equal(evaluation.status,0,evaluation.stderr);
     const compiler=JSON.parse(evaluation.stdout);
     assert(compiler.success && !compiler.truncated);
-    const refused=invoke('Library','Monad.Library',['project-trace',file]);
+    const refused=invoke('Library','Give.Library',['project-trace',file]);
     assert.equal(refused.status,1);
     assert.match(refused.stderr,/MS5299.*Retained replay is unavailable/);
     assert.equal(refused.stdout,'');
 
-    const build = invoke('Library','Monad.Library',['project-observed',file]);
+    const build = invoke('Library','Give.Library',['project-observed',file]);
     assert.equal(build.status,0,build.stderr);
     assert.equal(JSON.parse(build.stdout).schema,'give.transform.v2');
     fs.writeFileSync(plan,build.stdout);
@@ -92,7 +92,7 @@ async function test(dir) {
     const compact=path.join(dir,'Compact.gv');
     fs.writeFileSync(compact,small);
     fs.writeFileSync(compact+'.json',manifest.replace('Check.gv','Compact.gv'));
-    const scalar=invoke('Library','Monad.Library',['project-trace',compact]);
+    const scalar=invoke('Library','Give.Library',['project-trace',compact]);
     assert.equal(scalar.status,0,scalar.stderr);
     assert.equal(JSON.parse(scalar.stdout).plan.schema,'give.scalar.v8');
     const scalarFile=path.join(dir,'scalar.json');

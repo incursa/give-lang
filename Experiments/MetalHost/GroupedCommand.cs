@@ -3,8 +3,8 @@
 
 using System.Diagnostics;
 using System.Runtime.InteropServices;
-using Monad.Computation;
-using Monad.MetalHost;
+using Give.Computation;
+using Give.MetalHost;
 
 internal static partial class LoopCommand
 {

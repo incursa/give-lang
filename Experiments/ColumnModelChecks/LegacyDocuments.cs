@@ -2,10 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text;
-using Monad.Computation;
+using Give.Computation;
 
-// These fixtures also build against the archive immediately before columns.
-// Order follows each family's historical label numbers, plus its wide variant.
+// Keep the pre-column fixtures in family and version order, including wide variants.
 internal static class LegacyDocuments
 {
     private static Activity Arg(int id, string type) =>
@@ -26,7 +25,7 @@ internal static class LegacyDocuments
         var lines = Body(new Activity(1, Form.Constant, "Lines", "lines", [], [], []) { Bytes = LineConstants.Encode([""]) });
         int version = 0;
         foreach (var p in new[] { simple, grouped, text, bytes, lines })
-            yield return ($"monad.computation.v{++version}", PlanDocument.Write([new("Test", p)]));
+            yield return ($"give.computation.v{++version}", PlanDocument.Write([new("Test", p)]));
 
         var recovery = Body(Zero(1), Op(2, "FailureCode", "int", 1));
         var format = Body(Arg(1, "long"), Op(2, "FormatLong", "text", 1));

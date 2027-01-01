@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text;
-using Monad.Compiler;
+using Give.Compiler;
 
-namespace Monad.Editor;
+namespace Give.Editor;
 
 internal sealed partial class Document
 {

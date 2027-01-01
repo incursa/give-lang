@@ -4,7 +4,7 @@
 using System.Collections.Immutable;
 using System.Text.Json;
 
-namespace Monad.Compiler;
+namespace Give.Compiler;
 
 public sealed partial class GiveModule
 {

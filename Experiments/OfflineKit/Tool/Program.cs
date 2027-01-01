@@ -6,8 +6,8 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using Give.Offline;
-using Monad.Compiler;
-using Monad.Library;
+using Give.Compiler;
+using Give.Library;
 
 return Session.Launch(() => Command.Execute(args));
 
@@ -62,7 +62,7 @@ internal static class Command
 #if GIVE_SDK
         if (args is ["plan", "--duplex", var programFile])
         {
-            Console.OpenStandardOutput().Write(Monad.Library.Duplex.DuplexProfile.Plan(programFile));
+            Console.OpenStandardOutput().Write(Give.Library.Duplex.DuplexProfile.Plan(programFile));
             return 0;
         }
         if (args is ["compile" or "compile-plan", "--target", var selected, "--duplex", .. var rest])
@@ -129,7 +129,7 @@ internal static class Command
             var analysis = snapshot.Analyze();
             foreach (var issue in analysis.Diagnostics) Session.Error(snapshot.Tree.SourceText.Format(issue));
             if (!analysis.Diagnostics.IsEmpty) return 1;
-            Give.Offline.Compilation.Write(target, Monad.Library.Program.PlanBytes(analysis), tail[0], wasi);
+            Give.Offline.Compilation.Write(target, Give.Library.Program.PlanBytes(analysis), tail[0], wasi);
             return 0;
         }
         if (!source.EndsWith(".gv", StringComparison.Ordinal))
@@ -138,7 +138,7 @@ internal static class Command
         if (result == null) return 1;
         if (target != null)
         {
-            Give.Offline.Compilation.Write(target, Monad.Library.Program.PlanBytes(result), tail[0], wasi);
+            Give.Offline.Compilation.Write(target, Give.Library.Program.PlanBytes(result), tail[0], wasi);
             return 0;
         }
         byte[] plan = result.Entries?.Write() ?? (result.Scalar is { } scalar
@@ -153,7 +153,7 @@ internal static class Command
                 var executable = Cil.EmitConsole(entry);
                 using (var file = File.Open(Path.Combine(tail[0], "GiveConsole.dll"), FileMode.CreateNew, FileAccess.Write))
                     file.Write(executable);
-                File.Copy(typeof(Monad.Runtime.ConsoleProgram).Assembly.Location, Path.Combine(tail[0], "Monad.Runtime.dll"));
+                File.Copy(typeof(Give.Runtime.ConsoleProgram).Assembly.Location, Path.Combine(tail[0], "Give.Runtime.dll"));
                 break;
             case "prepare-player":
                 if (result.Entries is not { Library: null, RecordResults.Count: 0 })

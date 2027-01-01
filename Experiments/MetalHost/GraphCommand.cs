@@ -4,8 +4,8 @@
 using System.Diagnostics;
 using System.Text;
 using System.Text.Json;
-using Monad.Compiler;
-using Monad.Library;
+using Give.Compiler;
+using Give.Library;
 
 internal static partial class LoopCommand
 {
@@ -257,7 +257,7 @@ internal static partial class LoopCommand
             var sources = graph.Nodes[i].Sources;
             int extent = sizes[sources[0]];
             if (sources.Length == 2) extent += sizes[sources[1]];
-            if (extent > Monad.Runtime.Library.MaxUnits) return null;
+            if (extent > Give.Runtime.Library.MaxUnits) return null;
             sizes[inputs.Length+i] = extent;
         }
         return sizes;

@@ -33,7 +33,7 @@ def plan(package, entry):
     assert package["schema"] == "give.entries.v3" and package["exports"] == [entry]
     found = {}
     for body in package["bodies"]:
-        assert body.keys() == {"schema", "exports"} and body["schema"] == "monad.computation.v1"
+        assert body.keys() == {"schema", "exports"} and body["schema"] == "give.computation.v1"
         assert len(body["exports"]) == 1
         item = body["exports"][0]
         assert item.keys() == {"name", "plan"} and item["name"] not in found
@@ -186,7 +186,7 @@ def main():
         raise RuntimeError("Run without -O to enable graph and range checks")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--library", type=Path,
-                        default=ROOT / "Experiments/Library/bin/Release/net10.0/Monad.Library.dll")
+                        default=ROOT / "Experiments/Library/bin/Release/net10.0/Give.Library.dll")
     args = parser.parse_args()
     library = args.library.resolve(strict=True)
     with tempfile.TemporaryDirectory(prefix="thermal-range-") as scratch:

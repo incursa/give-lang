@@ -3,7 +3,7 @@
 
 using System.Text;
 
-namespace Monad.Library;
+namespace Give.Library;
 
 public static partial class BrowserWasm
 {

@@ -72,7 +72,7 @@ def checkout(path, ref):
         subprocess.run(["tar","-xf","-","-C",src], stdin=proc.stdout, check=True)
         c.need(proc.wait() == 0, "archive failure")
     build(["dotnet","build",src/"Experiments/Library",*OPTS,"--artifacts-path",path/"compiler"])
-    return rev, path/"compiler/bin/Library/release/Monad.Library.dll"
+    return rev, path/"compiler/bin/Library/release/Give.Library.dll"
 
 
 def identity(base, rev):

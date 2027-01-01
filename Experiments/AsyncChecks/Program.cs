@@ -333,7 +333,7 @@ internal static class Program
         async Task Invoke(int index)
         {
             using var caller = new CancellationTokenSource();
-            using var trace = Monad.Runtime.CallbackTrace.Begin();
+            using var trace = Give.Runtime.CallbackTrace.Begin();
             async Task<int> Read(int key, CancellationToken token)
             {
                 Check(key == index && token == caller.Token, "Captured another invocation's arguments");

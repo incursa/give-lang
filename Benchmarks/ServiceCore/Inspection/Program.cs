@@ -5,7 +5,7 @@ using System.Security.Cryptography;
 var folder = Path.GetFullPath(args[0]);
 var file = Path.Combine(folder, "Quoting.dll");
 Console.WriteLine(Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(file))));
-Assembly.LoadFrom(Path.Combine(folder, "Monad.Runtime.dll"));
+Assembly.LoadFrom(Path.Combine(folder, "Give.Runtime.dll"));
 var assembly = Assembly.LoadFrom(file);
 var codes = typeof(OpCodes).GetFields(BindingFlags.Static | BindingFlags.Public)
     .Select(f => (OpCode)f.GetValue(null)!).ToDictionary(c => unchecked((ushort)c.Value));

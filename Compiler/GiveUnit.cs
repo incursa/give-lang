@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Collections.Immutable;
-using Monad.Computation;
-using static Monad.Compiler.TokenKind;
+using Give.Computation;
+using static Give.Compiler.TokenKind;
 
-namespace Monad.Compiler;
+namespace Give.Compiler;
 
 /// <summary>A source-local parse or binding failure. Package loaders preserve it
 /// as the inner exception of InvalidDataException for diagnostic consumers.</summary>

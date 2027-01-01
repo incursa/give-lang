@@ -10,7 +10,7 @@ import sys
 from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[2]
-LIB = "Experiments/Library/bin/Release/net10.0/Monad.Library.dll"
+LIB = "Experiments/Library/bin/Release/net10.0/Give.Library.dll"
 HOST = "Experiments/RequestHost/bin/Release/net10.0/RequestHost.dll"
 MODEL = "Experiments/ModelLanguage/Tool/bin/Release/net10.0/ModelTool.dll"
 

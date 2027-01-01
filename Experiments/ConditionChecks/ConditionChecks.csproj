@@ -7,7 +7,7 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../Compiler/Monad.Compiler.csproj" />
+    <ProjectReference Include="../../Compiler/Give.Compiler.csproj" />
     <None Include="../Dialogue/Rules/Conversation.msf" Link="Conversation.msf" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

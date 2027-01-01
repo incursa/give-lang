@@ -11,7 +11,7 @@ work=$(mktemp -d "$PWD/tmp/quote-parity.XXXXXXXX")
 trap 'rm -rf "$work"' EXIT
 mkdir "$work/feed"
 dotnet build Experiments/Library -c Release -m:2 -nr:false --source "$work/feed" -v:q
-dotnet Experiments/Library/bin/Release/net10.0/Monad.Library.dll \
+dotnet Experiments/Library/bin/Release/net10.0/Give.Library.dll \
   build Benchmarks/MatchedNext/Service/Quote.msproj.json "$work/lib"
 dotnet build Experiments/ServiceParity -c Release -m:2 -nr:false --source "$work/feed" \
   -p:RuleDir="$work/lib" --artifacts-path "$work/check" -v:q

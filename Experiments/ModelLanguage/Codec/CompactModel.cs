@@ -3,9 +3,9 @@
 
 using System.Collections.Immutable;
 using System.Text;
-using Monad.Computation;
+using Give.Computation;
 
-namespace Monad.ModelLanguage;
+namespace Give.ModelLanguage;
 
 /// <summary>Experimental compact framing. Version and arithmetic profile are mandatory.</summary>
 public static class CompactModel

@@ -13,7 +13,7 @@ import subprocess
 from tempfile import TemporaryDirectory
 
 HERE = Path(__file__).resolve().parent
-LIB = HERE.parent / "Library/bin/Release/net10.0/Monad.Library.dll"
+LIB = HERE.parent / "Library/bin/Release/net10.0/Give.Library.dll"
 DRIVER = HERE.parent / "LocalRequests/bin/Release/net10.0/GiveLocalRequests.dll"
 ENTRY = "Bookshop.Desk.Order"
 READ = "host.Bookshop.Shelf.OnHand"

@@ -3,7 +3,7 @@
 
 using System.Collections.Immutable;
 
-namespace Monad.Compiler;
+namespace Give.Compiler;
 
 public static class LibraryCompilerTests
 {
@@ -170,7 +170,7 @@ public static class LibraryCompilerTests
         var tree = SyntaxTree.ParseGiveText(file);
         var scalar = DataCompiler.AnalyzeGive(tree);
         Require(scalar.Diagnostics.IsEmpty && scalar.Scalar != null &&
-            Monad.MapExecution.ScalarRunner.RunChecked(scalar.Scalar, 17).Equals(17), "Private helper failed scalar expansion.");
+            Give.MapExecution.ScalarRunner.RunChecked(scalar.Scalar, 17).Equals(17), "Private helper failed scalar expansion.");
         Require(DataCompiler.BindGive(tree, GiveTextMode.LegacyExpansion).Diagnostics.Any(d => d.Code == "MS5201"),
             "Legacy replay changed its parameter limit.");
         foreach (int width in new[] { 257, 512, 1025 })
@@ -180,16 +180,16 @@ public static class LibraryCompilerTests
                 .Replace("return x0;", $"return x0-x{width - 1};") +
                 $"public int main(int n){{return Diff({args});}}", "Wide.gv");
             var bytes = new GivePackage([wideSource]).Model.Write();
-            var model = Monad.Computation.EntryPackage.Read(bytes);
+            var model = Give.Computation.EntryPackage.Read(bytes);
             Require(model.Write().SequenceEqual(bytes) && model.Definitions.Single(d => d.Name == "Wide.Diff")
                 .Plan.Steps.Length == width + 1, "Lost wide argument slots.");
-            var runner = new Monad.MapExecution.EntryRunner(model.Link(["Wide.main"], [])["Wide.main"],
+            var runner = new Give.MapExecution.EntryRunner(model.Link(["Wide.main"], [])["Wide.main"],
                 (_, _) => throw new Exception("Unexpected host"));
             Require(runner.Run([width]).Equals(1) && runner.RunChecked([0]).Equals(1 - width),
                 "Wide helper selected the wrong argument.");
             var result = DataCompiler.AnalyzeGive(SyntaxTree.ParseGiveText(wideSource));
             Require(result.Diagnostics.IsEmpty && result.Scalar != null &&
-                Monad.MapExecution.ScalarRunner.RunChecked(result.Scalar, width).Equals(1),
+                Give.MapExecution.ScalarRunner.RunChecked(result.Scalar, width).Equals(1),
                 "Unused arguments blocked numeric lowering.");
         }
 

@@ -1,6 +1,6 @@
 # Owned scalar columns
 
-`Monad.Computation.Frozen.OwnedColumn` operates on one **GIVECOL1 Array**
+`Give.Computation.Frozen.OwnedColumn` operates on one **GIVECOL1 Array**
 window. The 44-byte header carries the existing magic, scalar array digest
 and little-endian count. Cells follow the [frozen collection encoding](../Computation/Frozen/Collections/README.md).
 There is no table frame, provider, runtime registration or proof of a domain

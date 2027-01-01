@@ -19,7 +19,7 @@ EVIDENCE = "3170792f9a2a97a3f825ec8654471e534610c96a87970f7640a7efe7d6380833"
 CONTROLS = {"DOTNET_PROCESSOR_COUNT": "1", "DOTNET_TieredCompilation": "0"}
 BUILDS = ("stage27", "phase29")
 CELLS = tuple(product(CASES, (17, 512), ("prepared", "checked")))
-DLLS = {"Monad.MapExecution.dll", "Monad.Computation.dll"}
+DLLS = {"Give.MapExecution.dll", "Give.Computation.dll"}
 SCHEMA = "give.portable.elapsed.v1"
 
 
@@ -66,7 +66,7 @@ def inputs(lab, data):
     w = lab.parent
     require(audit.inputs(w) == data["feed"], "allocation input drift")
     for k in audit.SIDES:
-        for module in (*DLLS, "Monad.Runtime.dll"):
+        for module in (*DLLS, "Give.Runtime.dll"):
             require(digest(w / ("bin-" + k) / module) == data["artifacts"][k][module], module)
     actual = host()
     require(all(actual[k] == data["host"][k] for k in ("cpu", "arch", "os", "sdk")), "host drift")
@@ -118,7 +118,7 @@ def verify(manifest, pin):
         prior = data["artifacts"][k]
         for name in ("Elapsed", "Elapsed.runtimeconfig.json", "Elapsed.deps.json", "Elapsed.dll"):
             require(name in deployment, name)
-        for name in (*DLLS, "Monad.Runtime.dll", "libcoreclr.dylib", "libclrjit.dylib"):
+        for name in (*DLLS, "Give.Runtime.dll", "libcoreclr.dylib", "libclrjit.dylib"):
             require(deployment[name] == prior[name], name)
         for name, value in deployment.items():
             if not name.startswith("Elapsed"):

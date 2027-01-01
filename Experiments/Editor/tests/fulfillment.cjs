@@ -24,7 +24,7 @@ function fixture() {
             return {name,text,manifest};
         }
         function pack(namespace,file,...dependencies) {
-            const cli = path.join(root,'Library/bin/Release/net10.0/Monad.Library.dll');
+            const cli = path.join(root,'Library/bin/Release/net10.0/Give.Library.dll');
             const bytes = execFileSync('dotnet',[cli,'pack',...dependencies,namespace,file.name],{cwd});
             assert.deepEqual(JSON.parse(bytes).sources,[file.text]);
             const sha256 = createHash('sha256').update(bytes).digest('hex');

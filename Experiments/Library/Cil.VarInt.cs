@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Reflection.Emit;
-using Monad.Computation;
+using Give.Computation;
 
-namespace Monad.Library;
+namespace Give.Library;
 
 public static partial class Cil
 {
@@ -25,7 +25,7 @@ public static partial class Cil
         il.Emit(OpCodes.Call, span.GetProperty("Length")!.GetMethod!);
         il.Emit(OpCodes.Stloc, length);
         il.Emit(OpCodes.Ldloc, length);
-        il.Emit(OpCodes.Ldc_I4, Monad.Runtime.Library.MaxUnits);
+        il.Emit(OpCodes.Ldc_I4, Give.Runtime.Library.MaxUnits);
         il.Emit(OpCodes.Bgt, limit);
         il.Emit(OpCodes.Ldc_I4_0);
         il.Emit(OpCodes.Stloc, pos);
@@ -133,7 +133,7 @@ public static partial class Cil
             {
                 il.Emit(OpCodes.Ldloc, values[payload.Offset]);
                 il.Emit(OpCodes.Conv_I4);
-                il.Emit(OpCodes.Ldc_I4, Monad.Runtime.Library.MaxUnits);
+                il.Emit(OpCodes.Ldc_I4, Give.Runtime.Library.MaxUnits);
                 il.Emit(OpCodes.Bgt, limit);
             }
             // Preflight all selected stores. ceil(bitLength(v | 1)/7) also
@@ -176,7 +176,7 @@ public static partial class Cil
             if (payload != null)
             {
                 il.Emit(OpCodes.Ldloc, total);
-                il.Emit(OpCodes.Ldc_I4, Monad.Runtime.Library.MaxUnits);
+                il.Emit(OpCodes.Ldc_I4, Give.Runtime.Library.MaxUnits);
                 il.Emit(OpCodes.Bgt, limit);
             }
             il.Emit(OpCodes.Ldloc, total);

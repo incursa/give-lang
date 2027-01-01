@@ -30,7 +30,7 @@ with both `RunChecked` and `Run`. The other 20 B programs stopped before executi
 ## Run the comparison
 
 Use the repository root and the .NET 10 SDK with existing Release outputs
-from [Monad.Compiler](../../Compiler/Monad.Compiler.csproj). The command
+from [Give.Compiler](../../Compiler/Give.Compiler.csproj). The command
 uses F# Interactive as a caller of the compiler API. It writes no project,
 source or model files. The `@` in a pattern marks the substitution point.
 Each run prints the first diagnostic or the agreed answer. A refusal is an
@@ -38,15 +38,15 @@ open case. A wrong answer or unexpected host call raises an error.
 
 ```sh
 dotnet fsi --quiet --nologo --readline- <<'FS'
-#r "Compiler/bin/Release/net10.0/Monad.Compiler.dll"
-#r "Compiler/bin/Release/net10.0/Monad.Computation.dll"
-#r "Compiler/bin/Release/net10.0/Monad.MapExecution.dll"
-#r "Compiler/bin/Release/net10.0/Monad.Runtime.dll"
+#r "Compiler/bin/Release/net10.0/Give.Compiler.dll"
+#r "Compiler/bin/Release/net10.0/Give.Computation.dll"
+#r "Compiler/bin/Release/net10.0/Give.MapExecution.dll"
+#r "Compiler/bin/Release/net10.0/Give.Runtime.dll"
 open System
 open System.Collections.Immutable
-open Monad.Compiler
-open Monad.Computation
-open Monad.MapExecution
+open Give.Compiler
+open Give.Computation
+open Give.MapExecution
 let run name (source:string) (expected:int) =
     let file = SourceText("namespace Demo; " + source, "Demo.gv")
     let tree = SyntaxTree.ParseGiveText(file)

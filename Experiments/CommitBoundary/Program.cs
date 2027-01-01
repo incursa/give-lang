@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-using Monad.Apps;
+using Give.Apps;
 
-namespace Monad.CommitBoundary;
+namespace Give.CommitBoundary;
 
 internal static class Program
 {
@@ -29,7 +29,7 @@ internal static class Program
 
         foreach (var test in Enum.GetValues<Case>())
         {
-            var root = Directory.CreateTempSubdirectory("monad-commit-");
+            var root = Directory.CreateTempSubdirectory("give-commit-");
             try
             {
                 await RunCase(test, root.FullName, app, eval, write.Id, answer.Id);

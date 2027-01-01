@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-namespace Monad.Computation;
+namespace Give.Computation;
 
 /// <summary>Exact intrinsic names and signatures. Bytes are opaque until
 /// demanded by a checked column operation. The model never decodes a literal.</summary>

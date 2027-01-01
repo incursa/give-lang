@@ -3,10 +3,10 @@
 
 using System.Reflection;
 using System.Text;
-using Monad.Computation;
-using Monad.Runtime;
+using Give.Computation;
+using Give.Runtime;
 
-namespace Monad.Library;
+namespace Give.Library;
 
 internal static class PrefixTests
 {
@@ -40,8 +40,8 @@ internal static class PrefixTests
         Check(bytes.SequenceEqual(Cil.EmitSearch(restored)));
         var assembly = Assembly.Load(bytes);
         Check(assembly.GetReferencedAssemblies().All(a =>
-            a.Name is "System.Runtime" or "System.Private.CoreLib" or "Monad.Runtime"));
-        return assembly.GetType("Monad.Generated.PrefixSearch")!.GetMethod("Run")!.CreateDelegate<Search>();
+            a.Name is "System.Runtime" or "System.Private.CoreLib" or "Give.Runtime"));
+        return assembly.GetType("Give.Generated.PrefixSearch")!.GetMethod("Run")!.CreateDelegate<Search>();
     }
 
     public static void Test()

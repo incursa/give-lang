@@ -3,11 +3,11 @@
 
 using System.Collections.Immutable;
 using System.Globalization;
-using Monad.Computation;
-using Monad.Computation.Frozen;
-using Monad.Computation.Proofs;
+using Give.Computation;
+using Give.Computation.Frozen;
+using Give.Computation.Proofs;
 
-namespace Monad.Compiler;
+namespace Give.Compiler;
 
 public static partial class GiveSpecialization
 {

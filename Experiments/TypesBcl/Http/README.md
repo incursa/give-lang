@@ -57,7 +57,7 @@ using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 using Give.Http;
-using Monad.MapExecution;
+using Give.MapExecution;
 
 public static class Items
 {
@@ -251,8 +251,8 @@ named `host`, the .NET caller can keep serving other requests while
 the stock lookup is outstanding.
 
 ```csharp
-var receiver = new Monad.MapExecution.EffectDomain();
-var log = new Monad.MapExecution.AsyncEntryLog();
+var receiver = new Give.MapExecution.EffectDomain();
+var log = new Give.MapExecution.AsyncEntryLog();
 var status = (int)await host.RunAsync(app, "Depot.Refill", [42],
     token: cancellationToken, effects: receiver, log: log);
 ```
@@ -299,7 +299,7 @@ Inspect the actual ordered plan without sending a request.
 
 ```sh
 dotnet build Experiments/Library -c Release -m:2 -nr:false
-lib=Experiments/Library/bin/Release/net10.0/Monad.Library.dll
+lib=Experiments/Library/bin/Release/net10.0/Give.Library.dll
 h=Experiments/TypesBcl/Http
 plan=$(mktemp)
 dotnet "$lib" package --entry Example.Copy --entry Example.InspectOnce \

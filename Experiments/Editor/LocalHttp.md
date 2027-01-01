@@ -67,7 +67,7 @@ On a Mac with VS Code in `/Applications`, Python 3.10 or later, the .NET 10 SDK,
 
 ```sh
 ed=Experiments/Editor
-vsix="$ed/monadsharp-research.vsix"
+vsix="$ed/give-research.vsix"
 python3 -IB "$ed/folder_kit.py" "$vsix" "$HOME/Give Folder Kit"
 ```
 

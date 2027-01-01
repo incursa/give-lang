@@ -2,7 +2,7 @@
   "artifact_id": "VER-MSH-CHOICE-0003",
   "artifact_type": "verification",
   "title": "Producer failure",
-  "domain": "monadsharp",
+  "domain": "give",
   "status": "planned",
   "owner": "Incursa",
   "verifies": [
@@ -11,7 +11,7 @@
   "scope": "Cases.csx rule 3",
   "verification_method": "Offline CLI oracle",
   "procedure": [
-    "Run bash Experiments/SpecAttest/Choice/run.sh with an absolute path to Monad.dll.",
+    "Run bash Experiments/SpecAttest/Choice/run.sh with an absolute path to Give.dll.",
     "Inspect the case observations for this requirement."
   ],
   "expected_result": "Inject main/second. Preserve the failed read and only its failure, with a result only for an independent selected value."

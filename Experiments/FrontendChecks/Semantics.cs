@@ -3,7 +3,7 @@
 
 using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
-using Monad.Compiler;
+using Give.Compiler;
 
 internal static partial class FrontendChecks
 {

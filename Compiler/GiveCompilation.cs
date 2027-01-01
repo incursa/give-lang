@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Collections.Immutable;
-using Monad.Computation;
+using Give.Computation;
 
-namespace Monad.Compiler;
+namespace Give.Compiler;
 
 /// <summary>A diagnostic on one document, or on the compilation as a whole.</summary>
 public sealed record GiveCompilationIssue(SourceText? Document, Diagnostic Diagnostic);

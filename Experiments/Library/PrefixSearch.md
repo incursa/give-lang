@@ -14,20 +14,20 @@ From the repository root with .NET 10, choose a fresh output directory.
 ```sh
 mkdir -p tmp
 dotnet build Experiments/Library -c Release
-cli=Experiments/Library/bin/Release/net10.0/Monad.Library.dll
+cli=Experiments/Library/bin/Release/net10.0/Give.Library.dll
 dotnet "$cli" search-plan Benchmarks/Queens/Rules/Queens.msproj.json Attacks Decide > tmp/search.json
 dotnet "$cli" build-search tmp/search.json tmp/search-out
 dotnet "$cli" test
 ```
 
 Only the first CLI operation needs a source project. The second consumes
-the document alone and publishes PrefixSearch.dll, Monad.Runtime.dll and
+the document alone and publishes PrefixSearch.dll, Give.Runtime.dll and
 api.json with input and assembly digests. Deploy the two DLLs with a .NET 10
 consumer. For example, a caller can run the [Queens](../../Benchmarks/Queens/)
 plan with two workers.
 
 ```csharp
-var result = Monad.Generated.PrefixSearch.Run(12, 12, 3, 2, default);
+var result = Give.Generated.PrefixSearch.Run(12, 12, 3, 2, default);
 Console.WriteLine(result.Solutions); // 14200
 ```
 
@@ -42,7 +42,7 @@ Thread participation alone cannot prove concurrent execution.
 Use `new PrefixSearchPlan(pair, decide).Write()` or emit the equivalent
 UTF-8 JSON. See [the permutation example](PrefixTests.cs) for a second problem
 with no source frontend. The outer object has exactly two fields. Its
-`schema` is `monad.prefix-search.v1`. Its `rules` is an explicit
+`schema` is `give.prefix-search.v1`. Its `rules` is an explicit
 [computation document](../Computation/PlanDocument.cs) exporting Pair
 then Decide. Use the normal plan writer for all fields, including defaults.
 Whitespace and object key order are immaterial to semantics. The API input

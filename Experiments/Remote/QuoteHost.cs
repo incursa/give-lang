@@ -3,9 +3,9 @@
 
 using System.Collections.Concurrent;
 using System.Net;
-using Monad.Apps;
+using Give.Apps;
 
-namespace Monad.Remote;
+namespace Give.Remote;
 
 public sealed record Quote(Report Report, string[] Trace);
 public sealed record Reply(string Body = """{"rate":13}""", int Status = 200, string ContentType = "application/json");

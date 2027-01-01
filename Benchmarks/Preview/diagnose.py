@@ -37,11 +37,11 @@ def build(source, scratch):
         shutil.copyfile(src, dst)
     host = scratch / "Benchmarks/ScoreMore/UTS.cs"
     text = host.read_text()
-    require(text.count("Engine.MonadCil") == 1, "Expected one branching policy")
-    host.write_text(text.replace("Engine.MonadCil", "Engine.CSharp"))
+    require(text.count("Engine.GiveCil") == 1, "Expected one branching policy")
+    host.write_text(text.replace("Engine.GiveCil", "Engine.CSharp"))
     shutil.copytree(source / "tmp/native-aot-packages", scratch / "tmp/native-aot-packages")
     library = source / "tmp/uts-build/bin/UTS/release"
-    for filename in ("UtsRules.dll", "Monad.Runtime.dll"):
+    for filename in ("UtsRules.dll", "Give.Runtime.dll"):
         require(digest(library / filename) == digest(source / "tmp/more/UTS-jit" / filename), "Wrong UTS build")
     subprocess.run(["sh", "Benchmarks/ScoreMore/publish.sh", "UTS", library],
                    cwd=scratch, check=True, env=os.environ | {"NuGetAudit": "false"})

@@ -7,9 +7,9 @@ using System.Numerics;
 using System.Text.Json;
 using System.Security.Cryptography;
 using System.Text;
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.MapExecution;
+using Give.Compiler;
+using Give.Computation;
+using Give.MapExecution;
 
 string path = "examples/give/Decimal.gv";
 var wire = GiveModule.Create("Decimal", SyntaxTree.ParseText(File.ReadAllText(path), path)).Write();

@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-using Monad.Computation;
-using Monad.Computation.Frozen;
+using Give.Computation;
+using Give.Computation.Frozen;
 
-namespace Monad.MapExecution;
+namespace Give.MapExecution;
 
 /// <summary>Shares verified read-only table views. Each invocation validates
 /// its dynamic arguments in FrozenReader.Inputs order before evaluation.

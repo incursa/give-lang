@@ -3,9 +3,9 @@
 
 using System.Reflection;
 using System.Text.Json;
-using Monad.Computation;
-using Monad.Library;
-using Monad.MapExecution;
+using Give.Computation;
+using Give.Library;
+using Give.MapExecution;
 
 internal static partial class TypedChecks
 {
@@ -92,7 +92,7 @@ internal static partial class TypedChecks
         // Use constant inputs and independent answers at this size.
         if (limit.HasValue)
         {
-            byte[] input = new byte[Monad.Runtime.Library.MaxUnits];
+            byte[] input = new byte[Give.Runtime.Library.MaxUnits];
             Array.Fill(input, byte.MaxValue);
             if (transform([input], out var result) != 0 || result?.Length != input.Length ||
                 result.Any(b => b != limit.Value)) throw new Exception($"{name} CIL limit failed.");

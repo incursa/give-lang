@@ -4,9 +4,9 @@
 using System.Collections.Immutable;
 using System.Text;
 using System.Text.Json;
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.MapExecution;
+using Give.Compiler;
+using Give.Computation;
+using Give.MapExecution;
 
 // Stock refers to two libraries. Desk refers to just Stock and exposes
 // the scalar lookup. Counter never imports the representation or its owner.

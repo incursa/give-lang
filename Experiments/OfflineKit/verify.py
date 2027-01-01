@@ -45,7 +45,7 @@ def exports(call, kit, project, inbox, native):
     call("build", *pair, "Pure pair")
     require(call("12", exe=project / "Pure pair/run") == "3048\n", "pure pair folder")
     original = targets(output)
-    require(original["planSha256"] == "78343e1ff5fbaa4db484c932a4bd0f2e3ad068ac478d30627cd4d89a3a5d1bf4", original)
+    require(original["planSha256"] == "8ec816f3af9dd37d672da5767efdc13a08b2a4199d68839d8812652323ed14ad", original)
     print("Units", original["planSha256"], original["assemblySha256"], original["wasmSha256"])
     call("targets", *pair, output, code=1, error="new directory")
     require(json.loads((output / "api.json").read_bytes()) == original, "existing output changed")
@@ -76,7 +76,7 @@ def exports(call, kit, project, inbox, native):
     caller.with_suffix(".gv.json").unlink()
     call("targets", *pair, refused, code=1, error="Bench.gv.json")
     require(not refused.exists(), "missing caller project")
-    require(not list(project.glob(".give-*")) and not list(project.glob(".monad-*")), "pair staging leaked")
+    require(not list(project.glob(".give-*")), "pair staging leaked")
     print("PASS linked CIL and Wasm, changed library, manifest and nominal checks")
 
 
@@ -273,7 +273,7 @@ def verify(archive, workspace):
         handoff = inbox / name
         shutil.copytree(project / name, handoff, symlinks=True)
         check_player(handoff / "libexec")
-        require(not list(handoff.rglob("*.gv*")) and not list(handoff.rglob("Monad.Compiler*")) and not list(handoff.rglob("Monad.Library*")), "tool/source leak")
+        require(not list(handoff.rglob("*.gv*")) and not list(handoff.rglob("Give.Compiler*")) and not list(handoff.rglob("Give.Library*")), "tool/source leak")
     player = kit / "libexec/run.dll"
     player.write_bytes(b"damaged")
     call("build", "Twice.gv", "Broken", code=1, error="Damaged player")

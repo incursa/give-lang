@@ -163,12 +163,12 @@ class PublishPaths(unittest.TestCase):
     def test_wrong_deployment(self):
         def stale(folder):
             (folder / "lib").mkdir()
-            (folder / "lib/monad.compiler.dll").touch()
+            (folder / "lib/give.compiler.dll").touch()
 
         for target, change, diagnostic in [
             ("jit", lambda d: (d / "GiveNumeric.dll").write_bytes(b"wrong"), "different digest"),
-            ("jit", lambda d: (d / "Monad.MapExecution.dll").touch(), "Monad.MapExecution.dll"),
-            ("jit", stale, "monad.compiler.dll"),
+            ("jit", lambda d: (d / "Give.MapExecution.dll").touch(), "Give.MapExecution.dll"),
+            ("jit", stale, "give.compiler.dll"),
             ("jit", lambda d: (d / "GiveNumeric.wasm").touch(), "GiveNumeric.wasm"),
             ("jit", lambda d: (d / app).unlink(), "GiveApp"),
             ("jit", lambda d: (d / "GiveApp.dll").unlink(), "GiveApp.dll"),
@@ -176,7 +176,7 @@ class PublishPaths(unittest.TestCase):
             ("jit", lambda d: (d / "GiveApp.deps.json").write_text("broken"), "library list"),
             ("jit", lambda d: (d / "GiveApp.deps.json").write_text('{"libraries":{}}'), "requires GiveNumeric"),
             ("jit", lambda d: (d / "GiveApp.deps.json").write_text(
-                '{"libraries":{"GiveNumeric/1":{},"Monad.Computation/1":{}}}'), "Monad.Computation"),
+                '{"libraries":{"GiveNumeric/1":{},"Give.Computation/1":{}}}'), "Give.Computation"),
             ("aot", lambda d: (d / "program.json").touch(), "program.json"),
             ("aot", lambda d: (d / app).unlink(), "did not produce GiveApp"),
             ("aot", lambda d: (d / app).write_bytes(b""), "did not produce GiveApp"),
@@ -197,8 +197,8 @@ class PublishPaths(unittest.TestCase):
             ("numeric", lambda d: replace_api(d, imageSha256="0" * 64), "matching CIL manifest"),
             ("numeric", lambda d: (d / "GiveNumeric.dll").write_bytes(b"wrong"), "different digest"),
             ("console", lambda d: (d / "GiveConsole.dll").unlink(), "GiveConsole.dll"),
-            ("console", lambda d: (d / "Monad.Runtime.dll").unlink(), "Monad.Runtime.dll"),
-            ("console", lambda d: (d / "Monad.Runtime.dll").write_bytes(b""), "Monad.Runtime.dll"),
+            ("console", lambda d: (d / "Give.Runtime.dll").unlink(), "Give.Runtime.dll"),
+            ("console", lambda d: (d / "Give.Runtime.dll").write_bytes(b""), "Give.Runtime.dll"),
             ("console", lambda d: replace_api(d, output="text"), "closed Console main"),
         ]:
             with self.subTest(program=program, diagnostic=diagnostic), TemporaryDirectory() as directory:
@@ -212,7 +212,7 @@ class PublishPaths(unittest.TestCase):
                     name = "GiveNumeric.dll" if program == "numeric" else "GiveConsole.dll"
                     (image / name).write_bytes(b"cil")
                     if program == "console":
-                        (image / "Monad.Runtime.dll").write_bytes(b"runtime")
+                        (image / "Give.Runtime.dll").write_bytes(b"runtime")
                     digest = sha256(b"cil").hexdigest()
                     (image / "api.json").write_text(json.dumps(dict(
                         schema="give.compilation.v1", program=program, target="cil", file=name, input="int",
@@ -246,7 +246,7 @@ class PublishPaths(unittest.TestCase):
                 image = cmd[-1]
                 image.mkdir()
                 (image / "GiveConsole.dll").write_bytes(b"cil")
-                (image / "Monad.Runtime.dll").write_bytes(b"runtime")
+                (image / "Give.Runtime.dll").write_bytes(b"runtime")
                 (image / "api.json").write_text(json.dumps(dict(
                     schema="give.compilation.v1", program="console", target="cil", file="GiveConsole.dll",
                     input=None, output="int", planSha256=plan, imageSha256=cil, cilSha256=cil)))

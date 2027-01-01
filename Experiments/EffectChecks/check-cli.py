@@ -11,7 +11,7 @@ from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[2]
 GIVE = [str(ROOT / "give")]
-DLL = ["dotnet", str(ROOT / "Experiments/Library/bin/Release/net10.0/Monad.Library.dll")]
+DLL = ["dotnet", str(ROOT / "Experiments/Library/bin/Release/net10.0/Give.Library.dll")]
 SOURCE = """namespace Shop;
 read int Quote(int n);
 read int Backup(int n);

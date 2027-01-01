@@ -5,9 +5,9 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using Monad.Computation;
-using Monad.MapExecution;
-using Monad.Runtime;
+using Give.Computation;
+using Give.MapExecution;
+using Give.Runtime;
 
 internal static class Program
 {
@@ -133,9 +133,9 @@ internal static class Program
         var json = MapPlan.Unary("host.Value", "int", "int").Write();
         void Invalid(string text) => Reject(() => MapPlan.Read(Encoding.UTF8.GetBytes(text)), "wire");
         Invalid("null");
-        Invalid(json.Insert(1, "\"schema\":\"monad.map.v1\","));
+        Invalid(json.Insert(1, "\"schema\":\"give.map.v1\","));
         Invalid(json.Insert(1, "\"workers\":0,"));
-        Invalid(json.Replace("monad.map.v1", "monad.map.v9"));
+        Invalid(json.Replace("give.map.v1", "give.map.v9"));
         Invalid(json.Replace("host.Value", "host.\\ud800"));
         Invalid(json.Replace("\"effect\":\"pure\"", "\"effect\":\"read\",\"effect\":\"pure\""));
         Reject(() => MapPlan.Read([0xff]), "invalid UTF-8");

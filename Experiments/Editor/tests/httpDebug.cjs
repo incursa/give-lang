@@ -46,7 +46,7 @@ async function test(root) {
         await fs.mkdir(dir);
         const filename=path.join(dir,'App.gv');
         await fs.writeFile(filename,'\uFEFF'+text);
-        const doc={uri:file(filename),languageId:'monadsharp',version:1,getText:()=>text};
+        const doc={uri:file(filename),languageId:'give',version:1,getText:()=>text};
         docs.push(doc);
         return doc;
     }
@@ -100,7 +100,7 @@ async function test(root) {
         }
     });
     const close=await register(api,context,folder);
-    const launch=commands.get('monadsharp.debugGiveHttp');
+    const launch=commands.get('give.debugGiveHttp');
     const start=async ()=>{
         const started=await launch();
         assert.equal(started,true,warnings.join('\n'));

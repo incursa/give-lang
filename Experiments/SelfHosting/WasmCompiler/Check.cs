@@ -6,11 +6,11 @@ global using System.Collections.Generic;
 global using System.IO;
 global using System.Linq;
 using System.Text.Json;
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.Library;
-using Monad.MapExecution;
-using Monad.Targets;
+using Give.Compiler;
+using Give.Computation;
+using Give.Library;
+using Give.MapExecution;
+using Give.Targets;
 
 // Only the test driver uses the C# compiler to compile the input examples.
 // File mode passes the caller's original text to the Give entry, then writes
@@ -1542,8 +1542,8 @@ static partial class Check
     static void CheckTools(string root, string work)
     {
         string bin = Path.Combine(root, "Experiments/Library/bin/Release/net10.0");
-        string library = Path.Combine(bin, "Monad.Library.dll");
-        string runtime = Path.Combine(bin, "Monad.Library.runtimeconfig.json");
+        string library = Path.Combine(bin, "Give.Library.dll");
+        string runtime = Path.Combine(bin, "Give.Library.runtimeconfig.json");
         string plan = Path.Combine(AppContext.BaseDirectory, "PlanWasm.dll");
         void Plan(string name, string? expected)
         {
@@ -1555,7 +1555,7 @@ static partial class Check
 
         Plan("add", null);
         Plan("integers", null);
-        Plan("compiler", "Monad.Computation.PlanDocument+Export. Path: $.exports[0]");
+        Plan("compiler", "Give.Computation.PlanDocument+Export. Path: $.exports[0]");
         Plan("body", "Invalid or unsupported operation 'call.Playground.Compile' at Browser.main.2 (text) -> bytes.");
         foreach (string name in new[] { "compiler", "SizeProbe", "TreeProbe" })
         {
@@ -1624,7 +1624,7 @@ static partial class Check
         }
         var control = SyntaxTree.ParseText(File.ReadAllText(Path.Combine(root, "examples/typed/contacts.msf")));
         var graph = new Compilation(control).Emit().Graph ?? throw new InvalidDataException("Missing control graph");
-        Monad.Verifier.Verify(graph);
+        Give.Verifier.Verify(graph);
         File.WriteAllBytes(Path.Combine(work, "contacts.wasm"), WasmEmitter.Emit(graph, -1));
         CheckTools(root, work);
     }

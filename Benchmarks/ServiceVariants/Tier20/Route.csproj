@@ -13,7 +13,7 @@
  <ItemGroup>
   <Compile Include="Program.cs"/>
   <Compile Include="Route.cs"/>
-  <Reference Include="Monad.Runtime" HintPath="$(Rules)/Monad.Runtime.dll"/>
+  <Reference Include="Give.Runtime" HintPath="$(Rules)/Give.Runtime.dll"/>
   <Reference Include="Quoting" HintPath="$(Rules)/Quoting.dll"/>
  </ItemGroup>
 </Project>

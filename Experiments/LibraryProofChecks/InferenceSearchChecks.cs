@@ -3,13 +3,13 @@
 
 using System.Collections.Immutable;
 using System.Reflection;
-using Monad.Compiler;
-using Monad.Computation.Proofs;
+using Give.Compiler;
+using Give.Computation.Proofs;
 
 public static class InferenceSearchChecks
 {
     private static readonly MethodInfo Search = typeof(GivePackage).Assembly
-        .GetType("Monad.Compiler.GiveProofInference", throwOnError: true)!
+        .GetType("Give.Compiler.GiveProofInference", throwOnError: true)!
         .GetMethod("Infer", BindingFlags.NonPublic | BindingFlags.Static)!;
     private static ProofTheorem Infer(ProofTheorem theorem, ImmutableArray<ProofTheorem> earlier)
     {

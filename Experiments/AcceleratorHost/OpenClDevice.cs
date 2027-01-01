@@ -4,9 +4,9 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Text;
-using Monad.Library;
+using Give.Library;
 
-namespace Monad.AcceleratorHost;
+namespace Give.AcceleratorHost;
 
 internal sealed partial class OpenClDevice : IByteDevice, IDisposable
 {

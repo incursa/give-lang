@@ -7,7 +7,7 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
   <ItemGroup>
-    <MonadSharpProject Include="../Freight Rules/Freight.msproj.json" />
+    <GiveProject Include="../Freight Rules/Freight.msproj.json" />
   </ItemGroup>
-  <Import Project="../MonadSharp.targets" />
+  <Import Project="../Give.targets" />
 </Project>

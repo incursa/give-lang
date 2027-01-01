@@ -3,9 +3,9 @@
 
 using System.Reflection;
 using System.Reflection.Emit;
-using Monad.Computation;
+using Give.Computation;
 
-namespace Monad.Library;
+namespace Give.Library;
 
 public static partial class Cil
 {
@@ -16,7 +16,7 @@ public static partial class Cil
         ArgumentNullException.ThrowIfNull(map);
         var assembly = new PersistedAssemblyBuilder(
             new AssemblyName("IntegerMap") { Version = new Version(1, 0, 0, 0) }, typeof(object).Assembly);
-        var api = assembly.DefineDynamicModule("IntegerMap.dll").DefineType("Monad.Generated.IntegerMap",
+        var api = assembly.DefineDynamicModule("IntegerMap.dll").DefineType("Give.Generated.IntegerMap",
             TypeAttributes.Public | TypeAttributes.Abstract | TypeAttributes.Sealed, Contract(typeof(object)));
         var item = MapRule(api, "Item", map);
         var run = api.DefineMethod("Run", MethodAttributes.Public | MethodAttributes.Static,

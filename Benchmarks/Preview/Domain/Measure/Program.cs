@@ -2,8 +2,8 @@ using System.Diagnostics;
 using System.Globalization;
 using System.Runtime.CompilerServices;
 #if !COMPILED
-using Monad.Computation;
-using Monad.MapExecution;
+using Give.Computation;
+using Give.MapExecution;
 #endif
 
 CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;

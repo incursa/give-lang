@@ -13,7 +13,7 @@ require("../PipelineJS/scalar.js");
 const out = path.resolve(process.argv[2]);
 fs.mkdirSync(out);
 const file = name => path.join(out,name);
-const library = "Experiments/Library/bin/Release/net10.0/Monad.Library.dll";
+const library = "Experiments/Library/bin/Release/net10.0/Give.Library.dll";
 const host = "Experiments/RequestHost/bin/Release/net10.0/RequestHost.dll";
 const model = "Experiments/ModelLanguage/Tool/bin/Release/net10.0/ModelTool.dll";
 const route = "Demo.main";
@@ -73,7 +73,7 @@ function check(name,body,expected,ops,versions=[17,6]) {
     const raw = invoke([library,"project-plan",src]);
     const doc = JSON.parse(raw);
     assert.equal(doc.schema,"give.scalar.v"+versions[0]);
-    assert.equal(doc.body.schema,"monad.computation.v"+versions[1]);
+    assert.equal(doc.body.schema,"give.computation.v"+versions[1]);
     assert.deepEqual(doc.body.exports.map(e=>e.name),["main"]);
     const activities = doc.body.exports[0].plan.steps.map(s=>s.activity);
     const names = activities.map(a=>a.name);
@@ -256,7 +256,7 @@ public ${port} main(int n){
 function tampering({doc}) {
     for (const [name,edit] of [
         ["OldOuter",d=>d.schema="give.scalar.v16"],
-        ["OldInner",d=>d.body.schema="monad.computation.v5"],
+        ["OldInner",d=>d.body.schema="give.computation.v5"],
         ["BadPort",d=>d.body.exports[0].plan.steps.find(s=>s.activity.name==="ColumnGet.int").activity.name="ColumnGet.uint"]
     ]) {
         const d = structuredClone(doc);
@@ -282,7 +282,7 @@ function profiles(pkg,values) {
     const doc = JSON.parse(pkg);
     assert.equal(doc.schema,"give.entries.v15");
     assert.deepEqual(doc.exports,[route]);
-    assert(doc.bodies.some(body=>body.schema==="monad.computation.v6"));
+    assert(doc.bodies.some(body=>body.schema==="give.computation.v6"));
     const original = file("Service.json");
     fs.writeFileSync(original,pkg);
     serve(original,values,false);

@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Collections.Immutable;
-using Monad.Computation;
+using Give.Computation;
 
-namespace Monad.Compiler;
+namespace Give.Compiler;
 
 /// <summary>One exact static choice for an arithmetic token in a bound source.</summary>
 public sealed record GiveOperator(string Owner, string Left, string Right, string Result, string Symbol)

@@ -21,8 +21,8 @@ function check(work) {
     if (!process.argv.includes("--no-build"))
         for (const project of ["Library", "PlanWasm"])
             dotnet(["build", "Experiments/" + project, "-c", "Release", "-m:1"]);
-    const compiler = "Experiments/Library/bin/Release/net10.0/Monad.Library.dll";
-    const emitter = "Experiments/PlanWasm/bin/Release/net10.0/Monad.PlanWasm.dll";
+    const compiler = "Experiments/Library/bin/Release/net10.0/Give.Library.dll";
+    const emitter = "Experiments/PlanWasm/bin/Release/net10.0/Give.PlanWasm.dll";
     const source = path.join(work, "plan.json"), output = path.join(work, "app.wasm");
     const build = [emitter, "build", source, output];
 
@@ -120,7 +120,7 @@ function check(work) {
         change(b);
     }, /Wasm.*host\.Sum.*Math\.4.*slot 3/, doc);
     const claims = {
-        schema: "monad.computation.v2", exports: [{name: "Device", plan: {
+        schema: "give.computation.v2", exports: [{name: "Device", plan: {
             roots: [3, 2], result: 3, steps: [steps[0], ...[2, 3].map(id => ({
                 previous: null, predecessors: [], activity: {...steps[8].activity, id,
                     name: "host.Put", effect: "ordered", resource: "Device", groups: [id === 2 ? "x" : "y"]}

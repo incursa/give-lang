@@ -40,7 +40,7 @@ function compile(dir,name,text) {
     const manifest=JSON.stringify({schema:'give.project.v3',source:path.basename(file)});
     fs.writeFileSync(file,text);
     fs.writeFileSync(file+'.json',manifest);
-    const build=exec('Library','Monad.Library',['project-observed',file]);
+    const build=exec('Library','Give.Library',['project-observed',file]);
     fs.writeFileSync(plan,build.stdout);
     const lines=text.split('\n');
     const doc={version:1,uri:{fsPath:file},getText:()=>text,lineCount:lines.length,

@@ -16,8 +16,8 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 DATA = ROOT / "Experiments" / "Data"
 TEXT = ROOT / "Experiments" / "Text"
-CLI = ["dotnet", DATA / "bin" / "Release" / "net10.0" / "Monad.Data.dll"]
-OLD = ["dotnet", TEXT / "bin" / "Release" / "net10.0" / "Monad.Text.dll"]
+CLI = ["dotnet", DATA / "bin" / "Release" / "net10.0" / "Give.Data.dll"]
+OLD = ["dotnet", TEXT / "bin" / "Release" / "net10.0" / "Give.Text.dll"]
 TERMINAL = {"ok", "failed", "blocked", "skipped", "canceled"}
 
 

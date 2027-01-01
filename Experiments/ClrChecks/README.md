@@ -6,7 +6,7 @@ Run from the repository root with Python 3.10+ and the .NET 10 SDK installed.
 python3 Experiments/ClrChecks/check.py
 ```
 
-[check.py](check.py) builds the library CLI with an empty local package source and generates projects under `tmp/`. It compiles [Callbacks.msf](Callbacks.msf) through the public CLI and checks the published call sites and per-export declarations in `api.json`. A separate [consumer](Consumer.csproj.in) references only the generated DLLs and `Monad.Runtime.dll`. The script moves the executable, its host files and those DLLs to a fresh directory, deletes the temporary build tree and runs the consumer. Providers are local delegates. No network service is needed.
+[check.py](check.py) builds the library CLI with an empty local package source and generates projects under `tmp/`. It compiles [Callbacks.msf](Callbacks.msf) through the public CLI and checks the published call sites and per-export declarations in `api.json`. A separate [consumer](Consumer.csproj.in) references only the generated DLLs and `Give.Runtime.dll`. The script moves the executable, its host files and those DLLs to a fresh directory, deletes the temporary build tree and runs the consumer. Providers are local delegates. No network service is needed.
 
 ## Signature coverage
 

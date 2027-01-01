@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "MonadSharp computation viewer input",
+  "title": "Give computation viewer input",
   "description": "Structural envelope for raw execution plans or inspection snapshots. Validate edges, inferred order, roots and source coordinates separately.",
   "oneOf": [{"$ref":"#/$defs/document"}, {"$ref":"#/$defs/inspection"}],
   "$defs": {
@@ -38,7 +38,7 @@
     "document": {
       "type":"object","required":["schema","exports"],
       "properties":{
-        "schema":{"enum":["monad.computation.v1","monad.computation.v2","monad.computation.v3","monad.computation.v4","monad.computation.v5","monad.computation.v6","monad.computation.v7","monad.computation.v8"]},
+        "schema":{"enum":["give.computation.v1","give.computation.v2","give.computation.v3","give.computation.v4","give.computation.v5","give.computation.v6","give.computation.v7","give.computation.v8"]},
         "exports":{
           "type":"array","minItems":1,"maxItems":64,
           "items":{
@@ -97,7 +97,7 @@
     "inspection": {
       "type":"object","required":["schema","document","sources","exports"],
       "properties":{
-        "schema":{"const":"monad.inspect.v1"},
+        "schema":{"const":"give.inspect.v1"},
         "planSha256":{"type":"string","pattern":"^[0-9a-f]{64}$"},
         "document":{"$ref":"#/$defs/document"},
         "sources":{
@@ -159,7 +159,7 @@
       "type":"object",
       "required":["schema","method","decisions","project","decide","tag","transform","payload","commit","invert","bindings","ordering","lifetime","release"],
       "properties":{
-        "schema":{"const":"monad.stream.v1"},
+        "schema":{"const":"give.stream.v1"},
         "method":{"$ref":"#/$defs/name"},"decisions":{"$ref":"#/$defs/name"},"owned":{"$ref":"#/$defs/name"},
         "project":{"$ref":"#/$defs/id"},"decide":{"$ref":"#/$defs/id"},"tag":{"$ref":"#/$defs/id"},
         "transform":{"$ref":"#/$defs/id"},"payload":{"$ref":"#/$defs/id"},"commit":{"$ref":"#/$defs/id"},

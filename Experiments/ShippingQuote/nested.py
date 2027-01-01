@@ -9,7 +9,7 @@ import subprocess
 from tempfile import TemporaryDirectory
 
 HERE = Path(__file__).resolve().parent
-CLI = HERE.parent / "Library/bin/Release/net10.0/Monad.Library.dll"
+CLI = HERE.parent / "Library/bin/Release/net10.0/Give.Library.dll"
 RUNNER = HERE.parent / "SuspensionChecks/bin/Release/net10.0/SuspensionChecks.dll"
 MAX = 2**31 - 1
 QUANTITIES = [-2**31, -1, 0, 1, 2, MAX // 29, MAX]

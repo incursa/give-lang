@@ -279,9 +279,9 @@ def shuffles(folder, source, library, run, deploy, require, native):
             require({"BitAt", "WithBit"} <= dynamic, "Missing typed bounds in the loop")
         deploy(work, plan, rows, ["long"], native, schema)
         if name == "Original":
-            # Captured from the unmodified v1 emitter at ccea815.
+            # Pin the Give plan and keep the original v1 CIL and Wasm digests.
             manifest = json.loads((work / "jit" / "api.json").read_bytes())
-            require(manifest["planSha256"] == "9d68b1d9b1c62b13cf622a67ff3a8462435f3a8d5f92960c9922097dc0271259"
+            require(manifest["planSha256"] == "e29a47c4092266a662dc19d217af9b6fe830be7a2c27e71cae54386192b9bdce"
                     and manifest["assemblySha256"] == "17f61f511ddea77e7b689cd85218a9dc5f01ef794a7f889df2472d13405a3da6"
                     and manifest["wasmSha256"] == "ecd854460dfcc5ed4f7917d9626237bdaa97823b4195659663ebd5c13b265dba",
                     "Changed original FastId artifacts")

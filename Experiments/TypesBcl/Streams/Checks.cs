@@ -7,8 +7,8 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using Give.Streams;
-using Monad.Compiler;
-using Monad.MapExecution;
+using Give.Compiler;
+using Give.MapExecution;
 
 if (args.Length != 1 || !Path.IsPathFullyQualified(args[0]) || !Directory.Exists(args[0]))
     throw new ArgumentException("Supply an absolute path to an existing private scratch directory.");

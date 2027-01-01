@@ -3,9 +3,9 @@
 
 using System.Reflection.Emit;
 using System.Text;
-using Monad.Compiler;
+using Give.Compiler;
 
-namespace Monad.Data;
+namespace Give.Data;
 
 /// <summary>Compile one pure operation per dispatch. The scheduler owns control,
 /// reads, operand readiness and lifetime. Slot zero never executes.</summary>
@@ -17,7 +17,7 @@ public static class Emit
     {
         DataVerifier.Verify(graph);
         // Close over the immutable nodes, never over a run's values or providers.
-        var method = new DynamicMethod("MonadDataEval", typeof(object),
+        var method = new DynamicMethod("GiveDataEval", typeof(object),
             [typeof(IReadOnlyList<DataNode>), typeof(int), typeof(object), typeof(object)], typeof(Emit));
         var il = method.GetILGenerator();
         var getNode = typeof(IReadOnlyList<DataNode>).GetProperty("Item")!.GetMethod!;

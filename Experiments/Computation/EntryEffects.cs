@@ -6,7 +6,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 
-namespace Monad.Computation;
+namespace Give.Computation;
 
 /// <summary>One retained host declaration. Signed guard IDs belong to Body.
 /// Possible describes conservative demand from this export across all paths.</summary>

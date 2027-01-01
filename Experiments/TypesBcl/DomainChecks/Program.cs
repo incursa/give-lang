@@ -9,10 +9,10 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.MapExecution;
-using static Monad.MapExecution.ScalarFailure;
+using Give.Compiler;
+using Give.Computation;
+using Give.MapExecution;
+using static Give.MapExecution.ScalarFailure;
 
 if (args.Length > 1 || args.Length == 1 && args[0] != "--baseline")
     throw new ArgumentException("Expected no arguments or --baseline.");

@@ -8,7 +8,7 @@
     <CheckForOverflowUnderflow>true</CheckForOverflowUnderflow>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../Compiler/Monad.Compiler.csproj" />
+    <ProjectReference Include="../../Compiler/Give.Compiler.csproj" />
     <EmbeddedResource Include="../../examples/collections/sets/Set.gv;../../examples/collections/sets/Picking.gv;../../examples/collections/inventory/bins/typed/Locations.gv;../../examples/collections/Ordinals.gv"
                       LogicalName="Route.%(Filename)%(Extension)" />
   </ItemGroup>

@@ -7,8 +7,8 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
   <ItemGroup>
-    <MonadSharpProject Include="../Rules/Route.msproj.json" />
+    <GiveProject Include="../Rules/Route.msproj.json" />
     <Reference Include="Incursa.Types" HintPath="$(IncursaTypes)" Private="true" />
   </ItemGroup>
-  <Import Project="../../BuildIntegration/MonadSharp.targets" />
+  <Import Project="../../BuildIntegration/Give.targets" />
 </Project>

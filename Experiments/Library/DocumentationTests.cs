@@ -2,15 +2,15 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Xml.Linq;
-using Monad.Compiler;
+using Give.Compiler;
 
-namespace Monad.Library;
+namespace Give.Library;
 
 internal static class DocumentationTests
 {
     public static void Test()
     {
-        var directory = Directory.CreateTempSubdirectory("monad-docs-");
+        var directory = Directory.CreateTempSubdirectory("give-docs-");
         try
         {
             string FileIn(string name) => Path.Combine(directory.FullName, name);
@@ -52,7 +52,7 @@ internal static class DocumentationTests
             var grouped = DataCompiler.AnalyzeLibrary(counter.Tree, counter.Exports, counter.ClrImports);
             using var xml = new MemoryStream(Documentation.Create(counter, grouped.Functions)!);
             var method = XDocument.Load(xml).Descendants("member").Single();
-            if ((string?)method.Attribute("name") != "M:Demo.Counter.Bump(System.Int32,Monad.Runtime.ResourceMethod{" +
+            if ((string?)method.Attribute("name") != "M:Demo.Counter.Bump(System.Int32,Give.Runtime.ResourceMethod{" +
                     "System.Func{System.Int32,System.Threading.CancellationToken,System.Threading.Tasks.Task{System.Int32}}}," +
                     "System.Threading.CancellationToken)" ||
                 (string?)method.Element("param")?.Attribute("name") != "Move" ||

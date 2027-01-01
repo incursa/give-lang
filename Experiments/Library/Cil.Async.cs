@@ -3,11 +3,11 @@
 
 using System.Reflection;
 using System.Reflection.Emit;
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.Runtime;
+using Give.Compiler;
+using Give.Computation;
+using Give.Runtime;
 
-namespace Monad.Library;
+namespace Give.Library;
 
 public static partial class Cil
 {

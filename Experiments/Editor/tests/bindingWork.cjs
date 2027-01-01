@@ -16,7 +16,7 @@ const {barrier,file,fixture,compile} = require('./linkedFixture.cjs');
 const launch = runner.launch;
 const root = path.resolve(__dirname,'../../..');
 const lesson = path.join(root,'examples/fares');
-const view = 'monadsharp.boundWork';
+const view = 'give.boundWork';
 
 async function check(tmp) {
     const {api,edits,selections,creates,docs,sessions} = fixture();
@@ -75,7 +75,7 @@ async function check(tmp) {
         const dir=path.join(tmp,folder);
         await fs.mkdir(dir,{recursive:true});
         const uri=file(path.join(dir,'Meter.gv'));
-        const doc={uri,getText:()=>text,version:1,languageId:'monadsharp'};
+        const doc={uri,getText:()=>text,version:1,languageId:'give'};
         await fs.writeFile(uri.fsPath,'\uFEFF'+text);
         if (project) {
             const manifest=JSON.stringify({schema:'give.project.v3',source:'Meter.gv'});
@@ -107,7 +107,7 @@ async function check(tmp) {
     }
     const start=(run=true,data=input)=>{
         api.window.activeTextEditor={document:main};
-        return commands.get(run?'monadsharp.runGiveWork':'monadsharp.inspectGiveWork')(data);
+        return commands.get(run?'give.runGiveWork':'give.inspectGiveWork')(data);
     };
     const click=leaf=>{
         const {command,arguments:args}=tree.getTreeItem(leaf).command;
@@ -128,7 +128,7 @@ async function check(tmp) {
         await bind(pinned);
         const before=launches.length;
         api.window.showOpenDialog=async()=>[input];
-        assert(await commands.get('monadsharp.inspectGiveWork')(),errors.at(-1));
+        assert(await commands.get('give.inspectGiveWork')(),errors.at(-1));
         const forecast=await find(null,/Predictions/);
         assert.match(forecast.label,/0 calls executed/);
         assert.equal(forecast.description,'3 validated');
@@ -190,7 +190,7 @@ async function check(tmp) {
         };
         api.window.showOpenDialog=async()=>[data];
         api.window.activeTextEditor={document:main};
-        return commands.get(run?'monadsharp.runGiveWork':'monadsharp.inspectGiveWork')();
+        return commands.get(run?'give.runGiveWork':'give.inspectGiveWork')();
     };
     const nth=n=>find(null,new RegExp('^Batch '+n+' ·'));
     const decision=async (n,c,label)=>find(await find(await nth(n),new RegExp('^Call '+c+' →')),label);
@@ -220,7 +220,7 @@ async function check(tmp) {
             await summary(limit,true);
             assert.equal(await click(site),false);
             assert.deepEqual(await children(forecast),[]);
-            const select=commands.get('monadsharp.boundWork.select');
+            const select=commands.get('give.boundWork.select');
             for (const addr of [[],[1],[1,4],[0,0],[5,1],[2,3],[1,-1]])
                 assert.equal(await select(id,10,0,...addr),false);
             await find(await nth(2),/Call 1 → 30/);
@@ -363,7 +363,7 @@ async function check(tmp) {
         assert.deepEqual(selections.at(-1),[main.uri.toString(),4,32,4,42]);
         assert(await click(await find(ops[1],/Expression/)));
         assert.deepEqual(selections.at(-1),[lib.uri.toString(),4,11,4,21]);
-        await commands.get('monadsharp.boundWork.clear')();
+        await commands.get('give.boundWork.clear')();
         await find(null,/expired/);
     }
     console.log('PASS repeated sites, coincident ranges, exact long answers, recovery and changed requests');

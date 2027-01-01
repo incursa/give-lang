@@ -27,7 +27,7 @@ private Rate Item(int i){return Rate(10+i,"USD");}
 public int main(int n){return Prices[n].value;}`;
     let source=squares, latest;
     const watch=p=>{if(p.uri===doc.uri) latest=p;};
-    const send=(name,args={})=>session.sendRequest('monadsharp/'+name,{textDocument:doc,...args});
+    const send=(name,args={})=>session.sendRequest('give/'+name,{textDocument:doc,...args});
     const check=(expectedManifest=null)=>send('checkFrozen',{expectedManifest});
     function at(token) {
         const offset=source.indexOf(token);
@@ -58,7 +58,7 @@ public int main(int n){return Prices[n].value;}`;
     }
     updates.on('update',watch);
     try {
-        await session.sendNotification('textDocument/didOpen',{textDocument:{...doc,text:source,languageId:'monadsharp'}});
+        await session.sendNotification('textDocument/didOpen',{textDocument:{...doc,text:source,languageId:'give'}});
         await pending();
         assert.equal(await hover('Squares[n]'),'Give · const FrozenArray Squares');
         await refuse();

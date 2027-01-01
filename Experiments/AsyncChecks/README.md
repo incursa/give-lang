@@ -6,7 +6,7 @@ Run from the repository root with a .NET 10 SDK and a POSIX shell.
 sh Experiments/AsyncChecks/run.sh
 ```
 
-The runner builds the library CLI, emits `AsyncCases.dll` from [Cases.msf](Cases.msf), `MatchedFlows.dll` from [Flows](../../Benchmarks/MatchedMore/Flows.msf) and `Quoting.dll` from the [service Quote source](../../Benchmarks/MatchedNext/Service/Quote.msf), then compiles a C# consumer against those DLLs and the packaged `Monad.Runtime.dll`. It uses only local restore sources. Each run has a temporary build directory under `tmp`, removed on exit.
+The runner builds the library CLI, emits `AsyncCases.dll` from [Cases.msf](Cases.msf), `MatchedFlows.dll` from [Flows](../../Benchmarks/MatchedMore/Flows.msf) and `Quoting.dll` from the [service Quote source](../../Benchmarks/MatchedNext/Service/Quote.msf), then compiles a C# consumer against those DLLs and the packaged `Give.Runtime.dll`. It uses only local restore sources. Each run has a temporary build directory under `tmp`, removed on exit.
 
 The nine general exports use one unary provider, `Supply(int, CancellationToken)`. Each gated call reports its argument and token, then waits for the test to release its own reply. The 32 cases check these observable rules.
 

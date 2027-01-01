@@ -7,10 +7,10 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
   <ItemGroup>
-    <MonadSharpProject Include="Rules/Probe.msproj.json" />
+    <GiveProject Include="Rules/Probe.msproj.json" />
   </ItemGroup>
-  <Import Project="../../Experiments/BuildIntegration/MonadSharp.targets" />
-  <Target Name="CopyProbeMetadata" AfterTargets="Build" DependsOnTargets="ReferenceMonadSharp">
-    <Copy SourceFiles="$(_MonadOutput)/api.json" DestinationFolder="$(TargetDir)" />
+  <Import Project="../../Experiments/BuildIntegration/Give.targets" />
+  <Target Name="CopyProbeMetadata" AfterTargets="Build" DependsOnTargets="ReferenceGive">
+    <Copy SourceFiles="$(_GiveOutput)/api.json" DestinationFolder="$(TargetDir)" />
   </Target>
 </Project>

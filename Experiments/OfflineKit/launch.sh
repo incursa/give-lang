@@ -34,10 +34,10 @@ case "${1-}" in
         if [ "${2-}" = --component ]; then
             action=$1
             shift 2
-            exec "$kit/libexec/Monad.Library" component "$action" "$@"
+            exec "$kit/libexec/Give.Library" component "$action" "$@"
         fi
         exec "$kit/libexec/give" "$@" ;;
-    pack|package|run-columns) exec "$kit/libexec/Monad.Library" "$@" ;;
+    pack|package|run-columns) exec "$kit/libexec/Give.Library" "$@" ;;
     targets)
         if [ "$#" -ne 5 ] || [ "$2" != --source ]; then
             echo 'Usage: give targets --source LIBRARY.gv CALLER.gv NEW_DIRECTORY' >&2
@@ -52,7 +52,7 @@ case "${1-}" in
         work=$(mktemp -d "${TMPDIR:-/tmp}/give-targets.XXXXXXXX")
         trap 'rm -r "$work"' EXIT
         trap 'exit 1' HUP INT TERM
-        "$kit/libexec/Monad.Library" http-plan --source "$3" "$4" > "$work/plan.json"
+        "$kit/libexec/Give.Library" http-plan --source "$3" "$4" > "$work/plan.json"
         "$kit/libexec/give" compile-plan --target cil,wasm "$work/plan.json" "$5" ;;
     native)
         if [ ! -x "$kit/native-tools/compile" ]; then

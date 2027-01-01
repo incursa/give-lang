@@ -14,7 +14,7 @@ require("../PipelineJS/scalar.js");
 const out = path.resolve(process.argv[2]);
 fs.mkdirSync(out);
 const file = name => path.join(out,name);
-const compiler = "Experiments/Library/bin/Release/net10.0/Monad.Library.dll";
+const compiler = "Experiments/Library/bin/Release/net10.0/Give.Library.dll";
 const host = "Experiments/NumericHost/bin/Release/net10.0/GiveApp.dll";
 const hash = data => createHash("sha256").update(data).digest("hex");
 const cli = (...args) => execFileSync("dotnet",[compiler,...args],{maxBuffer:8<<20});

@@ -6,11 +6,11 @@
     <Nullable>enable</Nullable>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <TieredCompilation>false</TieredCompilation>
-    <MonadSharpStream>Encode</MonadSharpStream>
+    <GiveStream>Encode</GiveStream>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../Dedup/Buffers.cs;../Dedup/Codec.cs;../Dedup/Pipeline.cs;../Dedup/Rabin.cs" />
-    <MonadSharpProject Include="../Dedup/Rules.msproj.json" />
+    <GiveProject Include="../Dedup/Rules.msproj.json" />
   </ItemGroup>
-  <Import Project="../../Experiments/BuildIntegration/MonadSharp.targets" />
+  <Import Project="../../Experiments/BuildIntegration/Give.targets" />
 </Project>

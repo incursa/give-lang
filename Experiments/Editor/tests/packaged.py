@@ -38,7 +38,7 @@ set -eu
 cd "$GIVE_BOX"
 case "$1" in
     build) echo build >> calls; echo "Unexpected build" >&2; exit 20 ;;
-    */server/tools/Monad.Library.dll)
+    */server/tools/Give.Library.dll)
         echo plan >> calls
         # A late reply exercises retirement after the compiler finished.
         case "$2" in
@@ -99,14 +99,14 @@ exec "$REAL_DOTNET" "$@"
         profile.mkdir(parents=True)
         (profile / "settings.json").write_text(json.dumps({
             "editor.semanticHighlighting.enabled": True,
-            "monadsharp.trace.server": {"verbosity": "verbose", "format": "json"},
+            "give.trace.server": {"verbosity": "verbose", "format": "json"},
             "telemetry.telemetryLevel": "off", "extensions.autoUpdate": False
         }))
         # Exercise normal extension discovery in an isolated extensions
         # directory. Only this empty test driver runs in development mode.
         meta = json.loads((installed / "package.json").read_bytes())
         (folder / "extensions").mkdir()
-        installed.rename(folder / "extensions" / ("incursa.monadsharp-research-" + meta["version"]))
+        installed.rename(folder / "extensions" / ("incursa.give-research-" + meta["version"]))
         driver = folder / "driver"
         driver.mkdir()
         (driver / "package.json").write_text(json.dumps(dict(name="give-editor-tests", publisher="local",

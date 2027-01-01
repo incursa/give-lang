@@ -13,7 +13,7 @@ require("../PipelineJS/scalar.js");
 
 const out = path.resolve(process.argv[2]);
 fs.mkdirSync(out);
-const compiler = "Experiments/Library/bin/Release/net10.0/Monad.Library.dll";
+const compiler = "Experiments/Library/bin/Release/net10.0/Give.Library.dll";
 const host = "Experiments/RequestHost/bin/Release/net10.0/RequestHost.dll";
 const hash = b=>createHash("sha256").update(b).digest("hex");
 function invoke(args,input="") {
@@ -69,7 +69,7 @@ function check(label,keys,offsets,queries,find) {
     const {plan,kernel,bytes,dll,wasm} = first;
     const doc = JSON.parse(bytes), api = JSON.parse(first.api);
     assert.equal(doc.schema,"give.scalar.v17");
-    assert.equal(doc.body.schema,"monad.computation.v6");
+    assert.equal(doc.body.schema,"give.computation.v6");
     assert.equal(api.schema,"give.numeric.v1");
     assert.deepEqual(api.leaves,["int"]);
     assert.equal(api.output,"int");

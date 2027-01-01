@@ -3,8 +3,8 @@
 
 #if BROWSER_WASM
 using System.Text.Json;
-using Monad.Compiler;
-using Monad.Library;
+using Give.Compiler;
+using Give.Library;
 
 internal static class WasmChecks
 {

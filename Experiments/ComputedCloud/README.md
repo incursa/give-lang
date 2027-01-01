@@ -2,7 +2,7 @@
 
 For line transformations and byte codecs, see the [text programs](../Text/README.md) and [offline Text Lab](../TextLab/README.md). The inventory here describes the integer profile. The text profile uses ordinal ordering, so locale-sensitive tools may give different results.
 
-Four standalone MonadSharp programs cover both directions of the local Computed Cloud color and permission tools. Each source has its own adjacent manifest. The same source builds a .NET console package and a browser package with an embedded WebAssembly module. All inputs are immediate integers. No files, accounts or system permissions are changed by the conversions.
+Four standalone Give programs cover both directions of the local Computed Cloud color and permission tools. Each source has its own adjacent manifest. The same source builds a .NET console package and a browser package with an embedded WebAssembly module. All inputs are immediate integers. No files, accounts or system permissions are changed by the conversions.
 
 ## Run from the repository root
 
@@ -46,7 +46,7 @@ The suite covers all 512 ordinary permission combinations both ways and rejects 
 
 ## Other tools and library gaps
 
-The local `src/components/tools` directory contains 43 Astro components including the two covered here. The following inventory groups the remaining 41 by the work needed to move their logic into MonadSharp. Names omit the `Tool.astro` suffix.
+The local `src/components/tools` directory contains 43 Astro components including the two covered here. The following inventory groups the remaining 41 by the work needed to move their logic into Give. Names omit the `Tool.astro` suffix.
 
 | Components | Feasible next step or missing capability |
 | --- | --- |

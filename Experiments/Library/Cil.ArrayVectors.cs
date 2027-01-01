@@ -7,13 +7,13 @@ using System.Runtime.InteropServices;
 using System.Runtime.Intrinsics;
 using System.Runtime.Intrinsics.Arm;
 using System.Runtime.Intrinsics.X86;
-using LoopValue = Monad.Library.ArrayLoops.Node;
-using Strategy = Monad.Library.ArrayVectorization.Strategy;
+using LoopValue = Give.Library.ArrayLoops.Node;
+using Strategy = Give.Library.ArrayVectorization.Strategy;
 using Bytes = System.Runtime.Intrinsics.Vector128<byte>;
 using Halves = System.Runtime.Intrinsics.Vector128<ushort>;
 using Lanes = System.Runtime.Intrinsics.Vector128<uint>;
 
-namespace Monad.Library;
+namespace Give.Library;
 
 public static partial class Cil
 {

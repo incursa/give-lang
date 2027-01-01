@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using Give.ScopedTrial;
-using Monad.Computation;
-using Monad.MapExecution;
-using Monad.ModelLanguage;
+using Give.Computation;
+using Give.MapExecution;
+using Give.ModelLanguage;
 using ScopedStudy;
 
 if (args.Length != 0)
@@ -265,7 +265,7 @@ try
 catch (AggregateException e) when (e.InnerExceptions is [ContractException, var cleanup] && ReferenceEquals(cleanup, failure)) { }
 Check(releasesOnFault == 2, "cleanup retry or leak");
 
-int limit = Monad.Runtime.Library.MaxUnits;
+int limit = Give.Runtime.Library.MaxUnits;
 var large = new byte[limit + 1];
 var sizeProbe = new GiveSource("namespace Size; int SizeOf(view bytes) { return ByteCount(bytes); }")
     .Module.Bind("SizeOf");

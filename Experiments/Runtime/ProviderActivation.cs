@@ -3,7 +3,7 @@
 
 using System.Runtime.CompilerServices;
 
-namespace Monad.Runtime;
+namespace Give.Runtime;
 
 internal static class ProviderActivation
 {

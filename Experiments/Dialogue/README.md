@@ -61,7 +61,7 @@ From this directory in the research checkout, inspect the plan without invoking 
 dotnet run -c Release --project ../Library -- plan Rules/Dialogue.msproj.json
 ```
 
-In the extracted preview, use `dotnet ../Tools/Monad.Library.dll plan Rules/Dialogue.msproj.json` instead. In this version of Meet the terminal steps have IDs 6, 7, 8, 9 and 14. Follow `previous` to see their order. The independent greeting lookup at slot 10 has no terminal predecessor. The two `roots` are the computed message at slot 13 and the completed final write at 14. Match the event `slot` in the trace to `activity.id` in the plan. Edits can change these IDs.
+In the extracted preview, use `dotnet ../Tools/Give.Library.dll plan Rules/Dialogue.msproj.json` instead. In this version of Meet the terminal steps have IDs 6, 7, 8, 9 and 14. Follow `previous` to see their order. The independent greeting lookup at slot 10 has no terminal predecessor. The two `roots` are the computed message at slot 13 and the completed final write at 14. Match the event `slot` in the trace to `activity.id` in the plan. Edits can change these IDs.
 
 ## Failure and tests
 

@@ -56,14 +56,14 @@ module.exports = async function updateHost(api, until) {
         assert(!includes('order.Charge(125)') && !includes('order = Receipt(order'));
     }
     try {
-        await api.extensions.getExtension('incursa.monadsharp-research').activate();
+        await api.extensions.getExtension('incursa.give-research').activate();
         await fs.copyFile(sample+'.json',file+'.json');
         await fs.writeFile(file,source);
         doc = await api.workspace.openTextDocument(api.Uri.file(file));
         await show();
         await verified();
         const prior = new Set(api.workspace.textDocuments);
-        const result = await cmd('monadsharp.runGive',{input:'50'});
+        const result = await cmd('give.runGive',{input:'50'});
         assert.equal(JSON.parse(result),'Before 700, after 650, standard 625');
         output = api.workspace.textDocuments.find(d=>!prior.has(d) && d.isUntitled && d.getText()===result);
 

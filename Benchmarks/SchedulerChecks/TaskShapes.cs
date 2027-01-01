@@ -1,7 +1,7 @@
 using System.Collections.Immutable;
 using System.Security.Cryptography;
-using Monad.Computation;
-using Monad.Scheduler;
+using Give.Computation;
+using Give.Scheduler;
 
 namespace SchedulerChecks;
 

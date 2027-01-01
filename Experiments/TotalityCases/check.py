@@ -10,7 +10,7 @@ from tempfile import TemporaryDirectory
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-LIB = HERE.parent / "Library/bin/Release/net10.0/Monad.Library.dll"
+LIB = HERE.parent / "Library/bin/Release/net10.0/Give.Library.dll"
 HOST = HERE.parent / "RequestHost/bin/Release/net10.0/RequestHost.dll"
 MIN, MAX = -(1 << 31), (1 << 31) - 1
 LONG_MIN, LONG_MAX = -(1 << 63), (1 << 63) - 1

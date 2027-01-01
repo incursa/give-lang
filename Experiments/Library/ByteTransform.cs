@@ -1,11 +1,11 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-using Monad.Computation;
-using Monad.Computation.Frozen;
-using Rows = Monad.Library.ArrayLoops.Rows;
+using Give.Computation;
+using Give.Computation.Frozen;
+using Rows = Give.Library.ArrayLoops.Rows;
 
-namespace Monad.Library;
+namespace Give.Library;
 
 // Expand a closed byte stream once. Its output recurrence selects either
 // a histogram and pointwise map or a sequence of independent gathers.
@@ -217,7 +217,7 @@ internal sealed class ByteTransform
                 var indices = CheckByteFunction(key, Keys-1);
                 if (!indices.AsSpan().SequenceEqual(CheckByteFunction(prior, Keys-1)))
                     throw Unsupported("different read and write keys");
-                var weights = CheckByteFunction(right, int.MaxValue / Monad.Runtime.Library.MaxUnits);
+                var weights = CheckByteFunction(right, int.MaxValue / Give.Runtime.Library.MaxUnits);
                 Regroup = new(key,right,weights.Max());
             }
             else if (Regroup != null) throw Unsupported("multiple indexed reductions");
@@ -278,7 +278,7 @@ internal sealed class ByteTransform
     // requests them. Propagate inclusive ranges through all 256 scan steps.
     private void ProveScans()
     {
-        const long max = Monad.Runtime.Library.MaxUnits;
+        const long max = Give.Runtime.Library.MaxUnits;
         var saved = new List<(long,long)>();
         (long,long) a = default, b = default;
         int i = 0;

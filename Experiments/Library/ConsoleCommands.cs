@@ -2,11 +2,11 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text;
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.MapExecution;
+using Give.Compiler;
+using Give.Computation;
+using Give.MapExecution;
 
-namespace Monad.Library;
+namespace Give.Library;
 
 // Resolve only the files named on this invocation. A dependency source
 // may be standalone. The runnable project always needs its v3 manifest.

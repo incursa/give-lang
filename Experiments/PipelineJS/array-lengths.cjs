@@ -19,7 +19,7 @@ const save = (name,data) => {
     return file;
 };
 const host = "Experiments/RequestHost/bin/Release/net10.0/RequestHost.dll";
-const compiler = "Experiments/Library/bin/Release/net10.0/Monad.Library.dll";
+const compiler = "Experiments/Library/bin/Release/net10.0/Give.Library.dll";
 const modes = [false,true];
 const wire = doc => Buffer.from(JSON.stringify(doc));
 function dotnet(args,input = "") {
@@ -33,7 +33,7 @@ const codes = {Overflow:1n,DivisionByZero:2n,Bounds:3n,Contract:4n,InvalidValue:
 function compare(name,bytes,rows,scalar=19,body=8) {
     const doc = JSON.parse(bytes);
     assert.equal(doc.schema,"give.scalar.v"+scalar,name);
-    assert.equal(doc.body.schema,"monad.computation.v"+body,name);
+    assert.equal(doc.body.schema,"give.computation.v"+body,name);
     const file = save(name+".json",bytes), entry = "Test.main";
     const input = rows.map(([arg],i)=>JSON.stringify({entry,id:String(i),args:[arg]},
         (_,v)=>typeof v==="bigint" ? String(v) : v)+"\n").join("");
@@ -68,13 +68,13 @@ function graph(items) {
 function plan(items,step) {
     const entries = [{name:"main",plan:graph(items)}];
     if (step) entries.push({name:"Step",plan:graph(step)});
-    return {schema:"give.scalar.v19",body:{schema:"monad.computation.v8",exports:entries}};
+    return {schema:"give.scalar.v19",body:{schema:"give.computation.v8",exports:entries}};
 }
 function reject(doc) {
     for (const proof of modes) assert.throws(()=>GiveScalar.read(wire(doc),{proof}));
 }
 function wrong(doc,s,b) {
-    reject({...doc,schema:"give.scalar.v"+s,body:{...doc.body,schema:"monad.computation.v"+b}});
+    reject({...doc,schema:"give.scalar.v"+s,body:{...doc.body,schema:"give.computation.v"+b}});
 }
 
 const limit = 1048532n;

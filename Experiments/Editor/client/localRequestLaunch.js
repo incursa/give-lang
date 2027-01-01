@@ -53,7 +53,7 @@ function register(api, context, client, update, appPaths, running) {
         const held = stage === 'held' && !current.adapter.closing;
         const release = held && !current.stale && !current.adapter.log.truncated;
         for (const [name,value] of Object.entries({cancel:held,release,switch:current?.adapter.canSwitch,drain:stage === 'draining'}))
-            void commands.executeCommand('setContext','monadsharp.localRequest.'+name,!!value);
+            void commands.executeCommand('setContext','give.localRequest.'+name,!!value);
     }
 
     function reset(ticket) {
@@ -160,7 +160,7 @@ function register(api, context, client, update, appPaths, running) {
         return view.stage;
     }
 
-    const command = (id,run) => commands.registerCommand('monadsharp.'+id+'LocalRequest', (...args) => run(...args).catch(report));
+    const command = (id,run) => commands.registerCommand('give.'+id+'LocalRequest', (...args) => run(...args).catch(report));
     context.subscriptions.push(
         debug.registerDebugAdapterDescriptorFactory(type, {createDebugAdapterDescriptor:descriptor}),
         debug.onDidChangeActiveDebugSession(refresh),

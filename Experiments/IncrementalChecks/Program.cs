@@ -3,8 +3,8 @@
 
 using System.Text;
 using System.Text.Json;
-using Monad.Computation;
-using Monad.MapExecution;
+using Give.Computation;
+using Give.MapExecution;
 
 static Activity Parameter(int id) => new(id, Form.Argument, "Parameter", "text", [], [], [], Literal: id - 1);
 static Activity Apply(int id, string op, params int[] inputs) =>

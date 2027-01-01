@@ -9,7 +9,7 @@ from pathlib import Path
 from model import require
 
 EDITOR = Path(__file__).resolve().parents[1] / "Editor/server"
-SERVER = EDITOR / "bin/Release/net10.0/Monad.LanguageServer.dll"
+SERVER = EDITOR / "bin/Release/net10.0/Give.LanguageServer.dll"
 
 
 def session(messages):
@@ -37,8 +37,8 @@ def check(short, original, one, letters):
     doc = {"uri": uri, "version": 1}
     messages = [
         dict(id=1, method="initialize", params={"capabilities": {}}),
-        dict(method="textDocument/didOpen", params={"textDocument": dict(doc, languageId="monadsharp", text=short)}),
-        dict(id=2, method="monadsharp/giveProject", params={"textDocument": doc, "manifest": manifest})
+        dict(method="textDocument/didOpen", params={"textDocument": dict(doc, languageId="give", text=short)}),
+        dict(id=2, method="give/giveProject", params={"textDocument": doc, "manifest": manifest})
     ]
     broken_token = r'"\ud800"'
     invalid = ('namespace Demo;\r\nimport Give.Console;\r\npublic int main(int n) {\r\n'
@@ -49,7 +49,7 @@ def check(short, original, one, letters):
         doc = dict(doc, version=version)
         messages.extend([
             dict(method="textDocument/didChange", params={"textDocument": doc, "contentChanges": [{"text": text}]}),
-            dict(id=version + 1, method="monadsharp/profile", params={
+            dict(id=version + 1, method="give/profile", params={
                 "textDocument": doc, "expectedManifest": manifest, "describeEntry": True})
         ])
     messages.extend([dict(id=9, method="shutdown", params={}), dict(method="exit", params={})])

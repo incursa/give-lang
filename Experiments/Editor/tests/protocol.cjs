@@ -88,7 +88,7 @@ async function resourceHovers(edit, request) {
     assert.deepEqual(await edit(large), []);
     assert.match((await hover(positionOf(large, 'input.standard'))).contents.value, /^Host input/);
     assert.match((await hover(positionOf(large, 'output.total'))).contents.value, /^Host output/);
-    await assert.rejects(request('monadsharp/flow'), /256 nodes/);
+    await assert.rejects(request('give/flow'), /256 nodes/);
 
     // A v0 call can target a user function named read. Its argument is a result port.
     const legacy = 'fn main(){let input=call pair();let x=call read(input.standard);return{v=x.v};}' +
@@ -100,7 +100,7 @@ async function resourceHovers(edit, request) {
 
 async function test() {
     const sample = name => fs.readFileSync(path.join(__dirname, '../../../examples', name + '.msf'), 'utf8');
-    const proc = spawn('dotnet', [path.join(__dirname, '../client/server/Monad.LanguageServer.dll')],
+    const proc = spawn('dotnet', [path.join(__dirname, '../client/server/Give.LanguageServer.dll')],
         { stdio: ['pipe','pipe','inherit'] });
     const done = once(proc, 'exit');
     const session = rpc.createMessageConnection(new rpc.StreamMessageReader(proc.stdout),
@@ -117,7 +117,7 @@ async function test() {
         const update = once(updates, 'update');
         const textDocument = { uri, version: ++version };
         if (version === 1) await session.sendNotification('textDocument/didOpen', {
-            textDocument: { ...textDocument, languageId: 'monadsharp', text }
+            textDocument: { ...textDocument, languageId: 'give', text }
         });
         else await session.sendNotification('textDocument/didChange', { textDocument, contentChanges: [{text}] });
         const [result] = await update;
@@ -137,54 +137,54 @@ async function test() {
         const hover = () => request('textDocument/hover', {position});
         assert.match((await hover()).contents.value, /Serial body[\s\S]*shipping/);
         const pay = {fault:'main/receipt/validation/paid'};
-        const failed = await request('monadsharp/run', pay);
+        const failed = await request('give/run', pay);
         assert.equal(failed.matchesSource,true);
         assert.ok(failed.waits.find(w=>w.resource==='shipping').success.includes(pay.fault));
         assert.equal(failed.reference.failures.length,1);
         assert.deepEqual(failed.reference.world,{});
         assert.ok(failed.schedule.some(f => f.id.endsWith('/sent') && f.state === 'blocked'));
-        const waits = async () => (await request('monadsharp/flow')).nodes.find(n=>n.resource==='shipping').success;
+        const waits = async () => (await request('give/flow')).nodes.find(n=>n.resource==='shipping').success;
         assert.ok((await waits()).includes(pay.fault));
         assert.deepEqual(await edit(order.replace('serial ','')), []);
         assert.match((await hover()).contents.value, /Default body/);
         assert.deepEqual(await waits(),[]);
-        const free = await request('monadsharp/run', pay);
+        const free = await request('give/run', pay);
         assert.equal(free.matchesSource,true);
         assert.equal(free.reference.world.shipping,42);
-        await assert.rejects(request('monadsharp/run',{textDocument:{uri,version:1}}), e=>e.code===-32801);
+        await assert.rejects(request('give/run',{textDocument:{uri,version:1}}), e=>e.code===-32801);
         const invalid = order.replace('ProcessOrder(order)', 'ProcessOrder(raw)');
         assert.ok((await edit(invalid)).some(d => d.code.startsWith('MS304')));
         assert.equal(await hover(), null);
-        await assert.rejects(request('monadsharp/run'), /MS304/);
+        await assert.rejects(request('give/run'), /MS304/);
         const bad = '/* 🍎 */ @';
         assert.ok((await edit(bad)).some(d => d.range.start.character === bad.indexOf('@')));
         assert.deepEqual(await edit(sample('typed/order-summary')),[]);
-        assert.equal((await request('monadsharp/run')).reference.values.result,21);
+        assert.equal((await request('give/run')).reference.values.result,21);
         assert.deepEqual(await edit(sample('typed/input-flow')),[]);
-        const trace = await request('monadsharp/trace',{id:'main/input'});
+        const trace = await request('give/trace',{id:'main/input'});
         assert.deepEqual(trace.nodes.map(n=>n.occurrence.id),['main/input','main/saved/normalized/result','main/saved/stored']);
-        const flow = await request('monadsharp/flow');
+        const flow = await request('give/flow');
         assert.ok(flow.nodes.find(n=>n.resource==='audit').success.includes('main/saved/stored'));
         assert.equal(trace.outputs.result,'main/saved/stored');
         assert.deepEqual(await edit(sample('text/sample')),[]);
-        const repeated = await request('monadsharp/trace',{id:'main/one'});
+        const repeated = await request('give/trace',{id:'main/one'});
         assert.deepEqual(repeated.nodes[1].via.map(v=>v.operand),[0,1]);
         assert.deepEqual(await edit(sample('text/guard')),[]);
-        const guard = await request('monadsharp/flow');
+        const guard = await request('give/flow');
         assert.ok(guard.nodes.some(n=>n.guards.length));
         assert.ok(guard.nodes.some(n=>n.order.length));
-        await assert.rejects(request('monadsharp/trace',{id:'bad'}), /Unknown/);
-        const branchTrace = await request('monadsharp/trace',{id:'main/flag'});
+        await assert.rejects(request('give/trace',{id:'bad'}), /Unknown/);
+        const branchTrace = await request('give/trace',{id:'main/flag'});
         assert.ok(!branchTrace.nodes.some(n => n.occurrence.id === 'main/after'));
         assert.ok(branchTrace.nodes.some(n => n.occurrence.id.endsWith('/danger')));
         assert.deepEqual(await edit('int main(){var seed = 1;'+
             Array.from({length:256},(_,i)=>'var a'+i+' = 1;').join('')+'return seed;}'),[]);
-        await assert.rejects(request('monadsharp/flow'),/256 nodes/);
+        await assert.rejects(request('give/flow'),/256 nodes/);
         await resourceHovers(edit, request);
         const close = once(updates, 'update');
         await session.sendNotification('textDocument/didClose',{textDocument:{uri}});
         assert.deepEqual((await close)[0].diagnostics,[]);
-        await assert.rejects(request('monadsharp/run'), /closed/);
+        await assert.rejects(request('give/run'), /closed/);
         await session.sendRequest('shutdown');
         await session.sendNotification('exit');
         assert.equal((await done)[0],0);

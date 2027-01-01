@@ -132,7 +132,7 @@ The calculator returns `result` 42 and `success` true. Its operation numbers are
 ### Hosting
 
 - The process compiles one trusted local `.msf` file and its adjacent `.app.json` manifest before listening. It loads the emitted CIL once. Restart to pick up edits. No HTTP operation loads files, accepts source or changes runtime settings.
-- Omit `--port` or use `--port 0` for an OS-assigned port. The first line prints `Listening on http://127.0.0.1:<port>`. A fixed port must be in 1 through 65535. Only the IPv4 loopback interface is used. Press Ctrl+C for graceful shutdown. For process automation, signal `dotnet Experiments/Web/bin/Release/net10.0/Monad.Web.dll serve ...` directly.
+- Omit `--port` or use `--port 0` for an OS-assigned port. The first line prints `Listening on http://127.0.0.1:<port>`. A fixed port must be in 1 through 65535. Only the IPv4 loopback interface is used. Press Ctrl+C for graceful shutdown. For process automation, signal `dotnet Experiments/Web/bin/Release/net10.0/Give.Web.dll serve ...` directly.
 - `--max-reads 1` through `--max-reads 256` controls concurrent delayed reads **per request**. The default is 256. Serial success dependencies still apply. There is no aggregate concurrency limit across requests.
 - This local experiment has no authentication, TLS, remote providers or persistent writes. Any process with local access can request a run. Inputs, write values and execution events appear in the response. Use simulated data and keep the listener local.
 

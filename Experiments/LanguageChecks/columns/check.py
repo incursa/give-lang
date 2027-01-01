@@ -9,7 +9,7 @@ from tempfile import TemporaryDirectory
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
-LIB = ROOT / "Experiments/Library/bin/Release/net10.0/Monad.Library.dll"
+LIB = ROOT / "Experiments/Library/bin/Release/net10.0/Give.Library.dll"
 SETS = ROOT / "examples/bitset/Bitsets.gv"
 BITS = ROOT / "Experiments/TypesBcl/Binary/BitOperations.gv"
 MAX = 2147483647

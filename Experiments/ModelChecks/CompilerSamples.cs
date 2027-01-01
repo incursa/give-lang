@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.Json;
-using Monad.MapExecution;
+using Give.MapExecution;
 
 // Compare a saved compiler with the source examples and images from one
 // browser build. Never load a script, a reference compiler or a Wasm module.

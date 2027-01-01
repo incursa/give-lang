@@ -3,16 +3,16 @@
 
 using System.Collections.Concurrent;
 using System.Globalization;
-using Monad.Compiler;
-using Monad.Data;
+using Give.Compiler;
+using Give.Data;
 
-namespace Monad.DataRemote;
+namespace Give.DataRemote;
 
 internal sealed record Quote(DataReport Report, string[] Trace);
 
 internal static class Program
 {
-    private const string Usage = "Monad.DataRemote demo UNITS [--serial] [--demand deferred|prefetch|eager] [--json] | test";
+    private const string Usage = "Give.DataRemote demo UNITS [--serial] [--demand deferred|prefetch|eager] [--json] | test";
 
     internal static DataGraph Compile(bool serial)
     {

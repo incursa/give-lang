@@ -396,7 +396,7 @@ internal static class Program
 
         using var api = JsonDocument.Parse(File.ReadAllBytes(apiPath));
         using var plans = JsonDocument.Parse(File.ReadAllBytes(planPath));
-        Expect(Text(plans.RootElement, "schema") == "monad.computation.v1", "Unexpected plan schema");
+        Expect(Text(plans.RootElement, "schema") == "give.computation.v1", "Unexpected plan schema");
         var entries = plans.RootElement.GetProperty("exports").EnumerateArray()
             .ToDictionary(e => Text(e, "name"), e => e.GetProperty("plan"));
         Expect(entries.Count == 11, "Missing export");

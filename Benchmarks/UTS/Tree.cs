@@ -6,7 +6,7 @@ using System.Text.Json.Serialization;
 namespace Uts;
 
 enum Tree { T1, T3 }
-enum Engine { CSharp, MonadCil }
+enum Engine { CSharp, GiveCil }
 
 [InlineArray(20)]
 struct State
@@ -46,11 +46,11 @@ readonly struct Node(State hash, int depth)
     {
         int draw = Draw;
         if (tree == Tree.T1)
-            return engine == Engine.MonadCil
+            return engine == Engine.GiveCil
                 ? Branches.Fixed(Depth, draw, InverseCdf)
                 : Depth < 10 ? Math.Min(100, InverseCdf(draw)) : 0;
 
-        return engine == Engine.MonadCil
+        return engine == Engine.GiveCil
             ? Branches.Binomial(Depth, draw)
             : Depth == 0 ? 2000 : draw < 268167021 ? 8 : 0;
     }

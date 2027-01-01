@@ -3,8 +3,8 @@
 
 using System.Collections.Immutable;
 using System.Text.Json;
-using Monad.Compiler;
-using Monad.EmbeddedLanguages;
+using Give.Compiler;
+using Give.EmbeddedLanguages;
 
 const string header = """
     namespace Cards;

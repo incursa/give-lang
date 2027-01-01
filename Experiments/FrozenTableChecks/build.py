@@ -11,9 +11,9 @@ import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
-LIB = ROOT / "Experiments/Library/bin/Release/net10.0/Monad.Library.dll"
+LIB = ROOT / "Experiments/Library/bin/Release/net10.0/Give.Library.dll"
 SAMPLE = ROOT / "examples/tables/Lookup.gv"
-LOOKUP = "79cdb6a2463cab83fea57fa66b3c9a943abe9a39bd584eafe0ec161f88567c07"
+LOOKUP = "bb8f29ca3dbbc390717e8ec1dc63cf9ce861e5d5f8d2e686e1ab3588aae1c97a"
 MIB = 1 << 20
 
 

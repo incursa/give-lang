@@ -3,9 +3,9 @@
 
 using System.Collections.Immutable;
 using System.Text.Json;
-using Monad.Compiler;
+using Give.Compiler;
 
-namespace Monad.Editor;
+namespace Give.Editor;
 
 internal sealed partial class Document
 {
@@ -116,10 +116,10 @@ internal sealed partial class Document
             bool unfinished = d.Span.Length == 0 && d.Span.Start == Tree.SourceText.Text.Length &&
                 d.Code.StartsWith("MS2", StringComparison.Ordinal);
             yield return new { range = Range(d.Span), severity = unfinished || d.Code is "MS3003" or "GVFROZENCHECK" ? 3 : 1,
-                d.Code, source = IsGive ? "Give" : "MonadSharp", message = DiagnosticMessage(d) };
+                d.Code, source = "Give", message = DiagnosticMessage(d) };
         }
         if (diagnostics.Length > 100)
-            yield return new { range = Range(new TextSpan(0, 0)), severity = 3, source = "MonadSharp",
+            yield return new { range = Range(new TextSpan(0, 0)), severity = 3, source = "Give",
                 message = $"Showing 100 of {diagnostics.Length} diagnostics." };
     }
 
@@ -260,10 +260,10 @@ internal sealed partial class Document
             throw new RpcError(-32803, "Give projects use Run Give. Integer simulation and debugging are unavailable.");
         if (IsDataProfile)
             throw new RpcError(-32803,
-                "Integer run, flow and trace are unavailable for mixed programs. Use MonadSharp: Inspect Data Program.");
+                "Integer run, flow and trace are unavailable for mixed programs. Use Give: Inspect Data Program.");
         if (IsTextProfile)
             throw new RpcError(-32803,
-                "Integer run, flow and trace are unavailable for the text profile. Use MonadSharp: Run Text Program.");
+                "Integer run, flow and trace are unavailable for the text profile. Use Give: Run Text Program.");
         if (emission != null) return emission;
         if (!diagnostics.IsEmpty)
         {

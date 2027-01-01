@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Runtime.CompilerServices;
-using Monad.Runtime;
+using Give.Runtime;
 using Quoting;
 
 namespace ServiceParity;

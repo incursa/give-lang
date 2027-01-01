@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-namespace Monad;
+namespace Give;
 
 /// <summary>Hand-authored v0 sources and graph mutations, independent of text binding.</summary>
 public static class ChoiceGraphTests

@@ -32,7 +32,7 @@ export TMPDIR="$work/scratch/" TMP="$work/scratch/" TEMP="$work/scratch/"
 export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_EnableDiagnostics=0 DOTNET_TieredCompilation=0
 export UseSharedCompilation=false PYTHONDONTWRITEBYTECODE=1
 dotnet build "$root/Experiments/Library" -c Release -m:1 -nr:false -v:q
-tool="$root/Experiments/Library/bin/Release/net10.0/Monad.Library.dll"
+tool="$root/Experiments/Library/bin/Release/net10.0/Give.Library.dll"
 dotnet "$tool" package --entry "$entry.main" "$here/$entry.gv" \
     "$bcl"/{BitOperations,Endian,TypedEndian,Reinterpret,VarInt}.gv > Batch.json
 dotnet "$tool" build-batch Batch.json jit

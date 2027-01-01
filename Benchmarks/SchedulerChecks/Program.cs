@@ -8,7 +8,7 @@ var sources = new[] { "Benchmarks/Scheduler/CpuPlan.cs", "Benchmarks/Scheduler/W
     .Concat(Directory.EnumerateFiles("Benchmarks/SchedulerChecks", "*.cs")).Order(StringComparer.Ordinal);
 var evidence = new
 {
-    schema = "monad.scheduler.correctness.v1",
+    schema = "give.scheduler.correctness.v1",
     ok = true,
     snapshotBase = "9b6188d",
     sourceSha256 = sources.ToDictionary(p => p, p => Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(p)))),

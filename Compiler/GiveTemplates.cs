@@ -3,7 +3,7 @@
 
 using System.Collections.Immutable;
 
-namespace Monad.Compiler;
+namespace Give.Compiler;
 
 // Both stronger profiles are retained-only. Order by the minimum
 // binding rules required to validate a complete dependency graph.
@@ -334,7 +334,7 @@ internal sealed class GiveTemplates
                 (application == null || application.Entries.IsDefault || application.Entries.Length != 1 ||
                  editable.Count(f => f.Name == file.Name) != 1 ||
                  file.Hooks.Any(h => !h.PlainRead &&
-                     (h.Effect != Monad.Computation.Effect.Ordered || h.Resource == null || !h.Groups.IsDefault))))
+                     (h.Effect != Give.Computation.Effect.Ordered || h.Resource == null || !h.Groups.IsDefault))))
                 return false;
             reader ??= file.Name;
             if (file.Name != reader) return false;

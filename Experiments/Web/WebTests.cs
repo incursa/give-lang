@@ -4,9 +4,9 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text;
-using Monad.Apps;
+using Give.Apps;
 
-namespace Monad.Web;
+namespace Give.Web;
 
 internal static class WebTests
 {

@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.Json;
-using Monad.Computation;
-using Monad.Library;
+using Give.Computation;
+using Give.Library;
 
 if (args is ["--compile-browser" or "--emit-browser-compiler" or "--emit-standalone" or "--emit-browser", ..])
 {

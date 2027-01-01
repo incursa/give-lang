@@ -54,7 +54,7 @@ def units_profile(box, driver, vsix):
         raise ValueError("Expected a VSIX built from this checkout.")
     version = json.loads((extension / "package.json").read_bytes())["version"]
     (box / "extensions").mkdir()
-    extension.rename(box / "extensions" / ("incursa.monadsharp-research-" + version))
+    extension.rename(box / "extensions" / ("incursa.give-research-" + version))
     for file in ("linkedSession.cjs", "httpUnitsHost.cjs"):
         shutil.copyfile(HERE / file, driver / file)
     example = runpy.run_path(str(ROOT / "Experiments/Web/check.py"))["length_lesson"]()

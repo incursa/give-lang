@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.Json;
-using Monad.Compiler;
-using Monad.Computation;
+using Give.Compiler;
+using Give.Computation;
 
-namespace Monad.AcceleratorHost;
+namespace Give.AcceleratorHost;
 
 internal static class Program
 {
@@ -115,7 +115,7 @@ internal static class Program
         for (int i = 0; i < groups.Length; i++)
         {
             token.ThrowIfCancellationRequested();
-            var inputs = groups[i].Select(p => Read(p, Monad.Runtime.Library.MaxUnits)).ToArray();
+            var inputs = groups[i].Select(p => Read(p, Give.Runtime.Library.MaxUnits)).ToArray();
             int left = shapes[i] is { } shape ? --remaining[shape] : 0;
             if (left > 0 && shapes[i] != string.Join(',', inputs.Select(x => x.Length))) left = 0;
             var result = runner.Run(inputs, mode, token, remaining: left);

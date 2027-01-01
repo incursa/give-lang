@@ -60,7 +60,7 @@ async function exercise(lsp,dir) {
     const paths=async(_,ctx,doc)=>({cwd:root,source:doc.fileName});
     let reply,requests=0,rendered='',prompt=0;
     const client={sendRequest:async(method,params)=>{
-        assert.equal(method,'monadsharp/giveConsolePlan');
+        assert.equal(method,'give/giveConsolePlan');
         assert.equal(params.record,true);
         requests++;
         return reply=await lsp.sendRequest(method,params);
@@ -81,13 +81,13 @@ async function exercise(lsp,dir) {
             const filename=path.join(base,folder,'Same.gv'),uri=file(filename);
             const manifest=JSON.stringify({schema:'give.project.v3',source:'Same.gv'});
             await fs.writeFile(filename,'\uFEFF'+text);
-            const d={uri,fileName:filename,languageId:'monadsharp',version:1,getText:()=>text,
+            const d={uri,fileName:filename,languageId:'give',version:1,getText:()=>text,
                 lineAt:i=>({text:text.split(/\r?\n/)[i]})};
             docs.push(d);
             await lsp.sendNotification('textDocument/didOpen',{textDocument:{...descriptor(d),languageId:d.languageId,text}});
             if (withProject) {
                 await fs.writeFile(filename+'.json',manifest);
-                await lsp.sendRequest('monadsharp/giveProject',{textDocument:descriptor(d),manifest});
+                await lsp.sendRequest('give/giveProject',{textDocument:descriptor(d),manifest});
                 profiles.projects.set(d,manifest);
             }
             profiles.members.add(d);
@@ -111,7 +111,7 @@ async function exercise(lsp,dir) {
             where='give-module:'+key;
             docs.push({uri:api.Uri.parse(where),getText:()=>text});
         }
-        const binding=await lsp.sendRequest('monadsharp/givePackage',{
+        const binding=await lsp.sendRequest('give/givePackage',{
             textDocuments:[...profiles.members].reverse().map(descriptor),library:{modules,recordEntries:[]}});
         assert(binding.valid);
         profiles.binding={id:binding.id,pins,views,consoleCaller:caller};
@@ -426,7 +426,7 @@ async function test() {
     const tmp=path.join(root,'tmp');
     await fs.mkdir(tmp,{recursive:true});
     const dir=await fs.mkdtemp(path.join(tmp,'console run 📎 '));
-    const proc=spawn('dotnet',[path.join(context.extensionPath,'server/Monad.LanguageServer.dll')],
+    const proc=spawn('dotnet',[path.join(context.extensionPath,'server/Give.LanguageServer.dll')],
         {stdio:['pipe','pipe','inherit']});
     const done=once(proc,'exit');
     const lsp=rpc.createMessageConnection(new rpc.StreamMessageReader(proc.stdout),new rpc.StreamMessageWriter(proc.stdin));

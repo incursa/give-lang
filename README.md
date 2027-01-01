@@ -57,7 +57,7 @@ Build [a library and its app](Experiments/LibraryDesk/README.md) to pin a stock 
 
 Try a [shipping quote](Experiments/ShippingQuote/README.md) to step through a library edit, inspect a pending read and cancel one of two requests.
 
-Older examples and tools use the MonadSharp name. Existing assembly names,
+Older examples and tools use the Give name. Existing assembly names,
 wire schemas and `.msf` sources remain in use for compatibility.
 
 The [extended vision](NORTH_STAR.md) includes proposed performance goals. The [Developer Preview brief](PERSISTENT_MODE.md) explains how to check a change.
@@ -116,7 +116,7 @@ Run from the repository root with the .NET 10 SDK. The console has no external p
 
 ## Run the boundary and regression suites
 
-`dotnet run -c Release --project Monad.csproj -- test` runs the ten boundary
+`dotnet run -c Release --project Give.csproj -- test` runs the ten boundary
 and adversarial suites alongside the existing checks. For a focused run use
 `test-boundaries` or `test-boundaries --stress` as the final arguments.
 The stress pass expands Unicode, damaged syntax, typing, effect, resource
@@ -139,7 +139,7 @@ Run `dotnet run -c Release --project Benchmarks/Cpu -- --trace` for a generated 
 
 Run `dotnet run -c Release --project Experiments/ResourcePilot`. The [two-cursor library](Experiments/ResourcePilot/README.md) calls methods on one receiver. Two advances proceed independently. A snapshot claims both positions together. [Provider scopes](Experiments/Computation/Resources.md) enforce the same constraints when different invocations call the same object. A shared console can instead reserve a whole conversation.
 
-Inspect a grouped callback in VS Code with **MonadSharp: Inspect CLR Calls** or run `dotnet run -c Release --project Experiments/Library -- plan Experiments/ResourcePilot/Rules/Cursors.msproj.json`. Look for `inputs`, `groups`, `predecessors` and `roots`. Try the [standalone scope tests](Experiments/ResourceChecks/README.md), [metadata checks](Experiments/ResourceContract/check.py) and [compiled Wasm checks](Experiments/PlanGroupChecks/README.md).
+Inspect a grouped callback in VS Code with **Give: Inspect CLR Calls** or run `dotnet run -c Release --project Experiments/Library -- plan Experiments/ResourcePilot/Rules/Cursors.msproj.json`. Look for `inputs`, `groups`, `predecessors` and `roots`. Try the [standalone scope tests](Experiments/ResourceChecks/README.md), [metadata checks](Experiments/ResourceContract/check.py) and [compiled Wasm checks](Experiments/PlanGroupChecks/README.md).
 
 ## Try the conversation
 
@@ -151,7 +151,7 @@ The [computation model](Experiments/Computation/Boundaries.md) separates values,
 
 ## Try the .NET preview
 
-Run `python3 Experiments/Preview/package.py` and extract `tmp/MonadSharp-Preview.zip`. In that folder run `dotnet run -c Release --project Host`. [Edit a pricing rule](Experiments/Preview/QuickStart.md) and run again. The SDK project compiles changes to the library and links it into the C# batch processor. To run the same workload from this checkout, use `sh Experiments/BatchPilot/run.sh`.
+Run `python3 Experiments/Preview/package.py` and extract `tmp/Give-Preview.zip`. In that folder run `dotnet run -c Release --project Host`. [Edit a pricing rule](Experiments/Preview/QuickStart.md) and run again. The SDK project compiles changes to the library and links it into the C# batch processor. To run the same workload from this checkout, use `sh Experiments/BatchPilot/run.sh`.
 
 The Health and Incursa.Types comparisons below require separate .NET assemblies.
 You can run the Freight example and the [serial permission check](Experiments/SpecAttest/README.md) without those assemblies.
@@ -169,7 +169,7 @@ You can run the Freight example and the [serial permission check](Experiments/Sp
 | Exercise local writes, retry and acknowledgment loss | [Write pilot](Experiments/WritePilot/README.md) |
 | Compare async paths and check failure ordering | [Measurements](Experiments/AsyncBench/README.md) and [checks](Experiments/AsyncChecks/README.md) |
 
-## Call across C# and MonadSharp
+## Call across C# and Give
 
 Run `sh Experiments/ClrInterop/run.sh` for a [two-way example](Experiments/ClrInterop/README.md). C# calls a compiled [pricing rule](Experiments/ClrInterop/Quotes/Quotes.msf) and supplies a JSON parser and an HTTP client method. A four-unit order skips both callbacks. Ten units need one local HTTP request. Compare `Pair` with `SerialPair` to see how ordering affects admission.
 
@@ -179,7 +179,7 @@ For a standalone .NET 10 project, run `python3 Experiments/Interop/package.py --
 
 Run `sh Experiments/Interop/run.sh`. The [shipping project](Experiments/Interop/Shipping/Shipping.msproj.json) compiles three source files into a .NET 10 library. A [C# app](Experiments/Interop/Consumer/Program.cs) references the resulting DLL and its small runtime. The first order costs 48 with a pending supplier rate. The second costs 140 with the supplied bulk rate. [Reuse the DLL](Experiments/Interop/README.md) or [inspect its export graphs](Experiments/Library/README.md).
 
-To try the C# consumer outside this repository, run `python3 Experiments/Interop/package.py`. It creates and tests `tmp/Shipping.zip`. Extract the ZIP and run `dotnet run -c Release` there. Both the original MonadSharp sources and the C# caller are included.
+To try the C# consumer outside this repository, run `python3 Experiments/Interop/package.py`. It creates and tests `tmp/Shipping.zip`. Extract the ZIP and run `dotnet run -c Release` there. Both the original Give sources and the C# caller are included.
 
 ## Watch a computation choose what it needs
 
@@ -189,7 +189,7 @@ Run `sh Experiments/DataLab/build.sh` with the .NET 10 SDK and Node.js. Open `tm
 
 ## Try a text program
 
-Build the [offline Text Lab](Experiments/TextLab/README.md) with `sh Experiments/TextLab/build.sh` and open `tmp/text-lab/index.html`. Pick **Sort & deduplicate** and choose **View source** to compare the source with the operations in its WebAssembly module. Run the [same program on .NET](Experiments/Text/README.md) from the shell or the VS Code command **MonadSharp: Run Text Program**.
+Build the [offline Text Lab](Experiments/TextLab/README.md) with `sh Experiments/TextLab/build.sh` and open `tmp/text-lab/index.html`. Pick **Sort & deduplicate** and choose **View source** to compare the source with the operations in its WebAssembly module. Run the [same program on .NET](Experiments/Text/README.md) from the shell or the VS Code command **Give: Run Text Program**.
 
 ## Follow a real HTTP request
 
@@ -197,11 +197,11 @@ Run `dotnet run -c Release --project Experiments/Remote -- demo 4` to see the qu
 
 ## Write and debug a program
 
-[Launch VS Code](Experiments/Editor/README.md) and open [trip.msf](examples/apps/trip.msf). Try completing a half-written call. Then set a breakpoint on the car lookup and choose **MonadSharp: Debug App**. The [debugging guide](Experiments/Editor/DEBUGGING.md) explains the active reads, dependency jumps and how to inspect an uninterrupted recording.
+[Launch VS Code](Experiments/Editor/README.md) and open [trip.msf](examples/apps/trip.msf). Try completing a half-written call. Then set a breakpoint on the car lookup and choose **Give: Debug App**. The [debugging guide](Experiments/Editor/DEBUGGING.md) explains the active reads, dependency jumps and how to inspect an uninterrupted recording.
 
 ## Try the same code in the browser and over HTTP
 
-Run `sh Experiments/Toolbox/build.sh` and open `tmp/toolbox/index.html`. The [offline toolbox](Experiments/Toolbox/README.md) uses [four MonadSharp programs](Experiments/ComputedCloud/README.md) to convert colors and Unix permissions. JavaScript handles the UI and text conventions. The compiled programs perform the integer conversions.
+Run `sh Experiments/Toolbox/build.sh` and open `tmp/toolbox/index.html`. The [offline toolbox](Experiments/Toolbox/README.md) uses [four Give programs](Experiments/ComputedCloud/README.md) to convert colors and Unix permissions. JavaScript handles the UI and text conventions. The compiled programs perform the integer conversions.
 
 Serve the same RGB conversion locally with [ASP.NET Core and Kestrel](Experiments/Web/README.md).
 
@@ -234,7 +234,7 @@ Open [branch-return.msf](examples/typed/branch-return.msf). Hold the caller's re
 
 ```sh
 dotnet build -c Release
-cli=bin/Release/net10.0/Monad.dll
+cli=bin/Release/net10.0/Give.dll
 dotnet "$cli" pause examples/typed/branch-return.msf main/second
 dotnet "$cli" explain examples/typed/branch-return.msf main/second
 dotnet "$cli" pause examples/typed/branch-local.msf main/answer/second
@@ -283,15 +283,15 @@ Use UTF-8 files ending in `.msf` for the experimental frontend. Source commands 
 ```sh
 dotnet build -c Release
 mkdir -p tmp
-dotnet bin/Release/net10.0/Monad.dll tokens examples/text/sample.msf > tmp/tokens.json
-dotnet bin/Release/net10.0/Monad.dll syntax examples/text/sample.msf > tmp/syntax.json
-dotnet bin/Release/net10.0/Monad.dll check examples/text/sample.msf
-dotnet bin/Release/net10.0/Monad.dll compile examples/text/sample.msf > tmp/text-flow.json
-dotnet bin/Release/net10.0/Monad.dll verify tmp/text-flow.json sample.json
-dotnet bin/Release/net10.0/Monad.dll schedule examples/text/sample.msf fixtures/early-order.json
-dotnet bin/Release/net10.0/Monad.dll generate 20261211 4096 tmp/witnesses
-dotnet bin/Release/net10.0/Monad.dll replay tmp/witnesses/generated-v1-seed20261211-disabled-port.json
-dotnet bin/Release/net10.0/Monad.dll replay tmp/witnesses/generated-v1-seed20261211-missing-success.json
+dotnet bin/Release/net10.0/Give.dll tokens examples/text/sample.msf > tmp/tokens.json
+dotnet bin/Release/net10.0/Give.dll syntax examples/text/sample.msf > tmp/syntax.json
+dotnet bin/Release/net10.0/Give.dll check examples/text/sample.msf
+dotnet bin/Release/net10.0/Give.dll compile examples/text/sample.msf > tmp/text-flow.json
+dotnet bin/Release/net10.0/Give.dll verify tmp/text-flow.json sample.json
+dotnet bin/Release/net10.0/Give.dll schedule examples/text/sample.msf fixtures/early-order.json
+dotnet bin/Release/net10.0/Give.dll generate 20261211 4096 tmp/witnesses
+dotnet bin/Release/net10.0/Give.dll replay tmp/witnesses/generated-v1-seed20261211-disabled-port.json
+dotnet bin/Release/net10.0/Give.dll replay tmp/witnesses/generated-v1-seed20261211-missing-success.json
 dotnet run -c Release --project Experiments/Lifetimes/Lifetimes.csproj
 ```
 
@@ -299,7 +299,7 @@ Start with [the sample](examples/text/sample.msf). Use `let` for named operation
 
 `tokens` emits the original token stream with leading comments and whitespace. `syntax` adds the typed tree, recovery insertions and diagnostics. These inspection commands still emit JSON on input errors and exit 1. `check` and `compile` require clean syntax and binding, then lower and verify the graph. A compilation error leaves stdout empty. Spans are zero-based UTF-16 offsets. Displayed lines and columns start at one. `explain` and `schedule` include source positions for text inputs.
 
-Reference `Compiler/Monad.Compiler.csproj` from .NET 10 and import `Monad.Compiler`. Use `SyntaxTree.ParseText(text, path)`, then `new Compilation(tree).Emit()`. Check `Success` before using `Source` or `Graph`. The CLI performs structural verification separately. Each emission owns fresh DTOs.
+Reference `Compiler/Give.Compiler.csproj` from .NET 10 and import `Give.Compiler`. Use `SyntaxTree.ParseText(text, path)`, then `new Compilation(tree).Emit()`. Check `Success` before using `Source` or `Graph`. The CLI performs structural verification separately. Each emission owns fresh DTOs.
 
 The [generated checks](Generated/README.md) write reduced negative controls to the requested directory. The [lifetime experiment](Experiments/Lifetimes/README.md) runs separately.
 
@@ -308,13 +308,13 @@ The [generated checks](Generated/README.md) write reduced negative controls to t
 Run from the repository root after the Release build.
 
 ```sh
-dotnet bin/Release/net10.0/Monad.dll explore examples/typed/order-summary.msf 1000 0
-dotnet bin/Release/net10.0/Monad.dll effects examples/typed/process-order.msf
-dotnet bin/Release/net10.0/Monad.dll explain examples/typed/process-order.msf main/receipt/validation/paid
-dotnet bin/Release/net10.0/Monad.dll explore examples/typed/process-order.msf 1000 3
-dotnet bin/Release/net10.0/Monad.dll query examples/typed/process-order.msf 11 25
+dotnet bin/Release/net10.0/Give.dll explore examples/typed/order-summary.msf 1000 0
+dotnet bin/Release/net10.0/Give.dll effects examples/typed/process-order.msf
+dotnet bin/Release/net10.0/Give.dll explain examples/typed/process-order.msf main/receipt/validation/paid
+dotnet bin/Release/net10.0/Give.dll explore examples/typed/process-order.msf 1000 3
+dotnet bin/Release/net10.0/Give.dll query examples/typed/process-order.msf 11 25
 mkdir -p tmp
-bash Experiments/SpecAttest/Order/run.sh bin/Release/net10.0/Monad.dll > tmp/order.evidence.json
+bash Experiments/SpecAttest/Order/run.sh bin/Release/net10.0/Give.dll > tmp/order.evidence.json
 dotnet run -c Release --project Experiments/ImportEffects/ImportEffects.csproj
 ```
 
@@ -333,8 +333,8 @@ dotnet run -c Release --project Experiments/ImportEffects/ImportEffects.csproj
 Run these commands after the Release build. `query` accepts **one-based** line and column numbers in the resulting document. Positions count UTF-16 code units. The optional edit file uses **zero-based** offsets and lengths in the original document. The command leaves both files unchanged.
 
 ```sh
-dotnet bin/Release/net10.0/Monad.dll query examples/text/sample.msf 9 38
-dotnet bin/Release/net10.0/Monad.dll query examples/text/sample.msf 10 38 fixtures/edits/insert-line.json
+dotnet bin/Release/net10.0/Give.dll query examples/text/sample.msf 9 38
+dotnet bin/Release/net10.0/Give.dll query examples/text/sample.msf 10 38 fixtures/edits/insert-line.json
 ```
 
 The first query resolves `pair.early` to the output declaration on line 16, column 14. [The edit](fixtures/edits/insert-line.json) inserts one comment line. The same reference then resolves to line 17, column 14. A literal resource, trivia, punctuation or EOF has no definition. Invalid source returns diagnostics with the syntax location, a null definition and exit code 1.
@@ -344,8 +344,8 @@ For library callers, use `tree.WithChanges(changes)` with ordered, nonoverlappin
 ## Run extended validation
 
 ```sh
-dotnet bin/Release/net10.0/Monad.dll stress-edits 20261211 10000
-dotnet bin/Release/net10.0/Monad.dll generate-text 20261211 4096
+dotnet bin/Release/net10.0/Give.dll stress-edits 20261211 10000
+dotnet bin/Release/net10.0/Give.dll generate-text 20261211 4096
 dotnet run -c Release --project Experiments/CompilerBench -- --check
 dotnet run -c Release --project Experiments/CompilerBench -- --retention
 ```
@@ -358,16 +358,16 @@ Run the [serial permission check](Experiments/SpecAttest/README.md) separately w
 
 ```sh
 dotnet build -c Release
-dotnet bin/Release/net10.0/Monad.dll test
+dotnet bin/Release/net10.0/Give.dll test
 mkdir -p tmp
-dotnet bin/Release/net10.0/Monad.dll compile sample.json > tmp/flow.json
-dotnet bin/Release/net10.0/Monad.dll verify tmp/flow.json sample.json
-dotnet bin/Release/net10.0/Monad.dll schedule sample.json fixtures/early-order.json
-dotnet bin/Release/net10.0/Monad.dll explain examples/frontend-disabled-port.json
-dotnet bin/Release/net10.0/Monad.dll run examples/permissions.json main/steps/auth
-dotnet bin/Release/net10.0/Monad.dll explore examples/frontend-gates.json 100000 6
-dotnet bin/Release/net10.0/Monad.dll counterexample sample.json main/commit/save main/commit/gate tmp/broken.json main/delay
-dotnet bin/Release/net10.0/Monad.dll replay tmp/broken.json
+dotnet bin/Release/net10.0/Give.dll compile sample.json > tmp/flow.json
+dotnet bin/Release/net10.0/Give.dll verify tmp/flow.json sample.json
+dotnet bin/Release/net10.0/Give.dll schedule sample.json fixtures/early-order.json
+dotnet bin/Release/net10.0/Give.dll explain examples/frontend-disabled-port.json
+dotnet bin/Release/net10.0/Give.dll run examples/permissions.json main/steps/auth
+dotnet bin/Release/net10.0/Give.dll explore examples/frontend-gates.json 100000 6
+dotnet bin/Release/net10.0/Give.dll counterexample sample.json main/commit/save main/commit/gate tmp/broken.json main/delay
+dotnet bin/Release/net10.0/Give.dll replay tmp/broken.json
 ```
 
 The selected schedule publishes `early` before `main/delay`. The negative control removes the success requirement from the audit write. Replay should report `reproduced=true`, `canonical=false` and `matchesSource=false`. The write of 2 appears only in the mutated graph. A saved witness is also available at `fixtures/counterexample.json`.
@@ -383,6 +383,9 @@ The selected schedule publishes `early` before `main/delay`. The negative contro
 - Exit 0 indicates command success, including expected modeled failures and faithful replay of a negative control. Exit 1 indicates an input or execution error, 2 an unexpected semantic mismatch and 3 incomplete exploration. Test assertion failures also exit nonzero. Use `dotnet run -- --help` for all commands.
 
 ## Contributing
+
+If you used an earlier toolchain, follow the [identifier migration](docs/decisions/0008-give-identifiers.md#migration)
+before reusing build artifacts or editor settings.
 
 Read [how to contribute](CONTRIBUTING.md) and the
 [contributor agreement](CONTRIBUTOR-AGREEMENT.md) before sending a patch.

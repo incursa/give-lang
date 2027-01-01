@@ -16,7 +16,7 @@ build_project() {
         -p:NuGetAudit=false --artifacts-path "$work/artifacts" -o "$output" "$@" >&2
 }
 build_project Experiments/Library "$work/tool"
-cli="$work/tool/Monad.Library.dll"
+cli="$work/tool/Give.Library.dll"
 project=Benchmarks/Dedup/Rules.msproj.json
 dotnet "$cli" plan "$project" > "$work/plan.json"
 dotnet "$cli" inspect "$project" --stream Encode > "$work/inspect.json"

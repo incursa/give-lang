@@ -1,11 +1,11 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-using Monad.Compiler;
-using Monad.Data;
-using static Monad.Outcomes.DependencyKind;
+using Give.Compiler;
+using Give.Data;
+using static Give.Outcomes.DependencyKind;
 
-namespace Monad.Outcomes;
+namespace Give.Outcomes;
 
 internal static class Tests
 {

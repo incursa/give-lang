@@ -3,10 +3,10 @@
 
 using System.Collections.Immutable;
 using System.Globalization;
-using Monad.Compiler;
-using Monad.Data;
+using Give.Compiler;
+using Give.Data;
 
-namespace Monad.Outcomes;
+namespace Give.Outcomes;
 
 /// <summary>One failed operation. The runtime may have clipped or combined provider messages.</summary>
 public sealed record DataFault(DataNode Node, int EventIndex, string Message, bool AfterPublication);

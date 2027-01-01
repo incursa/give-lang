@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Collections.Immutable;
-using static Monad.Compiler.TokenKind;
+using static Give.Compiler.TokenKind;
 
-namespace Monad.Compiler;
+namespace Give.Compiler;
 
 public static partial class Parser
 {

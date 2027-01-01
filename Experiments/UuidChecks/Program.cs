@@ -4,9 +4,9 @@
 using System.Buffers.Binary;
 using System.Security.Cryptography;
 using System.Text;
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.MapExecution;
+using Give.Compiler;
+using Give.Computation;
+using Give.MapExecution;
 
 string source = File.ReadAllText("examples/give/Uuid.gv");
 var wire = GiveModule.Create("Uuid", SyntaxTree.ParseText(source)).Write();

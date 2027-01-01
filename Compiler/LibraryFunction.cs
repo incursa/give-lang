@@ -3,7 +3,7 @@
 
 using System.Collections.Immutable;
 
-namespace Monad.Compiler;
+namespace Give.Compiler;
 
 /// <summary>A typed export. The first N slots hold declared parameters in source order.
 /// Unlike a single-input data program, a library graph has no implicit slot zero.</summary>

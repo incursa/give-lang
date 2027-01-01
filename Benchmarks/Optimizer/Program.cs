@@ -1,7 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using Monad.Computation;
-using Monad.Optimization;
+using Give.Computation;
+using Give.Optimization;
 
 var json = new JsonSerializerOptions
 {
@@ -38,7 +38,7 @@ try
         if (plans.Length > 1 && profile.SlotNs.Count > 0)
             throw new InvalidDataException("Slot costs require a single export.");
         var exports = plans.Select(p => new { p.Name, report = Optimizer.Analyze(p.Plan, profile) });
-        Console.WriteLine(JsonSerializer.Serialize(new { schema = "monad.optimization.v1", profile, exports }, json));
+        Console.WriteLine(JsonSerializer.Serialize(new { schema = "give.optimization.v1", profile, exports }, json));
         return 0;
     }
     Console.Error.WriteLine("Usage: Optimizer test | analyze PLAN.json [PROFILE.json] | measure | kernel inline|fork|interleaved ROUNDS REPS");

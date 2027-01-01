@@ -150,7 +150,7 @@ async function stepping() {
     assert.equal((await client.move('stepBack')).index, 1);
     assert.deepEqual(await variables('Finished values'), []);
     assert.equal((await client.move('stepIn')).index, 2);
-    const select = 'monadsharp/selectEvent';
+    const select = 'give/selectEvent';
     const outputCount = () => client.messages.filter(m => m.event === 'output').length;
     const before = outputCount();
     for (const index of [-1, 3, 1.5, null, '1']) await client.request(select, { index }, false);
@@ -194,7 +194,7 @@ async function pause() {
     assert.deepEqual(await client.request('variables', { variablesReference }), { variables: [] });
     await client.request('stackTrace', { threadId: 2 }, false);
     await client.request('next', {}, false);
-    await client.request('monadsharp/selectEvent', { index: 0 }, false);
+    await client.request('give/selectEvent', { index: 0 }, false);
     assert.equal((await client.move('pause', 'pause')).index, 0);
     assert.ok((await client.request('variables', { variablesReference })).variables.length > 0);
     child.send(trace[1]); // One outstanding scheduler response arrived after pause.

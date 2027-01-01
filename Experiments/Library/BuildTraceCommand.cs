@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.Json;
-using Monad.Compiler;
-using static Monad.Library.ReplayFiles;
+using Give.Compiler;
+using static Give.Library.ReplayFiles;
 
-namespace Monad.Library;
+namespace Give.Library;
 
 internal static class BuildTraceCommand
 {

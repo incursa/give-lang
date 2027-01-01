@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Join live MonadSharp library previews to compiler-selected CPU strategies."""
+"""Join live Give library previews to compiler-selected CPU strategies."""
 import argparse
 import hashlib
 import json
@@ -17,8 +17,8 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 OUT = ROOT / "tmp/tooling"
 ARTIFACTS = OUT / "artifacts"
-SERVER = ARTIFACTS / "bin/Monad.LanguageServer/release/Monad.LanguageServer.dll"
-LIBRARY = ARTIFACTS / "bin/Library/release/Monad.Library.dll"
+SERVER = ARTIFACTS / "bin/Give.LanguageServer/release/Give.LanguageServer.dll"
+LIBRARY = ARTIFACTS / "bin/Library/release/Give.Library.dll"
 ELIGIBLE = {
     "initial": {"Pair", "Wrapped"},
     "dependent": {"Wrapped"},
@@ -45,7 +45,7 @@ def sha(data):
 def provenance():
     # The Round 19 integration overlay changes code generation without
     # changing the archived LSP implementation. Record actual inputs as well.
-    sources = ["Monad.csproj", "Experiments/Library/Cil.cs", "Experiments/Library/Cil.Cpu.cs",
+    sources = ["Give.csproj", "Experiments/Library/Cil.cs", "Experiments/Library/Cil.Cpu.cs",
                "Experiments/Library/Program.cs", "Experiments/Runtime/CpuExecution.cs"]
     return {"fixtureBase": "9b6188d", "build": "adaptive CIL overlay",
             "sourceSha256": {name: sha((ROOT / name).read_bytes()) for name in sources}}
@@ -81,7 +81,7 @@ def compile_snapshot(work, text, manifest):
     elapsed = perf_counter_ns() - start
     metadata = (output / "api.json").read_bytes()
     api = json.loads(metadata)
-    for file, key in [("ToolingPairs.dll", "assemblySha256"), ("Monad.Runtime.dll", "runtimeSha256")]:
+    for file, key in [("ToolingPairs.dll", "assemblySha256"), ("Give.Runtime.dll", "runtimeSha256")]:
         check(sha((output / file).read_bytes()) == api[key].lower(), f"Stale {file}")
     return api, {"buildNs": elapsed, "apiSha256": sha(metadata), "dllSha256": api["assemblySha256"]}
 
@@ -158,7 +158,7 @@ def advice(work, optimizer, exports):
         path = work / "profile.json"
         path.write_text(json.dumps(profile))
         result = json.loads(dotnet(optimizer, "analyze", plan, path))
-        check(result["schema"] == "monad.optimization.v1", "Unknown optimizer schema")
+        check(result["schema"] == "give.optimization.v1", "Unknown optimizer schema")
         recommendations = []
         for item, predicted in zip(exports, result["exports"], strict=True):
             name, report = item["name"], predicted["report"]
@@ -207,7 +207,7 @@ def observe(work, exports):
     dotnet("build", HERE / "ToolingProbe.csproj", "-c", "Release", "-m:1",
            "--artifacts-path", ARTIFACTS, f"-p:PairDir={output}")
     host = ARTIFACTS / "bin/ToolingProbe/release"
-    for dll in ["ToolingPairs.dll", "Monad.Runtime.dll"]:
+    for dll in ["ToolingPairs.dll", "Give.Runtime.dll"]:
         check((host / dll).read_bytes() == (output / dll).read_bytes(), "Probe loaded an older binary")
     observed = json.loads(dotnet(host / "ToolingProbe.dll"))
     pair = next(e for e in exports if e["name"] == "Pair")
@@ -241,7 +241,7 @@ def observe(work, exports):
 
 def run(scratch, optimizer, execute):
     inputs = snapshots()
-    for shared in ["Monad.Compiler.dll", "Monad.Computation.dll"]:
+    for shared in ["Give.Compiler.dll", "Give.Computation.dll"]:
         check((SERVER.parent / shared).read_bytes() == (LIBRARY.parent / shared).read_bytes(),
               f"Server and CLI resolved different {shared}")
     previews, stats = session(SERVER, [(text, manifest) for _, text, manifest in inputs])
@@ -270,12 +270,12 @@ def run(scratch, optimizer, execute):
                "callSites": sum(len(e["calls"]) for e in exports),
                "candidates": sum(e["cpu"]["strategy"] == "adaptive-pair" for e in exports),
                "sessionNs": stats["sessionNs"], "cliBuildNs": sum(r.get("buildNs", 0) for r in rows)}
-    return {"schema": "monad.tooling.v1", "ok": True, "fixture": "synthetic",
+    return {"schema": "give.tooling.v1", "ok": True, "fixture": "synthetic",
             "track": "B, scripted IDE workflow", "provenance": provenance(), "metrics": metrics,
             "limitations": ["Synthetic inputs", "Exploratory timing under contention", "No speedup estimate"], "sdk": dotnet("--version").decode().strip(),
             "python": platform.python_version(), "serverSha256": sha(SERVER.read_bytes()),
             "cliSha256": sha(LIBRARY.read_bytes()), "session": stats, "cases": rows,
-            "compilerSha256": sha((LIBRARY.parent / "Monad.Compiler.dll").read_bytes()), "advice": model,
+            "compilerSha256": sha((LIBRARY.parent / "Give.Compiler.dll").read_bytes()), "advice": model,
             "staleMetadataRejected": stale, "sameDllAfterFormatting": rows[0]["dllSha256"] == rows[4]["dllSha256"],
             "execution": execution}
 

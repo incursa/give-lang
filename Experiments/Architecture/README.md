@@ -44,7 +44,7 @@ Run `python3 -B Experiments/Architecture/check.py` from the repository root with
 | [Local request tool](../LocalRequests/) | Run a [saved test suite](../Editor/LocalHttp.md#test-the-saved-pair), run the terminal or admit a registered in-memory host | Fulfillment host and Compiler. Shares the saved pair reader with the local HTTP debugger. |
 | [Fulfillment tests](../Fulfillment/Checks/) | Check callers, receipt ownership and failure order | Fulfillment host |
 | [Debugger protocol test](../Editor/tests/asyncHost/) | Inspect a held provider over private test pipes | Compiler and MapExecution |
-| [Root CLI](../../Monad.csproj) | Commands, validation, test suites, generated witnesses and comparisons | Compiler and Simulation |
+| [Root CLI](../../Give.csproj) | Commands, validation, test suites, generated witnesses and comparisons | Compiler and Simulation |
 | [Embedded languages](../EmbeddedLanguages/) | Local services and decoded text mapping for annotated arguments | Compiler |
 | [Scalar activation checks](../ScalarActivationChecks/) | Repeated loop visits, caller identity and recorded replay | Compiler and MapExecution |
 | [Embedded checks](../EmbeddedChecks/) | Source maps, package edits and offline service controls | Compiler and Embedded languages |
@@ -52,7 +52,7 @@ Run `python3 -B Experiments/Architecture/check.py` from the repository root with
 | [Apps](../Apps/) and [LiveChoice](../LiveChoice/) | Interactive execution and the held-read experiment | Compiler and Simulation |
 | [PlanRunner](../PlanRunner/) and [benchmark scheduler](../../Benchmarks/Scheduler/) | Independent plan execution | Computation |
 | [TaskBench](../../Benchmarks/TaskBench/) | Workload driver with a linked PlanRunner interpreter | Computation and optionally the benchmark scheduler |
-| [Dedup](../../Benchmarks/Dedup/) | Host codecs and input/output for a generated stream | Library as a private build tool through [MonadSharp.targets](../BuildIntegration/MonadSharp.targets) |
+| [Dedup](../../Benchmarks/Dedup/) | Host codecs and input/output for a generated stream | Library as a private build tool through [Give.targets](../BuildIntegration/Give.targets) |
 | [Large-project probe](../../Benchmarks/Preview/Project/) | Verify source and model snapshots, edited callers and concurrent results | Compiler and MapExecution |
 | [LanguageLab](../LanguageLab/) | Isolated source experiment and in-memory editor binding. Execution goes through the existing tools in a separate process. | Compiler |
 | [StringConstants](../StringConstants/) | Isolated source adapter and execution controls. The standalone Python reader has no .NET dependencies. | Compiler and MapExecution |
@@ -77,7 +77,7 @@ Run `python3 -B Experiments/Architecture/check.py` from the repository root with
 
 - [Syntax.cs](../../Compiler/Syntax.cs) defines diagnostics and half-open UTF-16 spans. [SourceText.cs](../../Compiler/SourceText.cs) formats them. [Document.cs](../Editor/server/Document.cs) translates them to editor ranges, severity and display limits. The language server compares simulated observations with source evaluation. A held run has no completed reference comparison.
 - [debugAdapter.js](../Editor/client/debugAdapter.js) translates debugger requests. [DebugSession.cs](../Apps/DebugSession.cs) controls the Apps host at transition boundaries. [DebugOrigins.cs](../Apps/DebugOrigins.cs) resolves source maps. The Apps scheduler is distinct from the Flow simulator and from the library runtime.
-- The old editor and Apps references to `Monad.csproj` brought CLI and test code into both tools. Their project references now bypass it, and [Package.cs](../Apps/Package.cs) ships `Monad.Simulation.dll`. Rebuild existing consumers and create fresh packages after the assembly move. The three public types keep the `Monad` namespace.
+- The old editor and Apps references to `Give.csproj` brought CLI and test code into both tools. Their project references now bypass it, and [Package.cs](../Apps/Package.cs) ships `Give.Simulation.dll`. Rebuild existing consumers and create fresh packages after the assembly move. The three public types keep the `Give` namespace.
 - [Targets](../Targets/ChoiceChecks.cs) and [SpecAttest](../SpecAttest/SerialCase.cs) retain CLI test dependencies. [StreamInputChecks](../StreamInputChecks/StreamInputChecks.csproj) links Dedup sources for tests. These exceptions do not give production layers a dependency on benchmarks.
 
 ## Coverage

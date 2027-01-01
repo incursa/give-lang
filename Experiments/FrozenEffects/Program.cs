@@ -4,8 +4,8 @@
 using System.Collections.Immutable;
 using FrozenContracts;
 using FrozenEffects;
-using Monad.Computation;
-using Monad.MapExecution;
+using Give.Computation;
+using Give.MapExecution;
 using static FrozenEffects.Mark;
 using static FrozenContracts.Analysis;
 

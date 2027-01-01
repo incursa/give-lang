@@ -4,7 +4,7 @@
 using System.Buffers.Binary;
 using System.Text;
 
-namespace Monad.Computation.Frozen;
+namespace Give.Computation.Frozen;
 
 /// <summary>One inline GIVECOL1 array of an exact scalar type. Inputs are
 /// untrusted at each call. Results never share mutable storage with them.</summary>

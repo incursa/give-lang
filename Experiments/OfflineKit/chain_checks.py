@@ -33,7 +33,7 @@ def prepare(call, kit, project, inbox, env, native):
         call("check", *selection)
         require("(7 cases)" in call("test", *selection), "two libraries")
         require(call("run", *selection, data=b"13\n") == "How many labels?\nPrice 160 cents\n", "two prices")
-        model = subprocess.run([kit / "libexec/Monad.Library", "console-plan", *selection], env=env,
+        model = subprocess.run([kit / "libexec/Give.Library", "console-plan", *selection], env=env,
                                cwd=project, capture_output=True, timeout=15, check=True).stdout
         folder = project / ("Chain snapshot " + str(index))
         call("build", *selection, folder)

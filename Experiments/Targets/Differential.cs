@@ -6,7 +6,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
 
-namespace Monad.Targets;
+namespace Give.Targets;
 
 internal static class Differential
 {
@@ -43,7 +43,7 @@ internal static class Differential
             .Select(i => $"var a{i}=add(input,{(i == 0 ? "input" : $"a{i-1}")});")) + "return a254;}";
         cases.Add(Kernel.Compile(wide, "input"));
         Reject(wide.Replace("return a254;", "var more=1;return a254;"));
-        var work = Directory.CreateTempSubdirectory("monad-targets-");
+        var work = Directory.CreateTempSubdirectory("give-targets-");
         try { Run(cases, work.FullName); }
         finally { work.Delete(true); }
     }

@@ -3,9 +3,9 @@
 
 using System.Security.Cryptography;
 using System.Text.Json;
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.MapExecution;
+using Give.Compiler;
+using Give.Computation;
+using Give.MapExecution;
 
 // Keep the exercised clients identical to the files in the inventory lesson.
 internal sealed partial class InventoryChecks

@@ -5,9 +5,9 @@ using System.Globalization;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using Monad.Compiler;
+using Give.Compiler;
 
-namespace Monad.Data;
+namespace Give.Data;
 
 internal static class Program
 {
@@ -19,10 +19,10 @@ internal static class Program
     };
 
     private const string Usage = """
-        Monad.Data test
-        Monad.Data check FILE.msf | build FILE.msf DIR
-        Monad.Data run FILE.msf [--rate TEXT] [--delay MS] [--demand deferred|prefetch|eager] [--fail] [--json]
-        Monad.Data inspect FILE.msf [--rate TEXT] [--delay MS] [--demand deferred|prefetch|eager] [--fail]
+        Give.Data test
+        Give.Data check FILE.msf | build FILE.msf DIR
+        Give.Data run FILE.msf [--rate TEXT] [--delay MS] [--demand deferred|prefetch|eager] [--fail] [--json]
+        Give.Data inspect FILE.msf [--rate TEXT] [--delay MS] [--demand deferred|prefetch|eager] [--fail]
         """;
 
     private static string ReadInput()

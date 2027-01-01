@@ -4,9 +4,9 @@
 using System.Buffers.Binary;
 using System.Text;
 using System.Text.Json;
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.MapExecution;
+using Give.Compiler;
+using Give.Computation;
+using Give.MapExecution;
 
 namespace SelfHosting.Binding;
 
@@ -152,8 +152,8 @@ internal static partial class BinderChecks
         var sources = Frontend.Take(5).Concat(new[] { "Digit", "Wasm", "Compiler", "Browser" }
             .Select(name => Path.Combine(frontend, name + ".gv"))).Select(Load);
         var compiler = CheckedPackage("Give browser emitter", sources, "Browser.main", "Playground.ErrorOffset");
-        byte[] stage = Monad.Library.BrowserWasm.EmitStandalone(binding, ReportName, OffsetName);
-        byte[] emitter = Monad.Library.BrowserWasm.EmitStandalone(compiler, "Browser.main", "Playground.ErrorOffset");
+        byte[] stage = Give.Library.BrowserWasm.EmitStandalone(binding, ReportName, OffsetName);
+        byte[] emitter = Give.Library.BrowserWasm.EmitStandalone(compiler, "Browser.main", "Playground.ErrorOffset");
         Directory.CreateDirectory(output);
         void Save(string name, byte[] bytes)
         {

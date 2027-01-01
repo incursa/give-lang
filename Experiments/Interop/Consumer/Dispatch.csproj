@@ -12,8 +12,8 @@
       <HintPath>$(ShippingDir)/Shipping.dll</HintPath>
       <Private>true</Private>
     </Reference>
-    <Reference Include="Monad.Runtime">
-      <HintPath>$(ShippingDir)/Monad.Runtime.dll</HintPath>
+    <Reference Include="Give.Runtime">
+      <HintPath>$(ShippingDir)/Give.Runtime.dll</HintPath>
       <Private>true</Private>
     </Reference>
   </ItemGroup>

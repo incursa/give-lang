@@ -3,7 +3,7 @@
 
 using System.Globalization;
 
-namespace Monad.Compiler;
+namespace Give.Compiler;
 
 /// <summary>Check typed terminal choices against explicit outcomes and all schedules of small graphs.</summary>
 public static class ChoiceStressTests

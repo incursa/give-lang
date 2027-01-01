@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.Json;
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.Library;
-using Monad.MapExecution;
+using Give.Compiler;
+using Give.Computation;
+using Give.Library;
+using Give.MapExecution;
 
 internal static class Program
 {
@@ -151,7 +151,7 @@ internal static class Program
             Console.WriteLine($"UNSUPPORTED ConsoleWasm {Entry}(string) -> bytes: {error.Message}");
         }
         string directory = Path.Combine(output, "standalone");
-        string errorText = RunTool("Monad.Library", 1, "compile-plan", "--target", "wasm", package, directory);
+        string errorText = RunTool("Give.Library", 1, "compile-plan", "--target", "wasm", package, directory);
         Check(errorText.Contains("MS5299 Entry packages require a host.", StringComparison.Ordinal)
             && errorText.Contains("Invalid console entry signature.", StringComparison.Ordinal)
             && !Path.Exists(directory), $"Unexpected standalone output: {errorText}");
@@ -194,7 +194,7 @@ internal static class Program
         ], 3)));
         string plans = Path.Combine(output, "kernels.json");
         File.WriteAllText(plans, PlanDocument.Write([.. kernels]));
-        RunTool("Monad.PlanWasm", 0, "build", plans, Path.Combine(output, "integers.wasm"));
+        RunTool("Give.PlanWasm", 0, "build", plans, Path.Combine(output, "integers.wasm"));
     }
 
     internal static int Main(string[] args)

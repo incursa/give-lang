@@ -7,7 +7,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 
-namespace Monad.Computation.Frozen;
+namespace Give.Computation.Frozen;
 
 /// <summary>A checked reader bound to an ordered vector of table slots.
 /// Contents do not approve themselves. Validate against an independent pin before use.</summary>

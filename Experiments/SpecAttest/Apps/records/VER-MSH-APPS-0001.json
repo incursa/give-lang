@@ -2,7 +2,7 @@
   "artifact_id": "VER-MSH-APPS-0001",
   "artifact_type": "verification",
   "title": "Package contents",
-  "domain": "monadsharp",
+  "domain": "give",
   "status": "planned",
   "owner": "Incursa",
   "verifies": [

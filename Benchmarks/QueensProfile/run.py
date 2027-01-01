@@ -34,7 +34,7 @@ def build():
     none = placement.replace("counts.Candidates++;", "").replace("counts.Rejected++;", "")
     generated = WORK / "Traversal.g.cs"
     generated.write_text("#nullable enable\nusing System.Runtime.CompilerServices;\n"
-                         "using Monad.Runtime;\nusing Queens;\n" + declarations +
+                         "using Give.Runtime;\nusing Queens;\n" + declarations +
                          placement.replace("class Search", "class NoPairs") +
                          none.replace("class Search", "class NoCounters"))
     subprocess.run(["dotnet", "build", "Benchmarks/QueensProfile", "-c", "Release", "-m:2",
@@ -156,9 +156,9 @@ def main():
     if not (1 <= args.rounds <= 100 and 1 <= args.batches <= 20):
         parser.error("expected 1..100 rounds and 1..20 batches")
     build()
-    plan = json.loads((WORK / "build/obj/QueensProfile/release/MonadSharp/QueensProfile.csproj/compiled/api.json").read_text())
+    plan = json.loads((WORK / "build/obj/QueensProfile/release/Give/QueensProfile.csproj/compiled/api.json").read_text())
     require(plan["assemblySha256"].lower() == digest(DLL.parent / "QueensRules.dll"), "stale rules")
-    require(plan["runtimeSha256"].lower() == digest(DLL.parent / "Monad.Runtime.dll"), "stale runtime")
+    require(plan["runtimeSha256"].lower() == digest(DLL.parent / "Give.Runtime.dll"), "stale runtime")
     require({e["name"] for e in plan["exports"]} == {"Attacks", "Decide"} and
             all(not e["clrImports"] for e in plan["exports"]), "unexpected Queens exports")
     rules = json.loads(subprocess.check_output(["dotnet", DLL, "--rules"], text=True, timeout=30))
@@ -172,7 +172,7 @@ def main():
                       HERE / "Program.cs", HERE / "run.py", HERE / "QueensProfile.csproj",
                       SOURCE / "Program.cs", SOURCE / "Rules/Queens.msf", SOURCE / "Rules/Queens.msproj.json",
                       SOURCE / "compare.py", HERE.parent / "BOTS/audit.py",
-                      WORK / "Traversal.g.cs", DLL, DLL.parent / "QueensRules.dll", DLL.parent / "Monad.Runtime.dll",
+                      WORK / "Traversal.g.cs", DLL, DLL.parent / "QueensRules.dll", DLL.parent / "Give.Runtime.dll",
                       ROOT / "Experiments/Library/Cil.Integer.cs"]})
     if args.check:
         require(valid_ticks(0, True) and not valid_ticks(0, False) and not valid_ticks(-1, True),

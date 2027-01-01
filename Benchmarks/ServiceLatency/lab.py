@@ -37,7 +37,7 @@ def pins(work, patches):
     require((work / INPUT).read_bytes() == IDS, "input")
     files = {str(p.relative_to(work)): run.digest(p) for rt in run.RUNTIMES
              for p in sorted((work / "latency" / rt).iterdir()) if p.is_file() and p.suffix != ".pdb"}
-    for name in ("Quote/lib/Quoting.dll", "Quote/lib/Monad.Runtime.dll", "extra/lib/MatchedFlows.dll"):
+    for name in ("Quote/lib/Quoting.dll", "Quote/lib/Give.Runtime.dll", "extra/lib/MatchedFlows.dll"):
         source = run.digest(work / name)
         require(files["latency/jit/" + Path(name).name] == source, name)
         if name.startswith("Quote"):
@@ -46,7 +46,7 @@ def pins(work, patches):
         require(files[f"latency/{rt}/Latency"], rt)
     api = run.load(work / "extra/lib/api.json")
     require(files["latency/jit/MatchedFlows.dll"] == api["assemblySha256"].lower()
-            and files["latency/jit/Monad.Runtime.dll"] == api["runtimeSha256"].lower(), "flow artifacts")
+            and files["latency/jit/Give.Runtime.dll"] == api["runtimeSha256"].lower(), "flow artifacts")
     extra = run.load(work / "extra/checks.json")
     require(len(extra["cases"]) == 18 and extra["routes"]["Directory"]["strategy"] == "async-sequence"
             and extra["routes"]["Balance"]["strategy"] == "async-frame", "flow controls")
@@ -58,8 +58,8 @@ def identify(roots, patches):
     require(patches, "supply ordered applied overlays")
     builds = {label: pins(root, [] if label == "baseline" else patches) for label, root in roots.items()}
     before, after = builds.values()
-    require(before["quoteBuild"]["binaries"]["Quote/lib/Monad.Runtime.dll"] !=
-            after["quoteBuild"]["binaries"]["Quote/lib/Monad.Runtime.dll"], "same runtime on both sides")
+    require(before["quoteBuild"]["binaries"]["Quote/lib/Give.Runtime.dll"] !=
+            after["quoteBuild"]["binaries"]["Quote/lib/Give.Runtime.dll"], "same runtime on both sides")
     for field in ("extra", "references"):
         require(before[field] == after[field], "changed " + field)
     for field in ("source", "fixtures", "route", "harness", "host", "controls"):

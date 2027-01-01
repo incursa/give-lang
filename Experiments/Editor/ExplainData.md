@@ -1,11 +1,11 @@
 # Static data explanations
 
-Send `monadsharp/explainData` after full document synchronization. Unsaved buffers work.
+Send `give/explainData` after full document synchronization. Unsaved buffers work.
 For `text main(text source){var ignored=Unhex(source);return source;}` at version 7, a request on the conversion looks like this.
 
 ```json
 {
-  "jsonrpc": "2.0", "id": 4, "method": "monadsharp/explainData",
+  "jsonrpc": "2.0", "id": 4, "method": "give/explainData",
   "params": {
     "textDocument": {"uri": "untitled:example.msf", "version": 7},
     "position": {"line": 0, "character": 35}

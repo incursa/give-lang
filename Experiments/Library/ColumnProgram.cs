@@ -2,12 +2,12 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Linq.Expressions;
-using Monad.Computation;
-using Monad.Computation.Frozen;
-using Monad.MapExecution;
+using Give.Computation;
+using Give.Computation.Frozen;
+using Give.MapExecution;
 using E = System.Linq.Expressions.Expression;
 
-namespace Monad.Library;
+namespace Give.Library;
 
 // Experimental in-process CIL target. Revalidate the closed package first.
 // No external bytes, host bindings, dynamic method names or array results.

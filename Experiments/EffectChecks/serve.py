@@ -10,7 +10,7 @@ from tempfile import TemporaryDirectory, TemporaryFile
 
 ROOT = Path(__file__).resolve().parents[2]
 GIVE = [ROOT / "give"]
-LIB = ["dotnet", ROOT / "Experiments/Library/bin/Release/net10.0/Monad.Library.dll"]
+LIB = ["dotnet", ROOT / "Experiments/Library/bin/Release/net10.0/Give.Library.dll"]
 HOST = ["dotnet", ROOT / "Experiments/RequestHost/bin/Release/net10.0/RequestHost.dll", "--serve"]
 APP = ROOT / "examples/reminders"
 PERIODS = ROOT / "examples/periods"

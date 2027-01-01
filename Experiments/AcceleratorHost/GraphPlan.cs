@@ -3,12 +3,12 @@
 
 using System.Reflection;
 using System.Security.Cryptography;
-using Monad.Computation;
-using Monad.Library;
-using Monad.MapExecution;
-using ByteRuntime = Monad.Runtime.Library;
+using Give.Computation;
+using Give.Library;
+using Give.MapExecution;
+using ByteRuntime = Give.Runtime.Library;
 
-namespace Monad.AcceleratorHost;
+namespace Give.AcceleratorHost;
 
 // The only admission path is the existing proof over the verified package.
 // In particular a join is a checked host operation, never a device callback.

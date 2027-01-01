@@ -14,16 +14,16 @@ From the checkout root with .NET 10 and Python 3.10+ run the following commands.
 ```sh
 python3 -B Experiments/PipelineChecks/check.py
 d=Experiments/PipelineChecks
-tool=tmp/pipeline-checks/build/bin/Library/release/Monad.Library.dll
+tool=tmp/pipeline-checks/build/bin/Library/release/Give.Library.dll
 dotnet "$tool" pipeline-plan "$d/Bytes.msproj.json" "$d/recipe.json" > tmp/bytes.json
 dotnet "$tool" compile-plan --target cil tmp/bytes.json tmp/byte-report
 ```
 
-[Bytes.msf](Bytes.msf) supplies the filter and projection as ordinary integer functions. The [recipe](recipe.json) names both exports and the external operations. The compiler embeds closed item graphs in `monad.pipeline.v1`. A null filter admits all decoded values. The second command that invokes the compiler needs only the resulting JSON. The [Python author](check.py) also constructs an equivalent pipeline directly without the frontend. The two predicate graphs differ in structure. The tests compare results to an independent arithmetic oracle and check the order of every decoder invocation.
+[Bytes.msf](Bytes.msf) supplies the filter and projection as ordinary integer functions. The [recipe](recipe.json) names both exports and the external operations. The compiler embeds closed item graphs in `give.pipeline.v1`. A null filter admits all decoded values. The second command that invokes the compiler needs only the resulting JSON. The [Python author](check.py) also constructs an equivalent pipeline directly without the frontend. The two predicate graphs differ in structure. The tests compare results to an independent arithmetic oracle and check the order of every decoder invocation.
 
 ## Portable stage sequence
 
-The [records profile](../RecordRunner/) retains the v1 wire form for a single map with an optional preceding filter and no limit. In `monad.pipeline.v2` the two fields `filter` and `map` are replaced by `stages` and `take`. Each of 1–32 stages has a `kind` of `filter` or `map` and a `body` containing a closed `monad.map.v1` integer graph. At least one map is required. The required `take` field is null or a nonnegative Int32. The reader accepts documents up to 3 MiB.
+The [records profile](../RecordRunner/) retains the v1 wire form for a single map with an optional preceding filter and no limit. In `give.pipeline.v2` the two fields `filter` and `map` are replaced by `stages` and `take`. Each of 1–32 stages has a `kind` of `filter` or `map` and a `body` containing a closed `give.map.v1` integer graph. At least one map is required. The required `take` field is null or a nonnegative Int32. The reader accepts documents up to 3 MiB.
 
 A filter discards its input on zero and otherwise preserves it. A map replaces the current value. Take counts outputs after the final stage across the entire input. No decoder or stage is called beyond demand. The [stage tests](StageAdversary.cs) cross a block boundary to find two matches, check absolute error offsets, and exercise canceled and malformed inputs.
 
@@ -43,14 +43,14 @@ window from two copies of the word.
 ## Bind and run
 
 ```csharp
-var source = new Monad.Runtime.RecordSource("Bytes.Block", "Bytes.One", 1, "Bytes.Value",
+var source = new Give.Runtime.RecordSource("Bytes.Block", "Bytes.One", 1, "Bytes.Value",
     (s, _) => Math.Min(s.Length, 4096), (_, _) => 1, s => s[0]);
-var options = new Monad.Runtime.RangeOptions(Workers: 4, IndexBytes: 1 << 20);
+var options = new Give.Runtime.RangeOptions(Workers: 4, IndexBytes: 1 << 20);
 byte[] input = [0, 1, 128];
-long[] output = Monad.Generated.RecordPipeline.Run(input, source, options, default);
+long[] output = Give.Generated.RecordPipeline.Run(input, source, options, default);
 ```
 
-Here the sum is −1. The filter drops 128. The projection wraps at signed 32 bits before the checked 64-bit sum. The generated method needs RecordPipeline.dll and Monad.Runtime.dll. For [reference execution](../MapExecution/PipelineRunner.cs), pass the deserialized plan first and use the same four invocation arguments. The reference path also supports closed map graphs with barriers and partial arithmetic. For this v1 example CIL excludes Div, Mod and After. Straight-line rules can use all 256 slots. Rules with guards or selections are limited to 32 slots and 64 expanded occurrences. It rejects unsupported rules before publishing any output.
+Here the sum is −1. The filter drops 128. The projection wraps at signed 32 bits before the checked 64-bit sum. The generated method needs RecordPipeline.dll and Give.Runtime.dll. For [reference execution](../MapExecution/PipelineRunner.cs), pass the deserialized plan first and use the same four invocation arguments. The reference path also supports closed map graphs with barriers and partial arithmetic. For this v1 example CIL excludes Div, Mod and After. Straight-line rules can use all 256 slots. Rules with guards or selections are limited to 32 slots and 64 expanded occurrences. It rejects unsupported rules before publishing any output.
 
 ## Operation and lifetime contract
 

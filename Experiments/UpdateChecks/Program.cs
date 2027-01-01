@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Security.Cryptography;
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.MapExecution;
+using Give.Compiler;
+using Give.Computation;
+using Give.MapExecution;
 
 Console.WriteLine($"PASS {Values.Run()} writable value checks");
 Console.WriteLine($"PASS {Adversaries.Run()} writable caller checks");

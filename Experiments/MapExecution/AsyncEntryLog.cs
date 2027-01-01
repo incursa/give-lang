@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-namespace Monad.MapExecution;
+namespace Give.MapExecution;
 
 /// <summary>Optional bounded observation of one asynchronous request. Read a
 /// snapshot while providers are outstanding. Never stores input or output values.</summary>

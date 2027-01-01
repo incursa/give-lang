@@ -25,7 +25,7 @@ input never overflows.
 
 Supply one or more legacy `.gv` or `.gv.json` paths. Older `.give` spellings
 are accepted too. Use `--compiler PATH` for a separately built
-`Monad.Library.dll`. The report reads a sibling source and its manifest once,
+`Give.Library.dll`. The report reads a sibling source and its manifest once,
 captures their SHA-256 digests and creates two isolated temporary projects.
 One gets the exact legacy manifest and the other a v3 manifest. Both use the
 same source bytes and the same compiler's `project-plan` command. When no plan

@@ -2,7 +2,7 @@
   "artifact_id": "VER-MSH-APPS-0006",
   "artifact_type": "verification",
   "title": "Overlapping dashboard",
-  "domain": "monadsharp",
+  "domain": "give",
   "status": "planned",
   "owner": "Incursa",
   "verifies": [

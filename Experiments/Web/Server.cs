@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-using Monad.Apps;
+using Give.Apps;
 
-namespace Monad.Web;
+namespace Give.Web;
 
 internal static class Server
 {

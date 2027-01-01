@@ -7,9 +7,9 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../Compiler/Monad.Compiler.csproj" />
-    <ProjectReference Include="../Computation/Monad.Computation.csproj" />
-    <ProjectReference Include="../MapExecution/Monad.MapExecution.csproj" />
+    <ProjectReference Include="../../Compiler/Give.Compiler.csproj" />
+    <ProjectReference Include="../Computation/Give.Computation.csproj" />
+    <ProjectReference Include="../MapExecution/Give.MapExecution.csproj" />
     <None Include="../TypesBcl/ScalarText/Positions.gv" Link="Positions.gv" CopyToOutputDirectory="PreserveNewest" />
     <None Update="Locations.gv;SourceOrder.gv" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

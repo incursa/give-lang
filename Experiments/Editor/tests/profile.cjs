@@ -22,7 +22,7 @@ async function inspectFirst(api, until, editor, expression) {
     // Exercise the real picker. Accept its first item as soon as the asynchronous
     // analysis has opened it, without assuming a fixed startup delay.
     let done = false;
-    const inspection = api.commands.executeCommand('monadsharp.explainLibrary').finally(() => { done = true; });
+    const inspection = api.commands.executeCommand('give.explainLibrary').finally(() => { done = true; });
     await until(async () => {
         if (!done) await api.commands.executeCommand('workbench.action.acceptSelectedQuickOpenItem');
         return done;
@@ -119,13 +119,13 @@ module.exports = async function profile(api, until) {
     const root = path.resolve(__dirname, '../../..');
     const show = async file => api.window.showTextDocument(await api.workspace.openTextDocument(
         api.Uri.file(path.join(root,file))));
-    const choose = id => api.commands.executeCommand('monadsharp.selectProfile',id);
-    await api.commands.executeCommand('monadsharp.openCalculator');
+    const choose = id => api.commands.executeCommand('give.selectProfile',id);
+    await api.commands.executeCommand('give.openCalculator');
     const calculator = api.window.activeTextEditor.document;
     assert.equal(calculator.fileName,path.join(root,'examples/apps/calculator.msf'));
     assert.equal((await choose('data')).profile,'data');
     await until(() => api.languages.getDiagnostics(calculator.uri).length);
-    assert.equal(await api.commands.executeCommand('monadsharp.debugApp'),false);
+    assert.equal(await api.commands.executeCommand('give.debugApp'),false);
     assert.equal((await choose('integer')).profile,'integer');
     await until(() => !api.languages.getDiagnostics(calculator.uri).length);
     assert.equal((await choose('auto')).selection,'auto');
@@ -146,8 +146,8 @@ module.exports = async function profile(api, until) {
     await until(() => api.languages.getDiagnostics(source.uri).length);
     assert.equal((await choose('auto')).profile,'give');
     await until(giveHover);
-    assert.equal(await api.commands.executeCommand('monadsharp.debugApp'),false);
-    const answer = await api.commands.executeCommand('monadsharp.runGive',{input:'12'});
+    assert.equal(await api.commands.executeCommand('give.debugApp'),false);
+    const answer = await api.commands.executeCommand('give.runGive',{input:'12'});
     assert.equal(JSON.parse(answer),'3000');
     await require('./giveReplay.cjs').host(api, until);
     await api.commands.executeCommand('workbench.action.revertAndCloseActiveEditor');
@@ -183,7 +183,7 @@ module.exports = async function profile(api, until) {
     const name = status.document.positionAt(status.document.getText().indexOf('Duration('));
     await status.edit(edit => edit.insert(name, 'Wrong'));
     await until(() => api.languages.getDiagnostics(cache.uri).some(d =>
-        d.source === 'MonadSharp Library' && d.range.contains(use)));
+        d.source === 'Give Library' && d.range.contains(use)));
     assert(!await resolves());
     await api.commands.executeCommand('workbench.action.revertAndCloseActiveEditor');
     await until(resolves);
@@ -196,38 +196,38 @@ module.exports = async function profile(api, until) {
         return hovers.length;
     });
     assert.equal((await choose('text')).profile,'text');
-    const result = await api.commands.executeCommand('monadsharp.runText', { input:' 🌊 \r\nz\na\nz ' });
+    const result = await api.commands.executeCommand('give.runText', { input:' 🌊 \r\nz\na\nz ' });
     assert.equal(result, 'a\nz\n🌊');
     assert.equal(api.window.activeTextEditor.document.getText(), result);
     await api.commands.executeCommand('workbench.action.revertAndCloseActiveEditor');
     console.log('PASS editor text compilation and Unicode result');
 
     await show('Experiments/Data/examples/postage.msf');
-    const postage = await api.commands.executeCommand('monadsharp.runText', { input:'Oslo\n Lima\nOslo\n' });
+    const postage = await api.commands.executeCommand('give.runText', { input:'Oslo\n Lima\nOslo\n' });
     assert.equal(postage, '43');
     assert.equal(api.window.activeTextEditor.document.getText(), postage);
     await api.commands.executeCommand('workbench.action.revertAndCloseActiveEditor');
     const quote = await show('Experiments/Data/examples/quote.msf');
     assert.equal((await choose('data')).profile,'data');
-    const inspect = input => api.commands.executeCommand('monadsharp.inspectData', { input });
+    const inspect = input => api.commands.executeCommand('give.inspectData', { input });
     const start = quote.document.positionAt(quote.document.getText().indexOf('ReadText') + 1);
     quote.selection = new api.Selection(start, start);
-    const why = await api.commands.executeCommand('monadsharp.explainData');
+    const why = await api.commands.executeCommand('give.explainData');
     assert.equal(why.graph.nodes[why.selected - 1].demand, 'possible');
     await show('Experiments/Data/examples/quote.msf');
     const deferred = await inspect('4');
     assert.equal(deferred.result, '48');
     assert(!deferred.events.some(e => e.kind === 'start' && e.id === why.selected));
     await show('Experiments/Data/examples/quote.msf');
-    const retail = await api.commands.executeCommand('monadsharp.inspectData', {input:'4', demand:'prefetch'});
+    const retail = await api.commands.executeCommand('give.inspectData', {input:'4', demand:'prefetch'});
     assert.equal(retail.result, '48');
     const order = retail.events.map(e => e.kind);
     assert(order.includes('cancel-request') && order.indexOf('publish') < order.indexOf('cancel-request'));
     assert.equal(order.at(-1), 'drain');
     assert.equal(retail.events.at(-1).live, 0);
-    await api.commands.executeCommand('monadsharp.dataTrace.back');
+    await api.commands.executeCommand('give.dataTrace.back');
     await until(() => quote.document.getText(quote.selection).includes('ReadText(input.rate)'));
-    await api.commands.executeCommand('monadsharp.dataTrace.forward');
+    await api.commands.executeCommand('give.dataTrace.forward');
     await until(() => quote.document.getText(quote.selection).includes('if (units < 10)'));
     const failed = await inspect('oops');
     assert.equal(failed.success, false);
@@ -241,7 +241,7 @@ module.exports = async function profile(api, until) {
     await show('tmp/editor-debug/brightness.msf');
     const stop = [];
     let session, ended = false;
-    const tracker = api.debug.registerDebugAdapterTrackerFactory('monadsharp', {
+    const tracker = api.debug.registerDebugAdapterTrackerFactory('give', {
         createDebugAdapterTracker(s) {
             session = s;
             return { onDidSendMessage(m) {
@@ -253,7 +253,7 @@ module.exports = async function profile(api, until) {
     const bp = new api.SourceBreakpoint(new api.Location(api.Uri.file(core), new api.Position(4,0)));
     api.debug.addBreakpoints([bp]);
     try {
-        assert(await api.debug.startDebugging(undefined, {type:'monadsharp', name:'Inspect original library',
+        assert(await api.debug.startDebugging(undefined, {type:'give', name:'Inspect original library',
             request:'launch', program:generated, stopOnEntry:false}));
         const entry = await until(() => stop[0]);
         assert.equal(entry.reason, 'breakpoint');

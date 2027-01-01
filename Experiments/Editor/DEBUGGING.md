@@ -140,20 +140,20 @@ The [command checks](tests/consoleRunReplay.cjs) compare execution with and with
 
 ## Understand a branch before running it
 
-Open [quote.msf](../Data/examples/quote.msf). Place the cursor inside `ReadText` and choose **MonadSharp: Explain Data Dependencies**. The rate is a possible input. Repeat on [serial.msf](../Data/examples/serial.msf) to see the additional ordering requirement. This command uses the current document version, including unsaved edits. The [language-server response](ExplainData.md) contains machine-readable dependencies and source locations.
+Open [quote.msf](../Data/examples/quote.msf). Place the cursor inside `ReadText` and choose **Give: Explain Data Dependencies**. The rate is a possible input. Repeat on [serial.msf](../Data/examples/serial.msf) to see the additional ordering requirement. This command uses the current document version, including unsaved edits. The [language-server response](ExplainData.md) contains machine-readable dependencies and source locations.
 
 ## Follow two suppliers
 
-1. Open [postage.msf](../Data/examples/postage.msf). In a second plain text document enter Oslo, Lima and Oslo on three lines. Switch back to the program. Choose **MonadSharp: Inspect Data Program** and select the plain text document. Choose **Prefetch** to observe a cancellation. In Deferred the unused supplier never starts.
+1. Open [postage.msf](../Data/examples/postage.msf). In a second plain text document enter Oslo, Lima and Oslo on three lines. Switch back to the program. Choose **Give: Inspect Data Program** and select the plain text document. Choose **Prefetch** to observe a cancellation. In Deferred the unused supplier never starts.
 2. Open **Mixed data trace** in Explorer. Inspect the cancellation of bulkRate and the still active baseFee supplier. The event arrows move through the recording. Selecting an operation or its enclosing caller selects the corresponding source text.
-3. Add Tokyo on its own line and rerun. The price changes from 43 to 52 and both suppliers finish. **MonadSharp: Run Text Program** opens the full output in a new document.
+3. Add Tokyo on its own line and rerun. The price changes from 43 to 52 and both suppliers finish. **Give: Run Text Program** opens the full output in a new document.
 4. Compare [quote.msf](../Data/examples/quote.msf) and [serial.msf](../Data/examples/serial.msf) with input 4 in Deferred. Only the serial version waits for the rate. Use [Data Lab](../DataLab/README.md) for live updates, delay controls and failure injection.
 
 The inspector records one run through drain. It displays bounded previews. Editing or closing the file invalidates navigation. The live debug adapter described below handles integer apps.
 
 ## Three calls in flight
 
-1. Open [trip.msf](../../examples/apps/trip.msf). Set a breakpoint on line 4, the CarPrice call. Choose **MonadSharp: Debug App**.
+1. Open [trip.msf](../../examples/apps/trip.msf). Set a breakpoint on line 4, the CarPrice call. Choose **Give: Debug App**.
 2. At the first stop, look at **Call Stack**. FlightPrice is the current operation's owner. The next frame points to its call inside main. A start event marks admission immediately before the host attempts that operation.
 3. Use **Step Into** twice. At the car read, **Active reads** lists flight, hotel and car. One scheduler cursor can describe three outstanding operations. A timer might already have expired while the scheduler was paused. The scopes show what the scheduler has observed.
 4. In **Parallel execution**, select the first flight event. Only the first read has been admitted there. Choose **Return to live pause** to recover the later view. The host stays at the most recent pause while you inspect history.
@@ -164,7 +164,7 @@ Repeat with [trip-serial.msf](../../examples/apps/trip-serial.msf). A serial cal
 ## Step from the app into the original library
 
 1. Use the focused launcher above. Open [Core.msf](../Bcl/Core.msf) and set a breakpoint on line 5.
-2. Switch to the **generated** `tmp/bcl/brightness.msf`, choose **MonadSharp: Debug App** and continue from entry.
+2. Switch to the **generated** `tmp/bcl/brightness.msf`, choose **Give: Debug App** and continue from entry.
 3. Inspect the first stop in Core. The outermost caller points to line 8, column 16 of the [original app](../Bcl/sample/brightness.msf). Try selecting a caller frame and then the current operation. The compiler records each call separately, including two calls to the same function on one line.
 
 The [origin file](../Bcl/origins.md) contains full source snapshots and a local path. Keep it local. Missing or stale originals disable the original mapping for the session. If the generated text changes, inspect the compiled snapshot and relaunch after rebuilding. Step Back never reissues an external operation.
@@ -181,7 +181,7 @@ Try [slow-quote.msf](../../examples/apps/slow-quote.msf). With four units the re
 {
   "version": "0.2.0",
   "configurations": [{
-    "type": "monadsharp",
+    "type": "give",
     "name": "Inspect a late supplier failure",
     "request": "launch",
     "program": "${workspaceFolder}/examples/apps/slow-quote.msf",
@@ -208,7 +208,7 @@ The price can publish even though a late failure makes the overall run fail. A z
 | Continue | Next matching start breakpoint or exit |
 | Parallel execution | Jump to a visited event, active operation or dependency |
 
-Breakpoints require a mapped operation or caller. A skipped operation has no start. Multiple operations can share one line. Compiler origins give call sites exact UTF-16 positions. Older traces can fall back to line-based frames. The tree and variable scopes describe the whole invocation. They cannot reconstruct arbitrary source locals or a native thread stack. Edit and relaunch to use new code. Decorations are suppressed if the editor no longer matches the compiled text. The interactive debugger targets the .NET integer Apps scheduler. For [sort.msf](../Text/examples/sort.msf), choose **MonadSharp: Run Text Program** instead. The browser has its own execution map and replay.
+Breakpoints require a mapped operation or caller. A skipped operation has no start. Multiple operations can share one line. Compiler origins give call sites exact UTF-16 positions. Older traces can fall back to line-based frames. The tree and variable scopes describe the whole invocation. They cannot reconstruct arbitrary source locals or a native thread stack. Edit and relaunch to use new code. Decorations are suppressed if the editor no longer matches the compiled text. The interactive debugger targets the .NET integer Apps scheduler. For [sort.msf](../Text/examples/sort.msf), choose **Give: Run Text Program** instead. The browser has its own execution map and replay.
 
 ## Protocol
 

@@ -7,7 +7,7 @@ here=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
 repo=$(cd "$here/../.." && pwd)
 bcl="$repo/Experiments/TypesBcl/Binary"
 lib="$repo/Experiments/Library/bin/Release/net10.0"
-tool="$lib/Monad.Library.dll"
+tool="$lib/Give.Library.dll"
 scratch=$(mktemp -d "${TMPDIR:-/tmp}/give-fusion.XXXXXXXX")
 trap 'rm -r "$scratch"' EXIT
 export TMPDIR="$scratch" TMP="$scratch" TEMP="$scratch"

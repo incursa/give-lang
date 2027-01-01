@@ -6,7 +6,7 @@ Run the standalone .NET 10 checks from the repository root.
 dotnet run -c Release --project Experiments/ResourceChecks
 ```
 
-[Program.cs](Program.cs) calls [ResourceScope](../Runtime/ResourceScope.cs) directly. The only project dependency is Monad.Runtime. No compiler, generated assembly, network access or credentials are needed.
+[Program.cs](Program.cs) calls [ResourceScope](../Runtime/ResourceScope.cs) directly. The only project dependency is Give.Runtime. No compiler, generated assembly, network access or credentials are needed.
 
 ## What a claim covers
 

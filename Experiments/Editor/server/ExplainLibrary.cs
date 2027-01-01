@@ -4,11 +4,11 @@
 using System.Collections.Immutable;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using Monad.Compiler;
-using PlanStep = Monad.Computation.Step;
-using Site = Monad.Editor.LibrarySources.Site;
+using Give.Compiler;
+using PlanStep = Give.Computation.Step;
+using Site = Give.Editor.LibrarySources.Site;
 
-namespace Monad.Editor;
+namespace Give.Editor;
 
 internal sealed partial class Document
 {

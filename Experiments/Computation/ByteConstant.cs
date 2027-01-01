@@ -4,7 +4,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace Monad.Computation;
+namespace Give.Computation;
 
 /// <summary>Owned immutable octets. Public inputs and outputs never alias the stored bytes.</summary>
 [JsonConverter(typeof(ByteConstant.Payload))]

@@ -10,6 +10,6 @@
   <ItemGroup>
     <Reference Include="AvailabilityRules" HintPath="$(RulesDir)/original/AvailabilityRules.dll" />
     <Reference Include="WideAvailability" HintPath="$(RulesDir)/wide/WideAvailability.dll" />
-    <Reference Include="Monad.Runtime" HintPath="$(RulesDir)/wide/Monad.Runtime.dll" />
+    <Reference Include="Give.Runtime" HintPath="$(RulesDir)/wide/Give.Runtime.dll" />
   </ItemGroup>
 </Project>

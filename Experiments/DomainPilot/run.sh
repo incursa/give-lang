@@ -16,7 +16,7 @@ build() {
         --nologo -v:q -o "$2" >&2
 }
 build Experiments/Library "$work/tool"
-dotnet "$work/tool/Monad.Library.dll" build "$pilot/Rules/Renewal.msproj.json" "$work/lib" >&2
+dotnet "$work/tool/Give.Library.dll" build "$pilot/Rules/Renewal.msproj.json" "$work/lib" >&2
 build Experiments/Adapters/Generator "$work/generator"
 generator="$work/generator/Generator.dll"
 facade="$work/Consumer/Assessment.g.cs"

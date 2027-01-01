@@ -4,7 +4,7 @@
 using System.Collections.Immutable;
 using System.Security.Cryptography;
 using System.Text.Json;
-using Monad.Computation;
+using Give.Computation;
 
 // A checked upper bound for this study's unary integer service operations.
 // Pin the exact expansion in reviewed metadata, independently of the provider list.

@@ -42,7 +42,7 @@ def check(variant, rounds=HEAVY, workers=2, trace=True):
     if trace:
         cmd.append("--trace")
     report = json.loads(subprocess.check_output(cmd, timeout=30))
-    assert report["schema"] == "monadsharp.cpu-a.v1"
+    assert report["schema"] == "give.cpu-a.v1"
     assert [report["left"], report["right"]] == SEEDS
     assert [report["variant"], report["rounds"], report["workers"]] == [variant, rounds, workers]
     assert report["checksum"] == oracle(0 if variant == "add" else rounds)

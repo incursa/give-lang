@@ -114,7 +114,7 @@ def validate(data):
             data["controls"] == CONTROLS and data["order"] == ORDER, "provenance")
     require({k: hashlib.sha256(v.encode()).hexdigest() for k, v in data["plans"].items()} == PLANS, "wire")
     a, b = [data["artifacts"][k] for k in SIDES]
-    require(a.keys() == b.keys() and {k for k in a if a[k] != b[k]} == {"Monad.MapExecution.dll"}, "caller")
+    require(a.keys() == b.keys() and {k for k in a if a[k] != b[k]} == {"Give.MapExecution.dll"}, "caller")
     require(a["Series.gv"] == "25e2b3c61501c4c812d44cb3683a2a685aaaa03c360cd7c64a4f8a0cceb20e49"
             and a["Reuse.gv"] == "d4de3ebdd58d2670a77083ab0c3c569a3ad5f87f97fddf37034a9a2692337fd9", "fixtures")
     points = {k: [0, 1, 2, 17, 512, 17, 0] for k in ("Marks.Latest", "Direct.Run", "Reuse.Run")}

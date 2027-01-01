@@ -78,7 +78,7 @@ def validate(data):
     base, after = [data["artifacts"][k] for k in SIDES]
     require(base.keys() == after.keys(), "deployment")
     changed = {k for k in base if base[k] != after[k]}
-    require(changed == {"Monad." + name + suffix for name in ("Compiler", "MapExecution", "Computation")
+    require(changed == {"Give." + name + suffix for name in ("Compiler", "MapExecution", "Computation")
                         for suffix in (".dll", ".pdb")}, "host drift")
     require(base["Series.gv"] == "25e2b3c61501c4c812d44cb3683a2a685aaaa03c360cd7c64a4f8a0cceb20e49"
             and base["Growth.gv"] == "f3c8a913768b2f00547511495f551a5386f661eb7200b5e5d75025097cde3fa7",

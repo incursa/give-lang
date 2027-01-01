@@ -3,7 +3,7 @@
 
 using System.Collections.Immutable;
 using System.Runtime.CompilerServices;
-using Monad.Computation;
+using Give.Computation;
 
 namespace FrozenOwnership;
 

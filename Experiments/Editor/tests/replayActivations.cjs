@@ -21,7 +21,7 @@ function compile(dir,name,source) {
     const file=path.join(dir,name+'.gv'), bundle=file+'.trace';
     fs.writeFileSync(file,source);
     fs.writeFileSync(file+'.json',JSON.stringify({schema:'give.project.v3',source:path.basename(file)}));
-    fs.writeFileSync(bundle,JSON.stringify(run('Library','Monad.Library',['project-trace',file])));
+    fs.writeFileSync(bundle,JSON.stringify(run('Library','Give.Library',['project-trace',file])));
     const lines=source.split('\n');
     const doc={version:1,uri:{fsPath:file},getText:()=>source,lineCount:lines.length,lineAt:i=>({text:lines[i]})};
     return (n,mode='--trace-activations')=>({doc,

@@ -3,10 +3,10 @@
 
 using System.Reflection;
 using System.Reflection.Emit;
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.Library;
-using Monad.MapExecution;
+using Give.Compiler;
+using Give.Computation;
+using Give.Library;
+using Give.MapExecution;
 
 internal static partial class PayloadWriterChecks
 {
@@ -52,7 +52,7 @@ internal static partial class PayloadWriterChecks
             }
             """);
         var repeat = Emit(packet);
-        int max = Monad.Runtime.Library.MaxUnits;
+        int max = Give.Runtime.Library.MaxUnits;
         byte[] full = Data(max), half = Data(max / 2);
         Check(packet, repeat, 3, [], 0, []);
         Check(packet, repeat, 3, full, 0, full);

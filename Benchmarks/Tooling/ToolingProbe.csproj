@@ -8,6 +8,6 @@
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="ToolingPairs" HintPath="$(PairDir)/ToolingPairs.dll" />
-    <Reference Include="Monad.Runtime" HintPath="$(PairDir)/Monad.Runtime.dll" />
+    <Reference Include="Give.Runtime" HintPath="$(PairDir)/Give.Runtime.dll" />
   </ItemGroup>
 </Project>

@@ -1,5 +1,5 @@
 {
-  "schema": "monad.computation.v1",
+  "schema": "give.computation.v1",
   "exports": [
     {
       "name": "Encode",

@@ -3,9 +3,9 @@
 
 using System.Collections.Immutable;
 using System.Globalization;
-using Monad.Compiler;
+using Give.Compiler;
 
-namespace Monad.Editor;
+namespace Give.Editor;
 
 internal sealed partial class Document
 {

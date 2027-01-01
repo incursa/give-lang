@@ -3,7 +3,7 @@
 
 using System.Collections.Immutable;
 using System.Reflection;
-using Monad.Compiler;
+using Give.Compiler;
 
 internal static class HostPathChecks
 {

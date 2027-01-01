@@ -4,7 +4,7 @@
 using System.ComponentModel;
 using System.Runtime.InteropServices;
 
-namespace Monad.AcceleratorHost;
+namespace Give.AcceleratorHost;
 
 // The console stream can silently accept a write to a closed pipe.
 // Check each write before starting another graph. The host inherits

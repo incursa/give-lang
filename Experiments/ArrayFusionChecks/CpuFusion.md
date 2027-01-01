@@ -56,11 +56,11 @@ These times cover the emitted CPU method, including scheduling and output alloca
 
 Run `sh Experiments/ArrayFusionChecks/check.sh` after building the Release Library tool. The controls check independent results, boundaries, concurrency, traces, hardware intrinsics disabled, a large offset, and a skipped zero that maps to a nonzero value.
 
-For the paired benchmark, save an earlier Release Library tool with its dependencies. Set `previous` to that copy's Monad.Library.dll. The [driver](fusion-bench.fsx) loads generated assemblies and checks each output outside the timer. It contains no application calculations.
+For the paired benchmark, save an earlier Release Library tool with its dependencies. Set `previous` to that copy's Give.Library.dll. The [driver](fusion-bench.fsx) loads generated assemblies and checks each output outside the timer. It contains no application calculations.
 
 ```sh
 src=Experiments/ArrayFusionChecks
-current=Experiments/Library/bin/Release/net10.0/Monad.Library.dll
+current=Experiments/Library/bin/Release/net10.0/Give.Library.dll
 work=$(mktemp -d)
 for name in Curve Pulse Edges Smooth; do
   entry=$(head -1 "$src/$name.gv" | sed 's/namespace //;s/;/.main/')

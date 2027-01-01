@@ -8,7 +8,7 @@ mkdir -p tmp
 DOTNET_PROCESSOR_COUNT=2 sh Benchmarks/Access/run.sh > tmp/access-evidence.json
 ```
 
-The script builds the local MonadSharp compiler, emits `AccessRules.dll` and builds the C# host. It uses an empty package feed and removes its private scratch directory. Diagnostics go to stderr. Stdout contains one JSON document. The check mode verifies every path once. Use the full run for exploratory measurements.
+The script builds the local Give compiler, emits `AccessRules.dll` and builds the C# host. It uses an empty package feed and removes its private scratch directory. Diagnostics go to stderr. Stdout contains one JSON document. The check mode verifies every path once. Use the full run for exploratory measurements.
 
 ## Who decides what runs?
 

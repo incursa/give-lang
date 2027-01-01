@@ -7,7 +7,7 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../Monad.csproj" />
+    <ProjectReference Include="../../Give.csproj" />
     <None Include="../../examples/adversarial-serial.json" Link="adversarial-serial.json"
           CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

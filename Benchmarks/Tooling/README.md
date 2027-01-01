@@ -18,8 +18,8 @@ node at a time. The script requires no Python packages or VS Code installation.
 
 ## What the editor can explain
 
-One real `Monad.LanguageServer` process receives six full-sync versions of
-`Pairs.msf` over framed stdio. The client requests `monadsharp/explainLibrary`
+One real `Give.LanguageServer` process receives six full-sync versions of
+`Pairs.msf` over framed stdio. The client requests `give/explainLibrary`
 and checks the echoed URI and version. For complete buffers it builds the
 exact source and manifest bytes in a fresh directory, verifies the emitted
 DLL hashes, and joins `api.json` to callback occurrences by export and slot.
@@ -98,7 +98,7 @@ The embedded `metrics` distinguish the LSP session and aggregate CLI builds.
 ```sh
 python3 Benchmarks/Harness/run.py --name tooling --track B --variant source-preview \
   --source 9b6188d+adaptive-overlay --input generated-pairs --input-file Benchmarks/Tooling/Pairs.msf \
-  --artifact Benchmarks/Tooling/run.py --expect-json '{"ok":true,"schema":"monad.tooling.v1"}' \
+  --artifact Benchmarks/Tooling/run.py --expect-json '{"ok":true,"schema":"give.tooling.v1"}' \
   --metrics-key metrics --workers 2 --warmup 0 --repeat 1 --out tmp/tooling-harness.json \
   -- python3 Benchmarks/Tooling/run.py --observe --json
 ```

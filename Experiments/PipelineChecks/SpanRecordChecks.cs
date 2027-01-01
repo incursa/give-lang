@@ -3,11 +3,11 @@
 
 using System.Reflection;
 using System.Reflection.Emit;
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.Computation.Frozen;
-using Monad.Library;
-using Monad.MapExecution;
+using Give.Compiler;
+using Give.Computation;
+using Give.Computation.Frozen;
+using Give.Library;
+using Give.MapExecution;
 
 internal static class SpanRecordChecks
 {
@@ -36,7 +36,7 @@ internal static class SpanRecordChecks
             "if (ByteCount(data) == 0) { 9 } else { data[0] }",
             "Require(ByteCount(data) > 1, ByteAt(data, 1))"
         }) Verify(Probe(expression), windows);
-        var limit = Monad.Runtime.Library.MaxUnits;
+        var limit = Give.Runtime.Library.MaxUnits;
         byte[] full = new byte[limit];
         full[^1] = 255;
         Verify(Probe("ByteAt(data, ByteCount(data)-1)"), [full, new byte[limit + 1], [42]]);
@@ -68,7 +68,7 @@ internal static class SpanRecordChecks
             }
             """);
         Verify(plan, [[], [1], [2, 13, 29], [3, 0, 1, 255], [0, 255],
-            new byte[Monad.Runtime.Library.MaxUnits], [1, 1]], expectedReads: 1);
+            new byte[Give.Runtime.Library.MaxUnits], [1, 1]], expectedReads: 1);
 
         // One projection can resolve to either a literal or the supplied
         // span. A length of two selects a missing row. The next call must

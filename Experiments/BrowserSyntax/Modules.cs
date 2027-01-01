@@ -3,9 +3,9 @@
 
 #if BROWSER_WASM
 using System.Text;
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.Library;
+using Give.Compiler;
+using Give.Computation;
+using Give.Library;
 
 // Build the generator and its consumer independently. The browser
 // compiler that consumes the printed text comes from a separate bundle.

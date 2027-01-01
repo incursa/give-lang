@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Collections.Immutable;
-using Monad;
-using Monad.Apps;
-using Monad.Compiler;
+using Give;
+using Give.Apps;
+using Give.Compiler;
 
 const string app = "Flow Apps", integer = "Flow Apps Library", text = "Text Data Library";
 const string id = " int Id(int x){return x;}";

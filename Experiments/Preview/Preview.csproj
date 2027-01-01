@@ -5,12 +5,12 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <MonadSharpCompiler>$(MSBuildThisFileDirectory)../Tools/Monad.Library.dll</MonadSharpCompiler>
+    <GiveCompiler>$(MSBuildThisFileDirectory)../Tools/Give.Library.dll</GiveCompiler>
   </PropertyGroup>
   <ItemGroup>
-    <MonadSharpProject Include="../Rules/Grocery.msproj.json" />
+    <GiveProject Include="../Rules/Grocery.msproj.json" />
     <None Include="../fixtures/*.csv" Link="fixtures/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../LICENSE;../NOTICE;../Unicode-LICENSE.txt" Link="%(Filename)%(Extension)" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
-  <Import Project="../Tools/MonadSharp.targets" />
+  <Import Project="../Tools/Give.targets" />
 </Project>

@@ -1,19 +1,19 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-#r "Monad.Computation.dll"
-#r "Monad.Compiler.dll"
-#r "Monad.MapExecution.dll"
-#r "Monad.Runtime.dll"
-#r "Monad.Library.dll"
+#r "Give.Computation.dll"
+#r "Give.Compiler.dll"
+#r "Give.MapExecution.dll"
+#r "Give.Runtime.dll"
+#r "Give.Library.dll"
 
 open System
 open System.IO
 open System.Reflection
 open System.Collections.Immutable
-open Monad.Computation
-open Monad.Library
-open Monad.MapExecution
+open Give.Computation
+open Give.Library
+open Give.MapExecution
 
 type Run = delegate of byte[][] * byref<byte[]> * int * int64[] -> int
 let bytes (v:int) = [|for shift in [0;8;16;24] -> byte ((v >>> shift) &&& 255)|]

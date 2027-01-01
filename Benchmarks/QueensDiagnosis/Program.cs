@@ -2,10 +2,10 @@ using System.Diagnostics;
 using System.Reflection;
 using System.Security.Cryptography;
 using System.Text.Json;
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.Library;
-using Monad.Runtime;
+using Give.Compiler;
+using Give.Computation;
+using Give.Library;
+using Give.Runtime;
 
 if (args.Length != 3 || args[0] is not ("Attacks" or "Offset" or "Repeated") ||
     !int.TryParse(args[1], out int n) || n < 1 || n > (args[0] == "Repeated" ? 9 : 12) ||
@@ -20,7 +20,7 @@ if (!analysis.Diagnostics.IsEmpty) throw new InvalidDataException(string.Join("\
 var plan = new PrefixSearchPlan(LibraryPlanning.Create(analysis.Functions[0]),
                                 LibraryPlanning.Create(analysis.Functions[1]));
 var bytes = Cil.EmitSearch(plan);
-var api = Assembly.Load(bytes).GetType("Monad.Generated.PrefixSearch", true)!;
+var api = Assembly.Load(bytes).GetType("Give.Generated.PrefixSearch", true)!;
 var direct = api.GetMethod("Run")!.CreateDelegate<Run>();
 const BindingFlags local = BindingFlags.Static | BindingFlags.NonPublic;
 var pair = api.GetMethod("Pair", local)!.CreateDelegate<Func<int,int,int,int>>();

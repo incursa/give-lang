@@ -8,8 +8,8 @@
     <CheckForOverflowUnderflow>true</CheckForOverflowUnderflow>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../ModelLanguage/Codec/Monad.ModelLanguage.csproj" />
-    <ProjectReference Include="../../Compiler/Monad.Compiler.csproj" />
+    <ProjectReference Include="../ModelLanguage/Codec/Give.ModelLanguage.csproj" />
+    <ProjectReference Include="../../Compiler/Give.Compiler.csproj" />
     <Compile Include="../GenericForeachChecks/FrontendChecks*.cs" />
     <Compile Include="../../CompilerTests/NavigationTests.cs;../../CompilerTests/TypedNavigationTests.cs" />
     <Compile Include="../../CompilerTests/TextChangeTests.cs;../../CompilerTests/SourceTextTests.cs" />

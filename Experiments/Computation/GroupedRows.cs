@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Collections.Immutable;
-using Monad.Computation.Frozen;
+using Give.Computation.Frozen;
 
-namespace Monad.Computation;
+namespace Give.Computation;
 
 /// <summary>Facts derived from a complete pure fold. The bound applies even
 /// if every row selects the same key unless an explicit per-key limit

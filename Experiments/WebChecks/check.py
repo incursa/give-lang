@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: Samuel McAravey
 # SPDX-License-Identifier: Apache-2.0
 
-"""Exercise compiled MonadSharp programs over real, ephemeral Kestrel listeners."""
+"""Exercise compiled Give programs over real, ephemeral Kestrel listeners."""
 
 import http.client
 import json
@@ -35,7 +35,7 @@ class WebChecks(unittest.TestCase):
              "--artifacts-path", Path(work.name) / "build", "-o", out],
             cwd=ROOT, check=True, timeout=180,
         )
-        cls.dll = out / "Monad.Web.dll"
+        cls.dll = out / "Give.Web.dll"
 
     @contextmanager
     def server(self, name):

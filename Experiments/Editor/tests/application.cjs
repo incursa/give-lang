@@ -25,7 +25,7 @@ module.exports = async function application(session, updates) {
     const files = {};
     const names = Object.keys(sources);
     const bind = (group = names, application = app) =>
-        session.sendRequest('monadsharp/givePackage',{textDocuments:group.map(n => files[n].doc), application});
+        session.sendRequest('give/givePackage',{textDocuments:group.map(n => files[n].doc), application});
     function issue(n) {
         const {doc} = files[n];
         const update = events.get(doc.uri);
@@ -56,9 +56,9 @@ module.exports = async function application(session, updates) {
             const text = read(relative);
             const doc = {uri:'file:///offline/'+relative,version:1};
             files[name] = {doc,text};
-            await session.sendNotification('textDocument/didOpen', {textDocument:{...doc,languageId:'monadsharp',text}});
+            await session.sendNotification('textDocument/didOpen', {textDocument:{...doc,languageId:'give',text}});
             if (name !== 'Schedule')
-                await session.sendRequest('monadsharp/giveProject', {textDocument:doc,manifest:read(relative+'.json')});
+                await session.sendRequest('give/giveProject', {textDocument:doc,manifest:read(relative+'.json')});
         }
         // Use the CLI on disk while the server sees only fictional paths and open buffers.
         fs.mkdirSync(path.join(root, 'tmp'), {recursive:true});
@@ -105,7 +105,7 @@ module.exports = async function application(session, updates) {
         await target('Schedule','ReadDelay(raw)','ReadDelay','main(string');
         const prior = files.ReadDelay.text;
         await change('ReadDelay',prior.replace('TryParseFixed(input)','TryParseFixed(1)'));
-        await assert.rejects(session.sendRequest('monadsharp/givePackage',{textDocuments:[{...files.ReadDelay.doc,version:1}],
+        await assert.rejects(session.sendRequest('give/givePackage',{textDocuments:[{...files.ReadDelay.doc,version:1}],
             application:app}),e=>e.code===-32801);
         assert.equal(await ask('definition','Schedule','ReadDelay(raw)'),null);
         assert.equal(issue('ReadDelay')[0].code,'MS5108');
@@ -139,8 +139,8 @@ module.exports = async function application(session, updates) {
         const text = 'string main(string line) { return Trim(line); }';
         const doc = {uri:'file:///offline/examples/reminders/Clean.gv',version:1};
         files.Clean = {doc, text};
-        await session.sendNotification('textDocument/didOpen', {textDocument:{...doc, languageId:'monadsharp', text}});
-        await session.sendRequest('monadsharp/giveProject', {textDocument:doc,
+        await session.sendNotification('textDocument/didOpen', {textDocument:{...doc, languageId:'give', text}});
+        await session.sendRequest('give/giveProject', {textDocument:doc,
             manifest:JSON.stringify({schema:'give.project.v3',source:'Clean.gv'})});
         const chain = JSON.parse(manifest);
         chain.parts.push({name:'Paste.Clean',source:'Clean.gv'});
@@ -164,7 +164,7 @@ module.exports = async function application(session, updates) {
         console.log('PASS unsaved Give application, CLI byte equality, cross-project definitions, failure recovery and detach');
     } finally {
         updates.off('update',save);
-        await session.sendRequest('monadsharp/givePackage',{textDocuments:[]});
+        await session.sendRequest('give/givePackage',{textDocuments:[]});
         for (const file of Object.values(files))
             await session.sendNotification('textDocument/didClose',{textDocument:file.doc});
     }

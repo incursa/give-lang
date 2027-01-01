@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using Give.ScopedTrial;
-using Monad.Computation;
-using Monad.MapExecution;
-using Monad.Runtime;
+using Give.Computation;
+using Give.MapExecution;
+using Give.Runtime;
 
 namespace ScopedStudy;
 

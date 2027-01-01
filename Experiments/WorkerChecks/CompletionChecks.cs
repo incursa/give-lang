@@ -3,10 +3,10 @@
 
 using System.Collections.Immutable;
 using System.Security.Cryptography;
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.MapExecution;
-using Monad.Runtime;
+using Give.Compiler;
+using Give.Computation;
+using Give.MapExecution;
+using Give.Runtime;
 
 internal static partial class Program
 {

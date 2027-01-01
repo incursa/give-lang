@@ -8,7 +8,7 @@ using System.Reflection.PortableExecutable;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace Monad.ClrDiscovery;
+namespace Give.ClrDiscovery;
 
 internal sealed record Declaration(string Name, string Input, string? SecondInput, string Output);
 internal sealed record Proposal(Declaration Manifest, string RequiredEffect, string Adapter);
@@ -18,7 +18,7 @@ internal sealed record Report(string Schema, string Assembly, List<Entry> Method
 
 internal static class Program
 {
-    private const string Schema = "monadsharp.clr-discovery.v1";
+    private const string Schema = "give.clr-discovery.v1";
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
     {
         WriteIndented = true,
@@ -30,7 +30,7 @@ internal static class Program
         try
         {
             if (args is not ["scan", { Length: > 0 } path])
-                throw new ArgumentException("Usage: Monad.ClrDiscovery scan FILE.dll");
+                throw new ArgumentException("Usage: Give.ClrDiscovery scan FILE.dll");
             var report = Scan(path);
             JsonSerializer.Serialize(Console.OpenStandardOutput(), report, Json);
             return 0;

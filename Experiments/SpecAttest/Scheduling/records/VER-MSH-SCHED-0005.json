@@ -2,7 +2,7 @@
   "artifact_id": "VER-MSH-SCHED-0005",
   "artifact_type": "verification",
   "title": "Invalid read limits",
-  "domain": "monadsharp",
+  "domain": "give",
   "status": "planned",
   "owner": "Incursa",
   "verifies": [

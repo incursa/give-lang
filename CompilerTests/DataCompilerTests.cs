@@ -3,7 +3,7 @@
 
 using System.Text;
 
-namespace Monad.Compiler;
+namespace Give.Compiler;
 
 public static class DataCompilerTests
 {

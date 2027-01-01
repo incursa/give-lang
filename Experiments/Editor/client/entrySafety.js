@@ -125,7 +125,7 @@ function register(api, context, client) {
                 for (const guard of guards) guard();
                 return true;
             }
-            const query = (entry,showSuccessful) => client.sendRequest('monadsharp/explainEntrySafety',
+            const query = (entry,showSuccessful) => client.sendRequest('give/explainEntrySafety',
                 {id:binding.id,textDocuments,entry,showSuccessful});
             const list = await query();
             if (!current()) return;
@@ -165,7 +165,7 @@ function register(api, context, client) {
         }
     }
     context.subscriptions.push(output,
-        api.commands.registerCommand('monadsharp.explainEntrySafety',explain),
+        api.commands.registerCommand('give.explainEntrySafety',explain),
         api.workspace.onDidChangeTextDocument(e => { if (e.contentChanges.length) clear(e.document); }),
         api.workspace.onDidCloseTextDocument(clear), client.onDidChangeState(()=>clear()));
     return {clear};

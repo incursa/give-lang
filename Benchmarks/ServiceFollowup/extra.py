@@ -26,7 +26,7 @@ def check(out):
         return subprocess.check_output(args, env=env, timeout=60)
 
     project = MORE / "Flows.msproj.json"
-    cli = out / "build/bin/Library/release/Monad.Library.dll"
+    cli = out / "build/bin/Library/release/Give.Library.dll"
     call("dotnet", cli, "build", project, folder / "lib")
     inspection = call("dotnet", cli, "inspect", project)
     (folder / "inspect.json").write_bytes(inspection)

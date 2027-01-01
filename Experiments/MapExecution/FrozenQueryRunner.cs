@@ -3,10 +3,10 @@
 
 using System.Collections.Immutable;
 using System.Globalization;
-using Monad.Computation;
-using Monad.Computation.Frozen;
+using Give.Computation;
+using Give.Computation.Frozen;
 
-namespace Monad.MapExecution;
+namespace Give.MapExecution;
 
 /// <summary>Closed execution over one independently approved program and table.
 /// Construction validates every window. Requests share only immutable data.</summary>

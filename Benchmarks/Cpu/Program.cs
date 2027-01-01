@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Text.Json;
-using Monad.Runtime;
+using Give.Runtime;
 
 try
 {
@@ -35,7 +35,7 @@ try
     }
     var report = new
     {
-        schema = "monadsharp.cpu-a.v1",
+        schema = "give.cpu-a.v1",
         work.Variant, work.Rounds, work.Repeat, work.Workers,
         left = Workload.Left,
         right = Workload.Right,

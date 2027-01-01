@@ -4,7 +4,7 @@
 using System.Collections.Immutable;
 using System.Text.Json.Serialization;
 
-namespace Monad.Compiler;
+namespace Give.Compiler;
 
 /// <summary>Half-open UTF-16 code unit range in a source snapshot.</summary>
 public readonly record struct TextSpan

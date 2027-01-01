@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Reflection;
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.Library;
+using Give.Compiler;
+using Give.Computation;
+using Give.Library;
 
 internal static partial class TypedChecks
 {
@@ -39,7 +39,7 @@ internal static partial class TypedChecks
                 samples.Add([.. Enumerable.Repeat((byte)255, width - 1), (byte)last, 3]);
         // Check the specialization decision independently of execution. A
         // changed decoder must keep its own checked loop on both targets.
-        var reader = typeof(NumericWasm).Assembly.GetType("Monad.Library.VarIntLowering", true)!
+        var reader = typeof(NumericWasm).Assembly.GetType("Give.Library.VarIntLowering", true)!
             .GetMethod("Reader", BindingFlags.Static | BindingFlags.NonPublic)
             ?? throw new MissingMethodException("Expected the variable-word reader matcher.");
         void Check(string name, ScalarPlan plan, bool canonical, byte[][] inputs)

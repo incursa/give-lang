@@ -11,7 +11,7 @@ const host = require('./httpWorker');
 
 const type = 'give-http';
 const choose = 'Open the saved caller, bind one library and choose Give: Debug Local HTTP.';
-const copy = 'monadsharp.copyGiveHttpRequest';
+const copy = 'give.copyGiveHttpRequest';
 
 // Registration is exclusive to the trusted private folder session. The
 // command owns the child from compile through shutdown. Only a one-use
@@ -113,10 +113,10 @@ async function register(api, context, folder) {
         }),
         debug.registerDebugAdapterDescriptorFactory(type,{createDebugAdapterDescriptor:descriptor}),
         debug.onDidTerminateDebugSession(session=>{ if (session.id === active?.session) void close(); }),
-        commands.registerCommand('monadsharp.debugGiveHttp',launch),
+        commands.registerCommand('give.debugGiveHttp',launch),
         commands.registerCommand(copy,copyRequest),
         {dispose:()=>void close()});
-    await commands.executeCommand('setContext','monadsharp.folderSession',true);
+    await commands.executeCommand('setContext','give.folderSession',true);
     return close;
 }
 

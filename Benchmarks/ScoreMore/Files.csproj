@@ -3,8 +3,8 @@
   <ItemGroup>
     <Compile Include="Files.cs;../Fclones/Catalog.cs;../../tmp/more/Bucket.cs" />
     <Reference Include="DuplicateRules" HintPath="$(LibraryDir)/DuplicateRules.dll" />
-    <Reference Include="Monad.Runtime" HintPath="$(LibraryDir)/Monad.Runtime.dll" />
-    <Reference Include="Monad.Computation" HintPath="$(LibraryDir)/Monad.Computation.dll" />
-    <Reference Include="Monad.MapExecution" HintPath="$(LibraryDir)/Monad.MapExecution.dll" />
+    <Reference Include="Give.Runtime" HintPath="$(LibraryDir)/Give.Runtime.dll" />
+    <Reference Include="Give.Computation" HintPath="$(LibraryDir)/Give.Computation.dll" />
+    <Reference Include="Give.MapExecution" HintPath="$(LibraryDir)/Give.MapExecution.dll" />
   </ItemGroup>
 </Project>

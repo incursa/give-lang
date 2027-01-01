@@ -245,7 +245,7 @@ def main():
     project = TEXT / "Text.csproj"
     if not args.no_build:
         subprocess.run(["dotnet", "build", project, "-c", "Release"], check=True, timeout=180)
-    cli = ["dotnet", TEXT / "bin" / "Release" / "net10.0" / "Monad.Text.dll"]
+    cli = ["dotnet", TEXT / "bin" / "Release" / "net10.0" / "Give.Text.dll"]
     scratch = ROOT / "tmp"
     scratch.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=scratch, prefix="text-checks-") as tmp:

@@ -3,9 +3,9 @@
 
 using System.Collections.Immutable;
 using System.Security.Cryptography;
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.MapExecution;
+using Give.Compiler;
+using Give.Computation;
+using Give.MapExecution;
 
 // Keep the dependency topology but replace each tariff with a small consumer
 // to isolate binding and summary reuse inside one ordinary package.

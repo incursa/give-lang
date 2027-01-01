@@ -12,7 +12,7 @@ const {test} = require('node:test');
 const {chromium} = require('playwright');
 
 const root = 'https://playground.invalid/nested/give/';
-const library = path.resolve(__dirname, '../../../Library/bin/Release/net10.0/Monad.Library.dll');
+const library = path.resolve(__dirname, '../../../Library/bin/Release/net10.0/Give.Library.dll');
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 
 function contractFiles() {

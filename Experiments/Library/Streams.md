@@ -13,7 +13,7 @@ dotnet run -c Release --project Experiments/Library -- plan Benchmarks/Dedup/Rul
 dotnet run -c Release --project Experiments/Library -- build Benchmarks/Dedup/Rules.msproj.json tmp/compiled-stream --stream Encode
 ```
 
-Set `<MonadSharpStream>Encode</MonadSharpStream>` in an [SDK project](../../Benchmarks/Dedup/Dedup.csproj) for the equivalent incremental build. The generated library ships with Monad.Runtime.dll. The compiler and plan model are build dependencies only.
+Set `<GiveStream>Encode</GiveStream>` in an [SDK project](../../Benchmarks/Dedup/Dedup.csproj) for the equivalent incremental build. The generated library ships with Give.Runtime.dll. The compiler and plan model are build dependencies only.
 
 ## What the plan means
 
@@ -49,7 +49,7 @@ The ordinary method still uses its scalar ABI, including snapshot validation and
 | `EncodeOwned(input, options, project, decide, transform, commit, token)` | Rolling execution with one fresh `StreamInput` per item. The receiver releases transferred buffers. |
 | `EncodeDecisions(input, options, project, decide, token)` | Explicit prefix measurement. Decisions still mutate the index. No transform, sink or receipt result. Use fresh owners for a subsequent full run. |
 
-All return `StreamReport`. The CIL contains the classification test compiled from the select and calls the shared executor. The executor implements the proven ordering, demand and iteration. The synchronous binding order follows the table above regardless of manifest order. The selected export's `api.json` entry has a `stream` object with schema `monad.stream.v1`, method names, role slots, polarity, ordered resources and provider names. Join the slots to `graph.nodes` to locate the source. `isAsync` describes the scalar method.
+All return `StreamReport`. The CIL contains the classification test compiled from the select and calls the shared executor. The executor implements the proven ordering, demand and iteration. The synchronous binding order follows the table above regardless of manifest order. The selected export's `api.json` entry has a `stream` object with schema `give.stream.v1`, method names, role slots, polarity, ordered resources and provider names. Join the slots to `graph.nodes` to locate the source. `isAsync` describes the scalar method.
 
 For an independent producer, construct a [Plan](../Computation/Plan.cs) or load one with [PlanDocument.Read](../Computation/PlanDocument.cs). [StreamBinding.Run and RunOwned](../StreamExecution/StreamBinding.cs) check the same shape, resolve exact operation names, check declared resource names and reject identical owner objects before touching input. See [independent execution](../StreamPlanChecks/Parity.cs). The binding has no compiler dependency. The direct CIL entry takes typed delegates. Its caller must supply separate, exclusive resource owners. Neither path detects hidden state shared through aliases.
 

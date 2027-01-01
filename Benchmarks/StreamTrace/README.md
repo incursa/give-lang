@@ -30,7 +30,7 @@ var report = Rules.EncodeOwned(input, options, projection, decide, transform, co
 var json = JsonSerializer.Serialize(trace.Snapshot(), new JsonSerializerOptions(JsonSerializerDefaults.Web));
 ```
 
-The `monad.stream.trace.v1` envelope carries `planSha256`, `export`, `limit`, `truncated` and `events`. Hash the full PlanDocument.Write UTF-8 document with LF line endings, excluding the console newline. The demo verifies that digest and the embedded inspection document against plan.json, checks the loaded DLL hashes against build metadata and compares the stream roles. The API accepts a caller-supplied binding. A matching digest identifies plan content and cannot authenticate an arbitrary trace, provider or binary.
+The `give.stream.trace.v1` envelope carries `planSha256`, `export`, `limit`, `truncated` and `events`. Hash the full PlanDocument.Write UTF-8 document with LF line endings, excluding the console newline. The demo verifies that digest and the embedded inspection document against plan.json, checks the loaded DLL hashes against build metadata and compares the stream roles. The API accepts a caller-supplied binding. A matching digest identifies plan content and cannot authenticate an arbitrary trace, provider or binary.
 
 | Event field | Meaning |
 | --- | --- |

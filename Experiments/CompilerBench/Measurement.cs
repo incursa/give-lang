@@ -3,8 +3,8 @@
 
 using System.Collections.Immutable;
 using System.Diagnostics;
-using Monad;
-using Monad.Compiler;
+using Give;
+using Give.Compiler;
 
 namespace CompilerBench;
 

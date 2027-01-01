@@ -28,7 +28,7 @@ def check_lifetime(log, pins):
         for trace in (False, True) for install in (False, True)], "provider retention")
     for field in ("lifetime.stderr", "parity.stderr"):
         dlls = dict(line.split() for line in log[field].splitlines())
-        for name, key in (("Quoting", "assemblySha256"), ("Monad.Runtime", "runtimeSha256")):
+        for name, key in (("Quoting", "assemblySha256"), ("Give.Runtime", "runtimeSha256")):
             require(dlls[key].lower() == pins["files"][f"attribution/jit/{name}.dll"], "wrong DLL")
 
 

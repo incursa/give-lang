@@ -47,13 +47,13 @@ def analyze(folder=None):
             run.require(run.sha(data) == EXPECTED[key], "changed method evidence")
         shape = json.loads(data)
         run.require(run.digest(api) == pins["binaries"]["Quote/lib/api.json"], "plan pin")
-        for module in ("Driver", "Quoting", "Monad.Runtime"):
+        for module in ("Driver", "Quoting", "Give.Runtime"):
             run.require(shape["pins"][module] == pins["binaries"][f"Quote/jit/{module}.dll"], "module drift")
         entries.append(shape["entries"])
     run.require(entries[0] == entries[1], "changed method shapes")
     selected = {k: item for k, item in entries[0].items()
-                if k.startswith(("Job", "Quoting", "Monad.Runtime.AsyncFrame+Invocation::",
-                                 "Monad.Runtime.AsyncFrame+Invocation+<Result>", "Monad.Runtime.AsyncFrame::Invoke"))}
+                if k.startswith(("Job", "Quoting", "Give.Runtime.AsyncFrame+Invocation::",
+                                 "Give.Runtime.AsyncFrame+Invocation+<Result>", "Give.Runtime.AsyncFrame::Invoke"))}
     allocations = {}
     for runtime in run.RUNTIMES:
         for arm in run.ARMS:

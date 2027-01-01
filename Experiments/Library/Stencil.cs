@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-using Expr = Monad.Library.ByteTransform.Expr;
+using Expr = Give.Library.ByteTransform.Expr;
 
-namespace Monad.Library;
+namespace Give.Library;
 
 // A disjoint byte output from a fixed neighborhood of one immutable input.
 // The two skips and row edges are the source's actual zero branches. Never
@@ -18,7 +18,7 @@ internal sealed record Stencil(int Prefix, int Suffix, int Width, Expr Expressio
         int budget = 2048;
         var offsets = new SortedSet<int>();
         int prefix = 0, suffix = 0, width = 0;
-        const int maximum = Monad.Runtime.Library.MaxUnits;
+        const int maximum = Give.Runtime.Library.MaxUnits;
 
         // A return statement uses a nonzero flow flag followed by the
         // selected value. Only collapse the exact same guard occurrence.

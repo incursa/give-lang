@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.Json;
-using Monad.Runtime;
+using Give.Runtime;
 
 namespace LineChecks;
 
@@ -185,7 +185,7 @@ internal static partial class Program
     public static async Task Main()
     {
         Validate();
-        bool large = Environment.GetEnvironmentVariable("MONADSHARP_STRESS") == "1";
+        bool large = Environment.GetEnvironmentVariable("GIVE_STRESS") == "1";
         if (large) LargeInput();
         int framingCases = Framing();
         Arithmetic();

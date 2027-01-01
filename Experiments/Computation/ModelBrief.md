@@ -21,6 +21,16 @@ A frontend can stop after producing a model. Another producer can build one with
 
 Keep presentation names, comments and source maps optional. Preserve all names and identities that affect linking, type identity, visibility or effects. Keep definition identity separate from invocation, occurrence, provider revision and resource identity. Avoid renumbering unrelated definitions after a small edit. Distinguish an exact artifact hash from a normalized model comparison. Do not assume either proves behavioral equivalence.
 
+## Saved Give models
+
+The complete schema identifier belongs to the wire format. For example,
+a `give.entries.v1` package can contain a `give.computation.v1` body. The
+reader checks both identifiers. An earlier prefix with the same version
+number is incompatible. Rebuild those artifacts from source and update
+dependent pins, including any package that embeds the changed bytes.
+Within the Give format, keep the [versioned fixture hashes](../ColumnModelChecks/)
+and the [Console example](../ConsoleChecks/Legacy.json) stable.
+
 ## What must survive a round trip
 
 - **Organization.** Version, operation vocabulary, modules, public entry points, private reusable definitions, typed imports and exports, required capabilities and implementation pins where applicable. A package may retain several roots without becoming one flattened graph.
@@ -73,7 +83,7 @@ A useful human view should answer in under a minute which fee is used, why a hea
 ## First experiment to assign now
 
 1. **Inventory the existing contracts.** Start with [Plan](Plan.cs), [PlanDocument](PlanDocument.cs), [EntryPackage](EntryPackage.cs), [ScalarPlan](ScalarPlan.cs), [proofs](ScalarProof.md) and [model checks](../ModelChecks/). Identify what is explicit, derived, supplied by an enclosing schema or assumed by a backend. Separate what exists from proposed rules. Define a small typed profile before choosing an encoding.
-2. **Build one end-to-end slice.** Have an independent producer and the existing Give path express equivalent behavior. Save, load, verify, analyze and run without the source frontend. Provide an actual readable listing and parser, and a compact encoding prototype for the same declared subset. Reuse existing verification. Reject unsupported constructs precisely. Keep legacy readers and pins stable.
+2. **Build one end-to-end slice.** Have an independent producer and the existing Give path express equivalent behavior. Save, load, verify, analyze and run without the source frontend. Provide an actual readable listing and parser, and a compact encoding prototype for the same declared subset. Reuse existing verification. Reject unsupported constructs precisely. Preserve the supported Give schemas and their pins.
 3. **Prove the round trip.** Compare normalized models after text → model → bytes → model → text and the reverse. Check deterministic re-encoding. Run checked and proof-guided paths against an independent oracle. Compare values, fault categories, required ordering and publication. Do not require one arbitrary order among independent events.
 4. **Stress the boundary.** Test wrong widths, missing guards, stale roots, invalid predecessor joins, unexpected operations or versions, invalid references, truncation, duplicate definitions and excessive lengths. Reject before callbacks. Preserve unused and failing input tests. Add at least one model authored directly that exposes a limitation in the source language or one of the consumers.
 5. **Measure and report.** Compare current JSON, readable text and prototype bytes on a tiny helper, a real domain example and a shared multi-entry workload. Show raw and equivalently compressed sizes, encode/decode and verification costs, allocation, edit locality and which checks or work changed. Record what would justify the extra format. No size goal licenses lost semantics.

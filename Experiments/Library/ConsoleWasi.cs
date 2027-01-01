@@ -4,9 +4,9 @@
 using System.Diagnostics;
 using System.Text;
 using System.Text.Json;
-using Monad.Computation;
+using Give.Computation;
 
-namespace Monad.Library;
+namespace Give.Library;
 
 // Lower verified demand edges to ordinary functions. AssemblyScript provides
 // linear-memory strings and collection of dead temporaries across loop visits.

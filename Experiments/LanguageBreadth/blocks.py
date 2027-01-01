@@ -208,7 +208,7 @@ def command(*args, data=b""):
 
 
 def dll(project):
-    name = "Monad.Library" if project == "Library" else project
+    name = "Give.Library" if project == "Library" else project
     return ROOT / "Experiments" / project / "bin/Release/net10.0" / (name + ".dll")
 
 

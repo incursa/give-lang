@@ -26,7 +26,7 @@ def run(*args, reject=False):
 
 def advise(profile, limit, price, plan=PLAN):
     answer = json.loads(run("advise", plan, "Encode", profile, limit, price))
-    require(answer["schema"] == "monad.policy.v1" and 1 <= answer["recommendedWorkers"] <= limit,
+    require(answer["schema"] == "give.policy.v1" and 1 <= answer["recommendedWorkers"] <= limit,
             "Wrong schema or worker limit")
     return answer
 
@@ -38,7 +38,7 @@ def controls(temp):
 
     profile = FIX / "unique.json"
     original = json.loads(PLAN.read_bytes())
-    envelope = write(temp / "inspect.json", dict(schema="monad.inspect.v1", document=original,
+    envelope = write(temp / "inspect.json", dict(schema="give.inspect.v1", document=original,
                                                 sources=[], exports=[dict(name="Encode", stream=None)]))
     raw = advise(profile, 8, 0)
     require(advise(profile, 8, 0, envelope) == raw, "Inspection wrapper changed advice")
@@ -76,11 +76,11 @@ def controls(temp):
         return dict(activity=a, previous=None, predecessors=[] if i == 1 else [1])
 
     body = dict(steps=[step(1), step(2)], roots=[2], result=2)
-    doc = dict(schema="monad.computation.v2", exports=[dict(name="Encode", plan=body)])
+    doc = dict(schema="give.computation.v2", exports=[dict(name="Encode", plan=body)])
     grouped = write(temp / "grouped.json", doc)
     digest = run("fingerprint", grouped, "Encode")
     samples = [dict(workers=1, peak=1, elapsedNs=n, cpuNs=n, stageNs={1: 40, 2: 45}) for n in (90, 91, 92)]
-    data = dict(schema="monad.profile.v1", planSha256=digest, scope="invocation",
+    data = dict(schema="give.profile.v1", planSha256=digest, scope="invocation",
                 workload="synthetic", samples=samples)
     require(advise(write(bad, data), 1, 0, grouped)["constraints"][1]["orderedAfter"] == [1],
             "Missing grouped predecessor")

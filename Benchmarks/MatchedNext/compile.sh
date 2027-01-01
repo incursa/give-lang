@@ -3,7 +3,7 @@ set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 out=$1
 src=$out/src
-compiler=$out/build/bin/Library/release/Monad.Library.dll
+compiler=$out/build/bin/Library/release/Give.Library.dll
 export DOTNET_CLI_HOME="$out/home" TMPDIR="$out/temp/" DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE=true
 export DOTNET_NOLOGO=true DOTNET_PROCESSOR_COUNT=2 MSBUILDDISABLENODEREUSE=1
 mkdir -p "$out/feed" "$out/home" "$out/temp"

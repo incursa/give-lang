@@ -4,10 +4,10 @@
 // The parent project includes all nested .cs files by default.
 #if RECORDS_OPTIONALS
 using System.Text.Json;
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.Library;
-using Monad.MapExecution;
+using Give.Compiler;
+using Give.Computation;
+using Give.Library;
+using Give.MapExecution;
 
 internal static class Reference
 {

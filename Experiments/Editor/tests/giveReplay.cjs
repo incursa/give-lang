@@ -638,7 +638,7 @@ async function host(api, until) {
     const bp = new api.SourceBreakpoint(new api.Location(doc.uri,new api.Position(6,0)));
     api.debug.addBreakpoints([bp]);
     try {
-        assert(await api.commands.executeCommand('monadsharp.replayGive',{input:'12'}));
+        assert(await api.commands.executeCommand('give.replayGive',{input:'12'}));
         await until(()=>stops.length===1);
         const thread = {threadId:1};
         const stack = async () => (await session.customRequest('stackTrace',thread)).stackFrames[0];

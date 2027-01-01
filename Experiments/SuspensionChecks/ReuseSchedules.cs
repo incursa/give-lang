@@ -3,8 +3,8 @@
 
 using System.Collections.Concurrent;
 using System.Threading.Channels;
-using Monad.Computation;
-using Monad.MapExecution;
+using Give.Computation;
+using Give.MapExecution;
 
 // A bounded, source-free oracle for overlapping calls on one AsyncEntryRunner.
 // Request IDs and expected receipts are fixed here, independently of Plan.

@@ -1,6 +1,6 @@
-using Monad.Computation;
+using Give.Computation;
 
-namespace Monad.Optimization;
+namespace Give.Optimization;
 
 /// <summary>Nanoseconds per occurrence. Slot estimates override operation estimates.
 /// DefaultNs is a structural estimate only. DefaultApplyNs explicitly prices all pure applies.</summary>

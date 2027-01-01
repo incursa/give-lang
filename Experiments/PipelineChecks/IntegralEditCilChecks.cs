@@ -4,11 +4,11 @@
 using System.Buffers.Binary;
 using System.Reflection;
 using System.Text;
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.Computation.Frozen;
-using Monad.Library;
-using Monad.MapExecution;
+using Give.Compiler;
+using Give.Computation;
+using Give.Computation.Frozen;
+using Give.Library;
+using Give.MapExecution;
 
 internal static class IntegralEditCilChecks
 {

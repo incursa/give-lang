@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-using Monad.Runtime;
+using Give.Runtime;
 
-namespace Monad.MapExecution;
+namespace Give.MapExecution;
 
 /// <summary>Unicode 17 extended graphemes and Give's deterministic single-line
 /// terminal cell estimate. No dependency on a machine's globalization mode.</summary>

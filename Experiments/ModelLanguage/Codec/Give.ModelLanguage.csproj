@@ -6,8 +6,6 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
   <ItemGroup>
-    <InternalsVisibleTo Include="Monad.MapExecution" />
-    <!-- The external-table checks compile the same scalar runner sources. -->
-    <InternalsVisibleTo Include="FrozenReads" />
+    <ProjectReference Include="../../Computation/Give.Computation.csproj" />
   </ItemGroup>
 </Project>

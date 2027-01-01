@@ -4,9 +4,9 @@
 using System.Reflection;
 using System.Reflection.Emit;
 using System.Text.Json;
-using Monad.Compiler;
+using Give.Compiler;
 
-namespace Monad.Targets;
+namespace Give.Targets;
 
 /// <summary>Specialization for a two-input decision with a checked alternate arm.
 /// The host owns the read and retains failures until drain. Poll observes an input
@@ -70,9 +70,9 @@ internal sealed record ChoiceKernel(EmitResult Program, int Threshold, int Fast,
 
     internal byte[] Cil()
     {
-        var assembly = new PersistedAssemblyBuilder(new AssemblyName("Monad.Decision"), typeof(object).Assembly);
+        var assembly = new PersistedAssemblyBuilder(new AssemblyName("Give.Decision"), typeof(object).Assembly);
         var module = assembly.DefineDynamicModule("Decision");
-        var type = module.DefineType("Monad.Generated.Decision", TypeAttributes.Public | TypeAttributes.Abstract | TypeAttributes.Sealed);
+        var type = module.DefineType("Give.Generated.Decision", TypeAttributes.Public | TypeAttributes.Abstract | TypeAttributes.Sealed);
         var method = type.DefineMethod("Poll", MethodAttributes.Public | MethodAttributes.Static, typeof(long),
             [typeof(int), typeof(int), typeof(int)]);
         var il = method.GetILGenerator();

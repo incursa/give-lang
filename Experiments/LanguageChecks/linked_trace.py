@@ -76,7 +76,7 @@ def event(trace: dict, slot: int, phase: str) -> dict:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--library", type=Path,
-                        default=ROOT / "Experiments/Library/bin/Release/net10.0/Monad.Library.dll")
+                        default=ROOT / "Experiments/Library/bin/Release/net10.0/Give.Library.dll")
     parser.add_argument("--runner", type=Path,
                         default=ROOT / "Experiments/RecordRunner/bin/Release/net10.0/RecordRunner.dll")
     args = parser.parse_args()

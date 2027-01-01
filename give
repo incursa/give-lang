@@ -97,7 +97,7 @@ build() {
 # or stale payload takes the same build path as an ordinary terminal run.
 editor_tools=
 compiler() {
-    dotnet "${editor_tools:-$root/Experiments/Library/bin/Release/net10.0}/Monad.Library.dll" "$@"
+    dotnet "${editor_tools:-$root/Experiments/Library/bin/Release/net10.0}/Give.Library.dll" "$@"
 }
 run() {
     if [ -z "$editor_tools" ]; then build RecordRunner; fi
@@ -195,7 +195,7 @@ case "${1-}:${2-}" in
         action=$1
         shift 2
         build Library
-        exec dotnet "$root/Experiments/Library/bin/Release/net10.0/Monad.Library.dll" component "$action" "$@" ;;
+        exec dotnet "$root/Experiments/Library/bin/Release/net10.0/Give.Library.dll" component "$action" "$@" ;;
     inspect:--package|test:--package|run:--package)
         action=$1
         shift 2

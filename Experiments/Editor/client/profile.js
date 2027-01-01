@@ -17,10 +17,10 @@ function clearPackage() {
 const isGive = doc => selection(doc) === 'auto' && projects.has(doc);
 // Recognize drafts before the asynchronous sibling lookup finishes. An
 // explicit per-document override is still available for legacy scratch work.
-const isDraft = doc => doc?.languageId === 'monadsharp' && selection(doc) === 'auto' &&
+const isDraft = doc => doc?.languageId === 'give' && selection(doc) === 'auto' &&
     !projects.has(doc) && !members.has(doc) && (doc.uri.scheme === 'untitled'
         ? !/\.msf$/i.test(doc.uri.fsPath) : doc.uri.scheme === 'file' && /\.(gv|give)$/.test(doc.uri.fsPath));
-const draftHelp = 'Use Give: Create or Save as Give Project for this draft. For legacy code, select a MonadSharp profile.';
+const draftHelp = 'Use Give: Create or Save as Give Project for this draft. For legacy code, choose Give: Select Profile.';
 const choices = [
     { id:'auto', label:'Auto', description:'Detect from source and sibling projects' },
     { id:'integer', label:'Integer', description:'Run Reference or debug an app with a manifest' },
@@ -40,10 +40,10 @@ function guard(doc, ...accepted) {
             throw new Error(module.exports.binding ? 'Use Run Open Package for a bound Give library consumer.' :
                 'Use give package and give serve for the active application.');
         if (accepted.length && isGive(doc) && !accepted.includes('give'))
-            throw new Error('Use Run Give for Give projects. The app debugger and legacy inspectors are unavailable.');
+            throw new Error('Use Run Give for this project. The app debugger and legacy inspectors are unavailable.');
         if (accepted.length && selection(doc) !== 'auto' && !accepted.includes(selection(doc)))
             throw new Error('This command needs ' + accepted.join(' or ') +
-                '. Use MonadSharp: Select Profile to change the current ' + selection(doc) + ' profile.');
+                '. Use Give: Select Profile to change the current ' + selection(doc) + ' profile.');
     };
     check();
     return check;
@@ -62,15 +62,15 @@ function register(api, context, client, stopped, profileChanged) {
     const isolated = !!require('./folderSession').get(context);
     const changed = new api.EventEmitter();
     context.subscriptions.push(changed);
-    const command = 'monadsharp.selectProfile';
+    const command = 'give.selectProfile';
     const status = api.window.createStatusBarItem(api.StatusBarAlignment.Right, 90);
     status.command = command;
     status.tooltip = 'Select the profile for this open document';
     function render() {
         const doc = api.window.activeTextEditor?.document;
-        if (doc?.languageId !== 'monadsharp') return status.hide();
+        if (doc?.languageId !== 'give') return status.hide();
         status.text = members.has(doc) ? 'Give package · Auto' : isGive(doc) ? 'Give project · Auto' :
-            isDraft(doc) ? 'Give draft · Auto' : 'MonadSharp · ' + choices.find(x => x.id === selection(doc)).label;
+            isDraft(doc) ? 'Give draft · Auto' : 'Give · ' + choices.find(x => x.id === selection(doc)).label;
         status.show();
     }
     function update() {
@@ -86,33 +86,33 @@ function register(api, context, client, stopped, profileChanged) {
         const packageFiles = module.exports.binding ? [...members].map(doc => doc.uri.fsPath) : [];
         for (const doc of members) give.add(doc);
         const overrides = [...states].filter(([,s]) => s.id !== 'auto').map(([doc]) => doc.uri.fsPath);
-        return Promise.all([api.commands.executeCommand('setContext','monadsharp.overrideFiles',overrides),
-            api.commands.executeCommand('setContext','monadsharp.giveFiles',[...give].map(doc => doc.uri.fsPath)),
-            api.commands.executeCommand('setContext','monadsharp.standaloneGiveFiles',standalone),
-            api.commands.executeCommand('setContext','monadsharp.buildGiveFiles',build),
-            api.commands.executeCommand('setContext','monadsharp.runHistoryGiveFiles',
+        return Promise.all([api.commands.executeCommand('setContext','give.overrideFiles',overrides),
+            api.commands.executeCommand('setContext','give.projectFiles',[...give].map(doc => doc.uri.fsPath)),
+            api.commands.executeCommand('setContext','give.standaloneFiles',standalone),
+            api.commands.executeCommand('setContext','give.buildFiles',build),
+            api.commands.executeCommand('setContext','give.runHistoryFiles',
                 isolated && !caller ? packageFiles :
                     !isolated && caller && canRecordBuild(caller) ? [...standalone,caller.uri.fsPath] : standalone),
-            api.commands.executeCommand('setContext','monadsharp.runnableGiveFiles',
+            api.commands.executeCommand('setContext','give.runnableFiles',
                 !isolated && caller ? [...standalone,caller.uri.fsPath] : standalone),
-            api.commands.executeCommand('setContext','monadsharp.givePackageFiles',isolated ? [] : packageFiles),
-            api.commands.executeCommand('setContext','monadsharp.giveLibraryFiles',
+            api.commands.executeCommand('setContext','give.packageFiles',isolated ? [] : packageFiles),
+            api.commands.executeCommand('setContext','give.libraryFiles',
                 caller || (isolated && packageFiles.length !== 2) ? [] : packageFiles),
-            api.commands.executeCommand('setContext','monadsharp.giveCaseFiles',
+            api.commands.executeCommand('setContext','give.caseFiles',
                 isolated && !caller ? packageFiles : []),
-            api.commands.executeCommand('setContext','monadsharp.textFiles',paths)]);
+            api.commands.executeCommand('setContext','give.textFiles',paths)]);
     }
     async function select(id) {
         const doc = api.window.activeTextEditor?.document;
-        if (doc?.languageId !== 'monadsharp') throw new Error('Open a MonadSharp document first.');
+        if (doc?.languageId !== 'give') throw new Error('Open a Give document first.');
         const version = doc.version;
         const check = guard(doc);
         if (id === undefined) {
-            const pick = await api.window.showQuickPick(choices, {title:'MonadSharp · Select profile for this document'});
+            const pick = await api.window.showQuickPick(choices, {title:'Give · Select profile for this document'});
             if (!pick) return;
             id = pick.id;
         }
-        if (!choices.some(x => x.id === id)) throw new Error('Unknown MonadSharp profile.');
+        if (!choices.some(x => x.id === id)) throw new Error('Unknown Give profile.');
         check();
         if (doc.version !== version || api.window.activeTextEditor?.document !== doc)
             throw new Error('Document changed while choosing a profile. Retry.');
@@ -122,7 +122,7 @@ function register(api, context, client, stopped, profileChanged) {
         // The server publishes diagnostics before acknowledging the selection.
         states.set(doc,state);
         try {
-            const reply = await client.sendRequest('monadsharp/selectProfile',{textDocument,profile:id});
+            const reply = await client.sendRequest('give/selectProfile',{textDocument,profile:id});
             if (reply.uri !== textDocument.uri || reply.version !== version || reply.selection !== id ||
                 (id !== 'auto' && reply.profile !== id) || states.get(doc) !== state || doc.isClosed)
                 throw new Error('Profile response no longer matches this document.');
@@ -148,7 +148,7 @@ function register(api, context, client, stopped, profileChanged) {
         client.onDidChangeState(e => { if (e.newState === stopped) { states.clear(); clearPackage(); return update(); } }),
         api.commands.registerCommand(command, async id => {
             try { return await select(id); }
-            catch (error) { api.window.showErrorMessage('MonadSharp · ' + error.message); }
+            catch (error) { api.window.showErrorMessage('Give · ' + error.message); }
         }));
     render();
     update.onDidChange = changed.event;

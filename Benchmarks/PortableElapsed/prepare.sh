@@ -18,11 +18,11 @@ gate dotnet publish "$T/Elapsed.csproj" -c Release -m:2 -nr:false -v:q --source 
     -p:Pinned="$W/bin-src" --artifacts-path "$L/build" -o "$L/stage27"
 # Keep reference symbols out of both deployments.
 gate mkdir "$L/symbols"
-for name in Monad.Computation Monad.MapExecution Monad.Runtime; do
+for name in Give.Computation Give.MapExecution Give.Runtime; do
     gate mv "$L/stage27/$name.pdb" "$L/symbols/"
 done
 gate cp -R "$L/stage27" "$L/phase29"
-for module in Monad.Computation Monad.MapExecution; do
+for module in Give.Computation Give.MapExecution; do
     gate cp "$W/bin-phase29/$module.dll" "$L/phase29/"
 done
 gate python3 -B "$T/lab.py" admit "$L"

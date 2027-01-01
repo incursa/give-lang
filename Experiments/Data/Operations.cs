@@ -4,11 +4,11 @@
 using System.Collections.Frozen;
 using System.Collections.Immutable;
 using System.Runtime.InteropServices;
-using Monad.Compiler;
-using Monad.Text;
-using Bcl = Monad.Runtime.Library;
+using Give.Compiler;
+using Give.Text;
+using Bcl = Give.Runtime.Library;
 
-namespace Monad.Data;
+namespace Give.Data;
 
 /// <summary>Evaluates a pure node. The runtime owns reads, selection and permission checks.</summary>
 public static class Operations

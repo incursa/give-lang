@@ -8,11 +8,11 @@ using System.Linq;
 using System.Reflection;
 using System.Text;
 using System.Text.Json;
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.Library;
-using Monad.MapExecution;
-using Monad.Runtime;
+using Give.Compiler;
+using Give.Computation;
+using Give.Library;
+using Give.MapExecution;
+using Give.Runtime;
 
 // A test-only comparison. The browser bundle never loads .NET code.
 internal static class Reference

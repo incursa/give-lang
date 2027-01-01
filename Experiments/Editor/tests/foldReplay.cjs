@@ -50,7 +50,7 @@ public int main(int n){
             assert.equal(result.status,0,result.stderr);
             return result;
         }
-        const compile=command=>tool('Library','Monad.Library',[command,file]);
+        const compile=command=>tool('Library','Give.Library',[command,file]);
         const breakpoint=()=>request('setBreakpoints',{source:{path:file},breakpoints:[{line:3}]}).breakpoints[0];
         const info=()=>Object.fromEntries(values(1).map(x=>[x.name,x.value]));
         const build=JSON.parse(compile('project-build-trace').stdout);

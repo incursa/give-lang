@@ -8,8 +8,8 @@
     <DefaultItemExcludes>$(DefaultItemExcludes);obj/**;bin/**</DefaultItemExcludes>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../Compiler/Monad.Compiler.csproj" />
-    <ProjectReference Include="../MapExecution/Monad.MapExecution.csproj" />
+    <ProjectReference Include="../../Compiler/Give.Compiler.csproj" />
+    <ProjectReference Include="../MapExecution/Give.MapExecution.csproj" />
     <None Update="Lease.gv;Idempotency.gv;Fenced.gv;Reference.csv" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

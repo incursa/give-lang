@@ -47,7 +47,7 @@ def build(folder):
     def dependencies(directory, main):
         return {p.name: digest(p) for p in deployed(folder / directory) if not p.name.startswith(main)}
     production = dependencies("give", "RequestHost")
-    require({"Monad.MapExecution.dll", "Monad.Computation.dll", "System.Private.CoreLib.dll"} <= production.keys()
+    require({"Give.MapExecution.dll", "Give.Computation.dll", "System.Private.CoreLib.dll"} <= production.keys()
             and production == dependencies("control", "CalendarControl"), "Service dependencies differ")
     facts = dict(runtime=RUNTIME, sdk=tool("dotnet", "--version").decode().strip(),
                  module=digest(module), package=digest(package), deployment=identities(folder),

@@ -120,9 +120,9 @@ class Release(unittest.TestCase):
             follow_up = diagnostics.load(ROOT, "dense-" + arm)["files"]["new"]
             actual = diagnostics.load(folder / "launches", arm)["files"]["ScoreMore/tmp/more/verified.json"]["inputs"]
             for part in ("dense/plan.json", "dense/rules/api.json", "dense/rules/NativeRules.dll",
-                         "dense/rules/Monad.Runtime.dll", "Dense-jit/NativeRules.dll", "Dense-jit/Monad.Runtime.dll",
+                         "dense/rules/Give.Runtime.dll", "Dense-jit/NativeRules.dll", "Dense-jit/Give.Runtime.dll",
                          "build-Dense-aot/bin/Dense/release_osx-arm64/NativeRules.dll",
-                         "build-Dense-aot/bin/Dense/release_osx-arm64/Monad.Runtime.dll"):
+                         "build-Dense-aot/bin/Dense/release_osx-arm64/Give.Runtime.dll"):
                 self.assertEqual(actual["tmp/more/" + part], follow_up[part])
         html = report.render(replay)
         self.assertNotIn("/Users/", html)

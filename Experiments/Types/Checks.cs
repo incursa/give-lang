@@ -3,10 +3,10 @@
 
 using System.Collections.Immutable;
 using System.Reflection;
-using Monad.Compiler;
-using Monad.Library;
+using Give.Compiler;
+using Give.Library;
 
-namespace Monad.Types;
+namespace Give.Types;
 
 internal static class Checks
 {

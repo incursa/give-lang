@@ -5,7 +5,7 @@
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 if [[ $# -lt 1 || $# -gt 2 || $1 != /* || ! -f $1 || (${2:-} != '' && $2 != --self-test) ]]; then
-    echo "Usage: bash $0 /absolute/path/to/Monad.dll [--self-test]" >&2
+    echo "Usage: bash $0 /absolute/path/to/Give.dll [--self-test]" >&2
     exit 2
 fi
 mkdir -p "$here/../../../tmp"

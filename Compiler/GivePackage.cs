@@ -3,9 +3,9 @@
 
 using System.Collections.Immutable;
 using System.Text;
-using Monad.Computation;
+using Give.Computation;
 
-namespace Monad.Compiler;
+namespace Give.Compiler;
 
 /// <summary>An immutable build snapshot. Each namespace binds separately. A dependency
 /// body edit invalidates transitive summaries and any constant evaluated from it.
@@ -470,7 +470,7 @@ public sealed partial class GivePackage
             {
                 var helper = modules.IsEmpty ? GiveModule.Create(files[1 - caller].Source) : modules[0];
                 var link = GiveModule.LinkForBinding(SyntaxTree.ParseGiveText(files[caller].Source), helper);
-                _ = new Monad.MapExecution.ScalarBinding(link.Plan, new Dictionary<string, object>());
+                _ = new Give.MapExecution.ScalarBinding(link.Plan, new Dictionary<string, object>());
                 selected = [];
                 return;
             }

@@ -6,7 +6,7 @@ set -eu
 cd "$(dirname "$0")/../.."
 sh Experiments/Apps/build.sh
 while true; do
-    printf '\nMonadSharp\n  1  Calculator\n  2  Quote\n  3  Parallel shipping\n  4  Serial shipping\n  5  Shared lookup\n  6  Browser gallery\n  7  Three calls\n  8  Three serial calls\n  9  Slow quote\n  q  Quit\nChoose an app > '
+    printf '\nGive\n  1  Calculator\n  2  Quote\n  3  Parallel shipping\n  4  Serial shipping\n  5  Shared lookup\n  6  Browser gallery\n  7  Three calls\n  8  Three serial calls\n  9  Slow quote\n  q  Quit\nChoose an app > '
     read -r selection || exit 0
     case "$selection" in
         1) app=calculator ;;

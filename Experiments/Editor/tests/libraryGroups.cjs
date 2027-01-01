@@ -8,7 +8,7 @@ const { once } = require('node:events');
 const path = require('node:path');
 const rpc = require('../client/node_modules/vscode-jsonrpc/node');
 
-const server = process.argv[2] ?? path.join(__dirname, '../client/server/Monad.LanguageServer.dll');
+const server = process.argv[2] ?? path.join(__dirname, '../client/server/Give.LanguageServer.dll');
 const uri = 'untitled:Pairs.msf';
 const ordered = (name, groups, resource = 'pair') =>
     ({ name, input: 'int', output: 'int', effect: 'ordered', resource, groups });
@@ -56,7 +56,7 @@ async function test() {
     session.listen();
     let version = 1;
     const explain = (overrides = {}, sources, revision = version) =>
-        session.sendRequest('monadsharp/explainLibrary', {
+        session.sendRequest('give/explainLibrary', {
             textDocument: { uri, version: revision }, manifest: JSON.stringify({ ...manifest, ...overrides }), sources
         });
     const edit = text => session.sendNotification('textDocument/didChange',
@@ -65,7 +65,7 @@ async function test() {
         await session.sendRequest('initialize', { capabilities: {} });
         await session.sendNotification('initialized', {});
         await session.sendNotification('textDocument/didOpen', {
-            textDocument: { uri, version, languageId: 'monadsharp', text: source }
+            textDocument: { uri, version, languageId: 'give', text: source }
         });
         const result = await explain();
         assert.deepEqual(result.diagnostics, []);

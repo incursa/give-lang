@@ -4,6 +4,6 @@
     <Compile Include="UTS.cs" />
     <Compile Include="../UTS/Tree.cs;../UTS/Search.cs" />
     <Reference Include="UtsRules" HintPath="$(LibraryDir)/UtsRules.dll" />
-    <Reference Include="Monad.Runtime" HintPath="$(LibraryDir)/Monad.Runtime.dll" />
+    <Reference Include="Give.Runtime" HintPath="$(LibraryDir)/Give.Runtime.dll" />
   </ItemGroup>
 </Project>

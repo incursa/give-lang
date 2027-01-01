@@ -13,7 +13,7 @@ trap 'exit 1' HUP TERM
 mkdir "$work/feed"
 dotnet build "$root/Experiments/Library" -c Release --nologo -v:q --source "$work/feed" \
     --artifacts-path "$work/build" -o "$work/tool" >&2
-dotnet "$work/tool/Monad.Library.dll" build "$pilot/Rules/Grocery.msproj.json" "$work/lib" >&2
+dotnet "$work/tool/Give.Library.dll" build "$pilot/Rules/Grocery.msproj.json" "$work/lib" >&2
 dotnet build "$pilot/Host" -c Release --nologo -v:q --source "$work/feed" \
     --artifacts-path "$work/build" -p:GroceryDir="$work/lib" -o "$work/app" >&2
 dotnet "$work/app/BatchPilot.dll" "$@"

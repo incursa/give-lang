@@ -3,7 +3,7 @@
 
 using System.Text.Json;
 
-namespace Monad.RecoveryPilot;
+namespace Give.RecoveryPilot;
 
 internal static class Program
 {

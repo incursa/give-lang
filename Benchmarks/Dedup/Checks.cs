@@ -21,13 +21,13 @@ internal static class Checks
     {
         int calls = 0;
         var options = new Settings(true, false, 2, 4).Options((_, _, _) => { });
-        var probe = new Monad.Runtime.BufferOperation(1, 0, 1, (input, destination) =>
+        var probe = new Give.Runtime.BufferOperation(1, 0, 1, (input, destination) =>
         {
             calls++;
             destination[0] = 42;
             return 1;
         });
-        Monad.Runtime.StreamReport Prepare(int prior) => Rules.EncodeStream([[17]], options, Buffers.ShaOne, _ => prior, probe,
+        Give.Runtime.StreamReport Prepare(int prior) => Rules.EncodeStream([[17]], options, Buffers.ShaOne, _ => prior, probe,
             (tag, payload) => payload.Length, default);
         Require(Prepare(-1) is { Transformed: 0, LastReceipt: 20 } && calls == 0, "Reference executed Deflate.");
         Require(Prepare(0) is { Transformed: 1, LastReceipt: 1 } && calls == 1, "Literal skipped Deflate.");

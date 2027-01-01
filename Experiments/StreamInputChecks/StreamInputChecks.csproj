@@ -8,7 +8,7 @@
     <TieredCompilation>false</TieredCompilation>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../Runtime/Monad.Runtime.csproj" />
+    <ProjectReference Include="../Runtime/Give.Runtime.csproj" />
     <Compile Include="../../Benchmarks/Dedup/Rabin.cs" Link="Rabin.cs" />
     <Compile Include="../../Benchmarks/Dedup/Codec.cs" Link="Codec.cs" />
   </ItemGroup>

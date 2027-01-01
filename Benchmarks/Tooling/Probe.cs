@@ -1,7 +1,7 @@
 using System.Runtime.CompilerServices;
 using System.Text.Json;
 using Demo;
-using Monad.Runtime;
+using Give.Runtime;
 
 // The host supplies the kernel. The generated assembly owns both call sites,
 // their combination, the branch choice and the decision whether to split.

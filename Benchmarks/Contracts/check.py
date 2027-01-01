@@ -174,7 +174,7 @@ def stream_trial(dll):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--json", action="store_true")
-    parser.add_argument("--library", type=Path, help="Use an existing Monad.Library.dll")
+    parser.add_argument("--library", type=Path, help="Use an existing Give.Library.dll")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="behavior contracts ") as path:
         work = Path(path)
@@ -188,7 +188,7 @@ def main():
                             f"-p:RestoreSources={feed}"], check=True, timeout=90, stdout=subprocess.DEVNULL)
             return target / name
 
-        cli = args.library or compile_tool(PILOTS / "Library", "Monad.Library.dll")
+        cli = args.library or compile_tool(PILOTS / "Library", "Give.Library.dll")
         cursor = build(cli, work, PILOTS / "ResourcePilot/Rules/Cursors.msproj.json", "AdvanceBoth")
         dialogue = build(cli, work, PILOTS / "Dialogue/Rules/Dialogue.msproj.json", "Meet")
         candidate = build(cli, work, ROOT / "Benchmarks/Access/Access.msproj.json", "Candidate")

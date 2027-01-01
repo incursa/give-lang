@@ -5,9 +5,9 @@ using System.Collections.Immutable;
 using System.Globalization;
 using System.Text;
 using System.Text.Json;
-using Monad.Computation;
+using Give.Computation;
 
-namespace Monad.ModelLanguage;
+namespace Give.ModelLanguage;
 
 /// <summary>Deterministic assembly for an explicitly selected checked profile.</summary>
 public static class ModelText

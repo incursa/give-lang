@@ -3,9 +3,9 @@
 
 using System.Globalization;
 using System.Text;
-using Monad.Computation;
+using Give.Computation;
 
-namespace Monad.Compiler;
+namespace Give.Compiler;
 
 public static partial class GiveSpecialization
 {

@@ -4,9 +4,9 @@
 using System.Security.Cryptography;
 using System.Text;
 using FrozenModel;
-using Monad.Computation;
-using Monad.MapExecution;
-using Monad.Runtime;
+using Give.Computation;
+using Give.MapExecution;
+using Give.Runtime;
 
 int checks = 0;
 void Check(bool ok, string label)

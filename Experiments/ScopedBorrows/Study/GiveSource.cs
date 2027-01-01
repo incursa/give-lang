@@ -4,7 +4,7 @@
 using System.Collections.Immutable;
 using System.Globalization;
 using Give.ScopedTrial;
-using Monad.Compiler;
+using Give.Compiler;
 
 namespace ScopedStudy;
 

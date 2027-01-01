@@ -3,9 +3,9 @@
 
 using System.Collections.Immutable;
 using System.Numerics;
-using Monad.Computation.Frozen;
+using Give.Computation.Frozen;
 
-namespace Monad.Computation;
+namespace Give.Computation;
 
 public sealed partial class GroupedRows
 {

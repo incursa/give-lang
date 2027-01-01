@@ -129,8 +129,8 @@ if ($execute -and (Test-Path -LiteralPath (Join-Path $output 'cases.json'))) {
         if ($LASTEXITCODE) { throw 'BrowserWasm source extraction failed.' }
 
         $target = Join-Path $bin "$kind-$CompilerRevision-$BackendRevision.dll"
-        $model = Get-Item -LiteralPath (Join-Path $bin 'Monad.Computation.dll')
-        $runtime = Get-Item -LiteralPath (Join-Path $bin 'Monad.Runtime.dll')
+        $model = Get-Item -LiteralPath (Join-Path $bin 'Give.Computation.dll')
+        $runtime = Get-Item -LiteralPath (Join-Path $bin 'Give.Runtime.dll')
         if (!(Test-Path -LiteralPath $target) -or
             (Get-Item -LiteralPath $target).LastWriteTimeUtc -lt $model.LastWriteTimeUtc -or
             (Get-Item -LiteralPath $target).LastWriteTimeUtc -lt $runtime.LastWriteTimeUtc) {

@@ -36,7 +36,7 @@ module.exports = async function collectionHelpersHost(api, until) {
         assert(await editor.edit(e=>e.replace(all,text)));
     }
     try {
-        await api.extensions.getExtension('incursa.monadsharp-research').activate();
+        await api.extensions.getExtension('incursa.give-research').activate();
         await fs.writeFile(file,source);
         await fs.writeFile(file+'.json',JSON.stringify({schema:'give.project.v3',source:'Tray.gv'}));
         doc = await api.workspace.openTextDocument(api.Uri.file(file));

@@ -213,7 +213,7 @@ the binder driver from the revision being checked. Run
 integration export. From the same root run
 `node Experiments/NumericWasmChecks/typed.cjs writers` against the
 Release output. For the plan boundary check call
-`Monad.PlanBoundaryTests.Test()` from a driver alongside the original
+`Give.PlanBoundaryTests.Test()` from a driver alongside the original
 `CompilerTests/PlanBoundaryTests.cs`.
 
 For the browser checks, use a trusted directory of matching artifacts

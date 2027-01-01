@@ -10,7 +10,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 require("./scalar.js");
 
-const compiler = "Experiments/Library/bin/Release/net10.0/Monad.Library.dll";
+const compiler = "Experiments/Library/bin/Release/net10.0/Give.Library.dll";
 const entry = "Demo.main";
 const root = process.argv[2] ? path.resolve(process.argv[2]) : path.resolve("tmp");
 fs.mkdirSync(root,{recursive:!process.argv[2]});
@@ -41,7 +41,7 @@ function compile(name,source,type,captures=0) {
     const file = save(name+".plan.json",bytes);
     const doc = JSON.parse(bytes);
     assert.equal(doc.schema,"give.scalar.v12");
-    assert.equal(doc.body.schema,"monad.computation.v1");
+    assert.equal(doc.body.schema,"give.computation.v1");
     assert.equal(doc.body.exports.length,2);
     const [main,step] = doc.body.exports;
     const outer = activities(main), inner = activities(step);

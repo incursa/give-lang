@@ -3,11 +3,11 @@
 
 using System.Globalization;
 using System.Text;
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.MapExecution;
-using Monad.MetalHost;
-using Table = Monad.MapExecution.GiveComponent<Monad.MapExecution.PublishedRecord[], Monad.MapExecution.PublishedRecord[]>;
+using Give.Compiler;
+using Give.Computation;
+using Give.MapExecution;
+using Give.MetalHost;
+using Table = Give.MapExecution.GiveComponent<Give.MapExecution.PublishedRecord[], Give.MapExecution.PublishedRecord[]>;
 
 internal static partial class LoopCommand
 {

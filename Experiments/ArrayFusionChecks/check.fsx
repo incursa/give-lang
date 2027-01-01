@@ -1,21 +1,21 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-#r "Monad.Computation.dll"
-#r "Monad.Compiler.dll"
-#r "Monad.MapExecution.dll"
-#r "Monad.Runtime.dll"
-#r "Monad.Library.dll"
+#r "Give.Computation.dll"
+#r "Give.Compiler.dll"
+#r "Give.MapExecution.dll"
+#r "Give.Runtime.dll"
+#r "Give.Library.dll"
 
 open System
 open System.IO
 open System.Text.Json
 open System.Reflection
 open System.Collections.Immutable
-open Monad.Computation
-open Monad.Compiler
-open Monad.Library
-open Monad.MapExecution
+open Give.Computation
+open Give.Compiler
+open Give.Library
+open Give.MapExecution
 
 type Arrays = delegate of byte[][] * byref<int> -> int
 let check label expected actual =

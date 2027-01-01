@@ -54,7 +54,7 @@ def inputs(root, name, workspace=None, raw=None):
     source, memory = parse(raw[key]), parse(raw[MEMORY])
     hashes = source["hashes"]
     runtime = memory["environment"]
-    require(hashes["segments/Monad.Runtime.dll"] == runtime["runtimeSha256"].lower() and
+    require(hashes["segments/Give.Runtime.dll"] == runtime["runtimeSha256"].lower() and
             hashes["frames.gray"] == frame["input_sha256"] and
             digest(history.canonical(source["pairs"])) == frame["work"]["records"] and
             len(source["pairs"]) == 42, "Different input or runtime in survey")
@@ -69,7 +69,7 @@ def prepare(root, name, workspace):
     folder = (workspace / key).parent
     for item, original in source["hashes"].items():
         require(digest((folder / item).read_bytes()) == original, "Different survey artifact " + item)
-    for dll in ("Monad.Runtime.dll", "SegmentPipeline.dll"):
+    for dll in ("Give.Runtime.dll", "SegmentPipeline.dll"):
         require(digest((folder / BIN / dll).read_bytes()) == source["hashes"]["segments/" + dll],
                 "Different deployed assembly")
     return raw, folder
@@ -84,12 +84,12 @@ def measure(root, scratch, workspaces):
     (compiler / "input").mkdir(parents=True)
     shutil.copyfile(PROGRAM, compiler / PROGRAM.name)
     (compiler / "Copy.csproj").write_text(PROJECT)
-    shutil.copyfile(folders[ORDER[0]] / BIN / "Monad.Runtime.dll", compiler / "input/Monad.Runtime.dll")
+    shutil.copyfile(folders[ORDER[0]] / BIN / "Give.Runtime.dll", compiler / "input/Give.Runtime.dll")
     subprocess.run(["dotnet", "build", "-c", "Release", "-m:1", "-v:q", "-nr:false"], cwd=compiler, check=True)
     driver = digest((compiler / "bin/Release/net10.0/Copy.dll").read_bytes())
     for name, folder in folders.items():
         shutil.copytree(compiler / "bin/Release/net10.0", scratch / name)
-        shutil.copyfile(folder / BIN / "Monad.Runtime.dll", scratch / name / "Monad.Runtime.dll")
+        shutil.copyfile(folder / BIN / "Give.Runtime.dll", scratch / name / "Give.Runtime.dll")
     common = os.environ | dict(DOTNET_TieredCompilation="0", DOTNET_CLI_TELEMETRY_OPTOUT="1", LC_ALL="C")
     doc = dict(schema="give.preview.survey-repeat.v1", source=digest(PROGRAM.read_bytes()), driver=driver,
                originals=captures, started=datetime.now(timezone.utc).isoformat(), repeats=[])

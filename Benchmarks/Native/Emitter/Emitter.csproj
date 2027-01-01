@@ -8,6 +8,6 @@
     <InvariantGlobalization>true</InvariantGlobalization>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../../Experiments/Computation/Monad.Computation.csproj" />
+    <ProjectReference Include="../../../Experiments/Computation/Give.Computation.csproj" />
   </ItemGroup>
 </Project>

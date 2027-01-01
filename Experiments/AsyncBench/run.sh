@@ -21,6 +21,6 @@ build_asyncbench_project() {
 }
 printf 'SDK %s\n' "$(dotnet --version)"
 build_asyncbench_project Experiments/Library "$work/tool"
-dotnet "$work/tool/Monad.Library.dll" build Experiments/ClrInterop/Quotes/Quotes.msproj.json "$work/lib" >&2
+dotnet "$work/tool/Give.Library.dll" build Experiments/ClrInterop/Quotes/Quotes.msproj.json "$work/lib" >&2
 build_asyncbench_project Experiments/AsyncBench "$work/bench" -p:QuotesDir="$work/lib"
 dotnet "$work/bench/AsyncBench.dll" "$@"

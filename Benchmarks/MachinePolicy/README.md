@@ -27,14 +27,14 @@ give hints of **8** and **4** workers respectively. A ceiling of 3 selects
 ## Contract and constraints
 
 Accepts a raw v1 or v2 [PlanDocument](../../Experiments/Computation/PlanDocument.cs)
-or the `document` inside `monad.inspect.v1`. Inspection annotations are ignored.
+or the `document` inside `give.inspect.v1`. Inspection annotations are ignored.
 Use `dotnet "$policy" fingerprint "$plan" Encode` to obtain the lowercase
 SHA-256 of the selected named export serialized alone via PlanDocument.Write
 in UTF-8 with LF line endings. A change to operation names, edges or order
 invalidates the profile. The hash cannot identify a changed provider or machine.
 Keep each profile specific to a workload, backend, host and measurement protocol.
 
-See [a training profile](fixtures/unique.json). In `monad.profile.v1`, each
+See [a training profile](fixtures/unique.json). In `give.profile.v1`, each
 sample records requested `workers`, actual peak active workers `peak`, wall
 `elapsedNs`, aggregate process `cpuNs` and `stageNs` keyed by **every Apply
 slot ID**. Use integer nanoseconds and zero for an unexecuted operation.
@@ -49,7 +49,7 @@ worker hint applies to general invocations.
   Prefer the smallest eligible width within one median absolute deviation
   of the lowest score, using that best width's deviation. This tie rule makes
   close choices less aggressive. It provides no statistical confidence interval.
-* `monad.policy.v1` reports candidate scores, exclusion reasons, the largest
+* `give.policy.v1` reports candidate scores, exclusion reasons, the largest
   measured phase and each phase's median saving relative to one worker when
   available. The largest phase can include waits and synchronization. It does
   not establish the dependency critical path. See [Optimizer](../Optimizer)
@@ -74,6 +74,10 @@ This experiment measures no new compiler or scheduler speedup.
 
 The bundled fixtures contain timing summaries only. See [input provenance](../DedupReference/README.md)
 for the generated unique, aligned and zeros controls and the PARSEC simdev input.
+The fixture uses the Give schema identifiers. Only the schema spelling and
+resulting plan digest changed in the plan and training profiles. The samples
+and held-out observations retain the recorded values.
+
 The archived scaling file did not contain an export digest. [extract.py](extract.py)
 pins that file and the associated plan separately. To reproduce the split with
 the original archive, pass `python3 Benchmarks/MachinePolicy/extract.py
@@ -113,14 +117,9 @@ The tests generate their own synthetic controls and require no measurements.
 m=Benchmarks/MachinePolicy
 policy=tmp/artifacts/bin/MachinePolicy/release/MachinePolicy.dll
 python3 -B "$m/test_recommend.py" -v
-python3 -B "$m/recommend.py" "$policy" tmp/round21/dedup.json tmp/round21/comparison.json \
-  --machine round21-host --profile round21-release --limit 8 \
-  --report-sha256 a4f44acbe61a27b4c289f36c4364d84583ece5709318d6c0916f28f3a57cafbb \
-  > tmp/recommend.json
 ```
 
-The last command uses the original local archive. The two inputs are not
-bundled. For new measurements follow the [StreamParity build and preparation
+For new measurements follow the [StreamParity build and preparation
 steps](../StreamParity/README.md#compare-the-stream-policies), then run
 
 ```sh
@@ -141,7 +140,7 @@ It cannot authenticate a manually relabeled report. See
 [DedupReference](../DedupReference/README.md) for upstream provenance and
 input licensing. The replay reads JSON only and redistributes no input data.
 
-### Reading monad.rolling-policy.v1
+### Reading give.rolling-policy.v1
 
 * Each workload keeps its input, native archive and decision hashes. A block
   must contain all four schedules at every measured width and one native
@@ -171,6 +170,12 @@ input licensing. The replay reads JSON only and redistributes no input data.
   winners in the reserved blocks to check this separation.
 
 ### Retrospective check
+
+The Round 21 report and original plan are separate local archives. Replaying
+them requires the original reader and schema. Their SHA-256 digests are
+`a4f44acbe61a27b4c289f36c4364d84583ece5709318d6c0916f28f3a57cafbb` for the
+report and `489094fcbe462bca510772585fb0254a1fc01b678c1e40934457020ca69aa758`
+for the canonical Encode export.
 
 The pinned five-block report contains 160 managed encodes and 20 native
 controls. Training used blocks 0–2 and evaluation used 3–4. The table shows

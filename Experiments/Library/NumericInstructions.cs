@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-namespace Monad.Library;
+namespace Give.Library;
 
 internal abstract partial class NumericTarget
 {
@@ -109,7 +109,7 @@ internal abstract partial class NumericTarget
                     ["intervalTests"] = intervals,
                     ["failureExits"] = compact.Where(i => i.Code == Op.Return && i.Value != 0)
                         .GroupBy(i => i.Value).OrderBy(g => g.Key).Select(g => new { status = g.Key, sites = g.Count() }),
-                    ["closedExpressions"] = ids.Where(id => At(id).Form != Monad.Computation.Form.Constant &&
+                    ["closedExpressions"] = ids.Where(id => At(id).Form != Give.Computation.Form.Constant &&
                         Fact(id).Closed.HasValue).Select(id => new
                         {
                             slot = id, operation = At(id).Name,
@@ -141,7 +141,7 @@ internal abstract partial class NumericTarget
                         sites = loops.OrderBy(p => p.Key).Select(p =>
                         {
                             var site = At(p.Key);
-                            bool range = Monad.Computation.Iteration.IsRange(site.Name);
+                            bool range = Give.Computation.Iteration.IsRange(site.Name);
                             var row = new Dictionary<string,object>
                             {
                                 ["slot"] = p.Key, ["step"] = p.Value.Step, ["bound"] = site.Inputs[range ? 2 : 0],

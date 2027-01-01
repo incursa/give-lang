@@ -10,6 +10,6 @@
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="NativeRules" HintPath="$(RulesDir)/NativeRules.dll" />
-    <Reference Include="Monad.Runtime" HintPath="$(RulesDir)/Monad.Runtime.dll" />
+    <Reference Include="Give.Runtime" HintPath="$(RulesDir)/Give.Runtime.dll" />
   </ItemGroup>
 </Project>

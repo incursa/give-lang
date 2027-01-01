@@ -13,7 +13,7 @@ string Card(string details) {
 2. Choose **Quick Fix** and remove the trailing comma. Save and run again.
 3. Change `json` in the comment to `my.unknown.dialect`. Repeat the first edit. The local checker has no matching service, so the annotation has no effect. Restore the file.
 
-The same check can be switched off under **Give › Embedded Languages: Enabled** (`monadsharp.embeddedLanguages.enabled`). It is enabled by default for annotated parameters only. The shipped local registration is `json`. No network, schema download, database connection, file discovery or command runs as a result of the annotation.
+The same check can be switched off under **Give › Embedded Languages: Enabled** (`give.embeddedLanguages.enabled`). It is enabled by default for annotated parameters only. The shipped local registration is `json`. No network, schema download, database connection, file discovery or command runs as a result of the annotation.
 
 ## How the editor decides
 

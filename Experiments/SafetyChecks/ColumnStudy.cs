@@ -3,10 +3,10 @@
 
 using System.Collections.Immutable;
 using System.Text;
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.Computation.Frozen;
-using Monad.MapExecution;
+using Give.Compiler;
+using Give.Computation;
+using Give.Computation.Frozen;
+using Give.MapExecution;
 
 // Evidence for a test only. No transfer is installed in ScalarProof or the runner.
 internal static class ColumnStudy

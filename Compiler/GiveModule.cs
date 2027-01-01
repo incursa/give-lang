@@ -5,9 +5,9 @@ using System.Collections.Immutable;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using Monad.Computation;
+using Give.Computation;
 
-namespace Monad.Compiler;
+namespace Give.Compiler;
 
 /// <summary>One source library, checked in isolation. Names in signatures
 /// are relative to this exact module. Legacy modules export all declarations.</summary>

@@ -3,7 +3,7 @@
 
 using System.Diagnostics;
 
-namespace Monad.Runtime;
+namespace Give.Runtime;
 
 /// <summary>One observed transition. Ordinals start at zero, sequences and plan slots at one.</summary>
 public sealed record StreamTraceEvent(int Sequence, long Ordinal, int Slot, string Stage, string Phase,
@@ -87,7 +87,7 @@ public sealed class StreamTrace : IDisposable
     public StreamTraceSnapshot Snapshot()
     {
         lock (events)
-            return new("monad.stream.trace.v1", planSha256, export, limit, truncated, [.. events]);
+            return new("give.stream.trace.v1", planSha256, export, limit, truncated, [.. events]);
     }
 
     public void Dispose()

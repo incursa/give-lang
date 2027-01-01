@@ -4,10 +4,10 @@
 using System.Buffers;
 using System.Text;
 using System.Text.RegularExpressions;
-using Monad.Compiler;
-using static Monad.Compiler.TokenKind;
+using Give.Compiler;
+using static Give.Compiler.TokenKind;
 
-namespace Monad;
+namespace Give;
 
 /// <summary>Predict lexical boundaries from a separate grammar, without SyntaxFacts or parser recovery.</summary>
 public static class LexerAdversaryTests
@@ -22,7 +22,7 @@ public static class LexerAdversaryTests
 
     public static void Test()
     {
-        bool stress = Environment.GetEnvironmentVariable("MONADSHARP_STRESS") == "1";
+        bool stress = Environment.GetEnvironmentVariable("GIVE_STRESS") == "1";
         int cases = 0, units = 0, tokens = 0, trivia = 0, diagnostics = 0;
         foreach (string source in Inputs(stress))
         {

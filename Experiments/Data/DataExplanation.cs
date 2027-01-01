@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-using Monad.Compiler;
+using Give.Compiler;
 
-namespace Monad.Data;
+namespace Give.Data;
 
 /// <summary>Evidence captured at the event. Dependencies are slot IDs, including
 /// control and permission edges. A Select lists only its chosen value if known.</summary>

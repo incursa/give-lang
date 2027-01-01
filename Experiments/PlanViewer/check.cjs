@@ -12,7 +12,7 @@ const { execFileSync, spawnSync } = require('node:child_process');
 
 fs.mkdirSync('tmp',{recursive:true});
 const dir = fs.mkdtempSync('tmp/plan-viewer-');
-const cli = 'Experiments/Library/bin/Release/net10.0/Monad.Library.dll';
+const cli = 'Experiments/Library/bin/Release/net10.0/Give.Library.dll';
 const compiler = (...args) => execFileSync('dotnet',[cli,...args],{encoding:'utf8'});
 const build = path.join(__dirname,'build.py');
 
@@ -55,7 +55,7 @@ function fixture(name, base, stream) {
     }));
     const exports = api.exports.map(({name,cpu,stream,graph}) => ({name,cpu,stream,
         slots:graph.nodes.map(({id,location,callSites}) => ({id,location,callSites}))}));
-    const envelope = {schema:'monad.inspect.v1',document,sources,exports};
+    const envelope = {schema:'give.inspect.v1',document,sources,exports};
     const inspect = JSON.parse(compiler('inspect',project,...(stream ? ['--stream',stream] : [])));
     // Compare all original fields with the reconstructed envelope. CIL
     // annotations belong only to inspection and get independent checks below.
@@ -93,7 +93,7 @@ function traceCases() {
         }
         event('input','release');
     }
-    const trace = {schema:'monad.stream.trace.v1',export:name,planSha256:inspect.planSha256,
+    const trace = {schema:'give.stream.trace.v1',export:name,planSha256:inspect.planSha256,
         limit:128,truncated:false,events};
     const prefix = {...trace,truncated:true,limit:2,events:events.slice(0,2)};
     const mutations = [
@@ -226,9 +226,9 @@ int Mirror(int x, int k) {
         assert.equal(proc.stdout.length,0);
     }
     const dialogue = JSON.parse(compiler('plan','Experiments/Dialogue/Rules/Dialogue.msproj.json'));
-    assert.equal(groups.schema,'monad.computation.v2');
+    assert.equal(groups.schema,'give.computation.v2');
     rejects(groups,d=>d.exports[0].plan.steps.at(-1).predecessors.pop());
-    rejects(groups,d=>d.schema='monad.computation.v1');
+    rejects(groups,d=>d.schema='give.computation.v1');
     rejects(groups,d=>d.exports[0].plan.steps[4].activity.groups.push('left'));
     rejects(dialogue,d=>d.exports[0].plan.steps[6].previous=null);
     rejects(dialogue,d=>d.exports[0].plan.roots=[]);
@@ -242,12 +242,12 @@ int Mirror(int x, int k) {
     const ranges = scalarBody('Ranges','string main(string s){return s[1..];}');
     const lengths = JSON.parse(compiler('project-plan','examples/learn/Readings.gv')).body;
     for (const [doc,v] of [[columns,6],[ranges,7],[lengths,8]]) {
-        assert.equal(doc.schema,'monad.computation.v'+v);
+        assert.equal(doc.schema,'give.computation.v'+v);
         page('model-'+v,doc);
-        rejects(doc,d=>d.schema='monad.computation.v'+(v-1));
-        rejects(doc,d=>d.schema='monad.computation.v'+(v+1));
+        rejects(doc,d=>d.schema='give.computation.v'+(v-1));
+        rejects(doc,d=>d.schema='give.computation.v'+(v+1));
     }
-    const record = {schema:'monad.computation.v8',exports:[{name:'Ready',plan:{result:2,roots:[2],
+    const record = {schema:'give.computation.v8',exports:[{name:'Ready',plan:{result:2,roots:[2],
         steps:[{previous:null,activity:{id:1,form:'argument',name:'Parameter',type:'record.Example.Row',
             inputs:[],guards:[],after:[],literal:0}},
         {previous:null,activity:{id:2,form:'apply',name:'RecordReady',type:'int',
@@ -255,15 +255,15 @@ int Mirror(int x, int k) {
     page('record-ready',record);
     rejects(record,d=>d.exports[0].plan.steps[0].activity.type='int');
     record.exports[0].plan.steps[1].activity.name = 'call.Example.RecordReady';
-    record.schema = 'monad.computation.v1';
+    record.schema = 'give.computation.v1';
     page('user-call',record);
     console.log('PASS column, range, length and record construction profiles');
     const boxes = JSON.parse(compiler('project-plan','examples/learn/Boxes.gv')).bodies[0];
     const word = d => d.exports[0].plan.steps.find(s => s.activity.name === 'Text').activity;
-    assert.equal(boxes.schema,'monad.computation.v3');
+    assert.equal(boxes.schema,'give.computation.v3');
     assert.equal(word(boxes).text,'Enter a nonnegative box count.');
     for (const edit of [
-        d=>d.schema='monad.computation.v1',d=>word(d).literal=0,d=>delete word(d).text,
+        d=>d.schema='give.computation.v1',d=>word(d).literal=0,d=>delete word(d).text,
         d=>word(d).text=null,d=>word(d).type='int',d=>word(d).text='\uD800',
         d=>word(d).text='💡'.repeat(262145),d=>d.exports[0].plan.steps[0].activity.text='bad'
     ]) rejects(boxes,edit);

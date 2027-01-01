@@ -7,8 +7,8 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../Compiler/Monad.Compiler.csproj" />
-    <ProjectReference Include="../MapExecution/Monad.MapExecution.csproj" />
+    <ProjectReference Include="../../Compiler/Give.Compiler.csproj" />
+    <ProjectReference Include="../MapExecution/Give.MapExecution.csproj" />
     <None Include="../ConsolePortable/vectors.json" Link="vectors.json" CopyToOutputDirectory="PreserveNewest" />
     <None Update="Welcome.gv;Details.gv" CopyToOutputDirectory="PreserveNewest" />
     <None Update="Style.gv" CopyToOutputDirectory="PreserveNewest" />

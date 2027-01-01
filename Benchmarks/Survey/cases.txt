@@ -27,9 +27,9 @@ cpuchecks dotnet tmp/cpubuild/bin/CpuChecks/release/CpuChecks.dll
 wasm sh Benchmarks/Survey/wasm.sh
 wasmfresh sh Benchmarks/Wasm/harness.sh 970309f
 schedcompile dotnet build Benchmarks/Scheduler -c Release -m:2 --artifacts-path tmp/sched
-scheduler dotnet tmp/sched/bin/Scheduler/release/Monad.Scheduler.dll --bench
-schedchecks dotnet tmp/sched/bin/Scheduler/release/Monad.Scheduler.dll --check
-trace dotnet tmp/sched/bin/Scheduler/release/Monad.Scheduler.dll --trace
+scheduler dotnet tmp/sched/bin/Scheduler/release/Give.Scheduler.dll --bench
+schedchecks dotnet tmp/sched/bin/Scheduler/release/Give.Scheduler.dll --check
+trace dotnet tmp/sched/bin/Scheduler/release/Give.Scheduler.dll --trace
 cputrace dotnet tmp/cpubuild/bin/Cpu/release/Cpu.dll --variant auto --trace
 viewer python3 Benchmarks/Viewer/build.py tmp/survey/trace.out tmp/survey/cputrace.out -o tmp/survey/viewer.html
 viewtest node Benchmarks/Viewer/test.cjs

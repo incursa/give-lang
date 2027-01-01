@@ -10,6 +10,6 @@
   <ItemGroup>
     <Compile Include="../ClrInterop/Consumer/RateJson.cs" Link="RateJson.cs" />
     <Reference Include="Baseline" HintPath="$(BaselineDir)/Baseline.dll" />
-    <Reference Include="Monad.Runtime" HintPath="$(BaselineDir)/Monad.Runtime.dll" />
+    <Reference Include="Give.Runtime" HintPath="$(BaselineDir)/Give.Runtime.dll" />
   </ItemGroup>
 </Project>

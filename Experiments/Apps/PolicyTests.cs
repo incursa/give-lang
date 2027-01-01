@@ -3,7 +3,7 @@
 
 using System.Text.Json;
 
-namespace Monad.Apps;
+namespace Give.Apps;
 
 public static class PolicyTests
 {

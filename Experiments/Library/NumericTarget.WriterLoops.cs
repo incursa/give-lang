@@ -3,9 +3,9 @@
 
 using System.Collections.Immutable;
 using System.Globalization;
-using Monad.Computation;
+using Give.Computation;
 
-namespace Monad.Library;
+namespace Give.Library;
 
 internal abstract partial class NumericTarget
 {

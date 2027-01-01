@@ -1,6 +1,6 @@
 using Give.Bcl;
 using System.Text.Json;
-using Monad.Runtime;
+using Give.Runtime;
 
 if (args.Length is < 1 or > 2)
 {
@@ -21,12 +21,12 @@ try
         if (input.Length > 32 << 20) throw new InvalidDataException("Trace input exceeds 32 MiB.");
         byte[] data = new byte[input.Length];
         input.ReadExactly(data);
-        counts = Monad.Generated.RecordPipeline.Run(data, source, new RangeOptions(4, 1 << 20), default);
+        counts = Give.Generated.RecordPipeline.Run(data, source, new RangeOptions(4, 1 << 20), default);
     }
     else
     {
         counts = LineReduction.RunAtOffsets(input, 3, (block, offset, token) =>
-            Monad.Generated.RecordPipeline.Run(block, source with { ByteOrigin = offset }, new RangeOptions(1, 0), token), workers: 4);
+            Give.Generated.RecordPipeline.Run(block, source with { ByteOrigin = offset }, new RangeOptions(1, 0), token), workers: 4);
     }
     Console.WriteLine(JsonSerializer.Serialize(new { other = counts[0], client = counts[1],
         server = counts[2], trace = trace?.Snapshot() }));

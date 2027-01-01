@@ -95,7 +95,7 @@ class DebugAdapter {
                 reply();
                 return this.advance();
             case 'threads':
-                return reply({ threads: [{ id: threadId, name: 'MonadSharp scheduler' }] });
+                return reply({ threads: [{ id: threadId, name: 'Give scheduler' }] });
             case 'stackTrace': {
                 const frames = this.state().frames;
                 const start = args.startFrame || 0;
@@ -110,7 +110,7 @@ class DebugAdapter {
                 const start = args.start || 0;
                 return reply({ variables: variables.slice(start, args.count ? start + args.count : undefined) });
             }
-            case 'monadsharp/selectEvent':
+            case 'give/selectEvent':
                 if (this.mode !== 'stopped') throw new Error('Scheduler is not stopped.');
                 if (!Number.isInteger(args.index) || args.index < 0 || args.index >= this.events.length)
                     throw new Error('Select a recorded transition.');

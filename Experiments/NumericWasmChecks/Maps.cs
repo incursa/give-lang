@@ -5,9 +5,9 @@ using System.Buffers.Binary;
 using System.Reflection;
 using System.Text;
 using System.Text.Json;
-using Monad.Computation;
-using Monad.Library;
-using Monad.MapExecution;
+using Give.Computation;
+using Give.Library;
+using Give.MapExecution;
 
 internal static partial class TypedChecks
 {
@@ -57,7 +57,7 @@ internal static partial class TypedChecks
             if (!wasm.SequenceEqual(NumericWasm.EmitMap(original))) throw new Exception($"Unstable {name} image.");
             Func<int[], CancellationToken, int[]>? invoke = null;
             if (supportsCil)
-                invoke = Assembly.Load(Cil.EmitMap(plan)).GetType("Monad.Generated.IntegerMap")!
+                invoke = Assembly.Load(Cil.EmitMap(plan)).GetType("Give.Generated.IntegerMap")!
                     .GetMethod("Run")!.CreateDelegate<Func<int[], CancellationToken, int[]>>();
             else
             {

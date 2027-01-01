@@ -8,7 +8,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="Callbacks" HintPath="Callbacks.dll" />
-    <Reference Include="Monad.Runtime" HintPath="Monad.Runtime.dll" />
+    <Reference Include="Give.Runtime" HintPath="Give.Runtime.dll" />
     <Reference Include="matrix/*.dll" />
   </ItemGroup>
 </Project>

@@ -14,8 +14,8 @@ import tempfile
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-CLI = HERE / "bin/Release/net10.0/Monad.ClrDiscovery.dll"
-SCHEMA = "monadsharp.clr-discovery.v1"
+CLI = HERE / "bin/Release/net10.0/Give.ClrDiscovery.dll"
+SCHEMA = "give.clr-discovery.v1"
 KINDS = {"int": "int", "text": "string", "bytes": "byte[]", "lines": "string[]"}
 
 
@@ -162,7 +162,7 @@ def compile_adapters(work, rows, library):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--library", type=Path, help="Also check the reviewed fixture against Monad.Library.dll")
+    parser.add_argument("--library", type=Path, help="Also check the reviewed fixture against Give.Library.dll")
     args = parser.parse_args()
     build(HERE / "ClrDiscovery.csproj")
     scratch = ROOT / "tmp"

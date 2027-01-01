@@ -29,7 +29,7 @@ async function check(root) {
     async function add(dir,text) {
         await fs.mkdir(path.join(root,dir));
         const uri=file(path.join(root,dir,'Main.gv'));
-        const doc={uri,version:1,languageId:'monadsharp',text,getText:()=>doc.text};
+        const doc={uri,version:1,languageId:'give',text,getText:()=>doc.text};
         docs.push(doc);
         await fs.writeFile(uri.fsPath,'\uFEFF'+text);
         return doc;
@@ -55,9 +55,9 @@ async function check(root) {
     const lines=[],alerts=[];
     let invoke,run,component,gate,mutate,before,cancel,launches=0;
     api.commands={registerCommand:(name,fn)=>{
-        if (name==='monadsharp.runGiveInput') run=fn;
-        else if (name==='monadsharp.testGiveComponent') component=fn;
-        else { assert.equal(name,'monadsharp.testGiveBound'); invoke=fn; }
+        if (name==='give.runGiveInput') run=fn;
+        else if (name==='give.testGiveComponent') component=fn;
+        else { assert.equal(name,'give.testGiveBound'); invoke=fn; }
     }};
     api.CancellationTokenSource=class {
         listeners=new api.EventEmitter();

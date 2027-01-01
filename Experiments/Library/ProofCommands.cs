@@ -3,10 +3,10 @@
 
 using System.Collections.Immutable;
 using System.Text;
-using Monad.Compiler;
-using Monad.Computation.Proofs;
+using Give.Compiler;
+using Give.Computation.Proofs;
 
-namespace Monad.Library;
+namespace Give.Library;
 
 internal static class ProofCommands
 {

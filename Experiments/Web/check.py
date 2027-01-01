@@ -19,7 +19,7 @@ from tempfile import mkdtemp
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 LEARN = ROOT / "examples/learn"
-LIB = ROOT / "Experiments/Library/bin/Release/net10.0/Monad.Library.dll"
+LIB = ROOT / "Experiments/Library/bin/Release/net10.0/Give.Library.dll"
 FILES = {"GiveHttp.dll", "GiveHttp.deps.json", "GiveHttp.runtimeconfig.json", "GiveNumeric.dll", "api.json"}
 
 
@@ -283,7 +283,7 @@ def lengths(work, batch):
     require(b"6 cases, checked and prepared" in saved, saved)
     deploy(work, "Bench", source, main, module, True, batch)
     digest = sha256((work / "checked-Bench-1600.json").read_bytes()).hexdigest()
-    require(digest == "78343e1ff5fbaa4db484c932a4bd0f2e3ad068ac478d30627cd4d89a3a5d1bf4", digest)
+    require(digest == "8ec816f3af9dd37d672da5767efdc13a08b2a4199d68839d8812652323ed14ad", digest)
     source.write_text(library.replace("    return", "\n    return"))
     trace = json.loads(run("dotnet", LIB, "linked-source-trace", source, main, "-", data=b"8454661\n"))
     require(trace["failure"] == "Overflow" and trace["planSha256"] == digest and

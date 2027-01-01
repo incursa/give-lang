@@ -1,9 +1,9 @@
 using System.Text.Json;
-using Monad.Computation;
+using Give.Computation;
 using Stopwatch = System.Diagnostics.Stopwatch;
-using static Monad.Scheduler.Workloads;
+using static Give.Scheduler.Workloads;
 
-namespace Monad.Scheduler;
+namespace Give.Scheduler;
 
 internal static class Program
 {
@@ -77,7 +77,7 @@ internal static class Program
             rows.Add(new Trial(variant, Long, workers, true).Sample(result));
         Print(new
         {
-            schema = "monad.scheduler.samples.v1", runtime = Environment.Version.ToString(),
+            schema = "give.scheduler.samples.v1", runtime = Environment.Version.ToString(),
             processors = Environment.ProcessorCount, stopwatchHz = Stopwatch.Frequency,
             grainRounds = Grain, seeds = Seeds, rows
         });
@@ -92,7 +92,7 @@ internal static class Program
         if (!report.Success || report.Skipped != 1) throw new InvalidDataException("Skew execution failed.");
         Print(new
         {
-            schema = "monad.scheduler.trace.v1", @case = "skew", track = "B", workers,
+            schema = "give.scheduler.trace.v1", @case = "skew", track = "B", workers,
             report.ElapsedNs, report.Started, report.Completed, report.Skipped, report.Blocked,
             report.Peak, report.Queued, nodes = report.Trace
         });

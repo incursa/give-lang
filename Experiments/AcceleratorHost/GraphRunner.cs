@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Runtime.ExceptionServices;
-using Monad.Library;
+using Give.Library;
 
-namespace Monad.AcceleratorHost;
+namespace Give.AcceleratorHost;
 
 internal enum Mode { Cpu, Device, Compare, Automatic }
 

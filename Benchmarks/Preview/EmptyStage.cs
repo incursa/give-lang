@@ -3,9 +3,9 @@ using System.Reflection;
 using System.Security.Cryptography;
 using System.Text.Json;
 using Give.Bcl;
-using Monad.Computation;
-using Monad.Library;
-using Monad.Runtime;
+using Give.Computation;
+using Give.Library;
+using Give.Runtime;
 
 const int Count = 65536;
 byte[] document = File.ReadAllBytes(args.Single());
@@ -13,7 +13,7 @@ var plan = PipelinePlan.Read(document);
 if (plan.Take != null || plan.Bins != 1 || plan.Reduction != "sum" || Environment.ProcessorCount != 1)
     throw new InvalidDataException("Expected the full single-worker sum.");
 byte[] image = Cil.EmitPipeline(plan);
-var execute = Assembly.Load(image).GetType("Monad.Generated.RecordPipeline")!
+var execute = Assembly.Load(image).GetType("Give.Generated.RecordPipeline")!
     .GetMethod("Run")!.CreateDelegate<Execute>();
 var source = new RecordSource("Lines.NextBlock", "Lines.NextLine", 1, "Numbers.Int32",
     Records.NextBlock, Records.NextLine, Records.Int32);

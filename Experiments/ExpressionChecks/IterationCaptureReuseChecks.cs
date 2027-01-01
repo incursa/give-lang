@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Reflection;
-using Monad.Computation;
-using Monad.Compiler;
-using Monad.Computation.Frozen;
-using Monad.MapExecution;
+using Give.Computation;
+using Give.Compiler;
+using Give.Computation.Frozen;
+using Give.MapExecution;
 
 internal static class IterationCaptureReuseChecks
 {

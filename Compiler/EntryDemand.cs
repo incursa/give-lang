@@ -4,9 +4,9 @@
 using System.Collections.Immutable;
 using System.Globalization;
 using System.Numerics;
-using Monad.Computation;
+using Give.Computation;
 
-namespace Monad.Compiler;
+namespace Give.Compiler;
 
 // Backward may-demand on a verified, closed package. No predicate is assumed
 // constant here. Any simplification of unreachable branches belongs upstream.

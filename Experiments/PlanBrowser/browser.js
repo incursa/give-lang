@@ -211,7 +211,7 @@
             tails.delete(result);
             if (!equal(roots, [result, ...[...tails].sort((a, b) => a - b)])) throw new TypeError("Invalid roots.");
         }
-        if (document.schema !== "monad.computation.v" + version)
+        if (document.schema !== "give.computation.v" + version)
             throw new TypeError("Invalid plan schema for receiver groups or literal constants.");
         return decoded;
     }

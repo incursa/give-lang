@@ -58,7 +58,7 @@ async function test(root) {
         const filename=path.join(folder,'Compare.gv');
         await fs.writeFile(filename,source);
         await fs.writeFile(filename+'.json',manifest);
-        const doc={uri:file(filename),languageId:'monadsharp',version:1,getText:()=>source};
+        const doc={uri:file(filename),languageId:'give',version:1,getText:()=>source};
         docs.push(doc);
         profiles.projects.set(doc,manifest);
         return doc;

@@ -4,7 +4,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace Monad.Library;
+namespace Give.Library;
 
 internal enum CpuProfile { Portable, Arm64, Arm64AdvSimd, X64, X64Ssse3 }
 

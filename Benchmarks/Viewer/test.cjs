@@ -11,7 +11,7 @@ function fixture() {
     function node(id, worker, readyNs, startNs, endNs, deps = []) {
         return { id, name:'task ' + id, worker, readyNs, startNs, endNs, deps, state:'ok' };
     }
-    return { schema:'monad.scheduler.trace.v1', case:'Test only', elapsedNs:10, workers:2,
+    return { schema:'give.scheduler.trace.v1', case:'Test only', elapsedNs:10, workers:2,
         nodes:[node(1,0,0,1,4), node(2,1,0,2,5), node(3,0,5,6,8,[1,2]), node(4,0,8,8,9,[3]),
             {id:5, state:'skipped', name:'unused', deps:[1]}] };
 }
@@ -52,7 +52,7 @@ function check() {
     invalid(d=>d.nodes[2].readyNs=Number.MAX_SAFE_INTEGER+1,/integer/);
     const event = {Export:'Pair',Slot:4,Thread:8,Reason:'parallel',Phase:'start',Nanoseconds:3};
     const events = [event,{...event,Phase:'end',Nanoseconds:9}];
-    for (const input of [events,{events},{schema:'monadsharp.cpu-a.v1', trace:{events}}]) {
+    for (const input of [events,{events},{schema:'give.cpu-a.v1', trace:{events}}]) {
         const model = analyze(input);
         assert.deepEqual([model.peak,model.work,model.critical,model.potential,model.elapsed,model.skipped],
             [1,6,null,null,null,null]);

@@ -15,7 +15,7 @@ const {squares,bins,split} = require('./linkedBuildSamples.cjs');
 module.exports = async function linkedBuildHost(api,until,root,extension) {
     const box=process.env.GIVE_BOX;
     const dir=await fs.mkdtemp(path.join(root,'tmp/Compiler recording '));
-    const command=(name,...args)=>api.commands.executeCommand('monadsharp.'+name,...args);
+    const command=(name,...args)=>api.commands.executeCommand('give.'+name,...args);
     const calls=()=>fs.readFile(path.join(box,'calls'),'utf8');
     const before=await calls();
     const replay=require('./linkedSession.cjs')(api,until);
@@ -35,7 +35,7 @@ module.exports = async function linkedBuildHost(api,until,root,extension) {
         return doc;
     }
     async function pack(doc,filename) {
-        const bytes=execFileSync(process.env.REAL_DOTNET,[path.join(extension,'server/tools/Monad.Library.dll'),
+        const bytes=execFileSync(process.env.REAL_DOTNET,[path.join(extension,'server/tools/Give.Library.dll'),
             'pack','MathTools',doc.fileName]);
         const uri=api.Uri.file(path.join(box,filename));
         await fs.writeFile(uri.fsPath,bytes);

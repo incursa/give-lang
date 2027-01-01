@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text;
-using Monad.AcceleratorHost;
-using Monad.Library;
-using Monad.MapExecution;
+using Give.AcceleratorHost;
+using Give.Library;
+using Give.MapExecution;
 
 internal static partial class Checks
 {

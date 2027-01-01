@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-namespace Monad.MapExecution;
+namespace Give.MapExecution;
 
 public sealed partial class CompiledColumns
 {

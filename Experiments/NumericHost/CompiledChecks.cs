@@ -17,7 +17,7 @@ using System.Text.Json;
 
 if (args is not ([] or ["--aot"])) throw new ArgumentException("Expected [--aot].");
 var experiments = Path.GetFullPath("Experiments");
-var driver = Path.Combine(experiments, "Library/bin/Release/net10.0/Monad.Library.dll");
+var driver = Path.Combine(experiments, "Library/bin/Release/net10.0/Give.Library.dll");
 var kit = Path.Combine(experiments, "OfflineKit");
 var host = Path.Combine(experiments, "NumericHost");
 var work = Directory.CreateTempSubdirectory("give-compiled-");
@@ -88,8 +88,8 @@ string Compile(string plan, string program)
     if (program == "numeric") Inventory(folder, file, "api.json");
     else
     {
-        Inventory(folder, file, "api.json", "GiveConsole.runtimeconfig.json", "Monad.Runtime.dll");
-        Inspect(Path.Combine(folder, "Monad.Runtime.dll"),
+        Inventory(folder, file, "api.json", "GiveConsole.runtimeconfig.json", "Give.Runtime.dll");
+        Inspect(Path.Combine(folder, "Give.Runtime.dll"),
             unicodeTable: Path.Combine(experiments, "ConsolePortable", "unicode17.json"));
     }
     var dll = Path.Combine(folder, file);
@@ -188,7 +188,7 @@ void ManagedHost(string dll, string edges, string toggle)
     Build("00");
     Inventory(app, "GiveApp.dll", "GiveApp.runtimeconfig.json", "GiveApp.deps.json", "GiveNumeric.dll");
     var assembly = Inspect(client, "GiveNumeric");
-    Check(assembly.GetType("Checked") == null && !File.ReadAllText(Path.Combine(app, "GiveApp.deps.json")).Contains("Monad."),
+    Check(assembly.GetType("Checked") == null && !File.ReadAllText(Path.Combine(app, "GiveApp.deps.json")).Contains("Give."),
         "Checked host in compiled deployment.");
     Check(Digest(Path.Combine(app, "GiveNumeric.dll")) == Digest(dll), "C# client bound the wrong kernel.");
     Rows("dotnet", [client]);
@@ -245,7 +245,7 @@ try
     sources.Delete(recursive: true);
     var numeric = Compile(price, "numeric");
     var console = Compile(shop, "console");
-    Inspect(console, "Monad.Runtime");
+    Inspect(console, "Give.Runtime");
     var type = Inspect(numeric).GetType("Give.Generated.Numeric", throwOnError: true)!;
     var method = type.GetMethod("Run", BindingFlags.Public | BindingFlags.Static)!;
     Check(method.GetParameters() is [{ Name: "input", IsIn: true }, { Name: "value", IsOut: true }], "Numeric ABI changed.");

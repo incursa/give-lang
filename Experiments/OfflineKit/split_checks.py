@@ -28,7 +28,7 @@ def prepare(call, kit, project, inbox, env, native):
         shutil.copytree(project / folder, inbox / folder)
 
     # Only the command-line final newline differs from the checked package.
-    reference = subprocess.run([kit / "libexec/Monad.Library", "console-plan", *pair],
+    reference = subprocess.run([kit / "libexec/Give.Library", "console-plan", *pair],
                                env=env, cwd=project, capture_output=True, timeout=15, check=True).stdout
     folder, exe = project / "Split folder", project / "Split shop"
     call("build", *pair, folder)

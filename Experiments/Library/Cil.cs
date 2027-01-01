@@ -8,11 +8,11 @@ using System.Reflection.Metadata;
 using System.Reflection.Metadata.Ecma335;
 using System.Reflection.PortableExecutable;
 using System.Security.Cryptography;
-using Monad.Compiler;
-using Monad.Computation;
-using RuntimeLibrary = Monad.Runtime.Library;
+using Give.Compiler;
+using Give.Computation;
+using RuntimeLibrary = Give.Runtime.Library;
 
-namespace Monad.Library;
+namespace Give.Library;
 
 /// <summary>Persist verified library graphs as ordinary static CLR methods.</summary>
 public static partial class Cil
@@ -32,7 +32,7 @@ public static partial class Cil
     public static byte[] Emit(string assemblyName, string typeName, ImmutableArray<LibraryFunction> functions,
         string? stream = null)
     {
-        if (!QualifiedName(assemblyName) || assemblyName.Equals("Monad.Runtime", StringComparison.OrdinalIgnoreCase) ||
+        if (!QualifiedName(assemblyName) || assemblyName.Equals("Give.Runtime", StringComparison.OrdinalIgnoreCase) ||
             assemblyName.Equals("System.Runtime", StringComparison.OrdinalIgnoreCase) ||
             assemblyName.Equals("System.Private.CoreLib", StringComparison.OrdinalIgnoreCase))
             throw new InvalidDataException("Invalid or reserved library assembly name.");
@@ -168,7 +168,7 @@ public static partial class Cil
     private static Type CallbackType(ClrImport import)
     {
         var type = CallbackRuntimeType(import);
-        return Contract(import.Groups.IsDefault ? type : typeof(Monad.Runtime.ResourceMethod<>).MakeGenericType(type));
+        return Contract(import.Groups.IsDefault ? type : typeof(Give.Runtime.ResourceMethod<>).MakeGenericType(type));
     }
 
     private static bool QualifiedName(string name) => name is { Length: > 0 and <= 200 } &&

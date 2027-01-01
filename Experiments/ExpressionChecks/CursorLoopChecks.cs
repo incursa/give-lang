@@ -3,9 +3,9 @@
 
 using System.Security.Cryptography;
 using System.Text;
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.MapExecution;
+using Give.Compiler;
+using Give.Computation;
+using Give.MapExecution;
 
 // Use the same independent runner matrix as an explicit signed range.
 // The iteration cursor counts tests, not the number of positions consumed.

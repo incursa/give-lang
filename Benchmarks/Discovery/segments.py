@@ -18,7 +18,7 @@ def main():
     work = tempfile.mkdtemp(dir=ROOT / "tmp", prefix="segments-")
     work = Path(work)
     old = build(work)
-    compiler = work / "bin/Library/release/Monad.Library.dll"
+    compiler = work / "bin/Library/release/Give.Library.dll"
     plan = work / "frames.json"
     plan.write_text(execute("dotnet", compiler, "project-plan", HERE / "Frames.gv"))
     rules = work / "segments"
@@ -28,7 +28,7 @@ def main():
                 f"-p:RuleDir={rules}", "-v:q")
     host = work / "bin/SegmentHost/release/SegmentHost.dll"
     runner = work / "bin/RecordRunner/release/RecordRunner.dll"
-    if any((host.parent / ("Monad." + name + ".dll")).exists()
+    if any((host.parent / ("Give." + name + ".dll")).exists()
            for name in ["Compiler", "Library", "Computation", "MapExecution"]):
         raise RuntimeError("Compiler or graph interpreter leaked into segment host")
     frames = generate()
@@ -81,7 +81,7 @@ def main():
                     raise ValueError(f"Incorrect output in {arm}")
                 launches.append(dict(round=n, arm=arm, ns=ns, stdoutSha256=sha(text.encode())))
         medians = {arm: statistics.median(s["ns"] for s in launches if s["arm"] == arm) for arm in variants}
-    artifacts = [plan, path, rules / "SegmentPipeline.dll", rules / "Monad.Runtime.dll", host, old,
+    artifacts = [plan, path, rules / "SegmentPipeline.dll", rules / "Give.Runtime.dll", host, old,
                  host.parent / "RecordBcl.dll", old.parent / "BlackFrame.dll"]
     evidence = dict(schema="give.frame-study.v1", host=platform.platform(), sdk=execute("dotnet", "--version").strip(),
                     ffmpeg=None if args.offline else execute("ffmpeg", "-version").splitlines()[0],

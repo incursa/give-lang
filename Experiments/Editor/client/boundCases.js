@@ -40,9 +40,9 @@ function register(api,context,folder,messages) {
     const {window} = api;
     let active;
     context.subscriptions.push({dispose:()=>active?.cancel()},
-        api.commands.registerCommand('monadsharp.testGiveBound',()=>execute('test')),
-        api.commands.registerCommand('monadsharp.testGiveComponent',()=>execute('component')),
-        api.commands.registerCommand('monadsharp.runGiveInput',suggestion=>execute('input',suggestion)));
+        api.commands.registerCommand('give.testGiveBound',()=>execute('test')),
+        api.commands.registerCommand('give.testGiveComponent',()=>execute('component')),
+        api.commands.registerCommand('give.runGiveInput',suggestion=>execute('input',suggestion)));
     async function execute(action,suggestion) {
         const run = action === 'input';
         if (active) {

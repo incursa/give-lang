@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-namespace Monad.RecoveryPilot;
+namespace Give.RecoveryPilot;
 
 internal sealed record Request(Guid Session, string Operation, Item? Item = null, Guid Key = default, string? Source = null,
     string? Pause = null);

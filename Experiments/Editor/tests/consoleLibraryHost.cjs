@@ -16,9 +16,9 @@ module.exports = async function consoleLibraryHost(api,until,root,extension) {
     const box = process.env.GIVE_BOX;
     const dir = await fs.mkdtemp(path.join(root,'tmp/Console library '));
     const sample = path.resolve(__dirname,'../../../examples/learn/ConsoleLibrary');
-    const cmd = (name,...args)=>api.commands.executeCommand('monadsharp.'+name,...args);
+    const cmd = (name,...args)=>api.commands.executeCommand('give.'+name,...args);
     const compile = async (...args)=>(await promisify(execFile)(process.env.REAL_DOTNET,
-        [path.join(extension,'server/tools/Monad.Library.dll'),...args],{encoding:'buffer'})).stdout;
+        [path.join(extension,'server/tools/Give.Library.dll'),...args],{encoding:'buffer'})).stdout;
     const digest = bytes=>createHash('sha256').update(bytes).digest('hex');
     const read = file=>fs.readFile(path.join(box,file),'utf8');
     const output = re=>api.workspace.textDocuments.some(d=>d.uri.scheme==='output' && re.test(d.getText()));
@@ -31,7 +31,7 @@ module.exports = async function consoleLibraryHost(api,until,root,extension) {
         const doc=await api.workspace.openTextDocument(api.Uri.file(file));
         docs.push(doc);
         await show(doc);
-        assert.equal(doc.languageId,'monadsharp');
+        assert.equal(doc.languageId,'give');
         return doc;
     };
     const pack = async (doc,name)=>{

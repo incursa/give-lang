@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Collections.Immutable;
-using Monad.Computation;
-using Expr = Monad.Library.ByteTransform.Expr;
+using Give.Computation;
+using Expr = Give.Library.ByteTransform.Expr;
 
-namespace Monad.Library;
+namespace Give.Library;
 
 /// <summary>A pure byte DAG derived from an existing package. Arguments occupy the
 /// first slots. Remaining slots are topologically ordered, including joins.</summary>

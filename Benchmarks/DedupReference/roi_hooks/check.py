@@ -16,7 +16,7 @@ def invoke(root, binary, *args):
     process = subprocess.run([WORK / "bin" / binary, *args], cwd=root, capture_output=True,
                              check=True, timeout=60)
     if binary.endswith("-roi"):
-        match = re.fullmatch(rb'MONAD_ROI (\{"wall_ns":[0-9]+,"cpu_ns":[0-9]+\})\n',
+        match = re.fullmatch(rb'GIVE_ROI (\{"wall_ns":[0-9]+,"cpu_ns":[0-9]+\})\n',
                              process.stderr)
         require(match, f"Unexpected stderr from {binary}: {process.stderr!r}")
         clocks = json.loads(match[1])

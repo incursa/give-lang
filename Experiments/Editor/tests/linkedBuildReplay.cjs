@@ -60,7 +60,7 @@ async function test(dir) {
             const where = path.join(folder,name);
             await fs.mkdir(where,{recursive:true});
             const filename = path.join(where,'Exercise.gv');
-            const d = {fileName:filename,uri:file(filename),languageId:'monadsharp',version:1,getText:()=>text};
+            const d = {fileName:filename,uri:file(filename),languageId:'give',version:1,getText:()=>text};
             await fs.writeFile(filename,'\uFEFF'+text);
             if (project) {
                 const manifest = JSON.stringify({schema:'give.project.v3',source:'Exercise.gv'});

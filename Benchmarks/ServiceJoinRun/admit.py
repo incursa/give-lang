@@ -54,10 +54,10 @@ def files(out):
                                      for p in root.rglob("*") if p.is_file()}
             require("JoinRun" in deployment[build][rt], "missing executable")
         jit = deployment[build]["jit"]
-        require(jit["MatchedFlows.dll"] == cold.FLOW and jit["Monad.Runtime.dll"] == RUNTIME[build],
+        require(jit["MatchedFlows.dll"] == cold.FLOW and jit["Give.Runtime.dll"] == RUNTIME[build],
                 "production DLL")
     require(deployment["stage27"]["jit"] == {**deployment["join03"]["jit"],
-            "Monad.Runtime.dll": RUNTIME["stage27"]}, "caller drift")
+            "Give.Runtime.dll": RUNTIME["stage27"]}, "caller drift")
     require(deployment["stage27"]["aot"]["JoinRun"] != deployment["join03"]["aot"]["JoinRun"],
             "identical native images")
     return dict(input=guard_files, deployments=deployment)

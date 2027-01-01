@@ -40,7 +40,7 @@ function projectSync(api, client, update, safety) {
     const attached = new WeakSet();
     const confirmed = new WeakSet();
     async function sync(doc, diskNotice = false) {
-        if (doc.isClosed || doc.languageId !== 'monadsharp' || !/\.(gv|give)$/.test(doc.uri.fsPath)) return;
+        if (doc.isClosed || doc.languageId !== 'give' || !/\.(gv|give)$/.test(doc.uri.fsPath)) return;
         safety.clear(doc);
         const token = {};
         pending.set(doc,token);
@@ -74,7 +74,7 @@ function projectSync(api, client, update, safety) {
         if (manifest !== null) attached.add(doc);
         const textDocument = {uri:doc.uri.toString(),version:doc.version};
         try {
-            await client.sendRequest('monadsharp/giveProject',{textDocument,manifest});
+            await client.sendRequest('give/giveProject',{textDocument,manifest});
             if (doc.isClosed || pending.get(doc) !== token) return;
             // Only offer a saved Run after the server has accepted the same
             // project. A superseded reply cannot restore a detached project.
@@ -147,7 +147,7 @@ function setup(api, context, client, update, appPaths, editorFor, running, safet
     // only its own selection, never a successful replacement.
     let changes = Promise.resolve();
     function openMembers(manifest, library) {
-        return api.workspace.textDocuments.filter(doc => !doc.isClosed && doc.languageId === 'monadsharp' &&
+        return api.workspace.textDocuments.filter(doc => !doc.isClosed && doc.languageId === 'give' &&
             doc.uri.scheme === 'file' && !doc.uri.authority && doc.uri.fsPath.endsWith('.gv') &&
             profiles.selection(doc) === 'auto' && (manifest || library || !profiles.projects.has(doc)));
     }
@@ -207,7 +207,7 @@ function setup(api, context, client, update, appPaths, editorFor, running, safet
             if (manifest) request.application = {uri:manifest.uri.toString(), manifest:manifest.getText()};
             if (!detach && !manifest) request.library = library?.library ?? {modules:[],recordEntries:[]};
             folder?.check();
-            const {id, ...reply} = await client.sendRequest('monadsharp/givePackage', request);
+            const {id, ...reply} = await client.sendRequest('give/givePackage', request);
             folder?.check();
             safety.clear();
             profiles.clearPackage();
@@ -246,7 +246,7 @@ function setup(api, context, client, update, appPaths, editorFor, running, safet
     const checking = new WeakSet();
     async function checkFrozen(target) {
         const doc = editorFor(target)?.document;
-        if (!doc || doc.languageId !== 'monadsharp' || doc.uri.scheme !== 'file' || doc.uri.authority ||
+        if (!doc || doc.languageId !== 'give' || doc.uri.scheme !== 'file' || doc.uri.authority ||
             !/\.(gv|give)$/.test(doc.uri.fsPath) || !api.workspace.isTrusted || api.env.remoteName ||
             profiles.selection(doc) !== 'auto' || profiles.members.has(doc))
             throw new Error('Open a standalone .gv source in Auto in a trusted local workspace.');
@@ -259,7 +259,7 @@ function setup(api, context, client, update, appPaths, editorFor, running, safet
         checking.add(doc);
         try {
             const expectedManifest = profiles.projects.get(doc) ?? null;
-            const result = await client.sendRequest('monadsharp/checkFrozen',{textDocument,expectedManifest});
+            const result = await client.sendRequest('give/checkFrozen',{textDocument,expectedManifest});
             if (doc.isClosed || doc.version !== version || profiles.members.has(doc) || pending.get(doc) !== project)
                 return;
             current();
@@ -298,16 +298,16 @@ function setup(api, context, client, update, appPaths, editorFor, running, safet
         api.workspace.registerTextDocumentContentProvider('give-module', {
             provideTextDocumentContent:moduleText
         }),
-        api.commands.registerCommand('monadsharp.explainDivisionSafety', async () => {
+        api.commands.registerCommand('give.explainDivisionSafety', async () => {
             const doc = api.window.activeTextEditor?.document;
             try { return await safety.explain(doc,pending.get(doc)?.ready); }
             catch (error) { api.window.showErrorMessage('Give · ' + error.message); }
         }),
-        api.commands.registerCommand('monadsharp.checkFrozen', async target => {
+        api.commands.registerCommand('give.checkFrozen', async target => {
             try { return await checkFrozen(target); }
             catch (error) { api.window.showErrorMessage('Give · ' + error.message); }
         }),
-        api.commands.registerCommand('monadsharp.bindGiveLibrary', async options => {
+        api.commands.registerCommand('give.bindGiveLibrary', async options => {
             try {
                 if (folder && (options?.modules?.length || options?.recordEntries?.length))
                     throw new Error(require('./folderSession').sources);
@@ -315,24 +315,24 @@ function setup(api, context, client, update, appPaths, editorFor, running, safet
                 if (selection) return bindPackage(false,options?.sources,undefined,selection);
             } catch (error) { api.window.showErrorMessage('Give library · ' + error.message); }
         }),
-        api.commands.registerCommand('monadsharp.replayGiveLinked', async options => {
+        api.commands.registerCommand('give.replayGiveLinked', async options => {
             try {
                 const doc = editorFor(options)?.document;
                 return await require('./linkedReplay').record(api,context,appPaths,doc,options?.input,launchReplay);
             } catch (error) { void api.window.showErrorMessage('Give linked replay · ' + error.message); }
         }),
-        api.commands.registerCommand('monadsharp.showGiveReplaySite', async () => {
+        api.commands.registerCommand('give.showGiveReplaySite', async () => {
             try { return await launchReplay.showSite(); }
             catch (error) { void api.window.showErrorMessage('Give linked replay · ' + error.message); }
         }),
-        api.commands.registerCommand('monadsharp.runGivePackage', async options => {
+        api.commands.registerCommand('give.runGivePackage', async options => {
             try {
                 return await packageRun.run(api,context,client,appPaths,editorFor(options)?.document,options,read);
             } catch (error) { api.window.showErrorMessage('Give package · ' + error.message); }
         }),
-        api.commands.registerCommand('monadsharp.bindGivePackage', uris => bindPackage(false, uris)),
-        api.commands.registerCommand('monadsharp.bindGiveApplication', bindApplication),
-        api.commands.registerCommand('monadsharp.detachGivePackage', () => bindPackage(true)),
+        api.commands.registerCommand('give.bindGivePackage', uris => bindPackage(false, uris)),
+        api.commands.registerCommand('give.bindGiveApplication', bindApplication),
+        api.commands.registerCommand('give.detachGivePackage', () => bindPackage(true)),
         watcher, watcher.onDidChange(uri => changed(uri,true)), watcher.onDidCreate(uri => changed(uri,true)),
         watcher.onDidDelete(changed), api.workspace.onDidGrantWorkspaceTrust(refresh),
         client.onDidChangeState(e => { if (e.newState === running) return refresh(); }),
@@ -344,7 +344,7 @@ function setup(api, context, client, update, appPaths, editorFor, running, safet
         }),
         api.workspace.onDidCloseTextDocument(d => { invalidate(d); return changed(d.uri); }),
         ...Object.entries({runGive:false, replayGive:true, replayGiveBuild:'build', replayGiveRun:'last'})
-            .map(([action,mode]) => api.commands.registerCommand('monadsharp.' + action, options =>
+            .map(([action,mode]) => api.commands.registerCommand('give.' + action, options =>
                 runCommand(api, context, client, appPaths, editorFor(options)?.document, options?.input,
                     mode, messages, launchReplay))));
     return refresh();
@@ -359,8 +359,8 @@ async function recovery(api, doc, replay, message) {
     const action = await api.window.showErrorMessage('Give · ' + message, 'Show Problems', retry);
     if (action === 'Show Problems') await api.commands.executeCommand('workbench.actions.view.problems');
     if (action === retry && !doc.isClosed && api.window.visibleTextEditors.some(e=>e.document===doc))
-        await api.commands.executeCommand(replay === 'build' ? 'monadsharp.replayGiveBuild' :
-            replay ? 'monadsharp.replayGive' : 'monadsharp.runGive', doc.uri);
+        await api.commands.executeCommand(replay === 'build' ? 'give.replayGiveBuild' :
+            replay ? 'give.replayGive' : 'give.runGive', doc.uri);
 }
 
 async function runCommand(api, context, client, appPaths, doc, input, replay, messages, launchReplay) {
@@ -468,7 +468,7 @@ function writeConsole(messages,result) {
 
 // Bound only the server request. Waiting for user input has no deadline, and
 // a late server reply must never continue into the launcher.
-async function entry(client, params, token, method='monadsharp/profile') {
+async function entry(client, params, token, method='give/profile') {
     let timer, cancel;
     try {
         return await Promise.race([client.sendRequest(method,params,token), new Promise((_,reject) => {
@@ -504,7 +504,7 @@ async function invoke(api, context, client, appPaths, doc, supplied, replay, tok
     }
     // The ordinary entry check rejects failing initializers before a replay
     // can see them. Build recording needs no runtime entry or arguments.
-    const reply = project ? await entry(client,project.request,token,'monadsharp/giveConsolePlan') :
+    const reply = project ? await entry(client,project.request,token,'give/giveConsolePlan') :
         replay === 'build' ? {inputs:0,consoleApp:false} : await entry(client,{
         textDocument:{uri:doc.uri.toString(),version,selection:'auto'},expectedManifest:manifest,describeEntry:true
     },token);

@@ -176,7 +176,7 @@ def test(folder, library, runner):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--library", type=Path, default=ROOT / "Library/bin/Release/net10.0/Monad.Library.dll")
+    parser.add_argument("--library", type=Path, default=ROOT / "Library/bin/Release/net10.0/Give.Library.dll")
     parser.add_argument("--runner", type=Path, default=ROOT / "RecordRunner/bin/Release/net10.0/RecordRunner.dll")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="give-linked-build-") as directory:

@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Reflection;
-using Monad.Compiler;
+using Give.Compiler;
 
-namespace Monad.Targets;
+namespace Give.Targets;
 
 internal sealed record Kernel(EmitResult Emission, int Index)
 {
@@ -51,7 +51,7 @@ internal sealed record Kernel(EmitResult Emission, int Index)
     }
 
     public static Func<int, int> Load(byte[] cil) =>
-        Assembly.Load(cil).GetType("Monad.Generated.Program", true)!.GetMethod("Evaluate")!.CreateDelegate<Func<int, int>>();
+        Assembly.Load(cil).GetType("Give.Generated.Program", true)!.GetMethod("Evaluate")!.CreateDelegate<Func<int, int>>();
 
     public void Export(string directory)
     {

@@ -36,9 +36,9 @@ def files():
     inputs += [OUT / "build.json", q.bots.OUT / f"{q.bots.PIN}.tar.gz", *sorted(q.bots.OUT.glob("nqueens-*"))]
     inputs += [OUT / name for name in ("aot/SearchHost", "jit/SearchHost", "jit/SearchHost.dll",
                                       "jit/libcoreclr.dylib", "jit/libclrjit.dylib")]
-    meta = q.BUILD / "obj/Queens/release/MonadSharp/Queens.csproj"
+    meta = q.BUILD / "obj/Queens/release/Give/Queens.csproj"
     inputs += [meta / name for name in ("search.json", "search/api.json", "compiled/api.json")]
-    for dll in ("QueensRules.dll", "Monad.Runtime.dll", "PrefixSearch.dll"):
+    for dll in ("QueensRules.dll", "Give.Runtime.dll", "PrefixSearch.dll"):
         copies = [directory / dll for directory in
                   (q.APP, OUT / "lib", OUT / "jit", OUT / "build-aot/bin/SearchHost/release_osx-arm64")]
         require(len(set(map(q.digest, copies))) == 1, "generated input mismatch " + dll)

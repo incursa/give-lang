@@ -4,11 +4,11 @@
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
-using Monad.Computation;
-using Monad.Computation.Frozen;
-using static Monad.Library.WasmEncoding;
+using Give.Computation;
+using Give.Computation.Frozen;
+using static Give.Library.WasmEncoding;
 
-namespace Monad.Library;
+namespace Give.Library;
 
 /// <summary>Emit a closed, pure entry for the browser value host. Each
 /// operation is compiled to a Wasm function. No source or plan is needed at
@@ -272,7 +272,7 @@ public static partial class BrowserWasm
             values.AddRange(JsonSerializer.SerializeToUtf8Bytes(new
             {
                 inputs = root.Inputs, output = root.Output, text, bytes, columns,
-                limit = Monad.Runtime.Library.MaxUnits, maxCount = ColumnOperation.MaxCount
+                limit = Give.Runtime.Library.MaxUnits, maxCount = ColumnOperation.MaxCount
             }));
             Section(0, values);
             return [.. image];

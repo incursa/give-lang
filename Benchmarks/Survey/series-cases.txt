@@ -22,8 +22,8 @@ cpuchecks dotnet tmp/cpubuild/bin/CpuChecks/release/CpuChecks.dll
 wasm sh Benchmarks/Survey/wasm.sh
 wasmfresh sh Benchmarks/Wasm/harness.sh {revision}
 schedcompile dotnet build Benchmarks/Scheduler -c Release -m:2 --artifacts-path tmp/sched
-scheduler dotnet tmp/sched/bin/Scheduler/release/Monad.Scheduler.dll --bench
-schedchecks dotnet tmp/sched/bin/Scheduler/release/Monad.Scheduler.dll --check
+scheduler dotnet tmp/sched/bin/Scheduler/release/Give.Scheduler.dll --bench
+schedchecks dotnet tmp/sched/bin/Scheduler/release/Give.Scheduler.dll --check
 dynamic python3 Benchmarks/Dynamic/run.py
 access sh Benchmarks/Access/run.sh
 memory sh Benchmarks/Memory/run.sh

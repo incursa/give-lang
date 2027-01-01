@@ -2,7 +2,7 @@
 
 [Build Inventory and Catalog](../../../../examples/tables/Typed.md) with `give freeze` and run them with `give frozen`. The API below also accepts independently authored models.
 
-`Monad.Computation.Frozen` stores one array, set or map in a [GIVETB01 window](../README.md).
+`Give.Computation.Frozen` stores one array, set or map in a [GIVETB01 window](../README.md).
 The reader accepts an independently approved schema and reference. It checks the complete window, including dormant values, before publishing an immutable index. There is no host deserializer, type activation, implicit normalization or registered language profile.
 
 ## Build and read

@@ -4,6 +4,34 @@ The [public subset of the 23d51f5 baseline](baselines/23d51f5-public.json) conta
 
 The [survey guide](../Survey/Series.md) explains which commands require the original machine, cached assets and native tools. Use the same survey overlay for both revisions. Preserve the raw capture directory separately for re-extraction. A comparison against a full run lists Task Bench metrics as added. Keep those runs and their reports private.
 
+## Replay historical results
+
+From the repository root on a POSIX system, run
+`python3 -IB Benchmarks/History/replay.py`. This runs the [offline checks](verify.sh)
+without a compiler, network access or new measurements.
+
+Some measured drivers include their own source digests. Others look up
+assembly names, commands and schema identifiers as recorded by the original
+toolchain. The [source snapshot](capture-sources.zip) contains 139 text inputs,
+including those readers and the runtime callback trace source. The runner checks
+the archive digest before using any reader. It stages the inputs under `tmp`,
+reads the captured data and expected reports from this checkout, and removes
+its temporary copy when finished. The original archives, results and receipt
+checks remain unchanged.
+
+To repeat an individual historical check, stage a new directory first.
+For example, to verify the scorecard, run
+
+```sh
+mkdir -p tmp
+python3 -IB Benchmarks/History/replay.py --prepare tmp/recorded
+(cd tmp/recorded && python3 -B Benchmarks/Scorecard/test_scorecard.py)
+```
+
+Use the staged copy only for offline replay. Run current builds and correctness
+checks in the normal checkout. Keep the original measurements and the source
+snapshot together when copying a study.
+
 ## Compare a later revision
 
 After a [survey](../Survey/Series.md) in a fresh source archive, run the following commands from the checkout containing the baseline. Set RUN to the extracted working directory. Use a new output name per run. The HTML report is offline and searchable. Expand a case to inspect its work and individual samples.

@@ -14,7 +14,7 @@ const example = name => resolve(text, "examples", name + ".msf");
 const url = pathToFileURL(resolve(__dirname, "../../tmp/text-lab/index.html")).href;
 
 function cli(name, input) {
-    const dll = resolve(text, "bin/Release/net10.0/Monad.Text.dll");
+    const dll = resolve(text, "bin/Release/net10.0/Give.Text.dll");
     const result = spawnSync("dotnet", [dll, "run", example(name)], { input, encoding: "utf8" });
     assert.equal(result.status, 0, result.stderr);
     return result.stdout;

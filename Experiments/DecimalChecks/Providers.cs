@@ -3,8 +3,8 @@
 
 using System.Security.Cryptography;
 using System.Text.Json;
-using Monad.Compiler;
-using Monad.Computation;
+using Give.Compiler;
+using Give.Computation;
 
 internal static class Providers
 {

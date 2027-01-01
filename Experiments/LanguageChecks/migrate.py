@@ -11,7 +11,7 @@ import subprocess
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
-COMPILER = ROOT / "Experiments/Library/bin/Release/net10.0/Monad.Library.dll"
+COMPILER = ROOT / "Experiments/Library/bin/Release/net10.0/Give.Library.dll"
 V3 = "give.project.v3"
 PROFILES = {
     "give.project.v1": {"integer", "text", "data", "records", "segments"},
@@ -64,13 +64,13 @@ def load(path):
 def arithmetic(plan):
     """Describe stage modes, including defaults from the old wire formats."""
     schema = plan["schema"]
-    if schema == "monad.pipeline.v1":
+    if schema == "give.pipeline.v1":
         return (["filter:wrap-i32"] if plan["filter"] is not None else []) + ["map:wrap-i32"]
     modes = []
     if schema.startswith("give.segments.") and plan["predicate"] is not None:
         modes.append("predicate:" + plan.get("predicateArithmetic", "wrap-i32"))
     for stage in plan.get("stages", []):
-        mode = "wrap-i32" if schema == "monad.pipeline.v2" else stage["arithmetic"]
+        mode = "wrap-i32" if schema == "give.pipeline.v2" else stage["arithmetic"]
         modes.append(stage["kind"] + ":" + mode)
     return modes
 
@@ -123,7 +123,7 @@ def compare(path, compiler=COMPILER):
                   "Legacy profile has no comparable plan." if before is None else
                   "Give v3 could not emit a plan.")
     elif before == after:
-        known = {"records": {"monad.pipeline.v1", "monad.pipeline.v2", "monad.pipeline.v3"},
+        known = {"records": {"give.pipeline.v1", "give.pipeline.v2", "give.pipeline.v3"},
                  "segments": {"give.segments.v1", "give.segments.v2"}}
         if legacy["planSchema"] in known.get(header["profile"], set()):
             status, reason = "equivalent", "Exact project-plan bytes."

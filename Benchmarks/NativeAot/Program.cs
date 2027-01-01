@@ -6,7 +6,7 @@ using System.Text;
 using Acme;
 using Bench;
 #if ADAPTIVE
-using Monad.Runtime;
+using Give.Runtime;
 #endif
 
 // The consumer has file references only. The same assembly entry points are

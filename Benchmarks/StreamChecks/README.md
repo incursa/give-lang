@@ -8,7 +8,7 @@ sh Benchmarks/StreamChecks/run.sh
 
 The shell wrapper uses an empty local package feed and writes build output under `tmp/stream-checks`. Alternatively run `dotnet run -c Release --project Benchmarks/StreamChecks`. The executable prints one JSON result and exits unsuccessfully on an assertion or stall.
 
-The checks call `Monad.Runtime.OrderedStream.Run` directly from C# with generated arrays and synchronous callbacks. They exercise the runtime boundary. Source compilation, generated CIL, actual compression, file I/O and throughput are separate concerns.
+The checks call `Give.Runtime.OrderedStream.Run` directly from C# with generated arrays and synchronous callbacks. They exercise the runtime boundary. Source compilation, generated CIL, actual compression, file I/O and throughput are separate concerns.
 
 - **Admission and ownership.** Check ceiling arithmetic, overflow, malformed options, pre-cancellation, empty items, oversized items, insufficient byte credit before source advancement and four invalid kernel lengths. A repeated read-only array consumes credit for each occurrence. A one-item window allows reuse after commit. The producer poisons the previous contents on resumption. Padded projections expose only the written prefix.
 - **Order and demand.** Eight runs combine both decision polarities with worker, shared budget and grain controls. Ten items yield six transforms and four skips. The four windows contain 4, 3, 2 and 1 items. The second reaches 20 raw bytes with a 13-byte threshold and an 8-byte item limit. The first reaches 140 reserved bytes with two 16-byte buffer charges per item plus 12 raw bytes. These logical reservations exclude other process memory.

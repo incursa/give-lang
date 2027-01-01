@@ -8,6 +8,6 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Scheduler/Scheduler.csproj" />
-    <ProjectReference Include="../../Experiments/Computation/Monad.Computation.csproj" />
+    <ProjectReference Include="../../Experiments/Computation/Give.Computation.csproj" />
   </ItemGroup>
 </Project>

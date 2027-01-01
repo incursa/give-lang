@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Collections.Immutable;
-using Monad.Computation;
+using Give.Computation;
 
-namespace Monad.Compiler;
+namespace Give.Compiler;
 
 /// <summary>Build-time evidence only. A missing site does not identify an operation at the initializer.</summary>
 public sealed record GiveBuildObservation(BuildEvent Event, GiveLinkSite? Site, GiveLinkSite? InitializerSite);

@@ -6,7 +6,7 @@ From the repository root with the .NET 10 SDK and a POSIX shell, run
 sh Experiments/OrderChecks/run.sh
 ```
 
-The script builds the CLI and a two-file library, then runs an independent C# caller against only the emitted OrderProbe.dll and Monad.Runtime.dll. The script prints a fresh directory under `tmp` containing the DLLs, API description, diagnostics and build artifacts. The namespace, signatures and callback arguments in [Program.cs](Program.cs) are checked by the C# compiler.
+The script builds the CLI and a two-file library, then runs an independent C# caller against only the emitted OrderProbe.dll and Give.Runtime.dll. The script prints a fresh directory under `tmp` containing the DLLs, API description, diagnostics and build artifacts. The namespace, signatures and callback arguments in [Program.cs](Program.cs) are checked by the C# compiler.
 
 ## Why a resource matters
 

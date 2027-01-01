@@ -27,7 +27,7 @@ packets=7 details=2 summaries=5 windows=4
 
 [Latency.msf](Rules/Latency.msf) supplies the per-packet decision and payload selection. The [manifest](Rules/Latency.msproj.json) separates ordered service history and ordered publication. The decision callback returns 2 for a continuing incident. The source maps nonzero to tag 1, so the runtime must normalize the callback result and use the opposite polarity from the Dedup example.
 
-[StreamPilot.csproj](StreamPilot.csproj) opts into the recognized stream shape with `<MonadSharpStream>Route</MonadSharpStream>`. The build generates `Ops.Latency.RouteStream` in `LatencyRules.dll`. [LatencyHost.cs](LatencyHost.cs) binds the operations in one call.
+[StreamPilot.csproj](StreamPilot.csproj) opts into the recognized stream shape with `<GiveStream>Route</GiveStream>`. The build generates `Ops.Latency.RouteStream` in `LatencyRules.dll`. [LatencyHost.cs](LatencyHost.cs) binds the operations in one call.
 
 ```csharp
 Ops.Latency.RouteStream(packets, options, Summary, new History().Escalate, Incident, publish, token);

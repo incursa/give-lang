@@ -13,7 +13,7 @@ python3 Benchmarks/NativeAot/run.py --repeat 5
 
 The last stdout line names the evidence JSON. Each run uses a fresh directory.
 `--check` runs one checked sample per case. Use `--source REVISION` to label an
-experiment, `--library-cli PATH/Monad.Library.dll` to substitute a prebuilt
+experiment, `--library-cli PATH/Give.Library.dll` to substitute a prebuilt
 compiler, or `--runtime-version 10.0.16` to select a matching servicing version
 for both self-contained publishes (10.0.16 by default). No SDK install or global
 NuGet change is required. The runner requests one MSBuild node and one ILC
@@ -24,7 +24,7 @@ compilation and requests workstation GC.
 
 The build-time compiler emits Kernels.dll and Shipping.dll from [Kernel.msf](Kernel.msf)
 and the repository's [Shipping project](../../Experiments/Interop/Shipping).
-The driver checks their hashes and verifies they agree on Monad.Runtime.dll.
+The driver checks their hashes and verifies they agree on Give.Runtime.dll.
 [NativeBench.csproj](NativeBench.csproj) takes just these three library file
 references. Both consumer builds compile the same [C# host](Program.cs). One
 ships CoreCLR and JITs the application code. The other compiles reachable IL
@@ -48,10 +48,10 @@ symbols.
 Each pair starts at 123456789 and 987654321. Each unsigned 32-bit chain applies
 three XOR shifts (left 13, right 17, left 5) per round. The two results add
 modulo 2^32. The non-inlined loop is C# in **both** paths. The direct C# control
-calls it twice. MonadSharp owns the two independent delegate calls, dependency
+calls it twice. Give owns the two independent delegate calls, dependency
 join and addition in the export path. This measures the generated call boundary
 and execution policy. It cannot establish native code quality for a loop written
-in MonadSharp.
+in Give.
 
 The driver checks six fixed round counts against independent reference answers,
 including 2,918,781,402 at 8,000,000 rounds per arm. Each process warms the

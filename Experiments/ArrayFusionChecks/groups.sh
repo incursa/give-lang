@@ -5,7 +5,7 @@
 # Run inside the fusion suite's temporary directory.
 set -eu
 here=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
-tool="$1/Monad.Library.dll"
+tool="$1/Give.Library.dll"
 mkdir grouped
 cd grouped
 cp "$here/Orders.gv" "$here/Telemetry.gv" .

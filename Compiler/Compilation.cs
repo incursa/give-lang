@@ -3,7 +3,7 @@
 
 using System.Collections.Immutable;
 
-namespace Monad.Compiler;
+namespace Give.Compiler;
 
 /// <summary>Compile one snapshot. Every emission owns its v0 arrays and dictionaries.</summary>
 public sealed class Compilation(SyntaxTree syntaxTree)

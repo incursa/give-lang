@@ -3,11 +3,11 @@
 
 'use strict';
 
-// node Experiments/Editor/tests/dataTrace.cjs [Monad.Data.dll [Monad.LanguageServer.dll]]
+// node Experiments/Editor/tests/dataTrace.cjs [Give.Data.dll [Give.LanguageServer.dll]]
 const assert = require('node:assert/strict');
 const { setup } = require('../client/dataTrace');
 
-const view = 'monadsharp.dataTrace';
+const view = 'give.dataTrace';
 const source = [
     'text main(text source) {',
     '  var remote = ReadText(input.rate);',
@@ -314,7 +314,7 @@ async function staticData() {
     const response = { uri: h.doc.uri.toString(), version: 1, profile: 'data', complete: true, input,
         graph: { nodes, result: 6 }, matches: [] };
     const send = (method, params) => {
-        assert.equal(method, 'monadsharp/explainData');
+        assert.equal(method, 'give/explainData');
         assert.deepEqual(params, { textDocument: { uri: response.uri, version: 1 }, position: h.doc.positionAt(call.start) });
         return response;
     };
@@ -454,7 +454,7 @@ async function languageServer(dll) {
             doc.isDirty = true;
             const uri = doc.uri.toString();
             await connection.sendNotification('textDocument/didOpen', {
-                textDocument: { uri, languageId: 'monadsharp', version: doc.version, text }
+                textDocument: { uri, languageId: 'give', version: doc.version, text }
             });
             const explainAt = pos => h.explain((method, args) => connection.sendRequest(method, args),
                 doc.positionAt(text.indexOf(pos) + 1));

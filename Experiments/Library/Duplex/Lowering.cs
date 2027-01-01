@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-using Monad.Computation;
+using Give.Computation;
 using System.Text.Json;
 
-namespace Monad.Library.Duplex;
+namespace Give.Library.Duplex;
 
 internal sealed record Lowered(List<Activity> Slots, IReadOnlyList<int> Roots, int Result,
     EntryPackage? Decoder, string? Endpoint, byte[] Manifest, int Operations)

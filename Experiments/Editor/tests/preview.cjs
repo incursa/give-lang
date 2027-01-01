@@ -19,7 +19,7 @@ exports.run = async () => {
     const doc = await api.workspace.openTextDocument(api.Uri.file(process.env.GIVE_PREVIEW_APP));
     const open = () => api.window.showTextDocument(doc, {viewColumn:api.ViewColumn.One, preview:false});
     const editor = await open();
-    await api.extensions.getExtension('incursa.monadsharp-research').activate();
+    await api.extensions.getExtension('incursa.give-research').activate();
     const original = doc.getText();
     const at = text => {
         const index = original.indexOf(text);
@@ -48,7 +48,7 @@ exports.run = async () => {
     await until('diagnostics recovery before save', () => !diagnostics().length && doc.getText() === original);
     assert(await doc.save());
     assert(!doc.isDirty);
-    assert.equal(JSON.parse(await cmd('monadsharp.runGive', {input:'14'})), '48');
+    assert.equal(JSON.parse(await cmd('give.runGive', {input:'14'})), '48');
     await until('result beside source', () => api.window.visibleTextEditors.some(e =>
         e.document.languageId === 'json' && e.document.getText().trim() === '"48"'));
     assert.equal(api.window.activeTextEditor?.document.uri.toString(), doc.uri.toString());
@@ -63,7 +63,7 @@ exports.run = async () => {
     const bp = new api.SourceBreakpoint(new api.Location(doc.uri, new api.Position(call.line, 0)));
     api.debug.addBreakpoints([bp]);
     try {
-        assert(await cmd('monadsharp.replayGive', {input:'14'}));
+        assert(await cmd('give.replayGive', {input:'14'}));
         await until('entry', () => stops.length === 1);
         const thread = {threadId:1};
         const stack = async () => (await session.customRequest('stackTrace', thread)).stackFrames[0];
@@ -101,8 +101,8 @@ exports.run = async () => {
     const hasStarter = items => items.find(i => i.label === 'console' && i.insertText instanceof api.SnippetString);
     assert(hasStarter((await suggestions()).items));
     const lens = await cmd('vscode.executeCodeLensProvider', greeting.uri);
-    assert(lens.some(l => l.command?.command === 'monadsharp.suggest'));
-    assert(lens.some(l => l.command?.command === 'monadsharp.createProject'));
+    assert(lens.some(l => l.command?.command === 'give.suggest'));
+    assert(lens.some(l => l.command?.command === 'give.createProject'));
     assert(await greetEditor.edit(edit => edit.insert(new api.Position(0,0), 'Console.')));
     const item = (await suggestions()).items.find(i => i.label === 'console.WriteLine');
     assert(item && item.range && item.insertText instanceof api.SnippetString);
@@ -114,16 +114,16 @@ exports.run = async () => {
         try { return await fs.readFile(greeting.fileName + '.json','utf8'); }
         catch (error) { if (error.code === 'ENOENT') return false; throw error; }
     }
-    assert(await cmd('monadsharp.createProject'));
+    assert(await cmd('give.createProject'));
     assert.deepEqual(JSON.parse(await hasProject()),{schema:'give.project.v3',source:'Hello.gv'});
     await until('text project attached', () => !api.languages.getDiagnostics(greeting.uri).length);
-    assert.equal(await cmd('monadsharp.runGive'), 'Hello, Give!\n');
+    assert.equal(await cmd('give.runGive'), 'Hello, Give!\n');
     await until('Give output channel', () => api.workspace.textDocuments.some(d =>
         d.uri.scheme === 'output' && d.getText().includes('Hello, Give!')));
     const endQuote = greeting.positionAt(greeting.getText().indexOf('");') + 1);
     assert(await greetEditor.edit(edit => edit.insert(endQuote, ' + " Me"')));
     assert(await greeting.save());
-    assert.equal(await cmd('monadsharp.runGive'), 'Hello, Give! Me\n');
+    assert.equal(await cmd('give.runGive'), 'Hello, Give! Me\n');
     const words = 'namespace Lesson; import Give.Console;\n' +
         'public int main() { Console.WriteLine(Title); return 0; }\n' +
         'private const string Title = "💡e\\u0301" + "' + 'x'.repeat(120) + '";';
@@ -137,7 +137,7 @@ exports.run = async () => {
     assert(constants.some(d => (d.range ?? d.targetSelectionRange).start.line === 2));
     assert.deepEqual(api.languages.getDiagnostics(greeting.uri), []);
     assert(await greeting.save());
-    assert.equal(await cmd('monadsharp.runGive'), '💡e\u0301'+'x'.repeat(120)+'\n');
+    assert.equal(await cmd('give.runGive'), '💡e\u0301'+'x'.repeat(120)+'\n');
     assert(!(await suggestions()).items.some(i => i.label === 'console'));
     const welcome = await fs.readFile(require('node:path').resolve(__dirname, '../../../examples/learn/Welcome.gv'),'utf8');
     assert(await greetEditor.edit(e => e.replace(new api.Range(greeting.positionAt(0),
@@ -152,7 +152,7 @@ exports.run = async () => {
     assert(found.some(d => (d.range ?? d.targetSelectionRange).start.line ===
         greeting.positionAt(welcome.lastIndexOf('Greeting()')).line));
     assert.deepEqual(api.languages.getDiagnostics(greeting.uri), []);
-    assert.equal(await cmd('monadsharp.runGive'), 'Hello, Give!\n');
+    assert.equal(await cmd('give.runGive'), 'Hello, Give!\n');
     // A deliberate nonzero console status still has normal output. Check
     // both nested uses of the outer binding before running the negative arm.
     const boxesPath = require('node:path').resolve(__dirname, '../../../examples/learn/Boxes.gv');
@@ -173,10 +173,10 @@ exports.run = async () => {
     const elsewhere = await cmd('vscode.executeCompletionItemProvider', boxes.uri,
         boxes.positionAt(code.indexOf('0;')));
     assert(elsewhere.items.some(i => i.label === 'boxes') && !elsewhere.items.some(i => i.label === 'count'));
-    assert.equal(await cmd('monadsharp.runGive', {input:'-1'}), 'Enter a nonnegative box count.\n');
+    assert.equal(await cmd('give.runGive', {input:'-1'}), 'Enter a nonnegative box count.\n');
     await until('console output with normal nonzero status', () => api.workspace.textDocuments.some(d =>
         d.uri.scheme === 'output' && /Enter a nonnegative box count\.\r?\nProcess exited with status 1\r?\n/.test(d.getText())));
-    assert.equal(await cmd('monadsharp.runGive', {input:'7'}), '7 boxes hold 42 pencils.\n');
+    assert.equal(await cmd('give.runGive', {input:'7'}), '7 boxes hold 42 pencils.\n');
     const packingPath = require('node:path').resolve(__dirname, '../../../examples/learn/Packing.gv');
     await fs.copyFile(packingPath + '.json', api.Uri.joinPath(doc.uri, '..', 'Packing.gv.json').fsPath);
     const packing = await source('Packing', await fs.readFile(packingPath, 'utf8'));
@@ -194,7 +194,7 @@ exports.run = async () => {
     assert(await packingEditor.edit(e => e.replace(invalidHole().range,'pencils')));
     await until('repaired interpolation', () => api.languages.getDiagnostics(packing.uri).length === 0);
     assert(await packing.save());
-    const label = JSON.parse(await cmd('monadsharp.runGive', {input:'7'}));
+    const label = JSON.parse(await cmd('give.runGive', {input:'7'}));
     assert.deepEqual(JSON.parse(label),{label:'boxes',pencils:42,empty:false});
     const unwrapPath = require('node:path').resolve(__dirname, '../../../examples/learn/Unwrap.gv');
     await fs.copyFile(unwrapPath + '.json', api.Uri.joinPath(doc.uri, '..', 'Unwrap.gv.json').fsPath);
@@ -213,7 +213,7 @@ exports.run = async () => {
     assert(await unwrapEditor.edit(e => e.replace(invalidBound().range,'1')));
     await until('repaired range', () => api.languages.getDiagnostics(unwrap.uri).length === 0);
     assert(await unwrap.save());
-    assert.equal(JSON.parse(await cmd('monadsharp.runGive',{input:'[café 📦]'})),'café 📦');
+    assert.equal(JSON.parse(await cmd('give.runGive',{input:'[café 📦]'})),'café 📦');
     const savingsPath = require('node:path').resolve(__dirname, '../../../examples/learn/Savings.gv');
     await fs.copyFile(savingsPath + '.json', api.Uri.joinPath(doc.uri, '..', 'Savings.gv.json').fsPath);
     const savings = await source('Savings', await fs.readFile(savingsPath,'utf8'));
@@ -235,7 +235,7 @@ exports.run = async () => {
     assert(await savingsEditor.edit(e => e.replace(badLoop().range,'weeks')));
     await until('repaired count', () => api.languages.getDiagnostics(savings.uri).length === 0);
     assert(await savings.save());
-    assert.equal(JSON.parse(await cmd('monadsharp.runGive',{input:'65537'})),'327685');
+    assert.equal(JSON.parse(await cmd('give.runGive',{input:'65537'})),'327685');
     {
         const ordersPath = require('node:path').resolve(__dirname, '../../../examples/learn/Orders.gv');
         await fs.copyFile(ordersPath + '.json', api.Uri.joinPath(doc.uri, '..', 'Orders.gv.json').fsPath);
@@ -261,7 +261,7 @@ exports.run = async () => {
         assert(await orderEditor.edit(e => e.replace(escaped().range,'total')));
         await until('repaired block', () => api.languages.getDiagnostics(orders.uri).length === 0);
         assert(await orders.save());
-        assert.equal(JSON.parse(await cmd('monadsharp.runGive',{input:'3'})),'25');
+        assert.equal(JSON.parse(await cmd('give.runGive',{input:'3'})),'25');
     }
     {
         const path = require('node:path').resolve(__dirname, '../../../examples/learn/Freight.gv');
@@ -284,7 +284,7 @@ exports.run = async () => {
         assert(await editor.edit(e=>e.replace(error().range,'extra')));
         await until('repaired nested field',()=>api.languages.getDiagnostics(freight.uri).length===0);
         assert(await freight.save());
-        assert.equal(JSON.parse(await cmd('monadsharp.runGive',{input:'5'})),'23');
+        assert.equal(JSON.parse(await cmd('give.runGive',{input:'5'})),'23');
     }
     {
         const program = 'shape Live{int n;requires Valid;} bool Valid(int n){return n!=0;} ' +
@@ -300,8 +300,8 @@ exports.run = async () => {
         await until('exact Boolean type of local',async () =>
             (await cmd('vscode.executeHoverProvider',grouped.uri,at('ok)')))
                 .some(h=>h.contents.some(c=>(c.value ?? c).replaceAll('&nbsp;',' ').replaceAll('\\','').includes('bool ok'))));
-        assert.equal(JSON.parse(await cmd('monadsharp.runGive',{input:'0'})),'9');
-        assert.equal(JSON.parse(await cmd('monadsharp.runGive',{input:'3'})),'4');
+        assert.equal(JSON.parse(await cmd('give.runGive',{input:'0'})),'9');
+        assert.equal(JSON.parse(await cmd('give.runGive',{input:'3'})),'4');
     }
     {
         const path = require('node:path').resolve(__dirname, '../../../examples/learn/Tickets.gv');
@@ -336,7 +336,7 @@ exports.run = async () => {
         await fix('guests);',6,'true','MS5108');
         await fix('return count * price;',0,'price = 9; ','GV2043');
         assert(await tickets.save());
-        assert.equal(JSON.parse(await cmd('monadsharp.runGive',{input:'3'})),'39');
+        assert.equal(JSON.parse(await cmd('give.runGive',{input:'3'})),'39');
     }
     {
         const path = require('node:path').resolve(__dirname, '../../../examples/learn/Penny.gv');
@@ -363,7 +363,7 @@ exports.run = async () => {
         assert(await view.edit(edit => edit.replace(new api.Range(rhs,rhs.translate(0,1)),'price')));
         await until('repaired sum', () => !api.languages.getDiagnostics(penny.uri).length && penny.getText()===text);
         assert(await penny.save());
-        assert.equal(JSON.parse(await cmd('monadsharp.runGive',{input:'1'})),'1');
+        assert.equal(JSON.parse(await cmd('give.runGive',{input:'1'})),'1');
     }
     {
         const path = require('node:path').resolve(__dirname, '../../../examples/text/Letters.gv');
@@ -384,7 +384,7 @@ exports.run = async () => {
         assert(await view.edit(e => e.replace(new api.Range(start,start.translate(0,5)),'label')));
         await until('repaired string source',()=>api.languages.getDiagnostics(letters.uri).length===0);
         assert(await letters.save());
-        assert.equal(JSON.parse(await cmd('monadsharp.runGive',{input:'A🎸!stop'})),'2');
+        assert.equal(JSON.parse(await cmd('give.runGive',{input:'A🎸!stop'})),'2');
     }
     {
         const path = require('node:path').resolve(__dirname,'../../../examples/text/HexDigit.gv');
@@ -406,7 +406,7 @@ exports.run = async () => {
         assert(await view.edit(e=>e.replace(new api.Range(pos,pos.translate(0,invalid.length)),initializer)));
         await until('table restored',()=>!api.languages.getDiagnostics(demo.uri).length);
         assert(await demo.save());
-        assert.equal(JSON.parse(await cmd('monadsharp.runGive',{input:'42'})),'0x2a');
+        assert.equal(JSON.parse(await cmd('give.runGive',{input:'42'})),'0x2a');
     }
     {
         const path = require('node:path').resolve(__dirname,'../../../examples/text/HexInput.gv');
@@ -427,8 +427,8 @@ exports.run = async () => {
         assert(await view.edit(e=>e.replace(span,'value')));
         await until('repaired result field',()=>api.languages.getDiagnostics(hex.uri).length===0);
         assert(await hex.save());
-        assert.equal(await cmd('monadsharp.runGive',{input:'00AbFf'}),'00abff\n');
-        assert.equal(await cmd('monadsharp.runGive',{input:'0g'}),'Expected pairs of hex digits.\n');
+        assert.equal(await cmd('give.runGive',{input:'00AbFf'}),'00abff\n');
+        assert.equal(await cmd('give.runGive',{input:'0g'}),'Expected pairs of hex digits.\n');
     }
     {
         const path = require('node:path').resolve(__dirname, '../../../examples/learn/Signals.gv');
@@ -450,7 +450,7 @@ exports.run = async () => {
         assert(await view.edit(edit=>edit.replace(new api.Range(start,start.translate(0,1)),'1')));
         await until('repaired bit assignment',()=>!api.languages.getDiagnostics(signals.uri).length && signals.getText()===text);
         assert(await signals.save());
-        assert.equal(JSON.parse(await cmd('monadsharp.runGive',{input:'170'})),'✓ 170 → 43');
+        assert.equal(JSON.parse(await cmd('give.runGive',{input:'170'})),'✓ 170 → 43');
     }
     {
         const path = require('node:path').resolve(__dirname, '../../../examples/learn/Cards.gv');
@@ -467,7 +467,7 @@ exports.run = async () => {
         assert(warning.range.start.isEqual(position));
         assert.equal(cards.getText(warning.range),',');
         assert(await cards.save());
-        const run = async () => JSON.parse(await cmd('monadsharp.runGive',{input:'10'}));
+        const run = async () => JSON.parse(await cmd('give.runGive',{input:'10'}));
         const invalid = await run();
         assert(invalid.includes('true,'));
         assert.throws(() => JSON.parse(invalid),SyntaxError);
@@ -482,7 +482,7 @@ exports.run = async () => {
     await open();
     const prices = await source('Prices', 'namespace Shop;\nprivate int Rate(int n){return n * 3;}\npublic int Price(int n){return Rate(n);}');
     const receipt = await source('Receipt', 'namespace Retail;\nimport Shop;\npublic int Total(int n){return Price(n);}');
-    const reply = await cmd('monadsharp.bindGivePackage', [prices.uri,receipt.uri]);
+    const reply = await cmd('give.bindGivePackage', [prices.uri,receipt.uri]);
     assert.deepEqual(reply, {documents:2,entries:2,valid:true});
     const lookup = receipt.positionAt(receipt.getText().indexOf('Price(n)') + 2);
     const targets = await cmd('vscode.executeDefinitionProvider', receipt.uri, lookup);
@@ -498,7 +498,7 @@ exports.run = async () => {
     await until('package repair before save', () => !api.languages.getDiagnostics(prices.uri).length);
     assert.equal(prices.getText(), await fs.readFile(prices.fileName, 'utf8'));
     assert(await prices.save());
-    assert.equal((await cmd('monadsharp.detachGivePackage')).documents, 0);
+    assert.equal((await cmd('give.detachGivePackage')).documents, 0);
     // Use editable copies of the real sources without the CLI manifests.
     // Resolve a helper, a conditional receiver and its nested imported field.
     const calendar = {};
@@ -506,7 +506,7 @@ exports.run = async () => {
         const file = require('node:path').resolve(__dirname, '../../../examples/periods/' + name + '.gv');
         calendar[name] = await source(name, await fs.readFile(file, 'utf8'));
     }
-    assert.deepEqual(await cmd('monadsharp.bindGivePackage', Object.values(calendar).map(d => d.uri)),
+    assert.deepEqual(await cmd('give.bindGivePackage', Object.values(calendar).map(d => d.uri)),
         {documents:4, entries:2, valid:true});
     const agenda = calendar.Agenda;
     const position = name => {
@@ -529,7 +529,7 @@ exports.run = async () => {
     await until('repaired Period update before save', () => !api.languages.getDiagnostics(agenda.uri).length);
     assert.equal(agenda.getText(), await fs.readFile(agenda.fileName, 'utf8'));
     assert(await agenda.save());
-    assert.equal((await cmd('monadsharp.detachGivePackage')).documents, 0);
+    assert.equal((await cmd('give.detachGivePackage')).documents, 0);
     await require('./applicationHost.cjs')(api, until);
     await require('./packageHost.cjs')(api, until);
     await require('./readingsHost.cjs')(api, until);

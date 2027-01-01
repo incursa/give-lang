@@ -39,7 +39,7 @@ def build(work):
                 "-p:NuGetAudit=false", *options)
 
     compile_project("Experiments/Library")
-    dll = work / "bin/Library/release/Monad.Library.dll"
+    dll = work / "bin/Library/release/Give.Library.dll"
     execute("dotnet", dll, "build", HERE / "BlackFrame.msproj.json", work / "rules")
     compile_project(HERE / "Host.csproj", f"-p:RuleDir={work / 'rules'}")
     return work / "bin/Host/release/Host.dll"
@@ -141,7 +141,7 @@ def harness_reports(script, host, path, run, frame_count):
         out = path.parent / f"track-B-{arm}.json"
         artifacts = []
         if arm == "ms_host":
-            for name in ("Host.dll", "BlackFrame.dll", "Monad.Runtime.dll"):
+            for name in ("Host.dll", "BlackFrame.dll", "Give.Runtime.dll"):
                 artifacts.extend(["--artifact", host.with_name(name)])
         print(execute(sys.executable, script, "--name", "blackframe", "--variant", arm,
                       "--source", "discovery.blackframe.v1", "--track", "B",

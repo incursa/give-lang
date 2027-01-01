@@ -15,7 +15,7 @@ import tempfile
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 PROJECT = HERE.parent / "Library" / "Library.csproj"
-CLI = ["dotnet", PROJECT.parent / "bin" / "Release" / "net10.0" / "Monad.Library.dll"]
+CLI = ["dotnet", PROJECT.parent / "bin" / "Release" / "net10.0" / "Give.Library.dll"]
 IDENTITY = {"assembly": "Parcel", "type": "Acme.Parcel.Rules"}
 
 
@@ -122,13 +122,13 @@ def build_library(folder):
     require(checked["success"] is True and checked["diagnostics"] == [], "Valid library rejected")
     run([*CLI, "build", project, out])
     files = {path.name: path.read_bytes() for path in out.iterdir()}
-    require(files.keys() == {"Parcel.dll", "Monad.Runtime.dll", "api.json"}, "Unexpected package contents")
+    require(files.keys() == {"Parcel.dll", "Give.Runtime.dll", "api.json"}, "Unexpected package contents")
     api = json.loads(files["api.json"])
-    for key, path in (("assemblySha256", "Parcel.dll"), ("runtimeSha256", "Monad.Runtime.dll")):
+    for key, path in (("assemblySha256", "Parcel.dll"), ("runtimeSha256", "Give.Runtime.dll")):
         require(api[key].lower() == sha256(files[path]).hexdigest(), f"Wrong digest for {path}")
     run([*CLI, "build", project, out], status=1)
     require(files == {path.name: path.read_bytes() for path in out.iterdir()}, "Overwrote a published library")
-    for key, value in {**IDENTITY, "schema": "monadsharp.library.v1"}.items():
+    for key, value in {**IDENTITY, "schema": "give.library.v1"}.items():
         require(api[key] == value, f"Wrong {key} in api.json")
     require(sorted(e["name"] for e in api["exports"]) == sorted(expected), "Wrong API surface")
     for entry in api["exports"]:
@@ -147,13 +147,13 @@ def run_consumer(folder):
         app = build / "consumer"
         lib = app / "lib"
         lib.mkdir(parents=True)
-        for assembly in ("Parcel.dll", "Monad.Runtime.dll"):
+        for assembly in ("Parcel.dll", "Give.Runtime.dll"):
             shutil.copyfile(published / assembly, lib / assembly)
         shutil.copyfile(HERE / "Consumer.csproj.in", app / "Consumer.csproj")
         shutil.copyfile(HERE / "Program.cs", app / "Program.cs")
         run(["dotnet", "build", "Consumer.csproj", "-c", "Release", "-m:1"], cwd=app)
         for file in ("Consumer.dll", "Consumer.deps.json", "Consumer.runtimeconfig.json",
-                     "Parcel.dll", "Monad.Runtime.dll"):
+                     "Parcel.dll", "Give.Runtime.dll"):
             shutil.copyfile(app / "bin" / "Release" / "net10.0" / file, deployment / file)
 
     # The source, published package and all consumer build inputs are gone.

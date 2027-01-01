@@ -408,7 +408,7 @@
         const ranges = any(a => a.name === "CodePointRange");
         const lengths = any(a => a.name === "CountAppend" || a.name === "CountReplace");
         const computation = lengths ? 8 : ranges ? 7 : columns ? 6 : lines ? 5 : binary ? 4 : text ? 3 : 1;
-        check(doc.body.schema === "monad.computation.v" + computation, "Invalid computation schema.");
+        check(doc.body.schema === "give.computation.v" + computation, "Invalid computation schema.");
         const blocks = any(a => blockOp(a.name));
         const primitives = any(a => extended(a.type) || primitiveOps.has(a.name) || a.record?.types.some(extended));
         const characters = any(a => a.textComparison || a.name.startsWith("IterateText."));

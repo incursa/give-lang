@@ -24,7 +24,7 @@ ORIGINAL = FIXTURES / "Boxes.gv"
 ONE = "Check the number of boxes and try again, using a whole number."
 SHORT = "Invalid count."
 PROMPT = "Enter a nonnegative box count."
-LIBRARY = HERE.parent / "Library/bin/Release/net10.0/Monad.Library.dll"
+LIBRARY = HERE.parent / "Library/bin/Release/net10.0/Give.Library.dll"
 MODEL = HERE.parent / "ModelLanguage/Tool/bin/Release/net10.0/ModelTool.dll"
 
 
@@ -70,7 +70,7 @@ def expanded(program):
     plan = dict(steps=steps, result=result, roots=[result] + [references[i] for i in program["complete"]])
     name = program["entry"]
     return dict(schema="give.entries.v1", exports=[name],
-                bodies=[dict(schema="monad.computation.v1", exports=[dict(name=name, plan=plan)])])
+                bodies=[dict(schema="give.computation.v1", exports=[dict(name=name, plan=plan)])])
 
 
 def verify(info, directory, name, source):
@@ -176,7 +176,7 @@ def lessons(folder):
         typed = command("dotnet", LIBRARY, "project-plan", path).rstrip(b"\r\n")
         checked = json.loads(typed)
         body = checked["bodies"][0]
-        require(checked["schema"] == "give.entries.v4" and body["schema"] == "monad.computation.v3" and
+        require(checked["schema"] == "give.entries.v4" and body["schema"] == "give.computation.v3" and
                 len(body["exports"][0]["plan"]["steps"]) == 35, (name, "unexpected typed body"))
         (folder / (name + ".typed.json")).write_bytes(typed)
         previous = folder / (name + ".typed.json")

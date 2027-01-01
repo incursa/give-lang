@@ -19,7 +19,7 @@ from extras import verify
 from resources import observe, require
 
 RULE = "NativeRules.dll"
-RUNTIME = "Monad.Runtime.dll"
+RUNTIME = "Give.Runtime.dll"
 AOT_INPUT = "build-Dense-aot/bin/Dense/release_osx-arm64/"
 SOURCE = ["ScoreMore/" + name for name in ("Dense.cs", "Dense.csproj", "Common.props", "Deployment.cs", "publish.sh")]
 SOURCE.extend(["Native/Rules.msf", "Native/Rules.msproj.json", "Native/run.py"])
@@ -60,7 +60,7 @@ def build(archive, source, root):
                             MSBUILDDISABLENODEREUSE="1", UseSharedCompilation="false")
     subprocess.run(["dotnet", "build", "Experiments/Library", "-c", "Release", "-m:1",
                     "--artifacts-path", artifacts], cwd=root, check=True, env=env)
-    tool = ["dotnet", artifacts / "bin/Library/release/Monad.Library.dll"]
+    tool = ["dotnet", artifacts / "bin/Library/release/Give.Library.dll"]
     manifest = "Benchmarks/Native/Rules.msproj.json"
     rules = new / "dense/rules"
     rules.parent.mkdir(parents=True, exist_ok=True)

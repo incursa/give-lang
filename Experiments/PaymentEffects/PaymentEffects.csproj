@@ -7,7 +7,7 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../Compiler/Monad.Compiler.csproj" />
+    <ProjectReference Include="../../Compiler/Give.Compiler.csproj" />
     <!-- Both experiment types are internal. Compile the same analysis files in place. -->
     <Compile Include="../RetainedEffects/Advisory.cs" Link="Advisory.cs" />
     <Compile Include="../ScopedEffects/Domain.cs" Link="Domain.cs" />

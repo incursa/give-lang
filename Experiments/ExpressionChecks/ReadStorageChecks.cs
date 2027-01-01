@@ -4,9 +4,9 @@
 using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.MapExecution;
+using Give.Compiler;
+using Give.Computation;
+using Give.MapExecution;
 
 // The split library is the accepted control. A combined private array and
 // declared read must keep its array ownership and demand rules if admitted.

@@ -2,11 +2,11 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text;
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.MapExecution;
-using Monad.ModelLanguage;
-using static Monad.Compiler.GiveSyntax;
+using Give.Compiler;
+using Give.Computation;
+using Give.MapExecution;
+using Give.ModelLanguage;
+using static Give.Compiler.GiveSyntax;
 
 internal static partial class FrontendChecks
 {

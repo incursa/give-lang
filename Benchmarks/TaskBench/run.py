@@ -110,7 +110,7 @@ def compare(shape, reference, document):
     n = len(forward)
     require(n == field(reference, "Total Tasks") and len(edges) == field(reference, "Total Dependencies"),
             "inconsistent upstream totals")
-    require(document["schema"] == "monad.computation.v1", "unexpected schema")
+    require(document["schema"] == "give.computation.v1", "unexpected schema")
     export, = document["exports"]
     plan = export["plan"]
     require(export["name"] == "_".join(map(str, shape)), "wrong export")

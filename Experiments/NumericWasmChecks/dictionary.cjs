@@ -19,7 +19,7 @@ const library = "examples/collections/Dictionary.gv";
 const template = fs.readFileSync(library,"utf8");
 assert.match(template,/^namespace Collections;/m);
 const local = template.replace(/^namespace Collections;/m,"").replace(/^public /gm,"private ");
-const compiler = "Experiments/Library/bin/Release/net10.0/Monad.Library.dll";
+const compiler = "Experiments/Library/bin/Release/net10.0/Give.Library.dll";
 const host = "Experiments/RequestHost/bin/Release/net10.0/RequestHost.dll";
 const model = "Experiments/ModelLanguage/Tool/bin/Release/net10.0/ModelTool.dll";
 const hash = b => createHash("sha256").update(b).digest("hex");
@@ -64,7 +64,7 @@ function inspect(name,data,examples) {
     const plan = write(name+".plan.json",data);
     const doc = JSON.parse(data);
     assert.equal(doc.schema,"give.scalar.v17");
-    assert.equal(doc.body.schema,"monad.computation.v6");
+    assert.equal(doc.body.schema,"give.computation.v6");
     const steps = doc.body.exports.flatMap(e=>e.plan.steps.map(s=>s.activity));
     serve(plan,examples.map(([k,v])=>["main",k,v]),true);
     for (const proof of [false,true]) {
@@ -159,7 +159,7 @@ function packageCheck(name,definitions,operations) {
     const original = write(name+".json",pkg);
     const doc = JSON.parse(pkg);
     assert.equal(doc.schema,"give.entries.v15");
-    assert(doc.bodies.some(b=>b.schema==="monad.computation.v6"));
+    assert(doc.bodies.some(b=>b.schema==="give.computation.v6"));
     assert.deepEqual(doc.exports.slice().sort(),operations.map(([entry])=>"Probe."+entry).sort());
     const rows = operations.flatMap(([entry,,,examples])=>examples.map(([k,v])=>[entry,k,v]));
     serve(original,rows,false);
@@ -188,7 +188,7 @@ function packageCheck(name,definitions,operations) {
             ["columns",write("Old.gmb",gmb)],
             ["columns",write("Old.gasm",gasm.replace("checked.columns.1","checked.lines.1"))],
             ["columns",write("Old.json",pkg.toString().replace("give.entries.v15","give.entries.v14"))],
-            ["columns",write("OldBody.json",pkg.toString().replace("monad.computation.v6","monad.computation.v5"))]]) {
+            ["columns",write("OldBody.json",pkg.toString().replace("give.computation.v6","give.computation.v5"))]]) {
             invoke([model,profile,input,denied],"",/give model:/);
             assert(!fs.existsSync(denied));
         }

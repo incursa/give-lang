@@ -19,8 +19,8 @@ def step(slot, form, name, kind, inputs=(), *, effect="pure", literal=None, guar
 
 def document(source, target, steps):
     plan = {"result": len(steps), "roots": [len(steps)], "steps": steps}
-    body = {"schema": "monad.computation.v1", "exports": [{"name": "Item", "plan": plan}]}
-    return {"schema": "monad.map.v1", "order": "input", "input": source, "output": target, "item": body}
+    body = {"schema": "give.computation.v1", "exports": [{"name": "Item", "plan": plan}]}
+    return {"schema": "give.map.v1", "order": "input", "input": source, "output": target, "item": body}
 
 
 def author():
@@ -61,7 +61,7 @@ def main():
     subprocess.run(["dotnet", "build", "Experiments/MapChecks", "-c", "Release", "-m:2",
                     "--artifacts-path", OUT / "build"], check=True, cwd=ROOT, timeout=120)
     folder = OUT / "build/bin/MapChecks/release"
-    expected = {"Monad.MapExecution", "Monad.Runtime", "Monad.Computation", "MapChecks"}
+    expected = {"Give.MapExecution", "Give.Runtime", "Give.Computation", "MapChecks"}
     if {p.stem for p in folder.glob("*.dll")} != expected:
         raise RuntimeError("Unexpected map host dependencies")
     host = ["dotnet", folder / "MapChecks.dll"]

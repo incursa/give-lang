@@ -6,7 +6,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace Monad.Computation;
+namespace Give.Computation;
 
 /// <summary>Pure, checked, typed activities. The envelope fixes arithmetic semantics
 /// independently of the host. Validate all operations, including dormant ones.</summary>

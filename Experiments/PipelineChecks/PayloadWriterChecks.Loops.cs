@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.MapExecution;
+using Give.Compiler;
+using Give.Computation;
+using Give.MapExecution;
 
 internal static partial class PayloadWriterChecks
 {
@@ -54,11 +54,11 @@ internal static partial class PayloadWriterChecks
             }
         }
         Check(plan, write, 0UL, Data(65537), 4);
-        var exact = Data(Monad.Runtime.Library.MaxUnits - 4);
+        var exact = Data(Give.Runtime.Library.MaxUnits - 4);
         Check(pair, fast, 0UL, exact, 0, Compact(0, exact));
         Check(pair, fast, 128UL, exact, 5);
-        Check(pair, fast, 0UL, Data(Monad.Runtime.Library.MaxUnits + 1), 5);
-        Check(plan, write, ulong.MaxValue, Data(Monad.Runtime.Library.MaxUnits + 1), 5);
+        Check(pair, fast, 0UL, Data(Give.Runtime.Library.MaxUnits + 1), 5);
+        Check(plan, write, ulong.MaxValue, Data(Give.Runtime.Library.MaxUnits + 1), 5);
 
         // 10 bytes of identifier, two of size and 128 of payload. The
         // checked result decides overlap, not the maximum generated length.
@@ -135,7 +135,7 @@ internal static partial class PayloadWriterChecks
             }
             """);
         var seededWriter = Emit<int>(seeded, maxStores: 3);
-        var almostFull = Data(Monad.Runtime.Library.MaxUnits - 1);
+        var almostFull = Data(Give.Runtime.Library.MaxUnits - 1);
         Check(seeded, seededWriter, 0, almostFull, 0, [.. almostFull, 1]);
         Check(seeded, seededWriter, 1, almostFull, 5);
         Check(seeded, seededWriter, 2, almostFull, 5);

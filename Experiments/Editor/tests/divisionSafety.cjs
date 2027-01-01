@@ -17,7 +17,7 @@ module.exports = async function divisionSafety(session,updates) {
     const sent = [];
     const watch = p=>{if (p.uri===uri) sent.push(p);};
     updates.on('update',watch);
-    const send = (method,args={}) => session.sendRequest('monadsharp/'+method,{textDocument,...args});
+    const send = (method,args={}) => session.sendRequest('give/'+method,{textDocument,...args});
     const explain = () => send('explainDivisionSafety',{expectedManifest:manifest});
     const runCheck = () => send('profile',{describeEntry:true,expectedManifest:manifest});
     async function edit(text) {
@@ -26,7 +26,7 @@ module.exports = async function divisionSafety(session,updates) {
         await session.sendNotification('textDocument/didChange',{textDocument,contentChanges:[{text}]});
     }
     try {
-        await session.sendNotification('textDocument/didOpen',{textDocument:{...textDocument,text:source,languageId:'monadsharp'}});
+        await session.sendNotification('textDocument/didOpen',{textDocument:{...textDocument,text:source,languageId:'give'}});
         assert.deepEqual((await send('explainDivisionSafety',{expectedManifest:null})).sites[0].zero.inputs,
             [-2147483648,0,1]);
         assert((await send('giveProject',{manifest})).valid);
@@ -108,7 +108,7 @@ async function presentation(source,report) {
     const noop=()=>{};
     const channel={clear(){output='';},appendLine(s){output+=s;},show:noop};
     const doc={uri:{scheme:'file',fsPath:'/offline/Division.gv',toString:()=>report.uri},
-        version:report.version,languageId:'monadsharp',getText:r=>source.split('\n')[r.start.line].slice(r.start.character,r.end.character)};
+        version:report.version,languageId:'give',getText:r=>source.split('\n')[r.start.line].slice(r.start.character,r.end.character)};
     const api={
         workspace:{isTrusted:true,onDidChangeTextDocument:f=>changed=f,onDidCloseTextDocument:noop},
         window:{createOutputChannel:()=>channel}, env:{},

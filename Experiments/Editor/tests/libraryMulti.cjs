@@ -8,7 +8,7 @@ const { once } = require('node:events');
 const path = require('node:path');
 const rpc = require('../client/node_modules/vscode-jsonrpc/node');
 
-const server = process.argv[2] ?? path.join(__dirname, '../client/server/Monad.LanguageServer.dll');
+const server = process.argv[2] ?? path.join(__dirname, '../client/server/Give.LanguageServer.dll');
 const active = {
     path: 'api/Quote.msf', uri: 'untitled:Quote.msf', version: 7,
     text: '// 😀\r\ntext Quote(text key, int n){\r\n' +
@@ -57,14 +57,14 @@ async function test() {
     session.listen();
     const textDocument = { uri: active.uri, version: active.version };
     const explain = (sources = [inner, active, outer], overrides = {}) =>
-        session.sendRequest('monadsharp/explainLibrary', {
+        session.sendRequest('give/explainLibrary', {
             textDocument, sources, manifest: JSON.stringify({ ...project, ...overrides })
         });
     try {
         await session.sendRequest('initialize', { capabilities: {} });
         await session.sendNotification('initialized', {});
         await session.sendNotification('textDocument/didOpen', {
-            textDocument: { ...textDocument, languageId: 'monadsharp', text: active.text }
+            textDocument: { ...textDocument, languageId: 'give', text: active.text }
         });
 
         // Supplied order differs from the manifest. No actual file exists at these URIs.
@@ -157,7 +157,7 @@ async function test() {
         const one = { sources: [single.path], exports: ['Identity'], clrImports: [] };
         const explicit = await explain([single], one);
         location(explicit.definitions[0], single, 'Identity');
-        const old = await session.sendRequest('monadsharp/explainLibrary', {
+        const old = await session.sendRequest('give/explainLibrary', {
             textDocument, manifest: JSON.stringify({ ...project, ...one })
         });
         assert.equal(old.complete, true);

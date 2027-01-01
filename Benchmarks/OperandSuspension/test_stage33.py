@@ -73,7 +73,7 @@ class Stages(unittest.TestCase):
         manifest = deepcopy(data["manifest"])
         link = manifest["files"]["linker"]
         manifest["deployment"] = dict(files=dict(
-            links={v: dict(runtime=link[k]["Monad.Runtime.dll"], caller=link[k]["caller"],
+            links={v: dict(runtime=link[k]["Give.Runtime.dll"], caller=link[k]["caller"],
                            service=link[k]["MatchedFlows.dll"]) for k, v in s.p.SIDES.items()},
             deployments={v: manifest["files"]["deployment"][k] for k, v in s.p.SIDES.items()}))
         receipt.update(order=s.p.ORDER, manifest=sha(encode(manifest)),

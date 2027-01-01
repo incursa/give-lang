@@ -22,9 +22,9 @@ LINKED = ["Experiments/Web/Loopback.cs", "Experiments/Library/ReplayFiles.cs",
           "Experiments/ConsolePortable/unicode17.json", "Experiments/ConsolePortable/Unicode-LICENSE.txt"]
 TOOLS = {"GiveHttpDebug.dll", "GiveHttpDebug.deps.json", "GiveHttpDebug.runtimeconfig.json",
          "GiveLocalRequests.dll", "GiveLocalRequests.deps.json", "GiveLocalRequests.runtimeconfig.json",
-         "FulfillmentHost.dll", "Unicode-LICENSE.txt", "Monad.Compiler.dll", "Monad.Computation.dll", "Monad.MapExecution.dll", "Monad.Runtime.dll",
+         "FulfillmentHost.dll", "Unicode-LICENSE.txt", "Give.Compiler.dll", "Give.Computation.dll", "Give.MapExecution.dll", "Give.Runtime.dll",
          "RecordBcl.dll", "RecordRunner.dll", "RecordRunner.deps.json", "RecordRunner.runtimeconfig.json",
-         "Monad.Library.dll", "Monad.Library.deps.json", "Monad.Library.runtimeconfig.json", "give.cpu.json"}
+         "Give.Library.dll", "Give.Library.deps.json", "Give.Library.runtimeconfig.json", "give.cpu.json"}
 STAMP = "give-tools.json"
 
 
@@ -68,7 +68,7 @@ def inputs():
 
 def version(extension):
     info = json.loads(read(extension / "package.json", 1 << 20))
-    if info["name"] != "monadsharp-research" or info["publisher"] != "incursa" or not info["version"]:
+    if info["name"] != "give-research" or info["publisher"] != "incursa" or not info["version"]:
         raise ValueError("Expected the Give editor")
     return info["version"]
 

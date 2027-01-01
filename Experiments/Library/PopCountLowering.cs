@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-using Monad.Computation;
+using Give.Computation;
 
-namespace Monad.Library;
+namespace Give.Library;
 
 // Prove a sum of distinct bits of one loop-invariant word. Enumerate the
 // bounded *index domain*, never sample a word. A permutation or a subset

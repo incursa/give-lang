@@ -82,9 +82,9 @@ def assemble(published, runtime, target):
         shutil.copy2(HERE.parents[1] / name, target / name)
         shutil.copy2(target / name, lib / name)
     names = sorted({file.name for file in player.iterdir()} | set(PLAYER_NOTICES))
-    require("Monad.Compiler.dll" not in names and "run" in names, "Unexpected player contents")
+    require("Give.Compiler.dll" not in names and "run" in names, "Unexpected player contents")
     (lib / "player.sha256").write_text("".join(f"{digest(lib / name)}  {name}\n" for name in names))
-    native = [lib / name for name in ("give", "run", "createdump", "Monad.Library")] + sorted(lib.glob("*.dylib"))
+    native = [lib / name for name in ("give", "run", "createdump", "Give.Library")] + sorted(lib.glob("*.dylib"))
     for file in native:
         arch = subprocess.check_output(["/usr/bin/lipo", "-archs", file], text=True).strip()
         require(arch == "arm64", f"Unexpected architecture {arch}: {file}")

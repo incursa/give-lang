@@ -43,7 +43,7 @@ for (const proof of [false,true]) {
     outer.schema = 'give.scalar.v14';
     bad(outer);
     const inner = JSON.parse(plans[0]);
-    inner.body.schema = 'monad.computation.v3';
+    inner.body.schema = 'give.computation.v3';
     bad(inner);
     console.log('PASS JS byte constants, detached results, loops, bounds, recovery, char concatenation, invalid plans',proof);
 }
@@ -58,7 +58,7 @@ for (const proof of [false,true]) {
     assert.deepEqual((await run(doc)).result,bytes);
     assert.equal(data(doc).bytes,'AP9B');
     const old = structuredClone(doc);
-    old.schema = 'monad.computation.v3';
+    old.schema = 'give.computation.v3';
     await assert.rejects(run(old));
     for (const change of mutations) {
         const other = structuredClone(doc);

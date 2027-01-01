@@ -22,7 +22,7 @@ dotnet run -c Release --project Experiments/Library -- build Experiments/Interop
 
 All four fields are required. Optionally include `imports`, an array of local `.msproj.json` paths. The root project may also declare `clrImports`. Use exact JSON field names once each. Each project needs at least one source or import.
 
-- Use simple or dotted ASCII identifiers for assembly and type. The assembly names `Monad.Runtime`, `System.Runtime` and `System.Private.CoreLib` are reserved regardless of case.
+- Use simple or dotted ASCII identifiers for assembly and type. The assembly names `Give.Runtime`, `System.Runtime` and `System.Private.CoreLib` are reserved regardless of case.
 - List 1–64 distinct, case-sensitive function names in the root project's export order. Imported projects may have empty exports. Only the root defines the generated API. Public names are limited to 200 characters each. Each exported graph permits 32 parameters and 256 nodes including parameters. No `main` is required. Library code cannot use `ReadText`.
 - Use relative paths with forward slashes from each declaring manifest. Keep normalized paths inside the root project's directory and avoid symbolic links. Imports are visited depth-first in list order before local sources. Cycles are errors. Each normalized source path contributes once, even across shared imports.
 - Each UTF-8 `.msf` file must parse independently. Diagnostics use root-relative file paths, one-based lines and columns, and zero-based UTF-16 offsets. The loader permits 64 projects including the root, 64 KiB per manifest, 256 unique sources and 1 MiB of source bytes in total, including any UTF-8 BOM.
@@ -120,4 +120,4 @@ Here `pair` is a receiver role. Each binding of the role identifies an actual pr
 
 Use 1 to 16 distinct, case-sensitive group names per operation, each at most 200 ASCII letters, digits or underscores with a nonnumeric first character. One receiver cannot mix grouped and ungrouped calls. Neither pure nor deferred read callbacks accept groups. Even a grouped method in a dormant branch needs a valid binding. It executes only on the selected path.
 
-The generated delegate parameter becomes a `Monad.Runtime.ResourceMethod<TDelegate>`. See [the provider](../ResourcePilot/CursorPair.cs) for the binding code and [resource semantics](../Computation/Resources.md) for limits. A host that cannot implement the contract must reject the call before invoking providers.
+The generated delegate parameter becomes a `Give.Runtime.ResourceMethod<TDelegate>`. See [the provider](../ResourcePilot/CursorPair.cs) for the binding code and [resource semantics](../Computation/Resources.md) for limits. A host that cannot implement the contract must reject the call before invoking providers.

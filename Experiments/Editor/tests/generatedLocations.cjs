@@ -41,7 +41,7 @@ test('a generated continuation has an initializer, but no operation breakpoint',
     const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'Give generated '));
     t.after(() => fs.rmSync(cwd, {recursive:true,force:true}));
     const source = path.join(cwd, 'Crates.gv');
-    const compiler = path.resolve(__dirname, '../../Library/bin/Release/net10.0/Monad.Library.dll');
+    const compiler = path.resolve(__dirname, '../../Library/bin/Release/net10.0/Give.Library.dll');
     const read = dll => JSON.parse(execFileSync('dotnet', [dll,'project-build-trace',source], {cwd}));
     fs.writeFileSync(source + '.json', JSON.stringify({schema:'give.project.v3',source:'Crates.gv'}));
     const program = split().helper + 'private const int Base = CountCrates(5);\npublic int main() { return Base; }\n';
@@ -57,7 +57,7 @@ test('a generated continuation has an initializer, but no operation breakpoint',
         const trace = read(compiler);
         if (process.argv.includes('--published')) {
             const extension = process.env.GIVE_EDITOR_ROOT || path.join(__dirname,'../client');
-            assert.deepEqual(read(path.resolve(extension,'server/tools/Monad.Library.dll')),trace);
+            assert.deepEqual(read(path.resolve(extension,'server/tools/Give.Library.dll')),trace);
         }
         assert(trace.success && !trace.truncated);
         const anchor = trace.events.findIndex(e => e.origin === 'initializer anchor');

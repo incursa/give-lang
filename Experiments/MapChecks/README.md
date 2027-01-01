@@ -6,16 +6,16 @@ Run from the repository root with Python 3 and the .NET 10 SDK.
 python3 Experiments/MapChecks/check.py
 ```
 
-[check.py](check.py) independently authors three JSON documents. Add `--author-only` to write them to `tmp/map-checks/` using just Python. The standalone check host references [Monad.MapExecution](../MapExecution/MapRunner.cs), [Monad.Computation](../Computation/MapPlan.cs) and [Monad.Runtime](../Runtime/CollectionExecution.cs). It needs no compiler, source file or generated rule assembly.
+[check.py](check.py) independently authors three JSON documents. Add `--author-only` to write them to `tmp/map-checks/` using just Python. The standalone check host references [Give.MapExecution](../MapExecution/MapRunner.cs), [Give.Computation](../Computation/MapPlan.cs) and [Give.Runtime](../Runtime/CollectionExecution.cs). It needs no compiler, source file or generated rule assembly.
 
 The host hashes five generated values through an independent read binding, groups equal digests and maps each partition count to a keep flag. A pure callback and a six-step integer graph give the same groups, `[[0,2],[3,4]]`. The host owns grouping. Each map preserves item order even when callbacks finish out of order.
 
 ## Reading and running a map
 
 ```csharp
-using Monad.Computation;
-using Monad.MapExecution;
-using Monad.Runtime;
+using Give.Computation;
+using Give.MapExecution;
+using Give.Runtime;
 
 using var budget = CpuExecution.Limit(2);
 int[] counts = [2, 1, 2];
@@ -31,7 +31,7 @@ Use `MapPlan.Create(existingItemPlan)` for an existing graph or `MapPlan.Unary("
 
 ## Wire and binding rules
 
-A UTF-8 document up to 1 MiB requires exactly `schema` (`monad.map.v1`), `order` (`input`), `input`, `output` and `item`. The last field embeds a [monad.computation.v1 document](../Computation/PlanDocument.cs) with a single export named `Item`. Use the explicit activity fields in the examples, including lowercase effects, empty dependency arrays and null literals, resources and predecessors where applicable. The reader checks redundant roots, order evidence and boundary types. Worker count, item data, paths, provider code and cancellation stay outside the document.
+A UTF-8 document up to 1 MiB requires exactly `schema` (`give.map.v1`), `order` (`input`), `input`, `output` and `item`. The last field embeds a [give.computation.v1 document](../Computation/PlanDocument.cs) with a single export named `Item`. Use the explicit activity fields in the examples, including lowercase effects, empty dependency arrays and null literals, resources and predecessors where applicable. The reader checks redundant roots, order evidence and boundary types. Worker count, item data, paths, provider code and cancellation stay outside the document.
 
 * A single named capability has slot 1 `Parameter`, slot 2 a pure or read Apply of slot 1, and result 2. There are no guards or serial dependencies. Use dot-qualified ASCII identifiers of at most 205 characters, with up to 200 per component. Type labels are single ASCII identifiers up to 200 characters. Built-in `int`, `text`, `bytes` and `lines` bind to `int`, `string`, `byte[]` and `string[]`. Other labels are domain names whose CLR representations the host explicitly supplies. The adapter validates declarations before reading inputs, even for an empty collection. It cannot verify provider honesty or infer nominal types from arbitrary CLR objects.
 * A closed pure integer graph starts with a single `Parameter` and supports `Const`, `Copy`, `Add`, `Sub`, `Mul`, `Div`, `Mod`, `Less` and `Select`. The host evaluates the result on demand with private per-item slots. Signed guards precede successful-completion edges. Skipped predecessors are neutral, only the selected operand is evaluated and unused faults stay dormant. Arithmetic wraps at signed 32 bits. Division truncates toward zero. A zero divisor fails.
@@ -45,7 +45,7 @@ The driver checks wrapping arithmetic, conditional faults, serial gating, all 25
 ```sh
 mkdir -p tmp/map-checks
 dotnet build -c Release -m:2 --artifacts-path tmp/cli Experiments/Library
-dotnet tmp/cli/bin/Library/release/Monad.Library.dll plan Benchmarks/Fclones/Rules/Duplicates.msproj.json > tmp/map-checks/duplicates.json
+dotnet tmp/cli/bin/Library/release/Give.Library.dll plan Benchmarks/Fclones/Rules/Duplicates.msproj.json > tmp/map-checks/duplicates.json
 python3 Experiments/MapChecks/check.py --compare-keep tmp/map-checks/duplicates.json
 ```
 

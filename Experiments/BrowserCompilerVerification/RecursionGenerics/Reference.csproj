@@ -9,7 +9,7 @@
   <!-- The parent verification project already includes every .cs in this subtree. -->
   <ItemGroup>
     <Compile Include="Reference.csx" />
-    <ProjectReference Include="../../../Compiler/Monad.Compiler.csproj" />
-    <ProjectReference Include="../../MapExecution/Monad.MapExecution.csproj" />
+    <ProjectReference Include="../../../Compiler/Give.Compiler.csproj" />
+    <ProjectReference Include="../../MapExecution/Give.MapExecution.csproj" />
   </ItemGroup>
 </Project>

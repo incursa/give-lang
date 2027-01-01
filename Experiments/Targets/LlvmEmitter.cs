@@ -4,7 +4,7 @@
 using System.Globalization;
 using System.Text;
 
-namespace Monad.Targets;
+namespace Give.Targets;
 
 internal static class LlvmEmitter
 {

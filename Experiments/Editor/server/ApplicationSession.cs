@@ -4,10 +4,10 @@
 using System.Collections.Immutable;
 using System.Text;
 using System.Text.Json;
-using Monad.Compiler;
-using Monad.Computation;
+using Give.Compiler;
+using Give.Computation;
 
-namespace Monad.Editor;
+namespace Give.Editor;
 
 // Source composition is opt-in. Paths can identify selected documents only.
 // No filesystem probes, module downloads or host invocations during editing.

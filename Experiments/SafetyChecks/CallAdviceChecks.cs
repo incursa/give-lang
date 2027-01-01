@@ -3,8 +3,8 @@
 
 using System.Collections.Immutable;
 using System.Numerics;
-using Monad.Compiler;
-using Monad.MapExecution;
+using Give.Compiler;
+using Give.MapExecution;
 
 internal static class CallAdviceChecks
 {

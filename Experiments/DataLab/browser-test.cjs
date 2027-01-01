@@ -14,7 +14,7 @@ const url = pathToFileURL(resolve(__dirname, "../../tmp/data-lab/index.html")).h
 const file = name => resolve(name === "outside" ? __dirname : data, "examples", name + ".msf");
 
 function cli(name, input, rate, delay, fail, demand) {
-    const args = [resolve(data, "bin/Release/net10.0/Monad.Data.dll"), "inspect", file(name),
+    const args = [resolve(data, "bin/Release/net10.0/Give.Data.dll"), "inspect", file(name),
         "--rate", rate, "--delay", delay, "--demand", demand];
     if (fail) args.push("--fail");
     const result = spawnSync("dotnet", args, { input, encoding: "utf8" });

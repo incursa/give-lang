@@ -1,4 +1,8 @@
-# MonadSharp benchmark lab
+# Give benchmark lab
+
+Build new workloads with the projects and tools in this checkout. For earlier
+results, use the [offline replay](History/README.md#replay-historical-results).
+It pairs the recorded measurements with the original names and source bytes.
 
 Use the .NET 10 SDK and Python 3.10+ from the repository root. Run one timing driver at a time per checkout. Correctness checks can be run independently. All measured outputs go under ignored `tmp/`. See the [baseline history](History/README.md) for recorded results and the [work area map](../docs/work/README.md) for responsibilities. Historical base is `9b6188d`. Use the complete current checkout to reproduce adaptive CIL.
 

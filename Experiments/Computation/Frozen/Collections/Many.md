@@ -3,7 +3,7 @@
 `FrozenCollection.CreateMany` writes one ordinary GIVETB01 frame. Each slot covers one complete GIVECOL1 collection. Use this path to bind several typed collections to the same [closed reader](README.md#opt-in-closed-readers). Passing a single source produces the same bytes, reference and pin as `FrozenCollection.Create` for the same input.
 
 ```csharp
-using Monad.Computation.Frozen;
+using Give.Computation.Frozen;
 
 var text = FrozenShape.Scalar("text");
 var number = FrozenShape.Scalar("int");

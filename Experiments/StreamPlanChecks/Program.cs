@@ -3,8 +3,8 @@
 
 using System.Collections.Immutable;
 using System.Text;
-using Monad.Compiler;
-using Monad.Computation;
+using Give.Compiler;
+using Give.Computation;
 
 namespace StreamPlanChecks;
 

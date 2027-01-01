@@ -11,7 +11,7 @@ const path = require('node:path');
 const {pathToFileURL} = require('node:url');
 
 const root = path.resolve(__dirname,'../../..');
-const library = path.join(root,'Experiments/Editor/client/server/tools/Monad.Library.dll');
+const library = path.join(root,'Experiments/Editor/client/server/tools/Give.Library.dll');
 const cli = (...args) => execFileSync('dotnet',[library,...args],{cwd:root});
 
 const steps = 'namespace Lesson.Steps;\nprivate int Twice(int n){return n+n;}\n' +
@@ -46,18 +46,18 @@ async function protocol(session, updates = null) {
         fs.writeFileSync(file+'.json',manifest);
         const d = {uri:pathToFileURL(file).href,version:1,file};
         opened.push(d);
-        await session.sendNotification('textDocument/didOpen',{textDocument:{...doc(d),languageId:'monadsharp',text}});
-        await session.sendRequest('monadsharp/giveProject',{textDocument:doc(d),manifest});
+        await session.sendNotification('textDocument/didOpen',{textDocument:{...doc(d),languageId:'give',text}});
+        await session.sendRequest('give/giveProject',{textDocument:doc(d),manifest});
         return d;
     }
     async function edit(d,text) {
         d.version++;
         await session.sendNotification('textDocument/didChange',{textDocument:doc(d),contentChanges:[{text}]});
     }
-    const bind = (files,...modules) => session.sendRequest('monadsharp/givePackage',{
+    const bind = (files,...modules) => session.sendRequest('give/givePackage',{
         textDocuments:files.map(doc),library:{modules,recordEntries:[]}});
-    const plan = request => session.sendRequest('monadsharp/giveConsolePlan',request);
-    const ordinary = ({id,textDocuments}) => session.sendRequest('monadsharp/givePackagePlan',{id,textDocuments});
+    const plan = request => session.sendRequest('give/giveConsolePlan',request);
+    const ordinary = ({id,textDocuments}) => session.sendRequest('give/givePackagePlan',{id,textDocuments});
     const stale = e => e.code === -32801;
     const invalid = e => e.code === -32602;
     try {
@@ -150,7 +150,7 @@ async function protocol(session, updates = null) {
         }
         const [show,report] = opened.slice(1);
         await assert.rejects(bind([show,report],pin),invalid);
-        await session.sendRequest('monadsharp/giveProject',{textDocument:doc(show),manifest:null});
+        await session.sendRequest('give/giveProject',{textDocument:doc(show),manifest:null});
         await assert.rejects(bind([show],pin),invalid);
         const plain = await bind([source]);
         const request = {id:plain.id,uri:source.uri,textDocuments:[doc(source)]};
@@ -161,7 +161,7 @@ async function protocol(session, updates = null) {
         updates?.off('update',watch);
         listener?.dispose();
         for (const d of opened) await session.sendNotification('textDocument/didClose',{textDocument:doc(d)});
-        await session.sendRequest('monadsharp/givePackage',{textDocuments:[]});
+        await session.sendRequest('give/givePackage',{textDocuments:[]});
         fs.rmSync(dir,{recursive:true,force:true});
     }
 }

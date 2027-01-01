@@ -32,7 +32,7 @@ driver = Path("Benchmarks/MatchedNext/Service/Driver.cs").read_text()
 reference = driver[driver.index("    private static async Task<int> Reference("):driver.index("    private void Event(")]
 (dest / "Reference.cs").write_text(driver[:driver.index("var data =")] + "\nsealed partial class Job\n{\n" + reference + "}\n")
 trace = Path("Experiments/Runtime/CallbackTrace.cs").read_text()
-(dest / "ControlTrace.cs").write_text("namespace Monad.Runtime;\n\n" + trace[trace.index("public sealed class CallbackTrace"):].replace("CallbackTrace", "ControlTrace"))
+(dest / "ControlTrace.cs").write_text("namespace Give.Runtime;\n\n" + trace[trace.index("public sealed class CallbackTrace"):].replace("CallbackTrace", "ControlTrace"))
 PY
 for mode in jit aot; do
     guard

@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
-using Monad.Runtime;
+using Give.Runtime;
 using Queens;
 
 if (args is ["--check"])
@@ -55,7 +55,7 @@ long allocated = GC.GetTotalAllocatedBytes(true);
 var start = Stopwatch.GetTimestamp();
 PrefixReport result = args[0] switch
 {
-    "direct" => Monad.Generated.PrefixSearch.Run(size, size, cutoff, workers, default),
+    "direct" => Give.Generated.PrefixSearch.Run(size, size, cutoff, workers, default),
     "cil" => FromHost<Generated>(),
     "call" => FromHost<Boundary>(),
     _ => FromHost<Control>()

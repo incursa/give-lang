@@ -3,9 +3,9 @@
 
 using System.Security.Cryptography;
 using System.Text.Json;
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.MapExecution;
+using Give.Compiler;
+using Give.Computation;
+using Give.MapExecution;
 
 const string saved = "[pickup] 0c 1d\n[dock\nA] 120c 3d\n[dock\r\nA] 140c 2d\n";
 int checks = 0;

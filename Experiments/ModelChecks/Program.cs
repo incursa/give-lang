@@ -3,9 +3,9 @@
 
 using System.Text;
 using System.Text.Json.Nodes;
-using Monad.Computation;
-using Monad.MapExecution;
-using Monad.Runtime;
+using Give.Computation;
+using Give.MapExecution;
+using Give.Runtime;
 
 static void Independent()
 {

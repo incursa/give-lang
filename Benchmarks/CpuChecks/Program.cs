@@ -1,7 +1,7 @@
 using System.Runtime.CompilerServices;
 using System.Text.Json;
 using Generated;
-using Monad.Runtime;
+using Give.Runtime;
 
 namespace CpuChecks;
 

@@ -12,7 +12,7 @@ using System.Text.Json;
 var root = Path.GetFullPath(args.Single());
 var opcodes = typeof(OpCodes).GetFields(BindingFlags.Public | BindingFlags.Static)
     .Select(f => (OpCode)f.GetValue(null)!).ToDictionary(o => unchecked((ushort)o.Value));
-var modules = new[] { "Monad.Runtime", "Quoting", "Driver" }.ToDictionary(name => name,
+var modules = new[] { "Give.Runtime", "Quoting", "Driver" }.ToDictionary(name => name,
     name => AssemblyLoadContext.Default.LoadFromAssemblyPath(Path.Combine(root, name + ".dll")));
 var entries = new Dictionary<string, object>();
 foreach (var (name, owner) in modules)
@@ -20,14 +20,14 @@ foreach (var (name, owner) in modules)
     foreach (var type in owner.GetTypes())
     {
         var full = type.FullName!;
-        if (name == "Monad.Runtime" && !full.StartsWith("Monad.Runtime.AsyncFrame")) continue;
+        if (name == "Give.Runtime" && !full.StartsWith("Give.Runtime.AsyncFrame")) continue;
         if (name == "Driver" && full != "Job" && !full.StartsWith("Job+<Reference>")) continue;
         const BindingFlags flags = BindingFlags.Static | BindingFlags.Instance | BindingFlags.Public |
                                    BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
         foreach (var method in type.GetMethods(flags).Cast<MethodBase>().Concat(type.GetConstructors(flags)))
         {
             if (name == "Driver" && method.Name is not ("Reference" or "MoveNext")) continue;
-            if (name == "Monad.Runtime" && method.Name is not
+            if (name == "Give.Runtime" && method.Name is not
                 ("Invoke" or "Get" or "Claim" or "Join" or ".ctor" or "MoveNext")) continue;
             var body = method.GetMethodBody()?.GetILAsByteArray();
             if (body == null) continue;

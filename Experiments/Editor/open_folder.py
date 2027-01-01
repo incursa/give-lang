@@ -40,9 +40,9 @@ def prepare(box, folder, archive, expected):
             package.extractall(box / "kit")
     extension = box / "kit/extension"
     meta = json.loads((extension / "package.json").read_bytes())
-    if (meta["publisher"] != "incursa" or meta["name"] != "monadsharp-research"
+    if (meta["publisher"] != "incursa" or meta["name"] != "give-research"
             or not (extension / "folderSession.js").is_file()
-            or not (extension / "server/tools/Monad.Library.dll").is_file()
+            or not (extension / "server/tools/Give.Library.dll").is_file()
             or not (extension / "server/tools/GiveHttpDebug.dll").is_file()
             or not (extension / "server/tools/GiveLocalRequests.dll").is_file()
             or not (extension / "boundCases.js").is_file()
@@ -59,13 +59,13 @@ def prepare(box, folder, archive, expected):
     }))
     extensions = box / "extensions"
     extensions.mkdir()
-    extension.rename(extensions / ("incursa.monadsharp-research-" + version))
+    extension.rename(extensions / ("incursa.give-research-" + version))
     profile = box / "profile"
     (profile / "User").mkdir(parents=True)
     (profile / "User/settings.json").write_text(json.dumps({
         "extensions.autoUpdate": False, "extensions.autoCheckUpdates": False,
         "telemetry.telemetryLevel": "off", "workbench.startupEditor": "none",
-        "files.associations": {"*.gv": "monadsharp"}, "task.allowAutomaticTasks": "off",
+        "files.associations": {"*.gv": "give"}, "task.allowAutomaticTasks": "off",
         "security.workspace.trust.enabled": True,
     }))
     print(f"Give Local Folder · {root}\nCompiler from {archive}\nSHA-256 {expected}\nRuntime {runtime}", flush=True)

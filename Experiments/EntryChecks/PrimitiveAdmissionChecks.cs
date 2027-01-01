@@ -3,9 +3,9 @@
 
 using System.Runtime.InteropServices;
 using System.Text;
-using Monad.Computation;
-using Monad.Computation.Frozen;
-using Monad.MapExecution;
+using Give.Computation;
+using Give.Computation.Frozen;
+using Give.MapExecution;
 
 internal static class PrimitiveAdmissionChecks
 {

@@ -3,10 +3,10 @@
 
 using System.Buffers.Binary;
 using System.Text;
-using Monad.Computation;
-using static Monad.Library.WasmEncoding;
+using Give.Computation;
+using static Give.Library.WasmEncoding;
 
-namespace Monad.Library;
+namespace Give.Library;
 
 public static partial class BrowserWasm
 {
@@ -46,7 +46,7 @@ public static partial class BrowserWasm
         private byte ByteNode => usesWide ? (byte)8 : (byte)7;
         private byte ByteWindow => (byte)(ByteNode + 1);
         private int GcTypes => ByteNode + (usesPieces ? 2 : 0);
-        private const int Limit = Monad.Runtime.Library.MaxUnits;
+        private const int Limit = Give.Runtime.Library.MaxUnits;
         private const int MaxTextBytes = 3 * Limit;
         private const byte Frames = 0, Depth = 1;
         internal bool LimitFrames { get; init; } = true;

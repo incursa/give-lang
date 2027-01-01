@@ -3,10 +3,10 @@
 
 using System.Buffers.Binary;
 using Debugger = System.Diagnostics.Debugger;
-using Monad.Computation;
-using Monad.Computation.Frozen;
+using Give.Computation;
+using Give.Computation.Frozen;
 
-namespace Monad.MapExecution;
+namespace Give.MapExecution;
 
 public sealed partial class EntryRunner
 {

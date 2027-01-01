@@ -2,7 +2,7 @@
   "artifact_id": "SPEC-MSH-APPS",
   "artifact_type": "specification",
   "title": "Provisional compiled app observations",
-  "domain": "monadsharp",
+  "domain": "give",
   "capability": "Console host and cooperative reads",
   "status": "draft",
   "owner": "Incursa",

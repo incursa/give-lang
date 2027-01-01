@@ -1,4 +1,4 @@
-namespace Monad.Runtime;
+namespace Give.Runtime;
 
 /// <summary>A value-free transition at a generated asynchronous export's CLR boundary.</summary>
 public sealed record CallbackEvent(int Sequence, string Export, int Slot, string Import, string Phase);

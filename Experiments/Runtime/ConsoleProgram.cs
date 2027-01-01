@@ -5,7 +5,7 @@ using System.Globalization;
 using System.Text;
 using Microsoft.Win32.SafeHandles;
 
-namespace Monad.Runtime;
+namespace Give.Runtime;
 
 /// <summary>Standard streams and process boundary for a compiled Give program.
 /// The generated subclass owns the computation, its arguments and its locals.

@@ -13,7 +13,7 @@ import subprocess
 from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[2]
-DLL = ROOT / "Experiments/Library/bin/Release/net10.0/Monad.Library.dll"
+DLL = ROOT / "Experiments/Library/bin/Release/net10.0/Give.Library.dll"
 ARRAY = """namespace Demo;
 private const FrozenArray Squares = FreezeArray(10, Square);
 private int Square(int i) { return i * i; }

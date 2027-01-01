@@ -1,8 +1,8 @@
 using System.Diagnostics;
 using System.Text.Json;
-using Monad.Computation;
-using Monad.MapExecution;
-using ProductionRunner = Monad.MapExecution.EntryRunner;
+using Give.Computation;
+using Give.MapExecution;
+using ProductionRunner = Give.MapExecution.EntryRunner;
 
 namespace Benchmarks;
 

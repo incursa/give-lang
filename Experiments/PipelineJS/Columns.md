@@ -1,6 +1,6 @@
 # Inline scalar columns
 
-[scalar.js](scalar.js) reads `give.scalar.v17` with `monad.computation.v6` when at least one column operation occurs in the main plan or any step, including guarded code. Higher versions apply to [text ranges](Scalar.md#text-and-lines) and [record array lengths](#record-array-lengths). An ordinary `Bytes` literal containing an empty array still uses the existing literal rules. The reader checks the exact pair of labels and every signature before execution. Both proof settings retain dynamic checks for these plans.
+[scalar.js](scalar.js) reads `give.scalar.v17` with `give.computation.v6` when at least one column operation occurs in the main plan or any step, including guarded code. Higher versions apply to [text ranges](Scalar.md#text-and-lines) and [record array lengths](#record-array-lengths). An ordinary `Bytes` literal containing an empty array still uses the existing literal rules. The reader checks the exact pair of labels and every signature before execution. Both proof settings retain dynamic checks for these plans.
 
 No additional scripts are required for column operations. Use the [scalar API](Scalar.md) in Node or a browser with standard UTF-8 codecs, including `TextEncoder.encodeInto`. Read the original plan bytes with `GiveScalar.read(planBytes)`. Calls use the same scalar representations as other Give plans.
 
@@ -39,7 +39,7 @@ with these names.
 Guards and ordering predecessors run first. Both operations demand operands
 left to right before checking the length. They do not scan column storage
 or charge column bytes. A retained operation selects `give.scalar.v19`
-with `monad.computation.v8`, including in private steps and dormant arms.
+with `give.computation.v8`, including in private steps and dormant arms.
 
 After Release builds of `Experiments/Library` and `Experiments/RequestHost`,
 run `node Experiments/PipelineJS/array-lengths.cjs NEW_DIRECTORY` from the

@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text;
-using Monad.Computation;
-using Monad.MapExecution;
+using Give.Computation;
+using Give.MapExecution;
 
 internal static class LineChecks
 {
@@ -45,13 +45,13 @@ internal static class LineChecks
         var scalar = new ScalarPlan(Plan.Create([item],1));
         string json = scalar.Write();
         var copy = ScalarPlan.Read(Encoding.UTF8.GetBytes(json));
-        Check(scalar.Version == "give.scalar.v16" && json.Contains("monad.computation.v5") &&
+        Check(scalar.Version == "give.scalar.v16" && json.Contains("give.computation.v5") &&
               copy.Write() == json && copy.HasLineConstants && !copy.HasByteConstants &&
               copy.ConstantBytes == 4 * expected.Length + expected.Sum(s => Encoding.UTF8.GetByteCount(s)),
               "line constant round trip or size");
         foreach (var bad in new[] {
             json.Replace("give.scalar.v16","give.scalar.v15"),
-            json.Replace("monad.computation.v5","monad.computation.v4"),
+            json.Replace("give.computation.v5","give.computation.v4"),
             json.Replace("\"name\":\"Lines\"","\"name\":\"Bytes\""),
             json.Replace("\"type\":\"lines\"","\"type\":\"bytes\"")
         })
@@ -101,7 +101,7 @@ internal static class LineChecks
         // A previously legal numeric literal remains a v1 custom operation.
         var custom = Plan.Create([item with { Bytes=null, Literal=0 }],1);
         string document = PlanDocument.Write([new("Read.Custom",custom)]);
-        Check(document.Contains("monad.computation.v1") &&
+        Check(document.Contains("give.computation.v1") &&
               PlanDocument.Write(PlanDocument.Read(Encoding.UTF8.GetBytes(document))) == document,
               "generic operation name reserved by checked language");
         Reject(() => new ScalarPlan(custom),"integer posing as frozen lines");

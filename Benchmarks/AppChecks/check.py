@@ -254,7 +254,7 @@ def main():
                 if "upstream" in targets:
                     result[app + "_reference"] = check_build(app, refs)
                 rules = "DedupRules.dll" if app == "dedup" else "DuplicateRules.dll"
-                port_files = [dll, dll.parent / "Monad.Runtime.dll", dll.parent / rules]
+                port_files = [dll, dll.parent / "Give.Runtime.dll", dll.parent / rules]
                 binaries = (port_files if "ports" in targets else []) + (refs if "upstream" in targets else [])
                 result[app + "_sha256"] = {p.name: digest(p) for p in binaries}
                 check(Path(name), targets, result["rows"])

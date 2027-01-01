@@ -2,11 +2,11 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Collections.Immutable;
-using Monad.Computation;
-using Monad.Computation.Frozen;
-using Monad.MapExecution;
+using Give.Computation;
+using Give.Computation.Frozen;
+using Give.MapExecution;
 
-namespace Monad.Compiler;
+namespace Give.Compiler;
 
 /// <summary>Only an independently approved query pin authenticates the program,
 /// its typed windows and the ordered table. No providers are supplied at run time.</summary>

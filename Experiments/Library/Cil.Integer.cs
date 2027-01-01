@@ -4,10 +4,10 @@
 using System.Collections;
 using System.Reflection;
 using System.Reflection.Emit;
-using Monad.Compiler;
-using Monad.Computation;
+using Give.Compiler;
+using Give.Computation;
 
-namespace Monad.Library;
+namespace Give.Library;
 
 public static partial class Cil
 {
@@ -172,7 +172,7 @@ public static partial class Cil
                     if (node.Name is "Div" or "Mod")
                     {
                         var operation = checkOverflow && node.Name == "Div" ? "CheckedDiv" : node.Name;
-                        il.Emit(OpCodes.Call, typeof(Monad.Runtime.Library).GetMethod(operation)!);
+                        il.Emit(OpCodes.Call, typeof(Give.Runtime.Library).GetMethod(operation)!);
                         break;
                     }
                     if (node.Name is "Shl" or "Shr" or "Ushr" or "RotateLeft" or "RotateRight")

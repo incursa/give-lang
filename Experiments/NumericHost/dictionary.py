@@ -84,7 +84,7 @@ def verify(work, name, body, port, offsets, rows, native):
     run("dotnet", "build", ROOT / "Experiments/NumericHost", "-c", "Release", "-m:2", "-nr:false",
         "-p:KernelDir=" + str(kernel), "--artifacts-path", work / (name + "-obj"), "-o", app)
     require(sha256((app / "GiveNumeric.dll").read_bytes()).hexdigest() == api["assemblySha256"] and
-            not list(app.glob("Monad.*")), "Static host did not bind the standalone CLI assembly")
+            not list(app.glob("Give.*")), "Static host did not bind the standalone CLI assembly")
     compare("jit", "dotnet", app / "GiveApp.dll")
     if native:
         out = work / (name + "-aot")

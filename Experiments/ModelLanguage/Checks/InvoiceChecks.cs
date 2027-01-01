@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-using Monad.Computation;
-using Monad.MapExecution;
-using Monad.ModelLanguage;
+using Give.Computation;
+using Give.MapExecution;
+using Give.ModelLanguage;
 
 namespace ModelLanguageChecks;
 

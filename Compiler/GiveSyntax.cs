@@ -4,9 +4,9 @@
 using System.Collections.Immutable;
 using System.Globalization;
 using System.Text;
-using static Monad.Compiler.TokenKind;
+using static Give.Compiler.TokenKind;
 
-namespace Monad.Compiler;
+namespace Give.Compiler;
 
 /// <summary>
 /// Detached Give syntax for constructing a file without source text or locations.

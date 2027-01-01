@@ -34,7 +34,7 @@ class Admission(unittest.TestCase):
 
     def test_reject_wrong_build_and_schedule(self):
         data = replay()
-        data["files"]["deployment"]["async03"]["jit"]["Monad.Runtime.dll"] = a.RUNTIME["base36"]
+        data["files"]["deployment"]["async03"]["jit"]["Give.Runtime.dll"] = a.RUNTIME["base36"]
         with self.assertRaises(ValueError):
             a.validate(data)
         data = replay()

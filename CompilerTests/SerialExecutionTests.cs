@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-namespace Monad;
+namespace Give;
 
 /// <summary>Execution contracts checked independently of the text parser and binder.</summary>
 public static class SerialExecutionTests

@@ -9,7 +9,7 @@ sh Benchmarks/Memory/run.sh > tmp/memory.json
 DOTNET_PROCESSOR_COUNT=1 sh Benchmarks/Memory/run.sh --check
 ```
 
-The runner builds the real [library compiler](../../Experiments/Library/), compiles [nine exports](Memory.msf) to MemoryRules.dll and references that DLL and Monad.Runtime.dll from a Release C# consumer. It uses an empty local package feed, one build job and temporary build directories. The check mode runs every case once plus the safety and lifetime probes. Only measurement mode fills timing arrays.
+The runner builds the real [library compiler](../../Experiments/Library/), compiles [nine exports](Memory.msf) to MemoryRules.dll and references that DLL and Give.Runtime.dll from a Release C# consumer. It uses an empty local package feed, one build job and temporary build directories. The check mode runs every case once plus the safety and lifetime probes. Only measurement mode fills timing arrays.
 
 All inputs and programs here are original synthetic fixtures. The uint32 kernel follows the team's comparison specification. SHA-256 uses the installed .NET BCL. No upstream benchmark, corpus, third-party source or binary is redistributed. No disk or network I/O is in the timed workloads.
 

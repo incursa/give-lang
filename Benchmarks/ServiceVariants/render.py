@@ -91,12 +91,12 @@ All 432 fresh serial launches and 6,912 measured batches are retained. Both buil
 
 The host used Apple M4 Pro arm64, .NET 10.0.16, SDK 10.0.302, one logical processor and JIT tiering disabled. Both builds start from b100aebbecf4087dd3efb3c330590678d808e6d5. The following hashes identify the ordered unsigned overlays and artifacts.
 
-| Build | Overlays in order | Quoting.dll | Monad.Runtime.dll |
+| Build | Overlays in order | Quoting.dll | Give.Runtime.dll |
 | --- | --- | --- | --- |""")
     for label_name in BUILDS:
         p = raw["pins"]["builds"][label_name]
         print(f'| {label_name} | {" → ".join(p["overlays"])} | {p["files"]["attribution/jit/Quoting.dll"]} | '
-              f'{p["files"]["attribution/jit/Monad.Runtime.dll"]} |')
+              f'{p["files"]["attribution/jit/Give.Runtime.dll"]} |')
     print(f"""
 ## Replay
 

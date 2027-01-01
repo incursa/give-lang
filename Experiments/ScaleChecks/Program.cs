@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Collections.Immutable;
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.MapExecution;
-using Monad.ModelLanguage;
+using Give.Compiler;
+using Give.Computation;
+using Give.MapExecution;
+using Give.ModelLanguage;
 
 static void Check(bool ok, string label)
 {
@@ -221,9 +221,9 @@ static void PackageDefinitions()
 {
     foreach (var (name, hash) in new[]
     {
-        ("Boundary", "02cd37e338693d26d2610cd2e737523757eca2dee06bb8f52d1967588ec34162"),
-        ("Direct", "47f3306cfe13dcf0afe6cda293416364f7ae15271fe9a09c2227b7bef915d38b"),
-        ("Trap", "49d3a376b312fe1b5b70c0efd852770279399e48e2feaa320a9b5def7c2d47b1")
+        ("Boundary", "94e1c97a242c69e37368baa4d64a5b170cfc2982c42041c2c673c52422d0f272"),
+        ("Direct", "6e89cfab6e673eee861f1a4c2a2cc30dff1fd788edc3cd08d18fa2a389089edc"),
+        ("Trap", "5d42c2b2bf35738198613c35aa35bc64ba6a699b47f0798838b2b7c056dd4db5")
     })
     {
         using var input = new StreamReader(typeof(SharedImports).Assembly.GetManifestResourceStream(name + ".gv")!);

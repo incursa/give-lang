@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-namespace Monad.WritePilot;
+namespace Give.WritePilot;
 
 // No provider runs here. The compiled method returns an owned byte array.
 internal sealed class WritePlan(Guid key, string destinations)

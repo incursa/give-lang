@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-using Monad.Computation;
+using Give.Computation;
 
-namespace Monad.MapExecution;
+namespace Give.MapExecution;
 
 /// <summary>Identifies the failed call in a composition. Ordinal is zero-based.</summary>
 public sealed class CompositionException(string entry, string part, int ordinal, Exception cause)

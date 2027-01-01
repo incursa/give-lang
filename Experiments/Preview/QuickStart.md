@@ -1,4 +1,4 @@
-# MonadSharp preview
+# Give preview
 
 Keep `LICENSE`, `NOTICE` and `Unicode-LICENSE.txt` with the .NET tools and runtime.
 Publishing the Host project copies them to the output folder. The standalone
@@ -11,7 +11,7 @@ Open **Plans/Latency.html** and follow the transform back to its guard, or open 
 To inspect a changed rule, use .NET 10 and Python 3.10 or newer from the extracted folder.
 
 ```sh
-dotnet Tools/Monad.Library.dll inspect StreamPilot/Rules/Latency.msproj.json --stream Route > route.json
+dotnet Tools/Give.Library.dll inspect StreamPilot/Rules/Latency.msproj.json --stream Route > route.json
 python3 Viewer/build.py route.json -o route.html
 ```
 
@@ -28,7 +28,7 @@ This page needs no .NET installation. Its JavaScript host runs the text operatio
 ```sh
 dotnet run -c Release --project Dialogue -- --trace
 dotnet run -c Release --project Dialogue -- --test
-dotnet Tools/Monad.Library.dll plan Dialogue/Rules/Dialogue.msproj.json
+dotnet Tools/Give.Library.dll plan Dialogue/Rules/Dialogue.msproj.json
 dotnet Tools/PlanRunner.dll run Plans/dialogue.json Meet 'What is your name?' 'Which city are you in?' stdin en ' from '
 ```
 
@@ -39,7 +39,7 @@ The first command calls the compiled library from C#. The last runs the shipped 
 ```sh
 dotnet run -c Release --project StreamPilot
 dotnet run -c Release --project StreamPilot -- --test
-dotnet Tools/Monad.Library.dll plan StreamPilot/Rules/Latency.msproj.json
+dotnet Tools/Give.Library.dll plan StreamPilot/Rules/Latency.msproj.json
 ```
 
 Open **StreamPilot/Rules/Latency.msf**. A service's second consecutive slow batch selects the detailed payload. Seven packets produce two incidents and five summaries across four windows. The host supplies the history, measurements and output. The stream runtime owns iteration, worker admission and the two ordered stages. Change the complementary tags in Category to reverse the decision. Restore the rule before running the tests.
@@ -48,7 +48,7 @@ Open **StreamPilot/Rules/Latency.msf**. A service's second consecutive slow batc
 
 ```sh
 dotnet run -c Release --project ResourcePilot
-dotnet Tools/Monad.Library.dll plan ResourcePilot/Rules/Cursors.msproj.json
+dotnet Tools/Give.Library.dll plan ResourcePilot/Rules/Cursors.msproj.json
 ```
 
 In **ResourcePilot/Rules/Cursors.msf**, the left and right moves have no data dependency. The provider object owns two independent positions. The last call needs both positions, although its arguments are only labels. Check that slot 7 takes values from 3 and 4 and waits for 5 and 6. Open **ResourcePilot/CursorPair.cs** to see the instance bindings. The tests hold the moves open, release them in both orders, and reject methods from different pairs before starting either one.
@@ -118,12 +118,12 @@ Use the header from fixtures/orders.csv. Valid items are APPLES, OATS, RICE and 
 
 Host/OrderBatch.cs passes typed C# methods to Acme.Grocery.TotalCents. Each invocation gets its own providers and cancellation token. The delivery lookup appears before the conditional but only runs below the threshold. A declared read must be safe to omit or overlap. The compiler trusts that contract.
 
-Host/Preview.csproj imports Tools/MonadSharp.targets. Each normal build checks the rule files and compiles changes to CIL. Compiled/ contains the original pair of DLLs, XML and api.json for direct reference. Changes build under Host/obj and leave Compiled/ alone. Publish with `dotnet publish Host -c Release -o output` and launch with `dotnet output/Preview.dll`. The deployed application needs the .NET 10 runtime.
+Host/Preview.csproj imports Tools/Give.targets. Each normal build checks the rule files and compiles changes to CIL. Compiled/ contains the original pair of DLLs, XML and api.json for direct reference. Changes build under Host/obj and leave Compiled/ alone. Publish with `dotnet publish Host -c Release -o output` and launch with `dotnet output/Preview.dll`. The deployed application needs the .NET 10 runtime.
 
 ## Review another assembly
 
 ```sh
-dotnet Tools/Monad.ClrDiscovery.dll scan Compiled/Monad.Runtime.dll > candidates.json
+dotnet Tools/Give.ClrDiscovery.dll scan Compiled/Give.Runtime.dll > candidates.json
 ```
 
 The scanner reads metadata. A matching signature is only a candidate. Review the actual behavior before supplying any method as a provider. The tool never edits your project. CallbackGuide.md covers the report format. Its repository build instructions apply to the research checkout.

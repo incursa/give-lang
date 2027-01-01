@@ -14,7 +14,7 @@ require("../PipelineJS/scalar.js");
 const out = path.resolve(process.argv[2]);
 fs.mkdirSync(out);
 const file = name => path.join(out,name);
-const compiler = "Experiments/Library/bin/Release/net10.0/Monad.Library.dll";
+const compiler = "Experiments/Library/bin/Release/net10.0/Give.Library.dll";
 const host = "Experiments/NumericHost/bin/Release/net10.0/GiveApp.dll";
 const dotnet = (...args) => execFileSync("dotnet",args);
 const hash = b => createHash("sha256").update(b).digest("hex");
@@ -22,26 +22,26 @@ const min = -2147483648, max = 2147483647;
 
 const project = src => dotnet(compiler,"project-plan",src);
 
-// .36 pins: hash of the two concatenated hex plan and assembly digests,
+// Hash the concatenated Give plan and .36 assembly digests in hex,
 // then the original Wasm digest, before the literal Eqz fold.
 const pins = {
-    Savings: ["9be57ee5509464c6e66094fb544154e51011741dd93aa29f37f6442e6be5b73f",
+    Savings: ["86a5d1d95324eaeca53a0186b20147d3e7bdb4dbf85f415b4c92b8d86e205289",
               "788034f8de814c06660cccc4c027c694d11f79085b2fa572ebe96012e32f02b2"],
-    Freight: ["f8ce11ec4ee1496d3a0ea327663fc6337a5ed13ea83d103397295c349356eded",
+    Freight: ["e18b5b1a980788e93548368d06a3440a76ea1b47e5cfe6e41bd1832552579abc",
               "dc7ff977420cd3956625813ad562aff9bfd0148ffa272fc1350f68d79336a62a"],
-    Orders: ["08c521198748cfa4e682ef2a300aec00e3d72c619f380481f00dc4f4f677fd3f",
+    Orders: ["ed1f95a43c3910c22ea2e0ef9e0b29e9b665cfe22c0593d30e0ba99e0bb2524d",
              "15b9e7a0035bb2dc9c802288733242d498e0f979d2989b3cc53313861ee1cee9"],
-    Charges: ["ea6d5192b3ff158a073332d938f0d0ce8c28085e9b2fb12853861237a6583714",
+    Charges: ["7fc82a3d276437410f997be11f956d83e141bb8f06a8eeb4f61dfe042e0c86f0",
               "38d883b2a7071f3c3dfaf39ddcac23f4abc63a526346260366f176e31bf0b365"],
-    Stop: ["57261a77577e21f8fefd9512b043a75e85ca1e116758ca8933dd82d44dcf8789",
+    Stop: ["2910e5204f0606af4a29cc01ca749a33cbaae8f54b59cf10ec54539d576c15f2",
            "9a77af223ec41981cce79079ff04a4d462764ce75b33305745c1ce7920665564"],
-    Invert: ["fff2932c7e3d48c7a8aabdcaf6f31c55cfba2b1d4168e8960dbc66c410f382ad",
+    Invert: ["1804bafdde76b0fb20538d1b9e0057d53a4ad6d81dd2ff5f3cec99c4be772e8a",
              "0c3857cbc84860dc0e3ed546addc88d7219bad5be69a397cf722b15df1b0e6df"],
-    Wide: ["4961103b076e68c9460ed7b4fce8ad1ac41a00076c067d05c395d37edacb597f",
+    Wide: ["02ecde49d7282032201d9cf62c6ad0b02a7d7687791a634bb9d5f7dc895fede1",
            "72f4ceb6994779616dd2ea1585544467578923c43f2eeab2baee8dd83b80212c"],
-    Dynamic: ["098ca9768e99d89d0b498b4f7dcc1ebf514027158c758dc3e2f600ba8b26e213",
+    Dynamic: ["a5610d7ddc11f6ffc12060457475b9eb85c4713c3a01e7a10d707f9234768bd1",
               "56caf36882710b17c85ebf5f6d2b4294a8217b99ce59c7547520db5363b3afbb"],
-    FrozenKernel: ["c684cac693cad5b07504fa1964b5aeb27e82df8a5ea38e1fbaef8d551015d9c8",
+    FrozenKernel: ["b1f53fe1553913d23edbd633cfbfc03a4bfc8a0a77fd9c6788bca8be10463c26",
                    "d77c0701a9c7bd5419b719a4a07c0c00d322827dde34ca1f9e1441507b1f867c"],
 };
 
@@ -211,7 +211,7 @@ check("Dynamic",variant((_,steps,truth)=>{ truth.inputs = [2]; }),
 
 const frozen = file("Frozen"), kernel = file("FrozenKernel");
 const pin = dotnet(compiler,"freeze","examples/tables/Lookup.gv",frozen).toString().trim();
-assert.equal(pin,"79cdb6a2463cab83fea57fa66b3c9a943abe9a39bd584eafe0ec161f88567c07");
+assert.equal(pin,"bb8f29ca3dbbc390717e8ec1dc63cf9ce861e5d5f8d2e686e1ab3588aae1c97a");
 dotnet(compiler,"build-frozen",frozen,pin,kernel);
 const lookup = load("FrozenKernel",kernel,fs.readFileSync(path.join(frozen,"reader.json")),b=>b);
 for (const [offset,status,value] of [[-1,3,0],[0,0,0],[65536,0,1],[4194303,0,63],[4194304,3,0]])

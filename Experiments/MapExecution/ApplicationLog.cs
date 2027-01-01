@@ -5,9 +5,9 @@ using System.Net.Sockets;
 using System.Security.Cryptography;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
-using Monad.Computation;
+using Give.Computation;
 
-namespace Monad.MapExecution;
+namespace Give.MapExecution;
 
 /// <summary>Per-run settlement log. Never observes arguments or slot values.</summary>
 public sealed class ApplicationLog

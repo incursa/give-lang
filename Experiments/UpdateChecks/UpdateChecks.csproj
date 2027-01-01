@@ -9,6 +9,6 @@
   </PropertyGroup>
   <ItemGroup>
     <None Update="Counter.gv" CopyToOutputDirectory="PreserveNewest" />
-    <ProjectReference Include="../../Compiler/Monad.Compiler.csproj" />
+    <ProjectReference Include="../../Compiler/Give.Compiler.csproj" />
   </ItemGroup>
 </Project>

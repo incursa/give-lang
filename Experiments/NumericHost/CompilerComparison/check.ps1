@@ -43,7 +43,7 @@ $fixture = (Resolve-Path -LiteralPath $FixtureRoot).Path
 $backend = (Resolve-Path -LiteralPath $BrowserBackend).Path
 $frontend = Join-Path $fixture 'Experiments/SelfHosting/WasmCompiler'
 $bin = Join-Path $root 'Experiments/Library/bin/Release/net10.0'
-$config = Join-Path $bin 'Monad.Library.runtimeconfig.json'
+$config = Join-Path $bin 'Give.Library.runtimeconfig.json'
 if (!(Test-Path -LiteralPath $config -PathType Leaf)) { throw 'Build the Release Library first.' }
 foreach ($file in 'host.mjs','Example.gv','Compiler.gv','Browser.gv','Digit.gv','DigitProbe.gv','Wasm.gv') {
     if (!(Test-Path -LiteralPath (Join-Path $frontend $file) -PathType Leaf)) {
@@ -87,7 +87,7 @@ $framework = Get-ChildItem -LiteralPath $pack -Directory -Filter '10.0.*' |
 if (!$framework) { throw 'Install the .NET 10 targeting pack.' }
 $options = @('-nologo','-noconfig','-nostdlib+','-parallel-','-optimize+','-nullable:enable','-warnaserror+','-deterministic+')
 $options += @(Get-ChildItem (Join-Path $framework.FullName 'ref/net10.0/*.dll') | ForEach-Object { "-r:$($_.FullName)" })
-$dependencies = Get-ChildItem -LiteralPath $bin -File -Filter 'Monad.*.dll'
+$dependencies = Get-ChildItem -LiteralPath $bin -File -Filter 'Give.*.dll'
 $references = @($dependencies | ForEach-Object { "-r:$($_.FullName)" })
 foreach ($assembly in $dependencies) { Copy-Item -LiteralPath $assembly.FullName -Destination $build }
 foreach ($name in 'Seed','Emit','BrowserTarget') {
@@ -108,7 +108,7 @@ $emit = Join-Path $build 'Emit.dll'
 dotnet $csc @options -target:library "-out:$support" (Join-Path $PSScriptRoot 'Operations.cs')
 if ($LASTEXITCODE) { throw 'Compiler support build failed.' }
 Copy-Item -LiteralPath $support -Destination $build
-$computation = Join-Path $bin 'Monad.Computation.dll'
+$computation = Join-Path $bin 'Give.Computation.dll'
 dotnet $csc @options "-r:$computation" "-r:$support" "-out:$emit" (Join-Path $PSScriptRoot 'Emitter.cs') (Join-Path $PSScriptRoot 'EmitProgram.cs')
 if ($LASTEXITCODE) { throw 'CIL emitter build failed.' }
 dotnet $emit (Join-Path $work 'browser.json') $image
@@ -116,7 +116,7 @@ if ($LASTEXITCODE) { throw 'Compiler CIL emission failed.' }
 
 # Build the unmodified Wasm backend separately so its source can come
 # from another checkout without introducing a second Library reference.
-$browserRefs = @($references | Where-Object { $_ -notlike '*Monad.Library.dll' })
+$browserRefs = @($references | Where-Object { $_ -notlike '*Give.Library.dll' })
 $files = @((Get-ChildItem -LiteralPath $backend -File -Filter 'BrowserWasm*.cs').FullName)
 $files += @((Join-Path $backend 'WasmEncoding.cs'), (Join-Path $PSScriptRoot 'WasmTarget.cs'))
 if ($Standalone) { $options += '-define:STANDALONE' }

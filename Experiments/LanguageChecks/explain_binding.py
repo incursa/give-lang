@@ -9,7 +9,7 @@ import subprocess
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
-LIB = ROOT / "Experiments/Library/bin/Release/net10.0/Monad.Library.dll"
+LIB = ROOT / "Experiments/Library/bin/Release/net10.0/Give.Library.dll"
 FARES = ROOT / "examples/fares"
 TRIP, TARIFF, TRIPS = (FARES / name for name in ("Trip.gv", "Tariff.gv", "trips.json"))
 

@@ -78,7 +78,7 @@ def matrix(folder):
     require(len(doc["bodies"]) == len(definitions), "Missing column cases")
     for body, (_, operation) in zip(doc["bodies"], definitions):
         step = body["exports"][0]["plan"]["steps"][-1]["activity"]
-        require(body["schema"] == "monad.computation.v6" and step["name"] == operation and
+        require(body["schema"] == "give.computation.v6" and step["name"] == operation and
                 step["form"] == "apply" and step["effect"] == "pure", operation)
 
 
@@ -148,20 +148,20 @@ def controls(folder):
     require(convert(folder, "gasm", previous, "gmb", "lines") == lines.binary(), "Changed Lines framing")
     mixed = roundtrip(folder, HEADER + previous.split(b"\n", 1)[1] + GUARDED[len(HEADER):] + plain)
     versions = [b["schema"] for b in mixed["bodies"]]
-    require(versions == ["monad.computation.v5"] * 2 + ["monad.computation.v6", "monad.computation.v4"],
+    require(versions == ["give.computation.v5"] * 2 + ["give.computation.v6", "give.computation.v4"],
             versions)
     guarded = roundtrip(folder, GUARDED)
     require(guarded["bodies"][0]["exports"][0]["plan"]["steps"][2]["activity"]["guards"] == [1],
             "Dropped guard")
     roundtrip(folder, RECOVERY)
     step = roundtrip(folder, ITERATION)
-    require([b["schema"] for b in step["bodies"]] == ["monad.computation.v6", "monad.computation.v1"],
+    require([b["schema"] for b in step["bodies"]] == ["give.computation.v6", "give.computation.v1"],
             "Private step did not select columns independently")
     linked = roundtrip(folder, LINKED)
     scalar = linked["library"]["parts"][0]["plan"]
     require(linked["library"]["schema"] == "give.composition.v11", "Linked composition label")
-    require(scalar["schema"] == "give.scalar.v17" and scalar["body"]["schema"] == "monad.computation.v6"
-            and linked["bodies"][0]["schema"] == "monad.computation.v1", "Linked step label")
+    require(scalar["schema"] == "give.scalar.v17" and scalar["body"]["schema"] == "give.computation.v6"
+            and linked["bodies"][0]["schema"] == "give.computation.v1", "Linked step label")
     return linked
 
 
@@ -178,10 +178,10 @@ def mutations(listing, doc, linked):
 
     old = lines.binary()
     yield "gmb", old[:4] + b"\x0f" + old[5:], "columns"
-    yield "json", doc.replace(b"monad.computation.v6", b"monad.computation.v5"), "columns"
+    yield "json", doc.replace(b"give.computation.v6", b"give.computation.v5"), "columns"
     for new, old in [(b"give.composition.v11", b"give.composition.v10"),
                      (b"give.scalar.v17", b"give.scalar.v16"),
-                     (b"monad.computation.v6", b"monad.computation.v4")]:
+                     (b"give.computation.v6", b"give.computation.v4")]:
         yield "json", json.dumps(linked).encode().replace(new, old), "columns"
     wrong_effect = json.loads(doc)
     wrong_effect["bodies"][0]["exports"][0]["plan"]["steps"][-1]["activity"]["effect"] = "read"

@@ -3,8 +3,8 @@
 
 using System.Collections.Immutable;
 using System.Text;
-using Monad.Computation;
-using Monad.MapExecution;
+using Give.Computation;
+using Give.MapExecution;
 
 enum Operation { Start, Finish, Fail }
 sealed record Command(string Job, string Id, Operation Action, long Version, long Attempt, string? Output = null);

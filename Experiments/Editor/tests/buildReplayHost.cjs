@@ -12,12 +12,12 @@ const squares = require('node:fs').readFileSync(path.join(__dirname,'../examples
 // Real extension host, language client, checkout launcher and inline DAP.
 // All fixtures, breakpoints and debug sessions belong to this test.
 module.exports = async function buildReplayHost(api, until, root = path.resolve(__dirname,'../../..')) {
-    const extension = api.extensions.getExtension('incursa.monadsharp-research');
+    const extension = api.extensions.getExtension('incursa.give-research');
     await extension.activate();
     // Observe the saved-project transition through VS Code. The test driver
     // and an installed extension can have separate module caches.
     const attached = async doc => !(await api.commands.executeCommand('vscode.executeCodeLensProvider',doc.uri))
-        .some(lens=>lens.command?.command==='monadsharp.createProject');
+        .some(lens=>lens.command?.command==='give.createProject');
     const dir = await fs.mkdtemp(path.join(root,'tmp/build-replay-host.'));
     const documents = new Set();
     const show = doc=>api.window.showTextDocument(doc,{preview:false,viewColumn:api.ViewColumn.One});
@@ -29,7 +29,7 @@ module.exports = async function buildReplayHost(api, until, root = path.resolve(
         const doc = await api.workspace.openTextDocument(api.Uri.file(file));
         documents.add(doc);
         await show(doc);
-        assert.equal(doc.languageId,'monadsharp');
+        assert.equal(doc.languageId,'give');
         await until(()=>attached(doc));
         return doc;
     }
@@ -50,8 +50,8 @@ module.exports = async function buildReplayHost(api, until, root = path.resolve(
         const bp = new api.SourceBreakpoint(new api.Location(doc.uri,new api.Position(4,0)));
         api.debug.addBreakpoints([bp]);
         try {
-            const started = runtime ? await command('monadsharp.replayGive',{input:'4'}) :
-                await command('monadsharp.replayGiveBuild',doc.uri);
+            const started = runtime ? await command('give.replayGive',{input:'4'}) :
+                await command('give.replayGiveBuild',doc.uri);
             assert(started,'Could not launch '+mode);
             await until(()=>stops.length > 0);
             const thread = {threadId:1};
@@ -104,12 +104,12 @@ module.exports = async function buildReplayHost(api, until, root = path.resolve(
     }
     try {
         const {commands,debuggers,menus} = extension.packageJSON.contributes;
-        const id = 'monadsharp.replayGiveBuild';
+        const id = 'give.replayGiveBuild';
         assert.equal(commands.find(c=>c.command===id)?.title,'Give: Replay Compiler Evaluation');
         const title = cmd=>menus['editor/title'].find(c=>c.command===cmd);
-        const trusted = 'editorLangId == monadsharp && isWorkspaceTrusted && resourcePath in monadsharp.';
-        assert.equal(title(id).when,trusted+'buildGiveFiles');
-        assert.equal(title('monadsharp.replayGive').when,trusted+'standaloneGiveFiles');
+        const trusted = 'editorLangId == give && isWorkspaceTrusted && resourcePath in give.';
+        assert.equal(title(id).when,trusted+'buildFiles');
+        assert.equal(title('give.replayGive').when,trusted+'standaloneFiles');
         assert.equal(debuggers.find(d=>d.type==='give-replay').label,'Give replay');
         const normal = await project('Squares',squares);
         await replay(normal,'compiler');

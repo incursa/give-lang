@@ -5,7 +5,7 @@ using System.Buffers.Binary;
 using System.Diagnostics.CodeAnalysis;
 using System.Security.Cryptography;
 
-namespace Monad.Computation.Frozen;
+namespace Give.Computation.Frozen;
 
 /// <summary>Arrays and sets take an item. Maps take a key followed by a non-null value.</summary>
 public readonly record struct FrozenItem(object Item, object? Value = null);

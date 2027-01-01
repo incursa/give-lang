@@ -4,8 +4,8 @@
 
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
-if [[ $# -lt 1 || $# -gt 2 || ${1##*/} != Monad.dll || ! -f $1 ]]; then
-    echo "Usage: bash $0 PATH/Monad.dll [process-order.msf | --json | --v0-json]" >&2
+if [[ $# -lt 1 || $# -gt 2 || ${1##*/} != Give.dll || ! -f $1 ]]; then
+    echo "Usage: bash $0 PATH/Give.dll [process-order.msf | --json | --v0-json]" >&2
     exit 1
 fi
 cli=$(cd "$(dirname "$1")" && pwd)

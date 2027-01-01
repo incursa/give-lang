@@ -6,7 +6,7 @@ set -eu
 cd "$(dirname "$0")/../.."
 
 dotnet build Experiments/Text/Text.csproj -c Release
-host=Experiments/Text/bin/Release/net10.0/Monad.Text.dll
+host=Experiments/Text/bin/Release/net10.0/Give.Text.dll
 work=tmp/text-lab-build
 set -- sort clean unique sort-all reverse hex unhex base64 unbase64 hex-to-base64 base64-to-hex
 for name do

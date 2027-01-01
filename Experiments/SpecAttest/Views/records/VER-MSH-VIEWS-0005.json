@@ -2,7 +2,7 @@
   "artifact_id": "VER-MSH-VIEWS-0005",
   "artifact_type": "verification",
   "title": "Scalar return",
-  "domain": "monadsharp",
+  "domain": "give",
   "status": "planned",
   "owner": "Incursa",
   "verifies": [
@@ -11,7 +11,7 @@
   "scope": "Cases.csx rule 5",
   "verification_method": "Offline CLI oracle",
   "procedure": [
-    "Run bash Experiments/SpecAttest/Views/run.sh with an absolute path to Monad.dll.",
+    "Run bash Experiments/SpecAttest/Views/run.sh with an absolute path to Give.dll.",
     "Inspect check and run observations for this requirement."
   ],
   "expected_result": "Accept a projected scalar. Reject a record-returning helper."

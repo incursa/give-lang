@@ -5,7 +5,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace Monad.Computation;
+namespace Give.Computation;
 
 /// <summary>One item graph applied independently, with one result per input in input order.
 /// Workers, cancellation, collection values and providers belong to the invocation.</summary>
@@ -72,7 +72,7 @@ public sealed class MapPlan
         (value[0] == '_' || char.IsAsciiLetter(value[0])) &&
         value.All(c => c == '_' || char.IsAsciiLetterOrDigit(c));
 
-    private const string Schema = "monad.map.v1";
+    private const string Schema = "give.map.v1";
     private sealed record Document(string Schema, string Order, string Input, string Output, JsonElement Item);
     private static readonly JsonSerializerOptions Json = new()
     {
@@ -95,7 +95,7 @@ public sealed class MapPlan
         {
             var doc = JsonSerializer.Deserialize<Document>(json, Json);
             if (doc is not { Schema: Schema, Order: "input", Item.ValueKind: JsonValueKind.Object })
-                throw new InvalidDataException("Expected monad.map.v1 with input order.");
+                throw new InvalidDataException("Expected give.map.v1 with input order.");
             var exports = PlanDocument.ReadGeneric(Encoding.UTF8.GetBytes(doc.Item.GetRawText()));
             if (exports is not [{ Name: "Item" }])
                 throw new InvalidDataException("Expected exactly one Item export.");

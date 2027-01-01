@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-namespace Monad.LiveChoice;
+namespace Give.LiveChoice;
 
 internal enum State { Ok, Failed, Skipped, Blocked }
 internal readonly record struct Outcome(State State, int? Value = null, string? Error = null);

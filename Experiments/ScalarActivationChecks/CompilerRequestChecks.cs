@@ -4,9 +4,9 @@
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.Json;
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.MapExecution;
+using Give.Compiler;
+using Give.Computation;
+using Give.MapExecution;
 
 // Keep the linked runners alive across edits. Only the input and the
 // published result belong to one request. The host never supplies tokens.

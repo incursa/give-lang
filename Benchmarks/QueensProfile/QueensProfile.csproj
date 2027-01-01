@@ -8,7 +8,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../tmp/queens-profile/Traversal.g.cs" />
-    <MonadSharpProject Include="../Queens/Rules/Queens.msproj.json" />
+    <GiveProject Include="../Queens/Rules/Queens.msproj.json" />
   </ItemGroup>
-  <Import Project="../../Experiments/BuildIntegration/MonadSharp.targets" />
+  <Import Project="../../Experiments/BuildIntegration/Give.targets" />
 </Project>

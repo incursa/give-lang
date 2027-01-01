@@ -1,11 +1,11 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-using Monad.Computation;
-using static Monad.Library.WasmEncoding;
-using LoopValue = Monad.Library.ArrayLoops.Node;
+using Give.Computation;
+using static Give.Library.WasmEncoding;
+using LoopValue = Give.Library.ArrayLoops.Node;
 
-namespace Monad.Library;
+namespace Give.Library;
 
 public static partial class NumericWasm
 {
@@ -66,7 +66,7 @@ public static partial class NumericWasm
             for (int i = 0; i < parameters; i += 2)
             {
                 CheckWindow(i);
-                Get(i + 1); Literal(Monad.Runtime.Library.MaxUnits); Fail(Op.Gt, 5);
+                Get(i + 1); Literal(Give.Runtime.Library.MaxUnits); Fail(Op.Gt, 5);
             }
             int result = Demand(loops.Result);
             Exit(0, result);
@@ -75,7 +75,7 @@ public static partial class NumericWasm
             Leb(locals, next - parameters);
             locals.Add(0x7e);
             body.InsertRange(0, locals);
-            int pages = (loops.Arity * Monad.Runtime.Library.MaxUnits + 65535) / 65536;
+            int pages = (loops.Arity * Give.Runtime.Library.MaxUnits + 65535) / 65536;
             return Module(parameters, Math.Max(MaxBufferPages, pages), (storageBytes + 65535) / 65536);
 
             void Add(int left, int right, int target, bool check)

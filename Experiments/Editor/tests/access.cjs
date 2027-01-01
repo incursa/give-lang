@@ -35,7 +35,7 @@ module.exports = async (session, updates) => {
     }
     async function bind(ok) {
         const textDocuments = Array.from(sources.values(), file => file.doc);
-        const result = await session.sendRequest('monadsharp/givePackage',{textDocuments});
+        const result = await session.sendRequest('give/givePackage',{textDocuments});
         assert.equal(result.valid,ok,JSON.stringify([...published.values()]));
         if (ok) assert.equal(result.entries,2);
     }
@@ -45,7 +45,7 @@ module.exports = async (session, updates) => {
             const text = fs.readFileSync(path.join(folder,name+'.gv'),'utf8');
             const doc = {uri:'file:///offline/access/'+name+'.gv',version:1};
             sources.set(name,{doc,text});
-            await session.sendNotification('textDocument/didOpen',{textDocument:{...doc,text,languageId:'monadsharp'}});
+            await session.sendNotification('textDocument/didOpen',{textDocument:{...doc,text,languageId:'give'}});
         }
         await bind(true);
         const client = sources.get('Checkout').text;
@@ -81,7 +81,7 @@ module.exports = async (session, updates) => {
         await target('Tags','Nonnegative;', 'Rates','bool Nonnegative(',5);
         console.log('PASS package visibility, private selectors, moved validator and incremental repair');
     } finally {
-        await session.sendRequest('monadsharp/givePackage',{textDocuments:[]});
+        await session.sendRequest('give/givePackage',{textDocuments:[]});
         for (const {doc} of sources.values()) await session.sendNotification('textDocument/didClose',{textDocument:doc});
         updates.off('update', save);
     }

@@ -14,7 +14,7 @@ require("./collections.js");
 assert(process.argv[2],"Expected a new output directory.");
 const root = path.resolve(process.argv[2]);
 fs.mkdirSync(root);
-const cli = "Experiments/Library/bin/Release/net10.0/Monad.Library.dll";
+const cli = "Experiments/Library/bin/Release/net10.0/Give.Library.dll";
 const hash = data=>createHash("sha256").update(data).digest("hex");
 function invoke(args,input="",reject) {
     const p = spawnSync("dotnet",args,{input,encoding:"utf8"});
@@ -111,7 +111,7 @@ async function depot() {
     const item = {port:"int"};
     // Pin of the checked Stock producer, independent of the query using its records.
     const value = {port:"record.Item.price.int.name.text.label.bytes@unit.Depot",
-        producer:"9dba4fbab4198306415dc2242ccada747785ea8af125ece608cd1b288ee1d5b1"};
+        producer:"b9c79eda7a086ecdc403e55bcb9fdb330c9f2902720bc98bd87009466ea7ef72"};
     const set = {kind:"Set",item}, map = {kind:"Map",item,value};
     const schemas = [set,map,map];
     // Encoded little-endian order, paired with each original producer index.

@@ -6,7 +6,7 @@ import {execFileSync} from "node:child_process";
 
 const [flag, filter, program, root, library] = process.argv.slice(2);
 if (process.argv.length !== 7 || flag !== "--filter" || filter !== "readers")
-    throw new Error("Expected --filter readers <SemanticRevisionChecks.dll> <repository> <Monad.Library.dll>.");
+    throw new Error("Expected --filter readers <SemanticRevisionChecks.dll> <repository> <Give.Library.dll>.");
 
 const lines = execFileSync("dotnet", [program, "--emit-readers", "--source", root, "--library", library],
     {encoding: "utf8"}).trim().split(/\r?\n/);

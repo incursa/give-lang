@@ -3,7 +3,7 @@
 
 using System.Collections.Immutable;
 
-namespace Monad.Computation;
+namespace Give.Computation;
 
 /// <summary>Bounded nominal record tree. Leaf slots are depth-first in field order.
 /// A transport describes representation, never proof that a predicate holds.</summary>

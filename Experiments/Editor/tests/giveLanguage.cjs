@@ -11,7 +11,7 @@ const path = require('node:path');
 const rpc = require('../client/node_modules/vscode-jsonrpc/node');
 
 async function test() {
-    const child = spawn('dotnet',[path.resolve(__dirname,'../client/server/Monad.LanguageServer.dll')],
+    const child = spawn('dotnet',[path.resolve(__dirname,'../client/server/Give.LanguageServer.dll')],
         {stdio:['pipe','pipe','inherit']});
     const exit = once(child,'exit');
     const session = rpc.createMessageConnection(new rpc.StreamMessageReader(child.stdout),new rpc.StreamMessageWriter(child.stdin));
@@ -44,7 +44,7 @@ async function test() {
         text=next;
         const textDocument = {uri,version:++version};
         const update=once(events,'update');
-        if (version===1) await session.sendNotification('textDocument/didOpen',{textDocument:{...textDocument,text,languageId:'monadsharp'}});
+        if (version===1) await session.sendNotification('textDocument/didOpen',{textDocument:{...textDocument,text,languageId:'give'}});
         else await session.sendNotification('textDocument/didChange',{textDocument,contentChanges:[{text}]});
         const [reply]=await update;
         assert.equal(reply.version,version);

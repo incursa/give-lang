@@ -5,11 +5,11 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <MonadSharpCompiler Condition="Exists('../Tools/Monad.Library.dll')">$(MSBuildThisFileDirectory)../Tools/Monad.Library.dll</MonadSharpCompiler>
+    <GiveCompiler Condition="Exists('../Tools/Give.Library.dll')">$(MSBuildThisFileDirectory)../Tools/Give.Library.dll</GiveCompiler>
   </PropertyGroup>
   <ItemGroup>
-    <MonadSharpProject Include="Rules/Dialogue.msproj.json" />
+    <GiveProject Include="Rules/Dialogue.msproj.json" />
   </ItemGroup>
-  <Import Project="../Tools/MonadSharp.targets" Condition="'$(MonadSharpCompiler)' != ''" />
-  <Import Project="../BuildIntegration/MonadSharp.targets" Condition="'$(MonadSharpCompiler)' == ''" />
+  <Import Project="../Tools/Give.targets" Condition="'$(GiveCompiler)' != ''" />
+  <Import Project="../BuildIntegration/Give.targets" Condition="'$(GiveCompiler)' == ''" />
 </Project>

@@ -1,4 +1,4 @@
-# MonadSharp integer library
+# Give integer library
 
 [Core.msf](Core.msf) contains 16 ordinary typed functions. The .NET 10 driver embeds that source at build time and composes it with a typed app. All arithmetic and branching execute in the resulting program. Neither a language extension nor an additional runtime library is required.
 

@@ -4,9 +4,9 @@
 using System.Collections.Immutable;
 using System.Globalization;
 using System.Text.Json;
-using Monad.Computation;
-using Monad.MapExecution;
-using Monad.ModelLanguage;
+using Give.Computation;
+using Give.MapExecution;
+using Give.ModelLanguage;
 
 namespace ModelLanguageChecks;
 

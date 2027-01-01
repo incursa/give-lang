@@ -4,10 +4,10 @@
 using System.Collections.Immutable;
 using System.Security.Cryptography;
 using System.Text;
-using Monad.Computation;
-using Monad.Computation.Frozen;
-using Monad.MapExecution;
-using Schema = Monad.Computation.Frozen.FrozenCollectionSchema;
+using Give.Computation;
+using Give.Computation.Frozen;
+using Give.MapExecution;
+using Schema = Give.Computation.Frozen.FrozenCollectionSchema;
 
 /// <summary>Independent admission, lazy lookup and observation tests with small, hand-built tables.</summary>
 public static class BoundaryChecks

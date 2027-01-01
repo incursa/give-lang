@@ -1,4 +1,4 @@
-"""Offline independent audit for monad.dedup-roi.v1 reports. Never executes argv."""
+"""Offline independent audit for give.dedup-roi.v1 reports. Never executes argv."""
 import argparse
 import json
 import math
@@ -52,7 +52,7 @@ def artifacts(doc, root):
         warnings.append("Local zlib differs from native zlib. Byte reproduction is version-sensitive.")
     paths = {}
     for names, parent in [
-        (("Dedup.dll", "Monad.Runtime.dll", "DedupRules.dll"), "tmp/dedup/bin"),
+        (("Dedup.dll", "Give.Runtime.dll", "DedupRules.dll"), "tmp/dedup/bin"),
         (("compare_roi.py", "run.py", "roi.py"), "Benchmarks/DedupReference"),
         (("clock.c", "hooks.h"), "Benchmarks/DedupReference/roi_hooks"),
         (("serial", "pthreads", "serial-roi", "pthreads-roi"), "tmp/dedup-reference/bin"),
@@ -74,7 +74,7 @@ def artifacts(doc, root):
     if "Dedup" in paths:
         aot = doc["aot_build"]
         fields(aot, dict(native_sha256=hashes["Dedup"]), "AOT")
-        fields(aot["dlls"], {n: hashes[n] for n in ("Monad.Runtime.dll", "DedupRules.dll")}, "AOT input")
+        fields(aot["dlls"], {n: hashes[n] for n in ("Give.Runtime.dll", "DedupRules.dll")}, "AOT input")
         host = aot["host"]
         require({"Program.cs", "Roi.cs", "Pipeline.cs", "Codec.cs", "Rabin.cs", "Buffers.cs"} <= host.keys()
                 and all(re.fullmatch("[0-9a-f]{64}", h) for h in host.values()), "AOT sources")
@@ -146,7 +146,7 @@ def summarize(rows):
 
 
 def audit(doc, directory, root=None):
-    fields(doc, dict(schema="monad.dedup-roi.v1", reference=REFERENCE, track="B", seed=22,
+    fields(doc, dict(schema="give.dedup-roi.v1", reference=REFERENCE, track="B", seed=22,
                      warmup_blocks=1), "protocol")
     require(integer(doc["repeat"], 1), "repeat")
     require(doc["verification"] == "every archive byte-matched to uninstrumented native and decoded outside ROI",

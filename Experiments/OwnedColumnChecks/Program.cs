@@ -4,9 +4,9 @@
 using System.Buffers.Binary;
 using System.Security.Cryptography;
 using System.Text;
-using Monad.Computation;
-using Monad.Computation.Frozen;
-using static Monad.Computation.Frozen.OwnedColumn;
+using Give.Computation;
+using Give.Computation.Frozen;
+using static Give.Computation.Frozen.OwnedColumn;
 
 int checks = 0;
 void Check(bool ok, string why)

@@ -11,7 +11,7 @@ from tempfile import TemporaryDirectory
 
 HERE = Path(__file__).resolve().parent
 EXPERIMENTS = HERE.parents[1]
-LIB = EXPERIMENTS / "Library/bin/Release/net10.0/Monad.Library.dll"
+LIB = EXPERIMENTS / "Library/bin/Release/net10.0/Give.Library.dll"
 DRIVER = EXPERIMENTS / "LocalRequests/bin/Release/net10.0/GiveLocalRequests.dll"
 FROZEN = EXPERIMENTS.parent / "examples/collections/FrozenDictionary.gv"
 ENTRY = "Museum.Counter.Quote"

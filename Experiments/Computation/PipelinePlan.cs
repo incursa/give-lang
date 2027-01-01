@@ -6,7 +6,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace Monad.Computation;
+namespace Give.Computation;
 
 /// <summary>One synchronous, pure, independently bindable byte-prefix or record operation.
 /// Its input cannot escape. Cancellation is observed between calls. A failure aborts the result.</summary>
@@ -96,7 +96,7 @@ public sealed class PipelinePlan
         Bins = bins;
     }
 
-    private const string V1 = "monad.pipeline.v1", V2 = "monad.pipeline.v2", V3 = "monad.pipeline.v3";
+    private const string V1 = "give.pipeline.v1", V2 = "give.pipeline.v2", V3 = "give.pipeline.v3";
     private const int Limit = 3 << 20;
     private sealed record Wire(string Schema, JsonElement Range, RecordContract Reset, RecordContract Cut,
         RecordContract Decode, JsonElement? Filter, JsonElement Map, string Reduction, int Bins);
@@ -170,7 +170,7 @@ public sealed class PipelinePlan
                         doc.Take, doc.Reduction, doc.Bins);
                 }
             }
-            throw new InvalidDataException("Expected monad.pipeline.v1, v2 or v3.");
+            throw new InvalidDataException("Expected give.pipeline.v1, v2 or v3.");
         }
         catch (Exception error) when (error is JsonException or InvalidOperationException or ArgumentException)
         {

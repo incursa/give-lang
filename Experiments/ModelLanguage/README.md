@@ -96,11 +96,11 @@ The approved quote is 109. A header of 9 also works for Fixed. Its check stays d
 
 ## Embed it
 
-The [codec library](Codec/) depends only on [Monad.Computation](../Computation/). Its public API admits a verified entry package, or parses a document directly. The example below needs no frontend or executor.
+The [codec library](Codec/) depends only on [Give.Computation](../Computation/). Its public API admits a verified entry package, or parses a document directly. The example below needs no frontend or executor.
 
 ```csharp
-using Monad.Computation;
-using Monad.ModelLanguage;
+using Give.Computation;
+using Give.ModelLanguage;
 
 CheckedModel authored = ModelText.Read(File.ReadAllBytes("Quote.gasm"));
 byte[] compact = CompactModel.Write(authored);

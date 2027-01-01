@@ -3,9 +3,9 @@
 
 using System.Collections.Immutable;
 using System.Numerics;
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.MapExecution;
+using Give.Compiler;
+using Give.Computation;
+using Give.MapExecution;
 
 // Test-side inference for one count parameter, constant seed and a straight-line
 // affine transition. Never pass any decision to a runner or the package.

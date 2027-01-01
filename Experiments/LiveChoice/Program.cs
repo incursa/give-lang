@@ -3,9 +3,9 @@
 
 using System.Collections.Concurrent;
 using System.Globalization;
-using Monad.Compiler;
+using Give.Compiler;
 
-namespace Monad.LiveChoice;
+namespace Give.LiveChoice;
 
 internal static class Program
 {

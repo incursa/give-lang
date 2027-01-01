@@ -3,9 +3,9 @@
 
 using System.Security.Cryptography;
 using System.Text;
-using Monad.Compiler;
+using Give.Compiler;
 
-namespace Monad.Apps;
+namespace Give.Apps;
 
 internal sealed record FrameOrigin(string Path, int Line, int Column, int EndLine, int EndColumn);
 
@@ -71,8 +71,8 @@ internal sealed class DebugOrigins
     private static DebugOrigins? TryCompose(SourceText generated, Dictionary<string, Site> sites, string sidecar)
     {
         var dir = new DirectoryInfo(Environment.CurrentDirectory);
-        while (dir != null && (!File.Exists(Path.Combine(dir.FullName, "Monad.csproj")) ||
-            !File.Exists(Path.Combine(dir.FullName, "Compiler", "Monad.Compiler.csproj")))) dir = dir.Parent;
+        while (dir != null && (!File.Exists(Path.Combine(dir.FullName, "Give.csproj")) ||
+            !File.Exists(Path.Combine(dir.FullName, "Compiler", "Give.Compiler.csproj")))) dir = dir.Parent;
         if (dir == null || !LocalFile(dir.FullName, sidecar) || !LocalFile(dir.FullName, generated.Path)) return null;
 
         var data = Format.Parse<Composition>(File.ReadAllText(sidecar, Utf8));

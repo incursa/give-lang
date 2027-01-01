@@ -115,7 +115,7 @@ function highlights(api, session) {
 
 function register(api, context, appPaths, commandEditor) {
     const { DebugAdapter } = require('./debugAdapter');
-    const defaults = { type: 'monadsharp', request: 'launch', name: 'Debug MonadSharp app', stopOnEntry: true };
+    const defaults = { type: 'give', request: 'launch', name: 'Debug Give app', stopOnEntry: true };
     const updateTree = require('./executionTree').register(api, context);
     const factory = {
         createDebugAdapterDescriptor(session) {
@@ -158,15 +158,15 @@ function register(api, context, appPaths, commandEditor) {
         }
     };
     context.subscriptions.push(
-        api.debug.registerDebugAdapterDescriptorFactory('monadsharp', factory),
-        api.debug.registerDebugConfigurationProvider('monadsharp', {
+        api.debug.registerDebugAdapterDescriptorFactory('give', factory),
+        api.debug.registerDebugConfigurationProvider('give', {
             resolveDebugConfiguration(folder, config) {
                 const doc = api.window.activeTextEditor?.document;
-                if (!config.type && doc?.languageId !== 'monadsharp') return undefined;
+                if (!config.type && doc?.languageId !== 'give') return undefined;
                 return { ...defaults, program: doc?.uri.fsPath, ...config };
             }
         }),
-        ...['debugApp','recordApp'].map(action => api.commands.registerCommand('monadsharp.' + action, async target => {
+        ...['debugApp','recordApp'].map(action => api.commands.registerCommand('give.' + action, async target => {
             try {
                 const doc = commandEditor(target)?.document;
                 if (!doc) throw new Error('Open a saved app first.');
@@ -176,7 +176,7 @@ function register(api, context, appPaths, commandEditor) {
                 return await api.debug.startDebugging(api.workspace.getWorkspaceFolder(doc.uri),
                     { ...defaults, program: doc.uri.fsPath, record: action === 'recordApp' });
             } catch (e) {
-                api.window.showErrorMessage('MonadSharp · ' + e.message);
+                api.window.showErrorMessage('Give · ' + e.message);
                 return false;
             }
         }))

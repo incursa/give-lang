@@ -23,7 +23,7 @@ const helper = `public int Pick(int n) {
     return Read<int>(d, 0, -1);
 }`;
 const dll = (project,name)=>path.join(root,'Experiments',project,'bin/Release/net10.0',name+'.dll');
-const library = dll('Library','Monad.Library');
+const library = dll('Library','Give.Library');
 
 function invoke(args,input='',status=0) {
     const r = spawnSync('dotnet',args,{input,encoding:'utf8'});
@@ -50,7 +50,7 @@ function write(dir,name,text) {
 // Sequential stdio, one outstanding request. Keep this focused check runnable
 // without a VS Code installation or an installed JSON-RPC client.
 async function withServer(check) {
-    const child=spawn('dotnet',[dll('Editor/server','Monad.LanguageServer')],{stdio:['pipe','pipe','inherit']});
+    const child=spawn('dotnet',[dll('Editor/server','Give.LanguageServer')],{stdio:['pipe','pipe','inherit']});
     const stream=child.stdout[Symbol.asyncIterator]();
     let bytes=Buffer.alloc(0), id=0;
     async function more() {
@@ -94,16 +94,16 @@ async function imported(dir,send) {
     const ref=d=>({uri:d.uri.href,version:d.version});
     const read=async (_,d)=>fs.promises.readFile(d.file+'.json','utf8');
     for (const d of docs) {
-        await send('textDocument/didOpen',{textDocument:{...ref(d),languageId:'monadsharp',text:d.text}},true);
+        await send('textDocument/didOpen',{textDocument:{...ref(d),languageId:'give',text:d.text}},true);
         const manifest=await read(null,d);
-        await send('monadsharp/giveProject',{textDocument:ref(d),manifest});
+        await send('give/giveProject',{textDocument:ref(d),manifest});
         profiles.projects.set(d,manifest);
     }
     const bytes=Buffer.from(invoke([library,'pack','Collections',lib.file]));
     const sha256=createHash('sha256').update(bytes).digest('hex');
-    const bind=members=>send('monadsharp/givePackage',{textDocuments:members.map(ref),
+    const bind=members=>send('give/givePackage',{textDocuments:members.map(ref),
         library:{modules:members.includes(lib)?[]:[{sha256,bytes:bytes.toString('base64')}],recordEntries:[]}});
-    const plan=(id,textDocuments)=>send('monadsharp/givePackagePlan',{id,textDocuments});
+    const plan=(id,textDocuments)=>send('give/givePackagePlan',{id,textDocuments});
     async function definition(from,call,uri,text,declaration) {
         const result=await send('textDocument/definition',{textDocument:ref(from),position:position(from.text,call)});
         const start=position(text,declaration);

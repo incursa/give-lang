@@ -44,13 +44,13 @@ def build():
     cmd = ["dotnet", "build", "Benchmarks/Queens/Queens.csproj", "-c", "Release", "-m:2",
            "--nologo", "-v:q", "--source", "tmp/queens/feed", "--artifacts-path", "tmp/queens/build"]
     subprocess.run(cmd, cwd=ROOT, env=os.environ | {"DOTNET_PROCESSOR_COUNT": "2"}, check=True)
-    api = json.loads((BUILD / "obj/Queens/release/MonadSharp/Queens.csproj/compiled/api.json").read_text())
+    api = json.loads((BUILD / "obj/Queens/release/Give/Queens.csproj/compiled/api.json").read_text())
     require(digest(APP / "QueensRules.dll") == api["assemblySha256"].lower(), "stale rule assembly")
-    require(digest(APP / "Monad.Runtime.dll") == api["runtimeSha256"].lower(), "stale runtime")
-    meta = BUILD / "obj/Queens/release/MonadSharp/Queens.csproj"
+    require(digest(APP / "Give.Runtime.dll") == api["runtimeSha256"].lower(), "stale runtime")
+    meta = BUILD / "obj/Queens/release/Give/Queens.csproj"
     search = json.loads((meta / "search/api.json").read_bytes())
     require(digest(APP / "PrefixSearch.dll") == search["assemblySha256"] and
-            digest(APP / "Monad.Runtime.dll") == search["runtimeSha256"] and
+            digest(APP / "Give.Runtime.dll") == search["runtimeSha256"] and
             digest(meta / "search.json") == search["planSha256"], "stale search artifacts")
     exports = {}
     for export in api["exports"]:
@@ -119,12 +119,12 @@ def paired_host(compiler, folder):
     out = folder / "compiled"
     subprocess.run(["dotnet", compiler, "build", HERE / "Rules/Queens.msproj.json", out],
                    cwd=ROOT, check=True, timeout=60)
-    current = json.loads((BUILD / "obj/Queens/release/MonadSharp/Queens.csproj/compiled/api.json").read_bytes())
+    current = json.loads((BUILD / "obj/Queens/release/Give/Queens.csproj/compiled/api.json").read_bytes())
     prior = json.loads((out / "api.json").read_bytes())
     rules = "QueensRules.dll"
     require(prior["exports"] == current["exports"], "different baseline program or graphs")
     require(digest(out / rules) == prior["assemblySha256"].lower(), "baseline digest mismatch")
-    for name in ("Queens.deps.json", "Queens.runtimeconfig.json", "Queens.dll", "Monad.Runtime.dll", "PrefixSearch.dll", rules):
+    for name in ("Queens.deps.json", "Queens.runtimeconfig.json", "Queens.dll", "Give.Runtime.dll", "PrefixSearch.dll", rules):
         source = (out if name == rules else APP) / name
         shutil.copyfile(source, folder / name)
         require(digest(folder / name) == digest(source), "copy mismatch")
@@ -220,7 +220,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--check", action="store_true")
-    mode.add_argument("--baseline-compiler", type=Path, help="trusted earlier Monad.Library.dll for a paired run")
+    mode.add_argument("--baseline-compiler", type=Path, help="trusted earlier Give.Library.dll for a paired run")
     parser.add_argument("--repeat", type=int, default=3)
     args = parser.parse_args()
     if args.repeat < 1:
@@ -234,7 +234,7 @@ def main():
                       HERE / "Queens.csproj", HERE / "Program.cs", HERE / "Rules/Queens.msf",
                       HERE / "Rules/Queens.msproj.json", HERE / "compare.py",
                       bots.HERE / "run.py", bots.HERE / "audit.py", bots.HERE / "probe.c", DLL,
-                      APP / "QueensRules.dll", APP / "PrefixSearch.dll", APP / "Monad.Runtime.dll"]})
+                      APP / "QueensRules.dll", APP / "PrefixSearch.dll", APP / "Give.Runtime.dll"]})
     if args.check:
         name = "checks.json"
         report["checks"] = check()

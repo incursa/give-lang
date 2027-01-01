@@ -1,4 +1,4 @@
-# Measuring a C# callback from MonadSharp
+# Measuring a C# callback from Give
 
 Run from the repository root with a .NET 10 SDK and a POSIX shell.
 
@@ -11,7 +11,7 @@ The first command runs only correctness checks. The second repeats those checks 
 
 ## What crosses the boundary
 
-The library compiler turns [Baseline.msf](Baseline.msf) and its [project](Baseline.msproj.json) into `Baseline.dll`. The [C# consumer](ClrBench.csproj) references that DLL and `Monad.Runtime.dll` by file path. At each call the consumer supplies a cached, synchronous delegate. For example, `Baseline.PriceJson(10, "{\"rate\":13}", RateJson.Parse)` returns 140. C# calls the generated method, which invokes the caller's C# parser once.
+The library compiler turns [Baseline.msf](Baseline.msf) and its [project](Baseline.msproj.json) into `Baseline.dll`. The [C# consumer](ClrBench.csproj) references that DLL and `Give.Runtime.dll` by file path. At each call the consumer supplies a cached, synchronous delegate. For example, `Baseline.PriceJson(10, "{\"rate\":13}", RateJson.Parse)` returns 140. C# calls the generated method, which invokes the caller's C# parser once.
 
 | Work | Paths and expected behavior |
 | --- | --- |

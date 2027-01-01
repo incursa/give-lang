@@ -2,7 +2,7 @@
   "artifact_id": "VER-MSH-SCHED-0004",
   "artifact_type": "verification",
   "title": "Resolved provider policy",
-  "domain": "monadsharp",
+  "domain": "give",
   "status": "planned",
   "owner": "Incursa",
   "verifies": [

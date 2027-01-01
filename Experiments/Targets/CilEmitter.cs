@@ -7,9 +7,9 @@ using System.Reflection.Metadata.Ecma335;
 using System.Reflection.PortableExecutable;
 using System.Security.Cryptography;
 
-namespace Monad.Targets;
+namespace Give.Targets;
 
-/// <summary>Persist a verified, pure Int32 flow as Monad.Generated.Program.Evaluate(int).</summary>
+/// <summary>Persist a verified, pure Int32 flow as Give.Generated.Program.Evaluate(int).</summary>
 public static class CilEmitter
 {
     /// <summary>
@@ -59,7 +59,7 @@ public static class CilEmitter
     {
         var metadata = new MetadataBuilder();
         // Distinct programs can coexist in one load context. Never use random IDs or wall time.
-        var name = "Monad.Generated." + Convert.ToHexString(SHA256.HashData(il.CodeBuilder.ToArray()));
+        var name = "Give.Generated." + Convert.ToHexString(SHA256.HashData(il.CodeBuilder.ToArray()));
         var mvid = metadata.ReserveGuid();
         metadata.AddModule(0, metadata.GetOrAddString(name + ".dll"), mvid.Handle, default, default);
         metadata.AddAssembly(metadata.GetOrAddString(name), new Version(1, 0, 0, 0),
@@ -93,7 +93,7 @@ public static class CilEmitter
         metadata.AddTypeDefinition(TypeAttributes.NotPublic, default, metadata.GetOrAddString("<Module>"),
             default, firstField, method);
         metadata.AddTypeDefinition(TypeAttributes.Public | TypeAttributes.Abstract | TypeAttributes.Sealed,
-            metadata.GetOrAddString("Monad.Generated"), metadata.GetOrAddString("Program"),
+            metadata.GetOrAddString("Give.Generated"), metadata.GetOrAddString("Program"),
             objectType, firstField, method);
 
         var pe = new ManagedPEBuilder(PEHeaderBuilder.CreateLibraryHeader(), new MetadataRootBuilder(metadata),

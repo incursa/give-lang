@@ -302,7 +302,7 @@ The earlier scalar and linked-library representations already support the scalar
 
 - Model text uses `give.model.0 checked.bytes.1`. The spelling `%1: bytes = bytes "00ff41"` contains pairs of hex digits without separators or escapes. The writer uses lowercase. Empty data uses `""`.
 - Compact profile 13 has header `47 4d 4c 00 0d`. Opcode 95 (`5f`) has the ordinary `bytes` result type, the canonical unsigned length and that many raw octets. No text decoding or byte-order transformation applies. The example payload after the result type is `03 00 ff 41`.
-- JSON uses `monad.computation.v4` with activity `Bytes`, form `constant`, type `bytes` and a `bytes` field containing canonical padded Base64, here `"AP9B"`. No numeric or text payload or operand is permitted. A missing value and a null value are invalid. An empty table still requires this representation.
+- JSON uses `give.computation.v4` with activity `Bytes`, form `constant`, type `bytes` and a `bytes` field containing canonical padded Base64, here `"AP9B"`. No numeric or text payload or operand is permitted. A missing value and a null value are invalid. An empty table still requires this representation.
 - Use `give.scalar.v15`, `give.composition.v9` or `give.entries.v13` when a contained definition requires this operation. The profile includes earlier operations. Preserve the earlier version appropriate for a graph without this requirement. No older tag authorizes the operation.
 - Count decoded octets and UTF-8 bytes of text together, up to 1 MiB per body and 8 MiB across the definitions. Verify every payload, including dormant branches, before execution. The surrounding JSON envelope still applies. Storage is immutable. Publication to a mutable host requires an independent result. An update produces a separate value.
 
@@ -325,7 +325,7 @@ The text profile is `give.model.0 checked.lines.1`. Use `%1: lines = lines()` fo
 
 The compact header is `47 4d 4c 00 0e`. Opcode 96 (`60`) returns type 5 (`lines`). As with a byte constant, a canonical unsigned integer gives the payload size in bytes. Read items to the end of that payload. Each starts with a four-byte unsigned little-endian count of the following strict UTF-8 bytes. The two items above encode as `00 00 00 00 02 00 00 00 c3 a9`. There is no list count or separator. Reject a partial length, invalid UTF-8, an item longer than the remaining payload or more than 65,536 items.
 
-In JSON use `monad.computation.v5`, form `constant`, name `Lines`, type `lines` and canonical padded Base64 in `bytes`. Exclude operands and other literal payloads. A definition containing this activity selects `give.scalar.v16`, `give.composition.v10` or `give.entries.v14` as applicable. Earlier operations can appear in the same package. Definitions and packages without frozen lines keep their previous tags.
+In JSON use `give.computation.v5`, form `constant`, name `Lines`, type `lines` and canonical padded Base64 in `bytes`. Exclude operands and other literal payloads. A definition containing this activity selects `give.scalar.v16`, `give.composition.v10` or `give.entries.v14` as applicable. Earlier operations can appear in the same package. Definitions and packages without frozen lines keep their previous tags.
 
 Count framed bytes alongside text and byte constants, even for a dormant occurrence. The combined limits are 1 MiB per body and 8 MiB across definitions. Validation precedes execution. Neither evaluating an unused branch nor rerunning a builder is necessary to read a list. The [model checks](../ModelChecks/LineChecks.cs) mutate results at several host boundaries and test concurrent calls.
 
@@ -342,7 +342,7 @@ python3 -B Experiments/ModelLanguage/columns.py --compact | cmp - "$work/edit.gm
 cmp Experiments/ModelLanguage/examples/Columns.gasm "$work/edit.gasm"
 ```
 
-Use `give.model.0 checked.columns.1` and compact header `47 4d 4c 00 0f` when a retained body contains a column operation and no retained body uses a text range, an [array length operation](#independent-array-lengths) or a [retained entry fold](#retained-entry-folds). Include guarded sites, private iteration steps and linked scalar steps. Apply the same rule to each containing JSON document with `monad.computation.v6`, `give.scalar.v17`, `give.composition.v11` and `give.entries.v15` as applicable. Other bodies retain their own versions. An empty array carried by an ordinary byte constant alone still uses the bytes profile.
+Use `give.model.0 checked.columns.1` and compact header `47 4d 4c 00 0f` when a retained body contains a column operation and no retained body uses a text range, an [array length operation](#independent-array-lengths) or a [retained entry fold](#retained-entry-folds). Include guarded sites, private iteration steps and linked scalar steps. Apply the same rule to each containing JSON document with `give.computation.v6`, `give.scalar.v17`, `give.composition.v11` and `give.entries.v15` as applicable. Other bodies retain their own versions. An empty array carried by an ordinary byte constant alone still uses the bytes profile.
 
 | Listing with element label E | JSON pure apply with port P | Decimal opcode | Inputs → result |
 | --- | --- | ---: | --- |
@@ -363,7 +363,7 @@ Run `python3 -B Experiments/ModelLanguage/columns.py` for offline encoding and v
 
 Use `give.model.0 checked.ranges.1` and compact header `47 4d 4c 00 10` when a retained operation is a text range and no retained body uses an [array length operation](#independent-array-lengths) or a [retained entry fold](#retained-entry-folds). This includes guarded operations, private iteration steps and linked scalar steps. Profile 16 inherits the column operations. Opcode 101 adds no immediate payload. The example instruction encodes as `65 03 03 01 02 03` in hex, with the opcode, text result type, three operands and their slot numbers. As before, set the high opcode bit when obligations follow.
 
-For documents without length operations, a plan containing the range uses `monad.computation.v7`. Its containing scalar plan, composition and entry package use `give.scalar.v18`, `give.composition.v12` and `give.entries.v16` as applicable. Other documents retain their own versions, even within the same package. Converting an older package does not upgrade its profile.
+For documents without length operations, a plan containing the range uses `give.computation.v7`. Its containing scalar plan, composition and entry package use `give.scalar.v18`, `give.composition.v12` and `give.entries.v16` as applicable. Other documents retain their own versions, even within the same package. Converting an older package does not upgrade its profile.
 
 ```sh
 work=$(mktemp -d)
@@ -390,7 +390,7 @@ Use `give.model.0 checked.lengths.1` and compact header `47 4d 4c 00 11` when a 
 
 Append returns `length + 1` if `0 <= length < limit <= 1048532` and otherwise fails with InvalidValue (5). Replace first requires `0 <= length <= 1048532` or fails with InvalidValue (5). It returns the original length when `0 <= index < length` and otherwise fails with Bounds (3). The maximum counts one-byte elements after a 44-byte header in a 1 MiB window. Wider elements can require a smaller limit. Actual column operations still validate the encoded data. Record readiness waits for construction gates and returns 1 without demanding the fields. Explicit field demands and whole-record publication keep their usual checks.
 
-Each opcode takes the ordinary result type and slot vector with no extra immediate. The high bit marks obligations. For example, `%7: i32 = count.append(%1, %2) after (%6)` encodes as `e6 00 02 01 02 02 01 06` in hex. Profile 17 also accepts all profile 16 operations. Select the schema for each containing document independently. Affected plans use `monad.computation.v8`, scalar plans `give.scalar.v19`, compositions `give.composition.v13` and entry packages `give.entries.v17`. Unaffected bodies and sibling libraries keep their own labels.
+Each opcode takes the ordinary result type and slot vector with no extra immediate. The high bit marks obligations. For example, `%7: i32 = count.append(%1, %2) after (%6)` encodes as `e6 00 02 01 02 02 01 06` in hex. Profile 17 also accepts all profile 16 operations. Select the schema for each containing document independently. Affected plans use `give.computation.v8`, scalar plans `give.scalar.v19`, compositions `give.composition.v13` and entry packages `give.entries.v17`. Unaffected bodies and sibling libraries keep their own labels.
 
 ```sh
 work=$(mktemp -d)

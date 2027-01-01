@@ -3,10 +3,10 @@ using System.Reflection;
 using System.Security.Cryptography;
 using System.Text.Json;
 using Give.Bcl;
-using Monad.Computation;
-using Monad.Library;
-using Monad.MapExecution;
-using Monad.Runtime;
+using Give.Computation;
+using Give.Library;
+using Give.MapExecution;
+using Give.Runtime;
 
 const int Count = 65536;
 if (args is not [var folder, var trial] || Environment.ProcessorCount != 1)
@@ -26,7 +26,7 @@ foreach (string mode in new[] { "full", "take10" })
     if (plan.Take != (mode == "full" ? (int?)null : 10) || plan.Bins != 1 || plan.Reduction != "sum")
         throw new InvalidDataException("Expected the original sums.");
     byte[] image = Cil.EmitPipeline(plan);
-    var emitted = Assembly.Load(image).GetType("Monad.Generated.RecordPipeline")!
+    var emitted = Assembly.Load(image).GetType("Give.Generated.RecordPipeline")!
         .GetMethod("Run")!.CreateDelegate<Execute>();
     plans.Add(new { mode, plan = Digest(document), image = Digest(image) });
     cases.Add((mode, "interpreter", (bytes, binding, range, token) =>

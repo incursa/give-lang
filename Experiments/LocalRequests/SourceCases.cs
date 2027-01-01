@@ -3,11 +3,11 @@
 
 using System.Collections.Immutable;
 using System.Text.Json;
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.MapExecution;
-using Monad.Library;
-using static Monad.Library.ReplayFiles;
+using Give.Compiler;
+using Give.Computation;
+using Give.MapExecution;
+using Give.Library;
+using static Give.Library.ReplayFiles;
 
 namespace LocalRequests;
 

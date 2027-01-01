@@ -4,8 +4,8 @@
 using System.Text;
 using System.Text.Json;
 using Give.Offline;
-using Monad.Computation;
-using Monad.MapExecution;
+using Give.Computation;
+using Give.MapExecution;
 
 internal static class Cases
 {

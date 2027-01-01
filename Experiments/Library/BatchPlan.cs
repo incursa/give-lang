@@ -1,11 +1,11 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-using Monad.Computation;
-using Monad.Computation.Frozen;
-using Rows = Monad.Library.ArrayLoops.Rows;
+using Give.Computation;
+using Give.Computation.Frozen;
+using Rows = Give.Library.ArrayLoops.Rows;
 
-namespace Monad.Library;
+namespace Give.Library;
 
 // Narrow the verified call graph to private page producers and an ordered
 // scalar consumer. A page is independently schedulable only when both loops
@@ -72,11 +72,11 @@ internal sealed class BatchPlan
     // The wide batch ABI is opt-in by deployment. A partition still fits
     // the ordinary byte and iteration ceilings, including its value column.
     internal const int MaxPartitions = 32;
-    internal int PartitionRows => Math.Min(MaxRows, Monad.Runtime.Library.MaxUnits / Stride);
+    internal int PartitionRows => Math.Min(MaxRows, Give.Runtime.Library.MaxUnits / Stride);
     internal int InputRows => Split ? Math.Min(PartitionRows * MaxPartitions,
-        16 * Monad.Runtime.Library.MaxUnits / Math.Max(Math.Max(Stride, Capacity), sizeof(ulong))) : MaxRows;
+        16 * Give.Runtime.Library.MaxUnits / Math.Max(Math.Max(Stride, Capacity), sizeof(ulong))) : MaxRows;
     internal int Grain => Math.Min(PartitionRows, Math.Max(1, (512 * 1024) / Stride));
-    internal int MaxRows => Math.Min(ScalarPlan.MaxIterations, Monad.Runtime.Library.MaxUnits / Capacity);
+    internal int MaxRows => Math.Min(ScalarPlan.MaxIterations, Give.Runtime.Library.MaxUnits / Capacity);
     internal static InvalidDataException Unsupported(string detail) =>
         new($"GV3010: expected pure independent byte pages with a checked ordered reduction ({detail}).");
     private static void Need(bool ok, string reason)
@@ -154,7 +154,7 @@ internal sealed class BatchPlan
         }
         Need(Encoded.Count == Arity && Encoded.Values.Distinct().Count() == Arity &&
             Decoded.Count == Arity && Decoded.Values.Distinct().Count() == Arity &&
-            Reductions.Count > 0 && Stride <= Monad.Runtime.Library.MaxUnits, "page coverage");
+            Reductions.Count > 0 && Stride <= Give.Runtime.Library.MaxUnits, "page coverage");
         Combine = combine ?? throw Unsupported("scalar combine");
         // Launch only pages known to be unconditional work. In particular
         // a final call which ignores its accumulator could otherwise erase
@@ -185,7 +185,7 @@ internal sealed class BatchPlan
     private (int, Plan, Plan, int) Partition(Rows m)
     {
         if (m.Count < 21 || m[3] is not {Literal: int stride} || stride <= 0 ||
-            stride > Monad.Runtime.Library.MaxUnits) throw Unsupported("row stride");
+            stride > Give.Runtime.Library.MaxUnits) throw Unsupported("row stride");
         Need(m.Is(2,"ByteCount",[1]) && m.Is(3,"Const",[],stride) && m.Is(4,"Mod",[2,3]) &&
             m.Is(5,"Const",[],0) && m.Is(6,"Same",[4,5]) && m.Is(7,"Flag",[6]) &&
             m.Is(8,"Require",[7,7]) &&

@@ -34,7 +34,7 @@ const display='namespace Display; import History; public int main(int n){return 
 // Authenticate the actual ordered sources, not argument order or open file names.
 function artifacts() {
     const cwd=fs.mkdtempSync(path.join(os.tmpdir(),'give-peer-'));
-    const cli=path.resolve(__dirname,'../../Library/bin/Release/net10.0/Monad.Library.dll');
+    const cli=path.resolve(__dirname,'../../Library/bin/Release/net10.0/Give.Library.dll');
     const run=(...args)=>execFileSync('dotnet',[cli,...args],{cwd});
     function write(name,text) {
         const source=name+'.gv';

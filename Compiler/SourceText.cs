@@ -4,7 +4,7 @@
 using System.Globalization;
 using System.Text;
 
-namespace Monad.Compiler;
+namespace Give.Compiler;
 
 /// <summary>An immutable source snapshot. All offsets and columns count UTF-16 code units.</summary>
 public sealed class SourceText

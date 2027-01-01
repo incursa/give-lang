@@ -3,9 +3,9 @@
 
 using System.Collections.Immutable;
 using System.Text;
-using Monad.Computation;
+using Give.Computation;
 
-namespace Monad.ModelLanguage;
+namespace Give.ModelLanguage;
 
 /// <summary>Explicit opt-in. The original reader and constructor still require CheckedEntries.</summary>
 public enum ModelProfile : byte { CheckedEntries = 1, OwnedEntries = 2, LinkedEntries = 3, TextEntries = 4, FormatEntries = 5, ViewEntries = 6, LoopEntries = 7, BlockEntries = 8, RecordEntries = 9, PrimitiveEntries = 10, CharacterEntries = 11, RecoveryEntries = 12, ByteEntries = 13, LineEntries = 14, ColumnEntries = 15, RangeEntries = 16, LengthEntries = 17, FoldEntries = 18, StartEntries = 19 }

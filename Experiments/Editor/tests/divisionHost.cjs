@@ -14,7 +14,7 @@ module.exports = async function divisionHost(api,until) {
     const cmd = (name,...args)=>api.commands.executeCommand(name,...args);
     let doc;
     try {
-        await api.extensions.getExtension('incursa.monadsharp-research').activate();
+        await api.extensions.getExtension('incursa.give-research').activate();
         await fs.writeFile(file,original);
         await fs.writeFile(file+'.json',JSON.stringify({schema:'give.project.v3',source:'Check.gv'}));
         doc = await api.workspace.openTextDocument(api.Uri.file(file));
@@ -34,7 +34,7 @@ module.exports = async function divisionHost(api,until) {
         async function explain() {
             await show();
             const version = doc.version;
-            const result = await cmd('monadsharp.explainDivisionSafety');
+            const result = await cmd('give.explainDivisionSafety');
             assert.equal(result?.version,version);
             assert.equal(doc.version,version);
             assert.deepEqual(api.languages.getDiagnostics(doc.uri),[]);

@@ -3,9 +3,9 @@
 
 using System.Collections.Immutable;
 using System.Globalization;
-using Monad.Computation.Proofs;
+using Give.Computation.Proofs;
 
-namespace Monad.Compiler;
+namespace Give.Compiler;
 
 /// <summary>Verified, compile-time declarations. This path never links a
 /// provider, evaluates an initializer or runs a user function.</summary>

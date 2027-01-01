@@ -1,7 +1,7 @@
 using System.Runtime.CompilerServices;
-using Monad.Computation;
+using Give.Computation;
 
-namespace Monad.Scheduler;
+namespace Give.Scheduler;
 
 internal static class Workloads
 {

@@ -29,7 +29,7 @@ function plan(items, result = items.length) {
     return {steps, result, roots:[result]};
 }
 function doc(items, scalar = 16, computation = 5) {
-    return {schema:"give.scalar.v" + scalar, body:{schema:"monad.computation.v" + computation,
+    return {schema:"give.scalar.v" + scalar, body:{schema:"give.computation.v" + computation,
         exports:[{name:"main", plan:plan(items)}]}};
 }
 const wire = d => Buffer.from(JSON.stringify(d) + "\n");
@@ -45,13 +45,13 @@ function reject(d, pattern) {
         assert.throws(() => GiveScalar.read(data, {proof}), pattern);
 }
 
-// Unmodified give plan pins, including the trailing newline. The v15 payload
+// Give plan pins, including the trailing newline. The v15 payload
 // is arbitrary binary data, not a valid line frame.
 for (const [d, expected, pin] of [
-    [doc([int(7)], 1, 1), 7n, "054ffe3873ec0ea6a0f0897009dacf20fbc861aa075e5ec2b73f2184a75828a8"],
-    [doc([text("a")], 9, 3), "a", "047bf0d808bd351f90578638adbccad0a589a557a14b7cf6d1fe0f44f11687bf"],
+    [doc([int(7)], 1, 1), 7n, "7f99dc97dcd551e730715c874a48a6014da815d7e36c94eb53f4b0f378f48a13"],
+    [doc([text("a")], 9, 3), "a", "b53a1f420dfbd965dd713502ead36ba4cf136d2a43306599b1128f74843fc4dc"],
     [doc([bytes([0,0,255,0])], 15, 4), Uint8Array.of(0,0,255,0),
-        "fa3bc6799affebeab9549367d96daab8659ca96105c5cc264e8d0846fd4399ed"]
+        "ed37afb06a0d2ec046d9e971a5dcdd64fb14e833086f8e0fd83692fea6ac69bd"]
 ]) {
     assert.equal(createHash("sha256").update(wire(d)).digest("hex"), pin);
     both(d, run => {

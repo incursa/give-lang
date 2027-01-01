@@ -15,7 +15,7 @@ dotnet tmp/fclones/app/Fclones.dll tmp/fclones-input 2 ssd groups cil
 python3 Benchmarks/Fclones/measure.py --profile ssd other > tmp/fclones-evidence.json
 ```
 
-The last command generates fresh trees. Use `--scale mixed` for a shorter run or `--fixtures PATH` for a local copy of the shared generator. The build and test suite work independently of that generator. In a checkout whose root SDK project includes every C# file, exclude `Benchmarks/**/*.cs` from its Compile items. The app builds via the existing [MonadSharp targets](../../Experiments/BuildIntegration/MonadSharp.targets).
+The last command generates fresh trees. Use `--scale mixed` for a shorter run or `--fixtures PATH` for a local copy of the shared generator. The build and test suite work independently of that generator. In a checkout whose root SDK project includes every C# file, exclude `Benchmarks/**/*.cs` from its Compile items. The app builds via the existing [Give targets](../../Experiments/BuildIntegration/Give.targets).
 
 ## Interface and scope
 

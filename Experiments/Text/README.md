@@ -1,10 +1,10 @@
 # Compile a text program
 
-Use the .NET 10 SDK from the repository root. The [eleven examples](examples) also run in the [offline Text Lab](../TextLab/README.md) and through **MonadSharp: Run Text Program** in [VS Code](../Editor/README.md).
+Use the .NET 10 SDK from the repository root. The [eleven examples](examples) also run in the [offline Text Lab](../TextLab/README.md) and through **Give: Run Text Program** in [VS Code](../Editor/README.md).
 
 ```sh
 dotnet build Experiments/Text -c Release
-host=Experiments/Text/bin/Release/net10.0/Monad.Text.dll
+host=Experiments/Text/bin/Release/net10.0/Give.Text.dll
 dotnet "$host" check Experiments/Text/examples/sort.msf
 printf ' z\na\nz\n' | dotnet "$host" run Experiments/Text/examples/sort.msf
 dotnet "$host" build Experiments/Text/examples/sort.msf tmp/sort
@@ -48,7 +48,7 @@ Every intermediate must fit. Limits are 1,048,576 UTF-16 units per text or summe
 The [compiler](../../Compiler/TextCompiler.cs) assigns the input slot zero. Each operation reads earlier slots and appends one result. The [emitters](Emit.cs) verify operand kinds before emitting an in-memory CIL method or a WebAssembly module. CIL calls the [.NET library](Library.cs). Wasm calls named `bcl` imports in [browser.js](browser.js) using integer handles private to each invocation. Call `runText(wasmBytes, input)` with a generated module. The lab embeds the runtime and modules together.
 
 ```sh
-dotnet Experiments/Text/bin/Release/net10.0/Monad.Text.dll test
+dotnet Experiments/Text/bin/Release/net10.0/Give.Text.dll test
 python3 Experiments/TextChecks/check.py
 node Experiments/Text/browser-test.cjs
 # Optional with Playwright and Chromium available

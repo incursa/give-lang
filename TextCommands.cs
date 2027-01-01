@@ -5,9 +5,9 @@ using System.Collections.Immutable;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using Monad.Compiler;
+using Give.Compiler;
 
-namespace Monad;
+namespace Give;
 
 internal sealed record Input(Source Source, Flow Graph, SourceText? Text = null,
     IReadOnlyDictionary<string, TextSpan>? Locations = null)

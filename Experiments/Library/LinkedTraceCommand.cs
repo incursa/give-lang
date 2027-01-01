@@ -3,11 +3,11 @@
 
 using System.Globalization;
 using System.Text.Json;
-using Monad.Compiler;
-using Monad.MapExecution;
-using static Monad.Library.ReplayFiles;
+using Give.Compiler;
+using Give.MapExecution;
+using static Give.Library.ReplayFiles;
 
-namespace Monad.Library;
+namespace Give.Library;
 
 // Capture a single verified link and one scalar demand history in memory.
 // File paths and editable text are not a source of authority for a later run.

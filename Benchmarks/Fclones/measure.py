@@ -153,8 +153,8 @@ def main():
                       ['dotnet', '--list-runtimes'], text=True).splitlines()],
                   platform=platform.platform(), python=platform.python_version(),
                   assemblySha256={p.name: sha(p.read_bytes()) for p in
-                                  (APP / 'Fclones.dll', APP / 'DuplicateRules.dll', APP / 'Monad.Runtime.dll',
-                                   APP / 'Monad.MapExecution.dll', APP / 'Monad.Computation.dll')},
+                                  (APP / 'Fclones.dll', APP / 'DuplicateRules.dll', APP / 'Give.Runtime.dll',
+                                   APP / 'Give.MapExecution.dll', APP / 'Give.Computation.dll')},
                   datasets={})
     for scale in args.scale:
         root = work / scale

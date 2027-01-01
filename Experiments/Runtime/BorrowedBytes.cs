@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-namespace Monad.Runtime;
+namespace Give.Runtime;
 
 /// <summary>A read-only byte view for one synchronous call. Copies and subslices
 /// share the call's lifetime. Retain copies just this view for use after the call.</summary>

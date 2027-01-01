@@ -3,7 +3,7 @@
 
 using System.Text.Json;
 
-namespace Monad.Runtime;
+namespace Give.Runtime;
 
 /// <summary>Unicode 17 extended graphemes and Give's deterministic single-line
 /// terminal cell estimate. No dependency on a machine's globalization mode.</summary>

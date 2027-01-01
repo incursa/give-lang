@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-using Monad.Compiler;
-using Monad.MapExecution;
+using Give.Compiler;
+using Give.MapExecution;
 
 internal static class ValueMatrix
 {
@@ -161,7 +161,7 @@ internal static class ValueMatrix
             var emitted = new Compilation(SyntaxTree.ParseText(source, "Fields.gv")).Emit();
             if (!emitted.Success)
                 throw new InvalidOperationException($"Flow rejected {body}: {string.Join(", ", emitted.Diagnostics)}");
-            var observation = Monad.Simulator.Execute(emitted.Graph!, []).Observation;
+            var observation = Give.Simulator.Execute(emitted.Graph!, []).Observation;
             if (observation.Failures.Length != 0 || observation.Values["result"] != expected)
                 throw new InvalidOperationException($"Unexpected Flow field result in {body}.");
         }

@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-using Monad.Computation;
-using Term = Monad.Computation.GroupedRows.Term;
+using Give.Computation;
+using Term = Give.Computation.GroupedRows.Term;
 
-namespace Monad.Library;
+namespace Give.Library;
 
 public static partial class NumericWasm
 {

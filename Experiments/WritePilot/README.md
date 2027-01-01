@@ -6,11 +6,11 @@ From the repository root with the .NET 10 SDK, run
 sh Experiments/WritePilot/run.sh
 ```
 
-The script builds the library compiler, emits `DispatchPlan.dll` from [Dispatch.msf](Dispatch.msf), and compiles a C# caller against that DLL and `Monad.Runtime.dll`. It uses a fresh directory under the checkout's ignored `tmp/` and removes it on exit. No services or user files are involved.
+The script builds the library compiler, emits `DispatchPlan.dll` from [Dispatch.msf](Dispatch.msf), and compiles a C# caller against that DLL and `Give.Runtime.dll`. It uses a fresh directory under the checkout's ignored `tmp/` and removes it on exit. No services or user files are involved.
 
 ## Who owns the effect?
 
-MonadSharp computes a plan. `Dispatch.Plan.Pack` trims destinations, drops blanks and duplicates, preserves first appearance and returns UTF-8 bytes with LF separators. There are no CLR callbacks. Planning can be repeated or omitted without touching the spool.
+Give computes a plan. `Dispatch.Plan.Pack` trims destinations, drops blanks and duplicates, preserves first appearance and returns UTF-8 bytes with LF separators. There are no CLR callbacks. Planning can be repeated or omitted without touching the spool.
 
 The C# host supplies a stable GUID for one intended dispatch. [DispatchStore](DispatchStore.cs) writes the bytes to a unique staging directory, calls `Flush(flushToDisk: true)`, closes the file and checks for cancellation. It then moves the nonempty directory to `<key>.dispatch` under the same parent. That publication commits the local write. The file at `<key>.dispatch/payload` is both the effect and the record used for reconciliation.
 

@@ -108,7 +108,7 @@ async function seeds() {
 }
 
 async function prices() {
-    const producer = "d8e2b417cca25fec902a8b839c45fa1f6d073706e52d4127da83bd5c84eeae69";
+    const producer = "b533c8f9b563874b4222545d01e18601e2ed7296be767b7187d1d4b396812fb6";
     const price = {port:"record.Price.amount.(Money.cents.int.currency.text).code.bytes.tags.lines@unit.Pricing",producer};
     const money = {port:"record.Money.cents.int.currency.text@unit.Pricing",producer};
     const byName = map(text,price), byMoney = map(money,int);
@@ -117,7 +117,7 @@ async function prices() {
     const p = rows(byName,cat(leaf("a"),row),cat(leaf("é"),row));
     const q = rows(byMoney,cat(amount,word(7)));
     const f = dotnet("prices",fixture([byName,byMoney,byName],[p,q],[0,1,0]));
-    assert.equal(f.pin,"d2b16ed263f74c98a6fd1f36cd067fb497ab37e2738e7a29bdedceaff7eddfdf");
+    assert.equal(f.pin,"cf55b13c245c0a4a9d3bd2befb656214e5bf1a00dcb82eaf8ee29fe81ae7eff5");
     const [prices,index,alias] = await open(f);
     const key = {...money,fields:{cents:-1n,currency:"USD"}};
     const expected = {...price,fields:{amount:key,code:Uint8Array.of(0,255),tags}};

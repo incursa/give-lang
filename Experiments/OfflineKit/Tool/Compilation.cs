@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Diagnostics;
-using Monad.Library;
-using Monad.Library.Duplex;
+using Give.Library;
+using Give.Library.Duplex;
 
 namespace Give.Offline;
 

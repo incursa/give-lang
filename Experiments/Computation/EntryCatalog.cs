@@ -4,7 +4,7 @@
 using System.Security.Cryptography;
 using System.Text;
 
-namespace Monad.Computation;
+namespace Give.Computation;
 
 /// <summary>Independent pure request families. The validated byte snapshots
 /// are private. Restore one family's execution plans on first use only.</summary>

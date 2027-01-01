@@ -12,7 +12,7 @@ mkdir "$work/local"
 suite=Experiments/OrderChecks
 dotnet build Experiments/Library -c Release --artifacts-path "$work/build" -o "$work/tool" \
     --source "$work/local" --nologo -v:q
-cli="$work/tool/Monad.Library.dll"
+cli="$work/tool/Give.Library.dll"
 dotnet "$cli" build "$suite/Orders.msproj.json" "$work/lib"
 dotnet "$cli" plan "$suite/Orders.msproj.json" >"$work/plan.json"
 dotnet run -c Release --project "$suite" --artifacts-path "$work/build" \

@@ -5,11 +5,11 @@ using System.Buffers.Binary;
 using System.Text.Json;
 using FrozenReads;
 using FrozenResources;
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.MapExecution;
-using Monad.ModelLanguage;
-using Bcl = Monad.Runtime.Library;
+using Give.Compiler;
+using Give.Computation;
+using Give.MapExecution;
+using Give.ModelLanguage;
+using Bcl = Give.Runtime.Library;
 
 static partial class Program
 {

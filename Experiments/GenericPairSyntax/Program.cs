@@ -3,7 +3,7 @@
 
 using System.Reflection;
 using System.Text.Json;
-using Monad.Compiler;
+using Give.Compiler;
 using Names = System.Collections.Immutable.ImmutableHashSet<string>;
 
 // Exercise the declaration tape used after visibility and import resolution.

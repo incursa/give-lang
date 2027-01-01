@@ -1,12 +1,12 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-using Monad.Compiler;
-using Monad.Library;
-using Monad.Library.Duplex;
-using static Monad.Library.Duplex.DuplexProfile;
-using Monad.Computation;
-using Monad.MapExecution;
+using Give.Compiler;
+using Give.Library;
+using Give.Library.Duplex;
+using static Give.Library.Duplex.DuplexProfile;
+using Give.Computation;
+using Give.MapExecution;
 using System.Security.Cryptography;
 
 try

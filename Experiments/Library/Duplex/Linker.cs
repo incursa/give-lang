@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text;
-using static Monad.Library.WasmEncoding;
+using static Give.Library.WasmEncoding;
 
-namespace Monad.Library.Duplex;
+namespace Give.Library.Duplex;
 
 // Start empty or append to the standalone value emitter's own output.
 // With no imports, existing function, type, table and global indices stay intact.
@@ -21,7 +21,7 @@ internal sealed class Linker
 
     internal Linker(byte[]? image, byte[] manifest, int capacity)
     {
-        if ((uint)capacity > Monad.Runtime.Library.MaxUnits / RecordSize)
+        if ((uint)capacity > Give.Runtime.Library.MaxUnits / RecordSize)
             throw new InvalidDataException("Request batch exceeds the module's byte window.");
         textBase = Math.Max(PacketLimit, capacity * RecordSize);
         sections.Add((0, [9, .. "give.host"u8, .. manifest]));
@@ -29,7 +29,7 @@ internal sealed class Linker
         {
             // Match the decoder's fixed, unshared byte window. Start each
             // vector empty so both paths use the same scheduler sections.
-            const byte pages = Monad.Runtime.Library.MaxUnits / 65536;
+            const byte pages = Give.Runtime.Library.MaxUnits / 65536;
             sections.Add((1, [0]));
             sections.Add((3, [0]));
             sections.Add((5, [1, 1, pages, pages]));
@@ -71,7 +71,7 @@ internal sealed class Linker
     {
         var bytes = Encoding.UTF8.GetBytes(value);
         int offset = textBase + text.Count;
-        if (bytes.Length > Monad.Runtime.Library.MaxUnits - offset)
+        if (bytes.Length > Give.Runtime.Library.MaxUnits - offset)
             throw new InvalidDataException("Console literals exceed the module's byte window.");
         text.AddRange(bytes);
         return (offset, bytes.Length);

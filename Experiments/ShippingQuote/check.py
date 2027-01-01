@@ -15,7 +15,7 @@ import subprocess
 from tempfile import TemporaryDirectory
 
 HERE = Path(__file__).resolve().parent
-LIB = HERE.parent / "Library/bin/Release/net10.0/Monad.Library.dll"
+LIB = HERE.parent / "Library/bin/Release/net10.0/Give.Library.dll"
 # Coordinator's archived module and Counter.Quote package digests.
 RECEIPTS = {
     "initial": ("565303b38469223a3c93ea1bcdc722d04fe405d90cec769ad9e6f6a3198adc1f",

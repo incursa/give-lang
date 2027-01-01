@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Collections.Concurrent;
-using Monad.Remote;
+using Give.Remote;
 
-namespace Monad.RemoteChecks;
+namespace Give.RemoteChecks;
 
 internal static class Program
 {

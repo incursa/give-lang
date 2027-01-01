@@ -1,6 +1,6 @@
 # Give Language 101
 
-<!-- cspell:words incursa monadsharp Graphviz -->
+<!-- cspell:words incursa give Graphviz -->
 
 ## Five minutes in VS Code
 
@@ -59,7 +59,7 @@ Try [Words.gv](Words.gv) with Give 0.14.6. It prints `Hi, 💡!`. Hover over the
 
 **Already typed your own greeting?** If you wrote `int main(){ Console.WriteLine("Hello!"); }`, place the cursor on `WriteLine` and choose **Quick Fix → Complete Give console program**. Check the added namespace, import, public entry and `return 0;`, then continue with step 3. Nothing runs when you apply the edit.
 
-If you see **Run Reference** on a new Give draft, check the installed extension version and choose **MonadSharp: Select Profile → Auto**. For a failed Give run, open **Show Problems**, correct the source and save. Use **Retry Run** or click **▶** again. The [editor guide](../../Experiments/Editor/README.md#when-run-takes-a-while) covers launch errors and timeouts.
+If you see **Run Reference** on a new Give draft, check the installed extension version and choose **Give: Select Profile → Auto**. For a failed Give run, open **Show Problems**, correct the source and save. Use **Retry Run** or click **▶** again. The [editor guide](../../Experiments/Editor/README.md#when-run-takes-a-while) covers launch errors and timeouts.
 
 ## Add a number to a message
 
@@ -207,7 +207,7 @@ Try `./give inspect examples/learn/Receipt.gv` to see why two messages appear in
 ## 1. Run a pure calculation
 
 1. Press **⌘P**, type `examples/learn/First.gv` and open the [starter](First.gv).
-2. Look for **Give project · Auto** in the status bar. The extension's installed name is **MonadSharp Research**. The language is **Give**.
+2. Look for **Give project · Auto** in the status bar. The extension and the language are both called **Give**.
 3. Save with **⌘S**. Click the **▶** in the editor title or press **⇧⌘P** and choose **Give: Run Give**. Type `7` and press Return.
 4. The result opens in a second editor as `"42"`. The command uses JSON strings for integers so other tools can read them without losing precision. The program did integer arithmetic.
 
@@ -340,9 +340,9 @@ Use **Give: Detach Open Package** when done. This editor mode works on explicitl
 
 ## If something looks wrong
 
-- **Graphviz or plain text** — Open the supplied workspace, then choose **Give** from the language mode at the bottom right. The internal language ID is `monadsharp`.
+- **Graphviz or plain text** — Open the supplied workspace, then choose **Give** from the language mode at the bottom right. The internal language ID is `give`.
 - **Missing Run button** — Select the source tab, check that its sibling manifest exists and is saved, and select **Auto** in the profile picker. The JSON result tab is not runnable.
 - **Restricted Mode** — VS Code requires a trusted local checkout for project detection and execution. Review the folder before trusting it. Keep the repository root open so the extension can find its launcher.
-- **No suggestions** — Confirm **MonadSharp Research** is enabled under Extensions. Run **Developer: Reload Window** and check **View → Output → MonadSharp Reference**. The language server and launcher need .NET 10 on PATH. Terminal commands for creating and testing projects also use Python 3.
+- **No suggestions**. Confirm **Give** is enabled under Extensions. Run **Developer: Reload Window** and check **View → Output → Give Reference**. The language server and launcher need .NET 10 on PATH. Terminal commands for creating and testing projects also use Python 3.
 
 [Full language reference](../../Experiments/DeveloperPreview/Language.md) · [Editor capabilities](../../Experiments/Editor/README.md) · [From project to bundle](../../Experiments/DeveloperPreview/README.md)

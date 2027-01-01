@@ -17,10 +17,10 @@ build_widetime_project() {
 }
 build_widetime_project Experiments/Library "$work/tool"
 if [ "$#" = 1 ] && [ "$1" = --plan ]; then
-    dotnet "$work/tool/Monad.Library.dll" plan Experiments/WideTime/Rules/WideTime.msproj.json
+    dotnet "$work/tool/Give.Library.dll" plan Experiments/WideTime/Rules/WideTime.msproj.json
     exit 0
 fi
-dotnet "$work/tool/Monad.Library.dll" build Experiments/HealthPilot/Rules/Health.msproj.json "$work/original" >&2
-dotnet "$work/tool/Monad.Library.dll" build Experiments/WideTime/Rules/WideTime.msproj.json "$work/wide" >&2
+dotnet "$work/tool/Give.Library.dll" build Experiments/HealthPilot/Rules/Health.msproj.json "$work/original" >&2
+dotnet "$work/tool/Give.Library.dll" build Experiments/WideTime/Rules/WideTime.msproj.json "$work/wide" >&2
 build_widetime_project Experiments/WideTime "$work/consumer"
 dotnet "$work/consumer/WideTime.dll" "$@"

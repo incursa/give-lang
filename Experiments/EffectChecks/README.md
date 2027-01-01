@@ -4,7 +4,7 @@ When a service changes, find out whether the new version might call a provider t
 
 ## Infer a contract
 
-`EntryEffects.Infer(package, export, ceiling: null)` reads one public name from a verified `EntryPackage`. The result belongs to `Monad.Computation`.
+`EntryEffects.Infer(package, export, ceiling: null)` reads one public name from a verified `EntryPackage`. The result belongs to `Give.Computation`.
 
 * `Export`, `Inputs` and `Output` are the exact public signature.
 * `Operations` contains one `EntryEffectOperation` per checked host name. Each has a `HostRequirement Requirement`, a conservative `Possible` flag and an immutable array of `EntryEffectSite` values. A site names its `Body`, one-based `Slot`, local signed `Guards` and `Possible`.

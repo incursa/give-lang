@@ -3,10 +3,10 @@ using System.Reflection;
 using System.Security.Cryptography;
 using System.Text.Json;
 using Give.Bcl;
-using Monad.Computation;
-using Monad.Library;
-using Monad.MapExecution;
-using Monad.Runtime;
+using Give.Computation;
+using Give.Library;
+using Give.MapExecution;
+using Give.Runtime;
 
 if (args is not [var directory])
 {
@@ -49,7 +49,7 @@ try
         var bodies = plan.Stages.Select(s => s.Body.Write()).ToArray();
         stages ??= bodies;
         Require(stages.SequenceEqual(bodies), "Full and prefix stage bodies differ");
-        var emitted = Assembly.Load(Cil.EmitPipeline(plan)).GetType("Monad.Generated.RecordPipeline")!
+        var emitted = Assembly.Load(Cil.EmitPipeline(plan)).GetType("Give.Generated.RecordPipeline")!
             .GetMethod("Run")!.CreateDelegate<Execute>();
         Execute interpreter = (bytes, binding, range, token) => PipelineRunner.Run(plan, bytes, binding, range, token);
         // A malformed line belongs to the demanded prefix only before match ten.

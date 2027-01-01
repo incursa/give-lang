@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text;
-using Monad.Computation;
+using Give.Computation;
 
-namespace Monad.Library;
+namespace Give.Library;
 
 /// <summary>Compile one verified numeric entry to a Metal compute kernel. Each
 /// thread evaluates one independent invocation, including its own failures.</summary>

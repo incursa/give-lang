@@ -1,7 +1,7 @@
 using Stopwatch = System.Diagnostics.Stopwatch;
-using Monad.Computation;
+using Give.Computation;
 
-namespace Monad.Scheduler;
+namespace Give.Scheduler;
 
 public delegate long Kernel(Activity activity, ReadOnlySpan<long> inputs, CancellationToken token);
 public sealed record Failure(int Id, Exception Error);

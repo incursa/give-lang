@@ -3,9 +3,9 @@
 
 using System.Security.Cryptography;
 using System.Text.Json;
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.MapExecution;
+using Give.Compiler;
+using Give.Computation;
+using Give.MapExecution;
 
 // Source visibility, module interfaces and executable routes are separate.
 internal static class AccessChecks

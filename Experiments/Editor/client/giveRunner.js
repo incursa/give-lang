@@ -37,13 +37,13 @@ function launch({cwd,source,extensionPath,folder,folderTest,folderRun,component,
                 throw new Error('Choose a saved caller and library in this folder.');
         }
         if (token.isCancellationRequested) throw new Error('Give launch canceled.');
-        const args = binding ? [...(folder ? [path.join(folder.tools,'Monad.Library.dll')] : []),
+        const args = binding ? [...(folder ? [path.join(folder.tools,'Give.Library.dll')] : []),
             'explain-binding','--json',...(runBatch ? ['--run'] : []),
             ...(workers ? ['--batches','--workers',String(workers)] : []),...library,source,batch] :
             packageHost ? [path.join(folder.tools,'GiveLocalRequests.dll'),
                 ...(component ? ['--folder-component',component] : [folderRun?'--folder-run':'--folder-test']),
                 source,librarySource,...additional] :
-            folder ? [path.join(folder.tools,'Monad.Library.dll'),'linked-source-trace',librarySource,source,'-'] :
+            folder ? [path.join(folder.tools,'Give.Library.dll'),'linked-source-trace',librarySource,source,'-'] :
             consolePlan ? ['run-plan',consolePlan,'-'] :
             replay === 'linked' ? ['trace',...library,source,'-'] :
             replay === 'linked-build' ? ['build-trace',...library,source] :

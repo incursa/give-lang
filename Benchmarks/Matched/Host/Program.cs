@@ -1,8 +1,8 @@
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
 #if !COMPILED
-using Monad.Computation;
-using Monad.MapExecution;
+using Give.Computation;
+using Give.MapExecution;
 #endif
 
 int passes = int.Parse(args[1]), trials = int.Parse(args[2]);

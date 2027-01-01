@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Security.Cryptography;
-using Monad.Compiler;
+using Give.Compiler;
 
 internal static partial class SemanticAuditChecks
 {

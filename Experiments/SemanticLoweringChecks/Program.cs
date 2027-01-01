@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text;
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.MapExecution;
-using Monad.ModelLanguage;
+using Give.Compiler;
+using Give.Computation;
+using Give.MapExecution;
+using Give.ModelLanguage;
 
 internal static partial class Program
 {

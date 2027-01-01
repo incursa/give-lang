@@ -4,9 +4,9 @@
 using System.Collections.Immutable;
 using System.Globalization;
 using System.Text.Json;
-using static Monad.Compiler.TokenKind;
+using static Give.Compiler.TokenKind;
 
-namespace Monad.Compiler;
+namespace Give.Compiler;
 
 public static partial class GiveSyntax
 {

@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-using Monad.Computation;
+using Give.Computation;
 
-namespace Monad.Library;
+namespace Give.Library;
 
 public static partial class NumericWasm
 {
@@ -47,7 +47,7 @@ public static partial class NumericWasm
             const int length = 0, position = 1, shift = 2, octet = 3, first = 4;
             int next = first;
             Start(1, first + ResultCells - 1);
-            Get(length); Literal(Monad.Runtime.Library.MaxUnits); If(Op.Gt); Exit(5); End();
+            Get(length); Literal(Give.Runtime.Library.MaxUnits); If(Op.Gt); Exit(5); End();
 
             void Read(int error)
             {

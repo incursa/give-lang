@@ -18,6 +18,6 @@ build_project() {
         --artifacts-path "$work/artifacts" -o "$output" "$@" >&2
 }
 build_project Experiments/Library "$work/tool"
-dotnet "$work/tool/Monad.Library.dll" build Benchmarks/Memory/Memory.msproj.json "$work/lib" >&2
+dotnet "$work/tool/Give.Library.dll" build Benchmarks/Memory/Memory.msproj.json "$work/lib" >&2
 build_project Benchmarks/Memory "$work/bin" -p:RulesDir="$work/lib"
 dotnet "$work/bin/Memory.dll" "$@"

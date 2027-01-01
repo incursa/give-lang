@@ -3,9 +3,9 @@
 
 using System.Collections.Immutable;
 using System.Globalization;
-using Monad.Computation;
+using Give.Computation;
 
-namespace Monad.MapExecution;
+namespace Give.MapExecution;
 
 /// <summary>Static input dependencies and observed work for one strict operation.
 /// RequiredFields includes control and ordering dependencies. Executions counts

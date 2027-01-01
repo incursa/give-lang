@@ -7,6 +7,6 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../Codec/Monad.ModelLanguage.csproj" />
+    <ProjectReference Include="../Codec/Give.ModelLanguage.csproj" />
   </ItemGroup>
 </Project>

@@ -15,7 +15,7 @@ const path = require('node:path');
 const {pathToFileURL} = require('node:url');
 const rpc = require('../client/node_modules/vscode-jsonrpc/node');
 const server = path.resolve(process.argv[3] ?? path.join(__dirname,'../client/server'));
-const cli = path.resolve(process.argv[4] ?? path.join(server,'tools/Monad.Library.dll'));
+const cli = path.resolve(process.argv[4] ?? path.join(server,'tools/Give.Library.dll'));
 
 function pin(source,manifest,name='ThermalUnits') {
     const cwd = fs.mkdtempSync(path.join(os.tmpdir(),'give-library-'));
@@ -42,7 +42,7 @@ function site(file,needle,word) {
 
 async function test(dir) {
     assert(dir,'Expected a directory containing ThermalUnits.gv and both consumer projects');
-    const child = spawn('dotnet',[path.join(server,'Monad.LanguageServer.dll')],
+    const child = spawn('dotnet',[path.join(server,'Give.LanguageServer.dll')],
         {stdio:['pipe','pipe','inherit']});
     const exit = once(child,'exit');
     const rpcClient = rpc.createMessageConnection(new rpc.StreamMessageReader(child.stdout),new rpc.StreamMessageWriter(child.stdin));
@@ -55,8 +55,8 @@ async function test(dir) {
         const file = path.resolve(dir,name+'.gv');
         const text = fs.readFileSync(file,'utf8'), manifest = fs.readFileSync(file+'.json','utf8');
         const f = {uri:pathToFileURL(file).href,version:1,text,manifest};
-        await rpcClient.sendNotification('textDocument/didOpen',{textDocument:{...doc(f),languageId:'monadsharp',text}});
-        await rpcClient.sendRequest('monadsharp/giveProject',{textDocument:doc(f),manifest});
+        await rpcClient.sendNotification('textDocument/didOpen',{textDocument:{...doc(f),languageId:'give',text}});
+        await rpcClient.sendRequest('give/giveProject',{textDocument:doc(f),manifest});
         return f;
     }
     async function change(f,text) {
@@ -64,7 +64,7 @@ async function test(dir) {
         f.version++;
         await rpcClient.sendNotification('textDocument/didChange',{textDocument:doc(f),contentChanges:[{text}]});
     }
-    const bind = (files,...pins)=>rpcClient.sendRequest('monadsharp/givePackage',{
+    const bind = (files,...pins)=>rpcClient.sendRequest('give/givePackage',{
         textDocuments:files.map(doc),library:{modules:pins.map(p=>p.module),recordEntries:[]}});
     const data = async f=>(await ask('semanticTokens/full',f)).data;
     let legend;
@@ -203,7 +203,7 @@ async function test(dir) {
         await withdrawn(clients);
         assert.equal(await ask('definition',reading,{position:site(reading,'Nine','Nine').range.start}),null);
         const other={uri:pathToFileURL(path.resolve(dir,'Other.gv')).href,version:1};
-        await rpcClient.sendNotification('textDocument/didOpen',{textDocument:{...other,languageId:'monadsharp',
+        await rpcClient.sendNotification('textDocument/didOpen',{textDocument:{...other,languageId:'give',
             text:'namespace Other; public int ReadingFahrenheitTenths(int n){return n;}'}});
         await change(reading,prefix.replace('import ThermalUnits;','import ThermalUnits; import Other;')+
             'ReadingFahrenheitTenths(CelsiusReadingTenths(n)); }');

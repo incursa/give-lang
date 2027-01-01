@@ -4,7 +4,7 @@
 using System.Collections.Immutable;
 using System.Numerics;
 
-namespace Monad.Computation;
+namespace Give.Computation;
 
 /// <summary>Each bit in a demand mask denotes one node in a preorder walk.
 /// A record's first bit requests construction only. Its fields occupy

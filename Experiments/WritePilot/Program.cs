@@ -3,7 +3,7 @@
 
 using System.Diagnostics;
 
-namespace Monad.WritePilot;
+namespace Give.WritePilot;
 
 internal static class Program
 {

@@ -4,6 +4,8 @@
 
 This is the priority list. The [architecture guide](docs/README.md) connects decisions, experiments and open questions. The [research log](GIVE_ROADMAP.md) keeps the experiments and worked examples.
 A roadmap item describes work left to do. Check the exact execution path before claiming support.
+See [ADR 0008](docs/decisions/0008-give-identifiers.md) for the Give toolchain
+and saved format migration.
 
 **Assigning work?** Start with the [ownership map and first assignments](docs/work/README.md).
 It separates syntax services, binding, model verification, scheduling,

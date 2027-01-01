@@ -55,7 +55,7 @@ module.exports = async function dictionaryHost(api,until) {
     const errors = doc=>api.languages.getDiagnostics(doc.uri).filter(d=>d.severity===api.DiagnosticSeverity.Error);
     async function run(doc,entry,key) {
         await show(doc);
-        return cmd('monadsharp.runGivePackage',{entry,input:JSON.stringify([key])});
+        return cmd('give.runGivePackage',{entry,input:JSON.stringify([key])});
     }
     async function value(doc,entry,key,expected) {
         const raw = await run(doc,entry,key);
@@ -66,11 +66,11 @@ module.exports = async function dictionaryHost(api,until) {
         assert.deepEqual(response.calls,[]);
     }
     try {
-        await api.extensions.getExtension('incursa.monadsharp-research').activate();
+        await api.extensions.getExtension('incursa.give-research').activate();
         const library = path.join(root,'examples/collections');
         const source = await fs.readFile(path.join(library,'Dictionary.gv'),'utf8');
         const moduleText = await fs.readFile(path.join(library,'FrozenDictionary.gv'),'utf8');
-        const {stdout:bytes} = await execFile('dotnet',[path.join(root,'Experiments/Library/bin/Release/net10.0/Monad.Library.dll'),
+        const {stdout:bytes} = await execFile('dotnet',[path.join(root,'Experiments/Library/bin/Release/net10.0/Give.Library.dll'),
             'pack','FrozenCollections','FrozenDictionary.gv'],{cwd:library,encoding:'buffer'});
         assert.equal(JSON.parse(bytes).schema,'give.module.v15');
         const sha256 = createHash('sha256').update(bytes).digest('hex');
@@ -79,7 +79,7 @@ module.exports = async function dictionaryHost(api,until) {
         const lib = await open('Dictionary.gv',source);
         const live = await open('Live.gv',linear);
         const cold = await open('Cold.gv',frozen);
-        const bound = await cmd('monadsharp.bindGiveLibrary',{sources:docs.map(d=>d.uri),
+        const bound = await cmd('give.bindGiveLibrary',{sources:docs.map(d=>d.uri),
             modules:[{uri:api.Uri.file(file),sha256}],recordEntries:[]});
         assert.deepEqual(bound,{documents:3,entries:2,valid:true});
         const view = await api.workspace.openTextDocument(api.Uri.parse('give-module:/'+sha256+'/0.gv.txt'));
@@ -115,7 +115,7 @@ module.exports = async function dictionaryHost(api,until) {
         console.log('PASS desktop dictionary source and pinned navigation, privacy, stale Run refusal and unsaved repair');
     } finally {
         try {
-            await cmd('monadsharp.detachGivePackage');
+            await cmd('give.detachGivePackage');
             for (const doc of docs.reverse()) if (!doc.isClosed) {
                 await show(doc);
                 await cmd('workbench.action.revertAndCloseActiveEditor');

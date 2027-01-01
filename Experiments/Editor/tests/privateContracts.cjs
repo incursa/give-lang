@@ -30,7 +30,7 @@ function verify(plan) {
     try {
         const run=(project,name,args,input)=>execFileSync('dotnet',
             [path.resolve(__dirname,'../..',project,'bin/Release/net10.0',name+'.dll'),...args],{cwd,input});
-        const cli=(...args)=>run('Library','Monad.Library',args);
+        const cli=(...args)=>run('Library','Give.Library',args);
         for (const [name,text] of Object.entries({Billing:billing,Bonus:bonus,Sales:sales})) {
             const source=name+'.gv';
             fs.writeFileSync(path.join(cwd,source),text);

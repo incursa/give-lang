@@ -64,7 +64,7 @@ def check(folder):
         require("Metal device=" in gpu.stderr and f"completed={(len(raw)+4095)//4096}\n" in gpu.stderr
                 and f"CIL and Metal matched rows={len(raw)}" in gpu.stderr, gpu.stderr)
         plan = folder / "plan.json"
-        plan.write_text(call("dotnet", TOOL.parent / "Monad.Library.dll", "project-plan", path).stdout)
+        plan.write_text(call("dotnet", TOOL.parent / "Give.Library.dll", "project-plan", path).stdout)
         checked = call("dotnet", READER, plan, data=data)
         for name, result in [("CPU/GPU", gpu), ("checked", checked)]:
             lines = result.stdout.splitlines()

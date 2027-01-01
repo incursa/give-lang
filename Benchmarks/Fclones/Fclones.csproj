@@ -7,8 +7,8 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../Experiments/MapExecution/Monad.MapExecution.csproj" />
-    <MonadSharpProject Include="Rules/Duplicates.msproj.json" />
+    <ProjectReference Include="../../Experiments/MapExecution/Give.MapExecution.csproj" />
+    <GiveProject Include="Rules/Duplicates.msproj.json" />
   </ItemGroup>
-  <Import Project="../../Experiments/BuildIntegration/MonadSharp.targets" />
+  <Import Project="../../Experiments/BuildIntegration/Give.targets" />
 </Project>

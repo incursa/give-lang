@@ -8,7 +8,7 @@
     <TieredCompilation>false</TieredCompilation>
   </PropertyGroup>
   <ItemGroup>
-    <MonadSharpProject Include="Rules/Tree.msproj.json" />
+    <GiveProject Include="Rules/Tree.msproj.json" />
   </ItemGroup>
-  <Import Project="../../Experiments/BuildIntegration/MonadSharp.targets" />
+  <Import Project="../../Experiments/BuildIntegration/Give.targets" />
 </Project>

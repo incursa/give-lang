@@ -106,11 +106,11 @@ All 480 adversarial checks and 24 complete traces passed. There were 288 fresh s
 
 The signed archive is b100aebbecf4087dd3efb3c330590678d808e6d5. Both builds include seq.patch {SEQ}. The candidate adds pairFive.patch {PAIR}. Both are unsigned overlays. Manifest SHA-256 {PINS}. Bundle SHA-256 {SHA}.
 
-| Build | MatchedFlows.dll | Monad.Runtime.dll |
+| Build | MatchedFlows.dll | Give.Runtime.dll |
 | --- | --- | --- |""")
     for build in BUILDS:
         files = raw["pins"]["builds"][build]["files"]
-        print(f'| {build} | {files["jit/MatchedFlows.dll"]} | {files["jit/Monad.Runtime.dll"]} |')
+        print(f'| {build} | {files["jit/MatchedFlows.dll"]} | {files["jit/Give.Runtime.dll"]} |')
     print(f"""
 ~~~sh
 dir=Benchmarks/ServiceBalance

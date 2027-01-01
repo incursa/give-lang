@@ -4,7 +4,7 @@
 using System.Globalization;
 using System.Text;
 
-namespace Monad.CommitBoundary;
+namespace Give.CommitBoundary;
 
 /// <summary>Single writer in a private directory. Only the test driver controls these gates.</summary>
 internal sealed class ReceiptFile(string directory)

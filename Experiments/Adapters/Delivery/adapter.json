@@ -1,5 +1,5 @@
 {
-  "schema": "monadsharp.adapter.v1",
+  "schema": "give.adapter.v1",
   "assembly": "DispatchRules",
   "type": "Dispatch.Rules",
   "export": "Offer",

@@ -4,8 +4,8 @@
 using System.Collections.Immutable;
 using FrozenContracts;
 using FrozenEffects;
-using Monad.Computation;
-using Monad.MapExecution;
+using Give.Computation;
+using Give.MapExecution;
 
 int checks = 0;
 void Check(bool ok, string label)

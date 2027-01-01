@@ -70,7 +70,7 @@ def compare(folder):
     entry = ["--rows", "Orders.Group", source]
     via_source = ["--rows", "Counter.Stores", "--source", source, client]
     seal = folder / "Orders.json"
-    module = call("pack", "Orders", source, tool=APP.parent / "Monad.Library.dll").stdout
+    module = call("pack", "Orders", source, tool=APP.parent / "Give.Library.dll").stdout
     seal.write_bytes(module)
     sha = hashlib.sha256(module).hexdigest()
     pinned = ["--rows", "Counter.Stores", "--module", seal, sha, client]

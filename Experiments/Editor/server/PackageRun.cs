@@ -3,11 +3,11 @@
 
 using System.Collections.Immutable;
 using System.Text.Json;
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.MapExecution;
+using Give.Compiler;
+using Give.Computation;
+using Give.MapExecution;
 
-namespace Monad.Editor;
+namespace Give.Editor;
 
 // The extension supplies the bytes. Never resolve a path from a package or
 // reopen a buffer from disk. A new binding gets a fresh identity even when

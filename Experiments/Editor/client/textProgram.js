@@ -9,7 +9,7 @@ const build = require('node:util').promisify(execFile);
 
 async function chooseInput(api) {
     const documents = api.workspace.textDocuments.filter(doc => !doc.isClosed &&
-        ['file', 'untitled'].includes(doc.uri.scheme) && doc.languageId !== 'monadsharp');
+        ['file', 'untitled'].includes(doc.uri.scheme) && doc.languageId !== 'give');
     const choice = await api.window.showQuickPick([
         { label:'Enter a single line' },
         ...documents.map(doc => ({label:path.basename(doc.fileName), description:doc.fileName, doc}))
@@ -40,7 +40,7 @@ async function run(api, context, doc, appPaths, options, project, trace) {
     policy ??= 'deferred';
     if (!['deferred','prefetch','eager'].includes(policy)) throw new Error('Unknown execution policy.');
     const result = await api.window.withProgress({
-        location:api.ProgressLocation.Notification, title:trace ? 'MonadSharp · Recording data events' : 'MonadSharp · Running text program'
+        location:api.ProgressLocation.Notification, title:trace ? 'Give · Recording data events' : 'Give · Running text program'
     }, async () => {
         checkProfile();
         try {
@@ -53,7 +53,7 @@ async function run(api, context, doc, appPaths, options, project, trace) {
         if (doc.isClosed || doc.isDirty || doc.version !== version)
             throw new Error('The source changed. Save it and run again.');
         return new Promise((resolve, reject) => {
-            const host = `Experiments/${project}/bin/Release/net10.0/Monad.${project}.dll`;
+            const host = `Experiments/${project}/bin/Release/net10.0/Give.${project}.dll`;
             const args = [host, trace ? 'inspect' : 'run', source];
             if (project === 'Data') args.push('--demand', policy);
             const p = execFile('dotnet', args,

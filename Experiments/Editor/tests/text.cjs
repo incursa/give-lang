@@ -8,7 +8,7 @@ const { EventEmitter, once } = require('node:events');
 const path = require('node:path');
 const rpc = require('../client/node_modules/vscode-jsonrpc/node');
 
-const server = process.argv[2] ?? path.join(__dirname, '../client/server/Monad.LanguageServer.dll');
+const server = process.argv[2] ?? path.join(__dirname, '../client/server/Give.LanguageServer.dll');
 async function test() {
     const proc = spawn('dotnet', [server], { stdio: ['pipe', 'pipe', 'inherit'] });
     const exit = once(proc, 'exit');
@@ -25,7 +25,7 @@ async function test() {
         const textDocument = { uri, version: ++version };
         if (version === 1)
             await session.sendNotification('textDocument/didOpen', {
-                textDocument: { ...textDocument, languageId: 'monadsharp', text }
+                textDocument: { ...textDocument, languageId: 'give', text }
             });
         else await session.sendNotification('textDocument/didChange', { textDocument, contentChanges: [{ text }] });
         const [update] = await next;
@@ -63,7 +63,7 @@ async function test() {
             '  var result=Hex(alias);return result;}\r\n' + helper;
         const refuseInteger = async () => {
             for (const method of ['run', 'trace', 'flow'])
-                await assert.rejects(request('monadsharp/' + method, { id: 'main/result' }),
+                await assert.rejects(request('give/' + method, { id: 'main/result' }),
                     e => e.code === -32803 && /text profile.*Run Text Program/.test(e.message));
         };
         const hover = async position => (await query('hover', position))?.contents.value;
@@ -128,7 +128,7 @@ async function test() {
         assert.deepEqual(await labels(), []);
         assert.equal(await query('signatureHelp'), null);
         await edit(available + 'read(input.');
-        assert.equal(await request('monadsharp/hostArgument', { position: at() }), null);
+        assert.equal(await request('give/hostArgument', { position: at() }), null);
         assert.deepEqual(await labels(), []);
         assert.equal(await query('signatureHelp'), null);
 
@@ -155,11 +155,11 @@ async function test() {
         assert.match(await hover(at('text main')), /Nominal text/);
         assert.deepEqual((await query('definition', at('text(n)'))).range.start, at('text(int)'));
         assert.ok(!(await labels(at('text(n)'))).includes('Utf8'));
-        assert.equal((await request('monadsharp/run')).reference.values.result, 7);
-        assert.ok((await request('monadsharp/flow')).nodes.length);
-        assert.ok((await request('monadsharp/trace', { id: 'main/n' })).nodes.length);
+        assert.equal((await request('give/run')).reference.values.result, 7);
+        assert.ok((await request('give/flow')).nodes.length);
+        assert.ok((await request('give/trace', { id: 'main/n' })).nodes.length);
         assert.deepEqual(await edit('int main(){var text=read(input.name);return text;}'), []);
-        assert.equal(await request('monadsharp/hostArgument', { position: at('input.', 6) }), 'input');
+        assert.equal(await request('give/hostArgument', { position: at('input.', 6) }), 'input');
         assert.ok((await labels(at('read('))).includes('add'));
         assert.deepEqual(await edit(program), []);
         await refuseInteger();

@@ -3,9 +3,9 @@
 
 using System.Text;
 using System.Text.Json;
-using Monad.Compiler;
+using Give.Compiler;
 
-namespace Monad.Text;
+namespace Give.Text;
 
 internal static class Program
 {
@@ -34,7 +34,7 @@ internal static class Program
                 return 0;
             }
             if (args is not (["run", _] or ["build", _, _] or ["check", _]))
-                throw new ArgumentException("Usage: Monad.Text run FILE.msf | build FILE.msf DIR | check FILE.msf | test");
+                throw new ArgumentException("Usage: Give.Text run FILE.msf | build FILE.msf DIR | check FILE.msf | test");
             var source = File.ReadAllText(args[1], Utf8);
             var tree = SyntaxTree.ParseText(source, args[1]);
             var analysis = TextCompiler.Analyze(tree);

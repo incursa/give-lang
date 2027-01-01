@@ -5,9 +5,9 @@ using System.Collections.Immutable;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using Monad.Compiler;
+using Give.Compiler;
 
-namespace Monad.Editor;
+namespace Give.Editor;
 
 // A single opt-in set of already open, versioned documents. The LSP never
 // reads sibling files or follows an import to a filesystem path.

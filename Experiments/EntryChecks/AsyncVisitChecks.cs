@@ -3,8 +3,8 @@
 
 using System.Collections.Concurrent;
 using System.Threading.Channels;
-using Monad.Computation;
-using Monad.MapExecution;
+using Give.Computation;
+using Give.MapExecution;
 
 // Source-free held-provider gates for dynamic visits. No scheduler policy is
 // inferred from wall-clock timing; admission is synchronized by channels.

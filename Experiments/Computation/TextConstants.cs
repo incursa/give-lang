@@ -5,7 +5,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace Monad.Computation;
+namespace Give.Computation;
 
 /// <summary>Static storage is charged by occurrence in a definition, including
 /// dormant code. Neither invocation count nor string interning changes it.</summary>

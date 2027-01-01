@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text;
-using Monad.Computation;
-using Monad.MapExecution;
+using Give.Computation;
+using Give.MapExecution;
 
 internal static class ByteChecks
 {
@@ -50,13 +50,13 @@ internal static class ByteChecks
         var again = ScalarPlan.Read(Encoding.UTF8.GetBytes(json));
         Check(again.Write() == json && scalar.Version == "give.scalar.v15" &&
             scalar.ConstantBytes == 3 && scalar.TextBytes == 0 && scalar.HasByteConstants, "stable bytes schema");
-        Check(json.Contains("\"bytes\":\"AP9B\"") && json.Contains("monad.computation.v4"),"canonical payload");
+        Check(json.Contains("\"bytes\":\"AP9B\"") && json.Contains("give.computation.v4"),"canonical payload");
         var empty = new ScalarPlan(Plan.Create([Bytes(1,new([]))],1));
         Check(empty.Version == scalar.Version && empty.ConstantBytes == 0 && empty.Write().Contains("\"bytes\":\"\""),
             "empty constant lost its type");
         foreach (var bad in new[] {
             json.Replace("give.scalar.v15","give.scalar.v14"),
-            json.Replace("monad.computation.v4","monad.computation.v3"),
+            json.Replace("give.computation.v4","give.computation.v3"),
             json.Replace("\"AP9B\"","null"), json.Replace("\"AP9B\"","false"),
             json.Replace("\"AP9B\"","\"AP9B\",\"text\":\"\""),
             json.Replace("\"AP9B\"","\"AP9B\",\"bytes\":\"\""),

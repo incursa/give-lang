@@ -11,7 +11,7 @@ from subprocess import run
 from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[2]
-DRIVER = ROOT / "Experiments/Library/bin/Release/net10.0/Monad.Library.dll"
+DRIVER = ROOT / "Experiments/Library/bin/Release/net10.0/Give.Library.dll"
 COLLECTIONS = ROOT / "examples/collections"
 TRIVIA = COLLECTIONS / "trivia"
 TOKENS, HIGHLIGHTS, LAYOUT = (TRIVIA / f"{x}.gv" for x in ("Tokens", "Highlights", "Layout"))

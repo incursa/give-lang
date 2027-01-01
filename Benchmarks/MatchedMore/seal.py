@@ -12,14 +12,14 @@ import results
 def inspect(archive, raw):
     source = run.origin(archive)
     work = OUT / source["revision"][:7]
-    compiler = work / "build/bin/Library/release/Monad.Library.dll"
+    compiler = work / "build/bin/Library/release/Give.Library.dll"
     project = HERE / "Flows.msproj.json"
     run.require(source == raw["pins"]["source"], "archive mismatch")
     api = work / "Flows/lib/api.json"
     with tempfile.TemporaryDirectory(dir=work / "temp") as folder:
         subprocess.run(["dotnet", compiler, "build", project, folder], cwd=run.ROOT, check=True,
                        stdout=subprocess.DEVNULL)
-        for name in ("api.json", "MatchedFlows.dll", "Monad.Runtime.dll"):
+        for name in ("api.json", "MatchedFlows.dll", "Give.Runtime.dll"):
             run.require(run.digest(Path(folder) / name) == raw["pins"]["binaries"]["Flows/lib/" + name],
                         "re-emission drift " + name)
     inspection = subprocess.check_output(["dotnet", compiler, "inspect", project], cwd=run.ROOT)

@@ -14,7 +14,7 @@ const {execFileSync} = require('node:child_process');
 async function changes(logs,uri) {
     const results = [];
     for (const file of await fs.readdir(logs,{recursive:true})) {
-        if (!file.endsWith('-MonadSharp.log')) continue;
+        if (!file.endsWith('-Give.log')) continue;
         const ids = new Set();
         const lines = (await fs.readFile(path.join(logs,file),'utf8')).split('\n');
         lines.pop(); // Leave a partially flushed message to the next poll.
@@ -44,14 +44,14 @@ module.exports = async function temperatureHost(api,until,root,extension) {
     const reading = await open('Reading.gv');
     const version = reading.version;
     const bytes = execFileSync('dotnet',
-        [path.join(extension,'server/tools/Monad.Library.dll'),'pack','ThermalUnits',source]);
+        [path.join(extension,'server/tools/Give.Library.dll'),'pack','ThermalUnits',source]);
     // The selected module can be outside the open workspace.
     const pin = {uri:api.Uri.file(path.join(process.env.GIVE_BOX,'units.json')),
         sha256:createHash('sha256').update(bytes).digest('hex')};
     await fs.writeFile(pin.uri.fsPath,bytes,{flag:'wx'});
     const cmd = (name,...args) => api.commands.executeCommand(name,...args);
     const bind = async sealed => {
-        const reply = await cmd('monadsharp.bindGiveLibrary',{
+        const reply = await cmd('give.bindGiveLibrary',{
             sources:sealed ? [reading.uri] : [library.uri,reading.uri],
             modules:sealed ? [pin] : [],recordEntries:[]
         });
@@ -93,7 +93,7 @@ module.exports = async function temperatureHost(api,until,root,extension) {
     assert.deepEqual(await locations(),[]);
     await fs.writeFile(pin.uri.fsPath,bytes);
     await expect('explicit rebind',()=>bind(true),expected);
-    await expect('detach',()=>cmd('monadsharp.detachGivePackage'),[]);
+    await expect('detach',()=>cmd('give.detachGivePackage'),[]);
 
     // This exercise alone needs two groups. In a background window VS Code
     // can keep reporting the reader in group two as active after a later

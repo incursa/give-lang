@@ -28,7 +28,7 @@ def formal(text):
     pair = receipt["pair"]
     for side in a.SIDES:
         r = pair[side]
-        require(r["flows/Monad.Runtime.dll"] == a.RUNTIME[side] and r["native"] == a.NATIVE[side] and
+        require(r["flows/Give.Runtime.dll"] == a.RUNTIME[side] and r["native"] == a.NATIVE[side] and
                 r["caller"] == a.CALLER and r["flows/MatchedFlows.dll"] == a.prior.FLOW and
                 r["flows.json"] == a.INSPECTION, "formal deployment")
         for path, count in (("results.txt", 184), ("more.txt", 1728), ("exact/quote.jsonl", 80)):

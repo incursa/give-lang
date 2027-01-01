@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-using Monad.Compiler;
-using G = Monad.Compiler.GiveSyntax;
+using Give.Compiler;
+using G = Give.Compiler.GiveSyntax;
 
 internal static class ReferenceChecks
 {

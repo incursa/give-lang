@@ -4,10 +4,10 @@
 using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Text;
-using Monad.Computation;
-using Monad.MapExecution;
+using Give.Computation;
+using Give.MapExecution;
 
-namespace Monad.AcceleratorHost;
+namespace Give.AcceleratorHost;
 
 internal sealed partial class OpenClDevice
 {

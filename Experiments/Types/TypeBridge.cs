@@ -4,9 +4,9 @@
 using System.Collections.Immutable;
 using System.Globalization;
 using System.Text;
-using Monad.Compiler;
+using Give.Compiler;
 
-namespace Monad.Types;
+namespace Give.Types;
 
 internal sealed record Product(string Primitive, ImmutableArray<LibraryFunction> Functions);
 

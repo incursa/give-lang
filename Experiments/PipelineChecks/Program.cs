@@ -4,10 +4,10 @@
 using System.Reflection;
 using System.Text;
 using System.Text.Json.Nodes;
-using Monad.Computation;
-using Monad.Library;
-using Monad.MapExecution;
-using Monad.Runtime;
+using Give.Computation;
+using Give.Library;
+using Give.MapExecution;
+using Give.Runtime;
 
 if (args is ["--writers"])
 {
@@ -89,9 +89,9 @@ IEnumerable<Func<byte[], RecordSource, RangeOptions, CancellationToken, long[]>>
     Require(copy.Write() == p.Write(), "Unstable document");
     yield return (input, source, options, token) => PipelineRunner.Run(copy, input, source, options, token);
     var assembly = Assembly.Load(Cil.EmitPipeline(copy));
-    Require(!assembly.GetReferencedAssemblies().Any(n => n.Name is "Monad.Compiler" or "Monad.Computation"
-        or "Monad.MapExecution" or "Monad.Library"), "Leaked build dependency");
-    yield return assembly.GetType("Monad.Generated.RecordPipeline")!.GetMethod("Run")!
+    Require(!assembly.GetReferencedAssemblies().Any(n => n.Name is "Give.Compiler" or "Give.Computation"
+        or "Give.MapExecution" or "Give.Library"), "Leaked build dependency");
+    yield return assembly.GetType("Give.Generated.RecordPipeline")!.GetMethod("Run")!
         .CreateDelegate<Func<byte[], RecordSource, RangeOptions, CancellationToken, long[]>>();
 }
 

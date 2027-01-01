@@ -17,7 +17,7 @@ const root = path.resolve(__dirname,'../../..');
 
 // Use the actual two source buffers, exact manifest bytes and both real modules.
 function fixture(dir, extension=path.resolve(__dirname,'../client')) {
-    const cli = path.join(extension,'server/tools/Monad.Library.dll');
+    const cli = path.join(extension,'server/tools/Give.Library.dll');
     function stage(source) {
         const name = path.basename(source);
         fs.copyFileSync(path.join(root,'Experiments',source),path.join(dir,name));
@@ -34,7 +34,7 @@ function fixture(dir, extension=path.resolve(__dirname,'../client')) {
 }
 
 function quoteFixture(dir,extension=path.resolve(__dirname,'../client'),revision=0) {
-    const cli = path.join(extension,'server/tools/Monad.Library.dll');
+    const cli = path.join(extension,'server/tools/Give.Library.dll');
     function stage(name,sub='') {
         for (const suffix of ['','.json']) fs.copyFileSync(
             path.join(root,'Experiments/ShippingQuote',sub,name+suffix),path.join(dir,name+suffix));
@@ -65,7 +65,7 @@ function mock(dir,revision,registration = revision == null ? order : counter) {
     const uri = name => Uri.file(path.join(dir,name));
     const buffer = name => {
         const text = fs.readFileSync(uri(name).fsPath,'utf8');
-        return {uri:uri(name),getText:()=>text,version:1,languageId:'monadsharp',isDirty:false,isClosed:false};
+        return {uri:uri(name),getText:()=>text,version:1,languageId:'give',isDirty:false,isClosed:false};
     };
     profiles.clearPackage();
     profiles.projects.clear();
@@ -246,7 +246,7 @@ function tableFixture(dir,extension=path.resolve(__dirname,'../client'),edited=f
     const table=source+'.reads.json';
     const data=fs.readFileSync(path.join(app,'stock.json'),'utf8');
     fs.writeFileSync(table,edited ? data.replace('"value": 12','"value": 7') : data);
-    const module=execFileSync('dotnet',[path.join(tools,'Monad.Library.dll'),'pack','Bookshop.Shelf',
+    const module=execFileSync('dotnet',[path.join(tools,'Give.Library.dll'),'pack','Bookshop.Shelf',
         path.join(dir,'Shelf.gv')],{cwd:dir});
     fs.writeFileSync(pin,module);
     const hash=require('node:crypto').createHash('sha256').update(module).digest('hex');
@@ -271,7 +271,7 @@ function supplierFixture(dir,extension=path.resolve(__dirname,'../client')) {
         ['bins.json','Locations','Locations.gv'],
         ['stock.json','Stock','frozen/Stock.gv']
     ]) {
-        const wire=tool('Monad.Library','pack',...(library==='Stock' ? flags : []),library,path.join(bin,file));
+        const wire=tool('Give.Library','pack',...(library==='Stock' ? flags : []),library,path.join(bin,file));
         fs.writeFileSync(path.join(work,name),wire);
         flags.push('--module',name,require('node:crypto').createHash('sha256').update(wire).digest('hex'));
     }

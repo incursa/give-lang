@@ -7,7 +7,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace Monad.Computation;
+namespace Give.Computation;
 
 public sealed record ScalarPart(string Name, ScalarPlan Plan, string? InputModule = null, string? OutputModule = null);
 public sealed record ScalarEntry(string Name, ImmutableArray<string> Calls);

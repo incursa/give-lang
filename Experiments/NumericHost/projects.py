@@ -753,7 +753,7 @@ def inspect(work, source, document, native):
         compile_project("compile-plan", "--target", "cil", plan, target)
         require(report["targets"] == ["cil"] and json.loads((target / "api.json").read_bytes()) == api,
                 f"Pipeline deployment differs from inspection for {source}")
-        for filename, key in ((api["assembly"] + ".dll", "assemblySha256"), ("Monad.Runtime.dll", "runtimeSha256")):
+        for filename, key in ((api["assembly"] + ".dll", "assemblySha256"), ("Give.Runtime.dll", "runtimeSha256")):
             require(sha256((target / filename).read_bytes()).hexdigest() == api[key], (source, filename))
         return dict(result, kind=kind, imageSha256=api["assemblySha256"])
     require(kind == "checked-numeric" and set(report["targets"]) == {"cil", "wasm"}, (source, kind))

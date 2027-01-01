@@ -65,7 +65,7 @@ def package():
 
     def body(name, steps):
         plan = dict(steps=steps, result=len(steps), roots=[len(steps)])
-        return dict(schema="monad.computation.v5", exports=[dict(name=name, plan=plan)])
+        return dict(schema="give.computation.v5", exports=[dict(name=name, plan=plan)])
 
     return dict(schema="give.entries.v14", exports=["Lines.Blank", "Lines.Choose"], bodies=[
         body("Lines.Blank", [step(1, "Lines", [""])]),
@@ -124,7 +124,7 @@ def bytes_control(folder):
         raise AssertionError("Changed profile 13")
     mixed = compact(old, constant("Lines.Blank", payload([""])))
     doc = convert(folder, "gmb", mixed, "json")
-    if ([b["schema"] for b in json.loads(doc)["bodies"]] != ["monad.computation.v4", "monad.computation.v5"]
+    if ([b["schema"] for b in json.loads(doc)["bodies"]] != ["give.computation.v4", "give.computation.v5"]
             or convert(folder, "json", doc, "gmb") != mixed):
         raise AssertionError("Mixed Bytes and Lines changed a body version or payload")
 
@@ -163,7 +163,7 @@ def corruptions(fixtures):
     for value in (b'lines "00000000"', b'lines(1)', b'lines("a",)', b'lines("a" "b")',
                   b'lines("\\ud800")', b'lines("\xff")'):
         yield "gasm", text.replace(b'lines("")', value), "lines"
-    yield "json", fixtures["json"].replace(b"monad.computation.v5", b"monad.computation.v4"), "lines"
+    yield "json", fixtures["json"].replace(b"give.computation.v5", b"give.computation.v4"), "lines"
     doc = package()
     doc["bodies"][1]["exports"][0]["plan"]["steps"][1]["activity"]["inputs"] = [1]
     yield "json", json.dumps(doc).encode(), "lines"

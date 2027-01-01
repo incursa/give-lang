@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-using Bcl = Monad.Runtime.Library;
+using Bcl = Give.Runtime.Library;
 
-namespace Monad.MapExecution;
+namespace Give.MapExecution;
 
 // Ordinary text '+' can keep references to both operands. No consumer can
 // change an old prefix. A small constant amount of copying for adjacent

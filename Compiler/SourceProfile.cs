@@ -3,7 +3,7 @@
 
 using System.Collections.Immutable;
 
-namespace Monad.Compiler;
+namespace Give.Compiler;
 
 /// <summary>One source snapshot for CLI and editor diagnostics. Project manifests
 /// still own library exports and console host validation. In auto mode a compatible

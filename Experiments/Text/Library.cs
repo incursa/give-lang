@@ -4,10 +4,10 @@
 using System.Collections.Frozen;
 using System.Collections.Immutable;
 using System.Runtime.InteropServices;
-using Monad.Compiler;
-using Bcl = Monad.Runtime.Library;
+using Give.Compiler;
+using Bcl = Give.Runtime.Library;
 
-namespace Monad.Text;
+namespace Give.Text;
 
 /// <summary>Adapts the pure runtime to immutable text-plan slots.</summary>
 public static class TextLibrary

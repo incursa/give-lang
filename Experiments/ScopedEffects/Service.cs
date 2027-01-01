@@ -5,8 +5,8 @@ using System.Collections.Immutable;
 using System.Text;
 using FrozenContracts;
 using FrozenEffects;
-using Monad.Compiler;
-using Monad.Computation;
+using Give.Compiler;
+using Give.Computation;
 
 internal static class Service
 {

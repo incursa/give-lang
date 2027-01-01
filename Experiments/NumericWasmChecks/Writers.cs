@@ -3,9 +3,9 @@
 
 using System.Reflection;
 using System.Text.Json;
-using Monad.Computation;
-using Monad.Library;
-using Monad.MapExecution;
+using Give.Computation;
+using Give.Library;
+using Give.MapExecution;
 
 internal static partial class TypedChecks
 {
@@ -41,7 +41,7 @@ internal static partial class TypedChecks
             var expected = (byte[]?)result;
             int size = expected?.Length ?? 4, length = bytes?.Length ?? 0;
             int start = Math.Max(32, size + 1);
-            if (start + length > 2 * Monad.Runtime.Library.MaxUnits) start = size;
+            if (start + length > 2 * Give.Runtime.Library.MaxUnits) start = size;
             var windows = new HashSet<(int From, int To, int Room)>
             {
                 (start, 0, 0), (start, 0, Math.Max(0, size - 1)), (start, 0, size), (start, 0, size + 4)
@@ -115,7 +115,7 @@ internal static partial class TypedChecks
             new Random(length).NextBytes(bytes);
             return Record("Packet", ("data", bytes), ("tag", n));
         }
-        int max = Monad.Runtime.Library.MaxUnits;
+        int max = Give.Runtime.Library.MaxUnits;
         VerifyWriter("repeat", Compile("""
             public record Packet { bytes data; int tag; }
             public bytes main(Packet p) {

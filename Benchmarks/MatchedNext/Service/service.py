@@ -98,7 +98,7 @@ def pins(parent, work, inputs, source, archive):
                 if p.is_file() and p.suffix != ".pdb"}
     api = run.load(work / "Quote/lib/api.json")
     run.require(api["assemblySha256"].lower() == binaries["Quote/lib/Quoting.dll"], "assembly")
-    run.require(api["runtimeSha256"].lower() == binaries["Quote/lib/Monad.Runtime.dll"], "runtime")
+    run.require(api["runtimeSha256"].lower() == binaries["Quote/lib/Give.Runtime.dll"], "runtime")
     return dict(source=source, host=streams["host"], parent_sha256=run.sha(run.encode(streams)),
                 controls=run.CONTROLS, harness=harness(), fixtures=fixtures(inputs), binaries=binaries)
 
@@ -112,7 +112,7 @@ def main(args):
     if args.action == "build":
         work.mkdir(parents=True)
         with (work / "publish.log").open("xb") as log:
-            subprocess.run(["sh", HERE / "compile.sh", work, parent / "build/bin/Library/release/Monad.Library.dll"],
+            subprocess.run(["sh", HERE / "compile.sh", work, parent / "build/bin/Library/release/Give.Library.dll"],
                            check=True, stdout=log, stderr=subprocess.STDOUT)
         return
     inputs = {c: oracle(c) for c in cases()}

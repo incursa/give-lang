@@ -69,7 +69,7 @@ def compare(scale, count):
                                              if row['trial'] and row['variant'] == label)
                        for key in ('wallMs', 'cpuMs', 'peakRSS')} for label in labels}
     files = [*port.APP.glob('*.dll'), binary / 'fclones', binary / 'discovery', Path(__file__)]
-    evidence = dict(schema='monadsharp.files.v1', track='B', workersPerPool=2, warmupTrial=0,
+    evidence = dict(schema='give.files.v1', track='B', workersPerPool=2, warmupTrial=0,
                     scale=scale, manifest=upstream.digest(manifest), oracle=upstream.digest(groups),
                     model=model, profile=profile, os=platform.platform(), hardware=upstream.hardware(),
                     dotnet=subprocess.check_output(['dotnet', '--version'], text=True).strip(),

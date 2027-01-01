@@ -7,11 +7,11 @@ const assert = require('node:assert/strict');
 module.exports = async function constants(session, updates, beginGroup) {
     const folder = 'file:///offline/constants/';
     const documents = [];
-    const send = (method, args) => session.sendRequest('monadsharp/' + method, args);
+    const send = (method, args) => session.sendRequest('give/' + method, args);
     async function open(name, text, project = false) {
         const doc = {uri:folder + name, version:1};
         documents.push(doc);
-        await session.sendNotification('textDocument/didOpen', {textDocument:{...doc, languageId:'monadsharp', text}});
+        await session.sendNotification('textDocument/didOpen', {textDocument:{...doc, languageId:'give', text}});
         if (project) assert((await send('giveProject', {textDocument:doc,
             manifest:JSON.stringify({schema:'give.project.v3', source:name})})).valid);
         return {doc, text};

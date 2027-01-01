@@ -8,6 +8,6 @@
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="DeliveryRules" HintPath="../lib/DeliveryRules.dll" />
-    <Reference Include="Monad.Runtime" HintPath="../lib/Monad.Runtime.dll" />
+    <Reference Include="Give.Runtime" HintPath="../lib/Give.Runtime.dll" />
   </ItemGroup>
 </Project>

@@ -7,7 +7,7 @@ param([switch]$JitOnly, [string]$OtherDotNet, [string]$NativeRid)
 
 $ErrorActionPreference = 'Stop'
 if ($JitOnly -and $NativeRid) { throw 'A native target requires the Native AOT run.' }
-$tool = Join-Path $PSScriptRoot '../../Library/bin/Release/net10.0/Monad.Library.dll'
+$tool = Join-Path $PSScriptRoot '../../Library/bin/Release/net10.0/Give.Library.dll'
 $bcl = Join-Path $PSScriptRoot '../../TypesBcl/Binary'
 $binary = 'BitOperations', 'Endian', 'TypedEndian', 'Reinterpret' |
     ForEach-Object { Join-Path $bcl "$_.gv" }

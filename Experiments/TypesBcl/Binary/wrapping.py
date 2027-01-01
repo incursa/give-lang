@@ -14,7 +14,7 @@ from tempfile import TemporaryDirectory
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
-TOOL = ROOT / "Experiments/Library/bin/Release/net10.0/Monad.Library.dll"
+TOOL = ROOT / "Experiments/Library/bin/Release/net10.0/Give.Library.dll"
 HOST = ROOT / "Experiments/NumericHost/bin/Release/net10.0/GiveApp.dll"
 METAL = ROOT / "Experiments/MetalHost/bin/Release/net10.0/MetalHost.dll"
 

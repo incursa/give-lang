@@ -11,10 +11,10 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../Compiler/Monad.Compiler.csproj"/>
-    <ProjectReference Include="../Computation/Monad.Computation.csproj"/>
-    <ProjectReference Include="../Runtime/Monad.Runtime.csproj"/>
-    <ProjectReference Include="../ModelLanguage/Codec/Monad.ModelLanguage.csproj"/>
+    <ProjectReference Include="../../Compiler/Give.Compiler.csproj"/>
+    <ProjectReference Include="../Computation/Give.Computation.csproj"/>
+    <ProjectReference Include="../Runtime/Give.Runtime.csproj"/>
+    <ProjectReference Include="../ModelLanguage/Codec/Give.ModelLanguage.csproj"/>
     <!-- Compile the exact scalar engine in this test assembly only. -->
     <Compile Include="../MapExecution/ScalarRunner*.cs;../MapExecution/ScalarTrace.cs;../MapExecution/IterationCursor.cs;../MapExecution/CheckedWork.cs"/>
     <Compile Include="../FrozenResources/FrozenStore.cs;../FrozenResources/FrozenManifest.cs"/>

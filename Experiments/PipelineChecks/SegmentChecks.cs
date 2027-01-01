@@ -4,11 +4,11 @@
 using System.Reflection;
 using System.Text;
 using Give.Bcl;
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.Library;
-using Monad.MapExecution;
-using Monad.Runtime;
+using Give.Compiler;
+using Give.Computation;
+using Give.Library;
+using Give.MapExecution;
+using Give.Runtime;
 
 internal static class SegmentChecks
 {
@@ -34,7 +34,7 @@ internal static class SegmentChecks
         Assert(text == copy.Write());
         yield return ((source, token, sink) => SegmentRunner.Visit(copy, source, sink, token),
             (source, token) => SegmentRunner.Run(copy, source, token));
-        var type = Assembly.Load(Cil.EmitSegments(copy)).GetType("Monad.Generated.SegmentPipeline")!;
+        var type = Assembly.Load(Cil.EmitSegments(copy)).GetType("Give.Generated.SegmentPipeline")!;
         yield return (type.GetMethod("Visit")!.CreateDelegate<Publish>(), type.GetMethod("Run")!.CreateDelegate<Collect>());
     }
 

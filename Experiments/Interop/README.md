@@ -17,7 +17,7 @@ Both routes contain two stops, München and 東京. After trimming and deduplica
 
 For an offline copy, run `python3 Experiments/Interop/package.py` to create `tmp/Shipping.zip`.
 Add `--quotes` for `tmp/Quotes.zip`. Both archives include `LICENSE`, `NOTICE` and
-`Unicode-LICENSE.txt`. Keep these files with `Monad.Runtime.dll`, which embeds the Unicode data.
+`Unicode-LICENSE.txt`. Keep these files with `Give.Runtime.dll`, which embeds the Unicode data.
 
 ## Try another order
 
@@ -34,7 +34,7 @@ The first order uses retail pricing and never parses its rate. The second costs 
 
 ## Use the DLL in another .NET 10 project
 
-Start with an empty directory. Copy **`Shipping.dll` and `Monad.Runtime.dll` from the same build** into a `lib` subdirectory. For IntelliSense, keep the optional `Shipping.xml` next to `Shipping.dll`. The library compiler generates it from adjacent `///` summaries on exported functions. The optional `api.json` records signatures, source locations and file hashes.
+Start with an empty directory. Copy **`Shipping.dll` and `Give.Runtime.dll` from the same build** into a `lib` subdirectory. For IntelliSense, keep the optional `Shipping.xml` next to `Shipping.dll`. The library compiler generates it from adjacent `///` summaries on exported functions. The optional `api.json` records signatures, source locations and file hashes.
 
 Save this complete project as `QuoteDemo.csproj` beside the `lib` directory.
 
@@ -49,8 +49,8 @@ Save this complete project as `QuoteDemo.csproj` beside the `lib` directory.
       <HintPath>lib/Shipping.dll</HintPath>
       <Private>true</Private>
     </Reference>
-    <Reference Include="Monad.Runtime">
-      <HintPath>lib/Monad.Runtime.dll</HintPath>
+    <Reference Include="Give.Runtime">
+      <HintPath>lib/Give.Runtime.dll</HintPath>
       <Private>true</Private>
     </Reference>
   </ItemGroup>
@@ -86,7 +86,7 @@ München
 東京
 ```
 
-Deploy the whole `publish` directory to a machine with the .NET 10 runtime. The two file references travel with the C# application. Neither the MonadSharp compiler nor the `.msf` sources are required at runtime. Rebuild the consumer with the matching DLL pair when the library changes.
+Deploy the whole `publish` directory to a machine with the .NET 10 runtime. The two file references travel with the C# application. Neither the Give compiler nor the `.msf` sources are required at runtime. Rebuild the consumer with the matching DLL pair when the library changes.
 
 ## What crosses the boundary
 

@@ -106,8 +106,8 @@ if __name__ == "__main__":
     args = parser.parse_args()
     output = json.loads(args.result.read_bytes())
     check(args.directory, output)
-    names = ("StageProbe.dll", "Monad.Computation.dll", "Monad.Library.dll",
-             "Monad.MapExecution.dll", "RecordBcl.dll", "Monad.Runtime.dll")
+    names = ("StageProbe.dll", "Give.Computation.dll", "Give.Library.dll",
+             "Give.MapExecution.dll", "RecordBcl.dll", "Give.Runtime.dll")
     require(args.dll.name == names[0] and output["binaries"] ==
             {name: digest(args.dll.parent / name) for name in names}, "Build identity changed")
     with tempfile.TemporaryDirectory(dir="tmp") as scratch:

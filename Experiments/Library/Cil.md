@@ -4,7 +4,7 @@ For a pure byte-to-integer computation with two loops, see [Compile two array lo
 
 `Cil.Emit` verifies each library graph before creating a .NET 10 DLL. The public
 static methods preserve parameter names and use `int`, `string`, `byte[]` and
-`string[]`. Reference the DLL and its matching `Monad.Runtime.dll` from C#.
+`string[]`. Reference the DLL and its matching `Give.Runtime.dll` from C#.
 The public type names `System.Object` through the `System.Runtime` reference
 contract so C# can compile against it without adding a private CoreLib reference.
 Total integer computations can use [direct stack IL](Cil.Integer.cs).
@@ -75,7 +75,7 @@ operands and tests for division by zero and overflow in the emitted method.
 The caller receives the usual status, so a handler can recover from a fault.
 
 For a Console CIL application, keep `GiveConsole.dll`, its runtime configuration
-and the matching `Monad.Runtime.dll` together. A numeric C# caller can reference
+and the matching `Give.Runtime.dll` together. A numeric C# caller can reference
 `GiveNumeric.dll` directly. The [compiled row host](../NumericHost/Program.cs)
 uses that reference and the signedness flags generated from the numeric ABI.
 Neither application needs the checked engine, source files or saved plan at
@@ -97,7 +97,7 @@ The two numeric programs check pricing and arithmetic faults. The Console
 program checks prompts, output and fault handling.
 
 ```sh
-dotnet Experiments/Library/bin/Release/net10.0/Monad.Library.dll test
+dotnet Experiments/Library/bin/Release/net10.0/Give.Library.dll test
 dotnet run --file Experiments/NumericHost/CompiledChecks.cs
 python3 -IB Experiments/NumericHost/publish_paths.py
 ```
@@ -108,7 +108,7 @@ Run these commands after building the library compiler in Release mode.
 
 ```sh
 mkdir -p tmp
-cli=Experiments/Library/bin/Release/net10.0/Monad.Library.dll
+cli=Experiments/Library/bin/Release/net10.0/Give.Library.dll
 dotnet "$cli" inspect Benchmarks/Cpu/Rules/Cpu.msproj.json > tmp/cpu-inspect.json
 python3 -B Experiments/PlanViewer/build.py tmp/cpu-inspect.json -o tmp/cpu.html
 ```
@@ -266,7 +266,7 @@ Run these checks from the repository root with two fresh output paths.
 
 ```sh
 dotnet run -c Release --project Experiments/Library -- test
-cli=Experiments/Library/bin/Release/net10.0/Monad.Library.dll
+cli=Experiments/Library/bin/Release/net10.0/Give.Library.dll
 project=Experiments/Interop/Shipping/Shipping.msproj.json
 out=$(mktemp -d)
 dotnet "$cli" build "$project" "$out/first"
@@ -275,7 +275,7 @@ cmp "$out/first/Shipping.dll" "$out/second/Shipping.dll"
 sh Experiments/Interop/run.sh
 ```
 
-The compiler builds a [computation plan](../../Compiler/LibraryPlanning.cs) after expanding each library export. Async emission uses its predecessor links and completion roots. The generated library carries the runtime instructions, so a C# caller needs the generated assembly and Monad.Runtime.dll. It can run without the JSON document, compiler or Monad.Computation.dll. The [independent runner](../PlanRunner/README.md) exercises the JSON path separately.
+The compiler builds a [computation plan](../../Compiler/LibraryPlanning.cs) after expanding each library export. Async emission uses its predecessor links and completion roots. The generated library carries the runtime instructions, so a C# caller needs the generated assembly and Give.Runtime.dll. It can run without the JSON document, compiler or Give.Computation.dll. The [independent runner](../PlanRunner/README.md) exercises the JSON path separately.
 
 ## Scheduling pure synchronous pairs
 
@@ -283,7 +283,7 @@ The [CIL decision](Cil.Cpu.cs) is made after graph verification. The generated A
 
 Each eligible typed frame implements a constrained generic interface. The [runtime](../Runtime/CpuExecution.cs) samples both sides inline and updates the estimated shorter duration halfway toward each successful observation. The initial estimate is shared per generated site across inputs and callers. At 75 microseconds or above, with a spare worker, it copies the frame for the right operand and uses the .NET task pool. The caller evaluates the left. Inline calls avoid capturing a closure. Pure callbacks must support concurrent use and must terminate. A scheduled right sibling can run even if the left fails. Both settle before the left exception wins. A pure callback that blocks on this same pool may still starve it.
 
-Use `using var limit = Monad.Runtime.CpuExecution.Limit(1);` for the single-worker path. A shared limit of N allows up to N−1 extra helpers across related invocations. It does not constrain unrelated callers, independent limit scopes or host-internal threads. Nested synchronous pairs run inline. Synchronous CPU work has no preemptive cancellation. Use `using var trace = Monad.Runtime.CpuExecution.Trace();` and inspect `trace.Snapshot()` after one invocation. Rebuild the DLL with its matching runtime. See [the benchmark](../../Benchmarks/Cpu/) for controls.
+Use `using var limit = Give.Runtime.CpuExecution.Limit(1);` for the single-worker path. A shared limit of N allows up to N−1 extra helpers across related invocations. It does not constrain unrelated callers, independent limit scopes or host-internal threads. Nested synchronous pairs run inline. Synchronous CPU work has no preemptive cancellation. Use `using var trace = Give.Runtime.CpuExecution.Trace();` and inspect `trace.Snapshot()` after one invocation. Rebuild the DLL with its matching runtime. See [the benchmark](../../Benchmarks/Cpu/) for controls.
 
 ## Numeric contracts and short-circuit comparisons
 

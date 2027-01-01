@@ -8,7 +8,7 @@ const { EventEmitter, once } = require('node:events');
 const path = require('node:path');
 const rpc = require('../client/node_modules/vscode-jsonrpc/node');
 
-const server = process.argv[2] ?? path.join(__dirname, '../client/server/Monad.LanguageServer.dll');
+const server = process.argv[2] ?? path.join(__dirname, '../client/server/Give.LanguageServer.dll');
 async function test() {
     const proc = spawn('dotnet', [server], { stdio: ['pipe', 'pipe', 'inherit'] });
     const exit = once(proc, 'exit');
@@ -25,7 +25,7 @@ async function test() {
         const textDocument = { uri, version: ++version };
         if (version === 1)
             await session.sendNotification('textDocument/didOpen', {
-                textDocument: { ...textDocument, languageId: 'monadsharp', text }
+                textDocument: { ...textDocument, languageId: 'give', text }
             });
         else await session.sendNotification('textDocument/didChange', { textDocument, contentChanges: [{ text }] });
         const [update] = await next;
@@ -65,8 +65,8 @@ async function test() {
         for (const file of ['hex', 'inventory', 'serial', 'quote', 'postage'])
             assert.deepEqual(await edit(example(file)), [], file);
         assert.deepEqual(await edit(quote), []);
-        assert.equal(await request('monadsharp/profile'), 'data');
-        await assert.rejects(request('monadsharp/profile', {textDocument: {uri, version:version-1}}),
+        assert.equal(await request('give/profile'), 'data');
+        await assert.rejects(request('give/profile', {textDocument: {uri, version:version-1}}),
             e => e.code === -32801);
         assert.deepEqual((await symbols()).map(s => s.name), ['main', 'Quote']);
         assert.match(await hover(at('Quote(')), /text Quote\(int units, text remote\)/);
@@ -82,7 +82,7 @@ async function test() {
         assert.equal((await references(at('units ='), true)).length, 2);
         await help('text Quote(int units, text remote)', 1, at('units, remote', 7));
         for (const method of ['flow', 'run', 'trace'])
-            await assert.rejects(request('monadsharp/' + method, { id: 'main/remote' }),
+            await assert.rejects(request('give/' + method, { id: 'main/remote' }),
                 e => e.code === -32803 && /Inspect Data Program/.test(e.message));
         assert.deepEqual(await edit(example('serial')), []);
         assert.match(await hover(at('serial')), /earlier siblings/);
@@ -123,7 +123,7 @@ async function test() {
             assert.deepEqual(await references(pos, true), []);
             assert.match(await hover(pos), /Host text input · input.rate/);
         }
-        assert.equal(await request('monadsharp/hostArgument', { position: at('.rate', 1) }), null);
+        assert.equal(await request('give/hostArgument', { position: at('.rate', 1) }), null);
         assert.equal((await references(at('text input', 5), true)).length, 2);
         assert.equal((await references(at('var rate', 4), true)).length, 2);
         assert.deepEqual(await definition(at('=input', 1)), at('text input', 5));
@@ -177,7 +177,7 @@ async function test() {
         for (const name of ['Count', 'Length', 'ReadText']) {
             const old = header + 'var txt=' + name + '(source);return txt;}\ntext ' + name + '(text arg){return arg;}';
             assert.deepEqual(await edit(old), []);
-            assert.equal(await request('monadsharp/profile'), 'text');
+            assert.equal(await request('give/profile'), 'text');
             await help('text ' + name + '(text arg)', 0, at('(source)', 1));
             assert.deepEqual(await definition(at('=' + name, 1)), at('text ' + name, 5));
             assert.deepEqual(await definition(at('(source)', 1)), at('source'));
@@ -188,11 +188,11 @@ async function test() {
             await help('text ' + name + '(text arg)', 0, at('(source)', 1));
         }
         assert.deepEqual(await edit('int main(){var n=1;return n;}'), []);
-        assert.equal(await request('monadsharp/profile'), 'integer');
-        assert.equal((await request('monadsharp/run')).reference.values.result, 1);
+        assert.equal(await request('give/profile'), 'integer');
+        assert.equal((await request('give/run')).reference.values.result, 1);
         assert.deepEqual(await edit(quote), []);
 
-        const explain = position => request('monadsharp/explainData', position ? { position } : {});
+        const explain = position => request('give/explainData', position ? { position } : {});
         const slice = span => {
             assert.equal(span.start + span.length, span.end);
             assert.ok(span.start >= 0 && span.length > 0 && span.end <= text.length);
@@ -272,7 +272,7 @@ async function test() {
 
         const oldVersion = version;
         await edit(example('serial'));
-        await assert.rejects(request('monadsharp/explainData', { textDocument: { uri, version: oldVersion } }),
+        await assert.rejects(request('give/explainData', { textDocument: { uri, version: oldVersion } }),
             e => e.code === -32801);
         const ordered = await explain(at('serial'));
         const orderedSlots = verifySnapshot(ordered);
@@ -345,14 +345,14 @@ async function test() {
         // Invalid hexadecimal input must not force an unused conversion on the default path.
         const discarded = header + 'var ignored=Unhex(source);return source;}';
         assert.deepEqual(await edit(discarded), []);
-        assert.equal(await request('monadsharp/profile'), 'data');
+        assert.equal(await request('give/profile'), 'data');
         const deferred = await explain(at('Unhex'));
         assert.equal(deferred.graph.result, 0);
         assert.equal(verifySnapshot(deferred)[1].demand, 'unused');
         assert.deepEqual(deferred.matches, [1]);
         const legacy = header + 'var x=Length(source);return x;} text Length(text x){return x;}';
         assert.deepEqual(await edit(legacy), []);
-        assert.equal(await request('monadsharp/profile'), 'text');
+        assert.equal(await request('give/profile'), 'text');
         pending(await explain(), []);
         assert.deepEqual(await edit('int main(){return 1;}'), []);
         pending(await explain(), []);
@@ -361,39 +361,39 @@ async function test() {
         // Changing the analyzer does not edit the buffer or increment its version.
         async function chooseProfile(profile) {
             const next = once(updates,'diagnostics');
-            const result = await request('monadsharp/selectProfile',{profile});
+            const result = await request('give/selectProfile',{profile});
             const [published] = await next;
             assert.equal(published.uri,uri);
             assert.equal(published.version,version);
-            assert.deepEqual(result,{uri,version,selection:profile,profile:await request('monadsharp/profile')});
+            assert.deepEqual(result,{uri,version,selection:profile,profile:await request('give/profile')});
             return published.diagnostics;
         }
         assert.ok((await chooseProfile('text')).length);
-        assert.equal(await request('monadsharp/profile'),'text');
+        assert.equal(await request('give/profile'),'text');
         assert.equal(await hover(at('ParseInt')),undefined);
         assert.equal((await explain()).complete,false);
         await edit(header+'var value=');
         const strict = await labels();
         assert(strict.includes('Trim') && !strict.includes('ReadText') && !strict.includes('Length'));
         assert.deepEqual(await edit(discarded),[]);
-        assert.equal(await request('monadsharp/profile'),'text');
+        assert.equal(await request('give/profile'),'text');
         assert.deepEqual(await chooseProfile('data'),[]);
         assert.equal((await explain()).complete,true);
         await edit('text Helper(text source){var value=');
         assert((await labels()).includes('ReadText'));
-        assert.equal(await request('monadsharp/profile'),'data');
+        assert.equal(await request('give/profile'),'data');
         for (const profile of ['Data',null,'library',{}])
-            await assert.rejects(request('monadsharp/selectProfile',{profile}),e=>e.code===-32602);
+            await assert.rejects(request('give/selectProfile',{profile}),e=>e.code===-32602);
         for (const textDocument of [{uri,version:version-1},{uri,version,selection:'integer'}])
-            await assert.rejects(request('monadsharp/selectProfile',{profile:'text',textDocument}),e=>e.code===-32801);
-        assert.equal(await request('monadsharp/profile'),'data');
+            await assert.rejects(request('give/selectProfile',{profile:'text',textDocument}),e=>e.code===-32801);
+        assert.equal(await request('give/profile'),'data');
         assert.ok((await edit('int main(){return 1;}')).length);
         assert.deepEqual(await chooseProfile('integer'),[]);
-        assert.equal((await request('monadsharp/run')).reference.values.result,1);
+        assert.equal((await request('give/run')).reference.values.result,1);
         assert.ok((await edit(quote)).length);
-        assert.equal(await request('monadsharp/profile'),'integer');
+        assert.equal(await request('give/profile'),'integer');
         assert.deepEqual(await chooseProfile('auto'),[]);
-        assert.equal(await request('monadsharp/profile'),'data');
+        assert.equal(await request('give/profile'),'data');
         await chooseProfile('text');
         const closing = once(updates, 'diagnostics');
         await session.sendNotification('textDocument/didClose', { textDocument: { uri } });
@@ -401,7 +401,7 @@ async function test() {
         await assert.rejects(explain(), e => e.code === -32602);
         version = 0;
         assert.deepEqual(await edit(quote),[]);
-        assert.equal(await request('monadsharp/profile'),'data');
+        assert.equal(await request('give/profile'),'data');
         console.log('PASS explicit profiles, catalog filtering, analyzer mismatches, stale selection and close reset');
     } finally {
         await session.sendRequest('shutdown');

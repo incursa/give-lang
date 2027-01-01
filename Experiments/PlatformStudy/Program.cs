@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Globalization;
-using Monad.MapExecution;
+using Give.MapExecution;
 using static Operation;
 
 if (args is ["receipts", var directory])

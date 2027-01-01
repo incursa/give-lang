@@ -86,7 +86,7 @@ def run(binary, tree, variant):
 def main():
     binary = build()
     cases = [(tree, variant) for tree in CASES for variant in
-             ("native", "CSharp-1", "MonadCil-1", "CSharp-2", "MonadCil-2")]
+             ("native", "CSharp-1", "GiveCil-1", "CSharp-2", "GiveCil-2")]
     samples = []
     for r in range(4):
         for tree, variant in cases:

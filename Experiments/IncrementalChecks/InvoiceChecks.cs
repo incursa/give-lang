@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Collections.Immutable;
-using Monad.Computation;
-using Monad.MapExecution;
+using Give.Computation;
+using Give.MapExecution;
 
 /// <summary>Compare a repeated invoice calculation with fresh, widened arithmetic.
 /// Slot 4 is the subtotal, 5 tax, 6 subtotal plus tax and 7 the amount including shipping.</summary>

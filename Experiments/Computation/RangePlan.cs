@@ -4,7 +4,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace Monad.Computation;
+namespace Give.Computation;
 
 /// <summary>Two pure byte-prefix operations on stable bytes. Reset returns the length
 /// of the next independent region. Cut returns the first record length in a region.
@@ -27,7 +27,7 @@ public sealed class RangePlan
         (Reset, Cut, Minimum) = (reset, cut, minimum);
     }
 
-    private const string Schema = "monad.ranges.v1";
+    private const string Schema = "give.ranges.v1";
     private sealed record Wire(string Schema, string Order, string Reset, string Cut, int Minimum);
     private static readonly JsonSerializerOptions Json = new()
     {
@@ -45,7 +45,7 @@ public sealed class RangePlan
         {
             var doc = JsonSerializer.Deserialize<Wire>(input, Json);
             if (doc is not { Schema: Schema, Order: "input" })
-                throw new InvalidDataException("Expected ordered monad.ranges.v1.");
+                throw new InvalidDataException("Expected ordered give.ranges.v1.");
             return new(doc.Reset, doc.Cut, doc.Minimum);
         }
         catch (JsonException error) { throw new InvalidDataException("Invalid range document.", error); }

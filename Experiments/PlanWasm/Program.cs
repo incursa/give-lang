@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.Json;
-using Monad.Computation;
+using Give.Computation;
 
-namespace Monad.PlanWasm;
+namespace Give.PlanWasm;
 
 internal static class Program
 {
@@ -13,7 +13,7 @@ internal static class Program
         try
         {
             if (args is not ["build", var source, var destination])
-                throw new ArgumentException("Usage: Monad.PlanWasm build PLAN.json OUTPUT.wasm");
+                throw new ArgumentException("Usage: Give.PlanWasm build PLAN.json OUTPUT.wasm");
             destination = Path.GetFullPath(destination);
             if (string.Equals(Path.GetFullPath(source), destination,
                 OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal))

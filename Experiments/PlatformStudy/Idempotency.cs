@@ -3,9 +3,9 @@
 
 using System.Collections.Concurrent;
 using System.Text;
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.MapExecution;
+using Give.Compiler;
+using Give.Computation;
+using Give.MapExecution;
 
 // The transition is pure. Retrying it must never repeat the actual business operation.
 internal static class Idempotency

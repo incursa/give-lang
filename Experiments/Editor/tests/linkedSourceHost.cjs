@@ -16,7 +16,7 @@ module.exports = async function linkedSourceHost(api,until,root) {
     const sample=path.resolve(__dirname,'../../../examples/learn/LabelStudio');
     const calls=()=>fs.readFile(path.join(process.env.GIVE_BOX,'calls'),'utf8');
     const before=await calls();
-    const cmd=(name,...args)=>api.commands.executeCommand('monadsharp.'+name,...args);
+    const cmd=(name,...args)=>api.commands.executeCommand('give.'+name,...args);
     const {show,capture,finish,selected,toggle,dispose}=require('./linkedSession.cjs')(api,until);
     const opened=[];
     async function open(name) {
@@ -70,8 +70,8 @@ module.exports = async function linkedSourceHost(api,until,root) {
             await until('rewound price',()=>selected(library,'sheets * SheetCents'));
             return s;
         };
-        const first='235a48b5dc630105babac2773beb382a42eb28a4447a802150554470ba7fb1e5';
-        const second='3e325351b5e0f06d73f54f9f9fb2aebce648674df8d71d3a9d2da2e0f899cff8';
+        const first='e11733dd900beafd7460777dbd93d11f65fdbbc8dd843f7da795f1ca60d0f133';
+        const second='db8f69ba91b7b48fcd115bbfffc9b3f55ceec32fa7f6405ec6cfe9eadc4a13a9';
         const original=await observe(13,'160',first);
         const editor=await show(library);
         const offset=library.getText().indexOf('AddInk(60)');

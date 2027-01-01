@@ -8,7 +8,25 @@
 const assert = require('node:assert/strict');
 const grammar = require('../client/grammar.json');
 const pinned = require('../client/pinnedGrammar.json');
-const {contributes} = require('../client/package.json');
+const manifest = require('../client/package.json');
+const lock = require('../client/package-lock.json');
+const {contributes} = manifest;
+assert.equal(manifest.publisher+'.'+manifest.name,'incursa.give-research');
+assert.equal(manifest.displayName,'Give');
+for (const entry of [lock,lock.packages['']]) {
+    assert.equal(entry.name,manifest.name);
+    assert.equal(entry.version,manifest.version);
+}
+assert.deepEqual(contributes.languages.map(l=>l.id),['give','give-pinned']);
+assert.deepEqual(contributes.languages[0].aliases,['Give']);
+assert.deepEqual(contributes.grammars.map(g=>[g.language,g.scopeName]),
+    [['give',grammar.scopeName],['give-pinned',pinned.scopeName]]);
+assert.deepEqual(pinned.patterns,[{include:grammar.scopeName}]);
+const commands = new Set(contributes.commands.map(c=>c.command));
+assert.equal(commands.size,contributes.commands.length);
+for (const id of commands) assert(id.startsWith('give.'),id);
+for (const {command} of Object.values(contributes.menus).flat()) assert(commands.has(command),command);
+assert.deepEqual(contributes.debuggers.map(d=>d.type),['give','give-http','give-replay','give-local-request']);
 assert.deepEqual(contributes.languages.find(l => l.id === 'give-pinned'),
     {id:'give-pinned',aliases:['Give library (read only)']});
 assert(contributes.breakpoints.some(b => b.language === 'give-pinned'));
@@ -22,10 +40,10 @@ function capture(text) {
 assert.deepEqual(capture('import Give.Console;'),['entity.name.namespace.give','Give.Console']);
 assert.deepEqual(capture('record Rates {'),['entity.name.type.give','Rates']);
 assert.deepEqual(capture('union Status {'),['entity.name.type.give','Status']);
-assert(matches.some(p=>p.name==='keyword.control.monadsharp' && p.re.test('s switch {')));
-assert(!matches.some(p=>p.name==='keyword.control.monadsharp' && p.re.test('switch(n)')));
-assert(matches.some(p=>p.name==='keyword.control.monadsharp' && p.re.test('while (i<n && Skip(i)) {')));
-assert(!matches.some(p=>p.name==='keyword.control.monadsharp' && p.re.test('x=while(n);')));
+assert(matches.some(p=>p.name==='keyword.control.give' && p.re.test('s switch {')));
+assert(!matches.some(p=>p.name==='keyword.control.give' && p.re.test('switch(n)')));
+assert(matches.some(p=>p.name==='keyword.control.give' && p.re.test('while (i<n && Skip(i)) {')));
+assert(!matches.some(p=>p.name==='keyword.control.give' && p.re.test('x=while(n);')));
 const record = grammar.patterns.find(p=>p.beginCaptures?.[2]?.name==='entity.name.type.give');
 const clause = new RegExp(record.patterns[0].match,'u');
 for(const name of ['equality','ordinal']) {
@@ -85,9 +103,9 @@ async function tokenize(directory) {
         ]);
         for (const [line,part,expected] of [
             [0,'Give.Console','entity.name.namespace.give'],
-            [1,'int','storage.type.monadsharp'], [1,'0xff','constant.numeric.monadsharp'],
-            [1,'// 2 + 1','comment.line.double-slash.monadsharp'],
-            [2,'WriteLine','entity.name.function.monadsharp'], [2,'{{','constant.character.escape.give'],
+            [1,'int','storage.type.give'], [1,'0xff','constant.numeric.give'],
+            [1,'// 2 + 1','comment.line.double-slash.give'],
+            [2,'WriteLine','entity.name.function.give'], [2,'{{','constant.character.escape.give'],
             [2,'x ','meta.embedded.inline.give'], [3,'x ','meta.embedded.inline.give'],
             [3,'literal {x} and ','string.quoted.triple.give'], [4,'\\U0001F511','constant.character.escape.give'],
             [6,'// no comment','string.quoted.triple.give'], [8,'>>>','keyword.operator.give'],
@@ -105,13 +123,13 @@ async function tokenize(directory) {
                 'var string = "equality(n);";'
             ],mode);
             for(const [line,word] of [[0,'equality'],[1,'ordinal']]) {
-                assert(keys[line].some(([n,s])=>n===word && s==='keyword.control.monadsharp'));
+                assert(keys[line].some(([n,s])=>n===word && s==='keyword.control.give'));
                 assert(keys[line].some(([n,s])=>n==='number' && s==='variable.other.property.give'));
             }
             for(const [line,word] of [[2,'equality'],[3,'ordinal'],[6,'equality'],[6,'ordinal']])
-                assert(keys[line].some(([n,s])=>n===word && s==='entity.name.function.monadsharp'));
+                assert(keys[line].some(([n,s])=>n===word && s==='entity.name.function.give'));
             for(const row of keys.slice(2))
-                assert(!row.some(([n,s])=>/^(equality|ordinal)$/.test(n) && s==='keyword.control.monadsharp'));
+                assert(!row.some(([n,s])=>/^(equality|ordinal)$/.test(n) && s==='keyword.control.give'));
         }
         const lessons = path.join(__dirname,'../../../examples/learn');
         const files = fs.readdirSync(lessons,{recursive:true}).filter(p=>p.endsWith('.gv'));

@@ -3,7 +3,7 @@
 
 using System.Text.Json;
 
-namespace Monad.Apps;
+namespace Give.Apps;
 
 /// <summary>
 /// A single scheduler owns graph mutation. Its observer runs synchronously at

@@ -32,7 +32,7 @@ function doc(file) {
 
 function record(dir, relative, input, exit, output) {
     const file = path.join(root,relative);
-    const build = invoke('Library','Monad.Library',['project-observed',file]);
+    const build = invoke('Library','Give.Library',['project-observed',file]);
     assert.equal(build.status,0,build.stderr);
     const plan = path.join(dir,'plan.json');
     fs.writeFileSync(plan,build.stdout);
@@ -47,10 +47,10 @@ async function test(dir) {
     const receipt = record(dir,'examples/learn/Receipt.gv','0',3,'Pencil order\nEnter a positive box count.\n');
     const prompt = record(dir,'Experiments/ConsoleChecks/Prompt.gv','',1,'Name? ');
     const square = doc(path.join(root,'Experiments/Editor/examples/Squares.gv'));
-    const compiled = invoke('Library','Monad.Library',['project-build-trace',square.uri.fsPath]);
+    const compiled = invoke('Library','Give.Library',['project-build-trace',square.uri.fsPath]);
     assert.equal(compiled.status,0,compiled.stderr);
     const build = JSON.parse(compiled.stdout);
-    const planned = invoke('Library','Monad.Library',['project-trace',square.uri.fsPath]);
+    const planned = invoke('Library','Give.Library',['project-trace',square.uri.fsPath]);
     assert.equal(planned.status,0,planned.stderr);
     const plan = path.join(dir,'square.json');
     fs.writeFileSync(plan,planned.stdout);

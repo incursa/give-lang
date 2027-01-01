@@ -7,9 +7,9 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../Compiler/Monad.Compiler.csproj" />
+    <ProjectReference Include="../../Compiler/Give.Compiler.csproj" />
     <ProjectReference Include="../Library/Library.csproj" />
-    <ProjectReference Include="../StreamExecution/Monad.StreamExecution.csproj" />
+    <ProjectReference Include="../StreamExecution/Give.StreamExecution.csproj" />
     <None Update="Rules/**" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

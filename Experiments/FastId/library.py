@@ -24,7 +24,7 @@ LIBRARIES = {
 LIB = SOURCE / "library"
 SCALARS = SOURCE / "scalars"
 ORIGINAL = [LIB / (name + ".gv") for name in PARTS]
-DLL = ROOT / "Experiments/Library/bin/Release/net10.0/Monad.Library.dll"
+DLL = ROOT / "Experiments/Library/bin/Release/net10.0/Give.Library.dll"
 HOST = ROOT / "Experiments/RequestHost/bin/Release/net10.0/RequestHost.dll"
 MODEL = ROOT / "Experiments/ModelLanguage/Tool/bin/Release/net10.0/ModelTool.dll"
 

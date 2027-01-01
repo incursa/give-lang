@@ -4,7 +4,7 @@
 using System.Collections.Immutable;
 using System.Globalization;
 
-namespace Monad.Compiler;
+namespace Give.Compiler;
 
 public static partial class DataCompiler
 {

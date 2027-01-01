@@ -47,8 +47,8 @@ def check_direct(path):
     deps = subprocess.check_output(["otool", "-L", path], text=True).splitlines()[1:]
     require(deps and all(line.strip().startswith(("/usr/lib/", "/System/Library/")) for line in deps), deps)
     data = path.read_bytes()
-    for marker in (b"give.entries.", b"monad.computation.", b"EntryRunner", b"libcoreclr",
-                   b"Monad.MapExecution", b"Monad.Compiler", b"program.json"):
+    for marker in (b"give.entries.", b"give.computation.", b"EntryRunner", b"libcoreclr",
+                   b"Give.MapExecution", b"Give.Compiler", b"program.json"):
         require(marker not in data, (path, marker))
 
 

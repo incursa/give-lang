@@ -7,9 +7,9 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../Compiler/Monad.Compiler.csproj"/>
-    <ProjectReference Include="../MapExecution/Monad.MapExecution.csproj"/>
-    <ProjectReference Include="../ModelLanguage/Codec/Monad.ModelLanguage.csproj"/>
+    <ProjectReference Include="../../Compiler/Give.Compiler.csproj"/>
+    <ProjectReference Include="../MapExecution/Give.MapExecution.csproj"/>
+    <ProjectReference Include="../ModelLanguage/Codec/Give.ModelLanguage.csproj"/>
     <EmbeddedResource Include="../../Benchmarks/PortableOwnership/Boundary.gv;../../Benchmarks/PortableOwnership/Direct.gv;../../Benchmarks/PortableOwnership/Trap.gv" LogicalName="%(Filename).gv" />
   </ItemGroup>
 </Project>

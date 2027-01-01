@@ -3,8 +3,8 @@
 
 using System.Collections.Concurrent;
 using System.Threading.Channels;
-using Monad.Computation;
-using Monad.MapExecution;
+using Give.Computation;
+using Give.MapExecution;
 
 // An independent, finite outcome/admission oracle for nested retained values.
 // The expectations below are written in terms of named sites and field order;

@@ -13,7 +13,7 @@ const source=name=>fs.readFileSync(path.resolve(__dirname,'../../CollectionContr
 
 function pins() {
     const cwd=fs.mkdtempSync(path.join(os.tmpdir(),'give-guarded-members-'));
-    const cli=path.resolve(__dirname,'../../Library/bin/Release/net10.0/Monad.Library.dll');
+    const cli=path.resolve(__dirname,'../../Library/bin/Release/net10.0/Give.Library.dll');
     function pack(namespace,names,dependency,shift='') {
         const files=names.map(name=>{
             const file=path.basename(name)+'.gv';

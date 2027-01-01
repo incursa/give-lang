@@ -6,8 +6,8 @@ using System.Reflection.Emit;
 using System.Reflection.Metadata;
 using System.Reflection.Metadata.Ecma335;
 using System.Reflection.PortableExecutable;
-using Monad.Computation;
-using Monad.Library;
+using Give.Computation;
+using Give.Library;
 
 internal static partial class NumericChecks
 {

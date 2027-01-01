@@ -36,7 +36,7 @@ isolated = Path("Benchmarks/ServiceAttribution/Matched.cs").read_text()
 body = isolated[isolated.index("    private static async ValueTask<int> Isolated"):isolated.index("    private static Triple Select")]
 (dest / "Isolated.cs").write_text(isolated[:isolated.index("    // The comparison")] + body.replace('"Quote"', '"Directory"') + "}\n")
 trace = Path("Experiments/Runtime/CallbackTrace.cs").read_text()
-(dest / "ControlTrace.cs").write_text("namespace Monad.Runtime;\n\n" + trace[trace.index("public sealed class CallbackTrace"):].replace("CallbackTrace", "ControlTrace"))
+(dest / "ControlTrace.cs").write_text("namespace Give.Runtime;\n\n" + trace[trace.index("public sealed class CallbackTrace"):].replace("CallbackTrace", "ControlTrace"))
 PY
 for mode in jit aot; do
     guard

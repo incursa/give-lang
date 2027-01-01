@@ -11,7 +11,7 @@ export TMPDIR="$out/temp/" DOTNET_CLI_HOME="$out/home" NUGET_PACKAGES="$out/pack
 export DOTNET_PROCESSOR_COUNT=2 DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=true DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE=true MSBUILDDISABLENODEREUSE=1
 export NuGetAudit=false UseSharedCompilation=false EnableSourceControlManagerQueries=false RestoreSources="$out/feed"
 svc=Benchmarks/MatchedNext/Service
-tool="$out/build/bin/Library/release/Monad.Library.dll"
+tool="$out/build/bin/Library/release/Give.Library.dll"
 lab() {
     guard
     dotnet "$@" -c Release -m:2 -nr:false -v:q --source "$out/feed" -p:NuGetAudit=false -p:UseSharedCompilation=false -p:EnableSourceControlManagerQueries=false

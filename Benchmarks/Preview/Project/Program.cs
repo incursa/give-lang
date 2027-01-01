@@ -3,9 +3,9 @@ using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.MapExecution;
+using Give.Compiler;
+using Give.Computation;
+using Give.MapExecution;
 
 if (args is not ([_, "--cold"] or [_, "--check"] or [_, "--measure"]))
     throw new ArgumentException("Expected generated source directory and --cold, --check or --measure.");

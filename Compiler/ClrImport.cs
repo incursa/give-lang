@@ -3,7 +3,7 @@
 
 using System.Collections.Immutable;
 
-namespace Monad.Compiler;
+namespace Give.Compiler;
 
 /// <summary>Pure callbacks are synchronous. Read callbacks are asynchronous,
 /// read-only, and receive the invocation's cancellation token. Ordered callbacks

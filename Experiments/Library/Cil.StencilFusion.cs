@@ -6,7 +6,7 @@ using System.Reflection;
 using System.Reflection.Emit;
 using static System.Reflection.Emit.OpCodes;
 
-namespace Monad.Library;
+namespace Give.Library;
 
 public static partial class Cil
 {

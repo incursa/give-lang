@@ -10,7 +10,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $utf8 = [Text.UTF8Encoding]::new($false, $true)
-$compiler = Join-Path $PSScriptRoot '../Library/bin/Release/net10.0/Monad.Library.dll'
+$compiler = Join-Path $PSScriptRoot '../Library/bin/Release/net10.0/Give.Library.dll'
 
 function Write-GivePlan([string] $File, [string] $Plan) {
     # Windows PowerShell redirects text as UTF-16. Preserve stdout byte for

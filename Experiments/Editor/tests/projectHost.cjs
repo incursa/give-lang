@@ -18,27 +18,27 @@ module.exports = async function projectHost(api, until) {
         documents.add(doc);
         return api.window.showTextDocument(doc,{preview:false,viewColumn:api.ViewColumn.One});
     };
-    const save = name=>cmd('monadsharp.createProject',{destination:uri(name)});
+    const save = name=>cmd('give.createProject',{destination:uri(name)});
     const errors = doc=>api.languages.getDiagnostics(doc.uri).filter(d=>d.severity===api.DiagnosticSeverity.Error);
     const lenses = doc=>cmd('vscode.executeCodeLensProvider',doc.uri);
-    const hasCreate = async doc=>(await lenses(doc)).some(l=>l.command?.command==='monadsharp.createProject');
+    const hasCreate = async doc=>(await lenses(doc)).some(l=>l.command?.command==='give.createProject');
     const output = match=>api.workspace.textDocuments.some(d=>d.uri.scheme==='output' && match.test(d.getText()));
     const read = name=>fs.readFile(uri(name).fsPath,'utf8');
     const incident = 'int main(){ Console.WriteLine("Hello!"); }';
     try {
-        await api.extensions.getExtension('incursa.monadsharp-research').activate();
-        const empty = await api.workspace.openTextDocument({language:'monadsharp',content:''});
+        await api.extensions.getExtension('incursa.give-research').activate();
+        const empty = await api.workspace.openTextDocument({language:'give',content:''});
         await show(empty);
         const suggestions = await cmd('vscode.executeCompletionItemProvider',empty.uri,empty.positionAt(0));
         assert(suggestions.items.some(i=>i.label==='console' && i.insertText instanceof api.SnippetString));
         assert.equal(empty.getText(),'');
-        const draft = await api.workspace.openTextDocument({language:'monadsharp',content:incident});
+        const draft = await api.workspace.openTextDocument({language:'give',content:incident});
         await show(draft);
         assert(draft.isUntitled);
         await until(()=>errors(draft).length);
         assert(await hasCreate(draft));
-        assert.equal(await cmd('monadsharp.run',draft.uri),undefined);
-        assert.equal(await cmd('monadsharp.runGive',draft.uri),undefined);
+        assert.equal(await cmd('give.run',draft.uri),undefined);
+        assert.equal(await cmd('give.runGive',draft.uri),undefined);
         assert.equal(draft.getText(),incident);
         assert.deepEqual(await fs.readdir(dir),[]);
         const range = new api.Range(draft.positionAt(0),draft.positionAt(incident.length));
@@ -66,7 +66,7 @@ module.exports = async function projectHost(api, until) {
         assert.deepEqual(JSON.parse(await read('Greeting.gv.json')),{schema:'give.project.v3',source:'Greeting.gv'});
         await until(async()=>!errors(project).length && !await hasCreate(project));
         assert(!output(/Greeting\.gv · Starting give run/));
-        const runs = await Promise.all([cmd('monadsharp.runGive',project.uri),cmd('monadsharp.runGive',project.uri)]);
+        const runs = await Promise.all([cmd('give.runGive',project.uri),cmd('give.runGive',project.uri)]);
         assert.deepEqual(runs.filter(r=>r!==undefined),['Hello!\n']);
         await until(()=>output(/Starting give run[\s\S]*Hello!\r?\nProcess exited with status 0/));
 
@@ -77,7 +77,7 @@ module.exports = async function projectHost(api, until) {
         const editor = await show(loose);
         await until(()=>errors(loose).length);
         assert(await hasCreate(loose));
-        assert.equal(await cmd('monadsharp.run',loose.uri),undefined);
+        assert.equal(await cmd('give.run',loose.uri),undefined);
         await assert.rejects(read('Loose.gv.json'),{code:'ENOENT'});
         const edited = fixed.replace('return 0;', 'return 7;');
         assert(await editor.edit(e=>e.replace(new api.Range(loose.positionAt(0),loose.positionAt(incident.length)),edited)));
@@ -91,22 +91,22 @@ module.exports = async function projectHost(api, until) {
         assert(loose.isDirty && !loose.isClosed && loose.getText()===edited);
         assert.equal(await read('Loose.gv'),incident);
         await assert.rejects(read('Loose.gv.json'),{code:'ENOENT'});
-        assert.equal(await cmd('monadsharp.runGive',separate.uri),'Hello!\n');
+        assert.equal(await cmd('give.runGive',separate.uri),'Hello!\n');
         await until(()=>output(/Hello!\r?\nProcess exited with status 7/));
 
         await fs.writeFile(uri('Plain.give').fsPath,fixed);
         const plain = await api.workspace.openTextDocument(uri('Plain.give'));
         await show(plain);
         assert(await hasCreate(plain));
-        assert.equal(await cmd('monadsharp.createProject',plain.uri),true);
+        assert.equal(await cmd('give.createProject',plain.uri),true);
         assert.deepEqual(JSON.parse(await read('Plain.give.json')),{schema:'give.project.v3',source:'Plain.give'});
-        const legacy = await api.workspace.openTextDocument({language:'monadsharp',content:'int main(){var n=42; return n;}'});
+        const legacy = await api.workspace.openTextDocument({language:'give',content:'int main(){var n=42; return n;}'});
         await show(legacy);
         assert(await hasCreate(legacy));
-        await cmd('monadsharp.selectProfile','integer');
+        await cmd('give.selectProfile','integer');
         assert(!await hasCreate(legacy));
-        assert.equal((await cmd('monadsharp.run')).reference.values.result,42);
-        await cmd('monadsharp.selectProfile','auto');
+        assert.equal((await cmd('give.run')).reference.values.result,42);
+        await cmd('give.selectProfile','auto');
         assert(await hasCreate(legacy));
         console.log('PASS Give untitled, loose files, diagnostic repair, preserved drafts, collisions, explicit Run and exit');
     } finally {

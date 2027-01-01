@@ -3,9 +3,9 @@
 
 using System.Buffers.Binary;
 using System.Text;
-using Monad.Computation;
-using Monad.Computation.Frozen;
-using Monad.MapExecution;
+using Give.Computation;
+using Give.Computation.Frozen;
+using Give.MapExecution;
 
 int checks = 0;
 void Check(bool ok, string why)

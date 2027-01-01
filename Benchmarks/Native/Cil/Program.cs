@@ -1,7 +1,7 @@
 using System.Buffers.Binary;
 using Bench;
 #if ADAPTIVE
-using Monad.Runtime;
+using Give.Runtime;
 #endif
 
 static int XorShift(int seed, int rounds)

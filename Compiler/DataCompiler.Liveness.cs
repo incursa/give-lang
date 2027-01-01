@@ -3,9 +3,9 @@
 
 using System.Collections.Immutable;
 using System.Text;
-using Monad.Computation;
+using Give.Computation;
 
-namespace Monad.Compiler;
+namespace Give.Compiler;
 
 public static partial class DataCompiler
 {
@@ -144,7 +144,7 @@ public static partial class DataCompiler
                 // use retained code and can have an arbitrarily larger call tree.
                 bool needsCheck = fn.Result == TextKind.Record || fn.Barrier != null || fn.Steps.Any(step =>
                     step.Kind is TextKind.Record or TextKind.Lines || step.FoldStep != null || Iteration.IsOperation(step.Op) ||
-                    Monad.Computation.ColumnOperation.TryParse(step.Op, out _, out _) ||
+                    Give.Computation.ColumnOperation.TryParse(step.Op, out _, out _) ||
                     step.Op is "Require" or "Recover" or "ValueOrDefault" or "FailureCode" or "OptionalValue" ||
                     step.Target is { } callee &&
                         (checkedBodies.Contains(callee) || retainedCalls && callee.Syntax.ConstantKeyword == null ||

@@ -3,7 +3,7 @@
 
 using System.Globalization;
 
-namespace Monad.Runtime;
+namespace Give.Runtime;
 
 /// <summary>Snapshot supplied by the embedding host. Default streams are plain.</summary>
 internal readonly record struct ConsoleStyle(bool Styled, bool Color, bool Interactive)

@@ -4,10 +4,10 @@
 using System.Reflection;
 using System.Text;
 using Give.Bcl;
-using Monad.Computation;
-using Monad.Library;
-using Monad.MapExecution;
-using Monad.Runtime;
+using Give.Computation;
+using Give.Library;
+using Give.MapExecution;
+using Give.Runtime;
 
 internal static class CollectionAdversary
 {
@@ -41,7 +41,7 @@ internal static class CollectionAdversary
             Records.NextBlock, Records.NextLine, Records.Int32);
         var range = new RangePlan("Lines.NextBlock", "Lines.NextLine", 1);
         var wrap = PipelinePlan.Explicit(range, source.Decoder, [new("map", Rule("Div", -1))], null, "sum", 1);
-        var wrapped = Assembly.Load(Cil.EmitPipeline(wrap)).GetType("Monad.Generated.RecordPipeline")!
+        var wrapped = Assembly.Load(Cil.EmitPipeline(wrap)).GetType("Give.Generated.RecordPipeline")!
             .GetMethod("Run")!.CreateDelegate<Func<byte[], RecordSource, RangeOptions, CancellationToken, long[]>>();
         Check(wrapped("-2147483648"u8.ToArray(), source, new(1), default) is [int.MinValue]);
         foreach (var (op, rhs, input) in new[] {
@@ -54,7 +54,7 @@ internal static class CollectionAdversary
             Check(PipelinePlan.Read(Encoding.UTF8.GetBytes(wire)).Write() == wire);
             Fails<InvalidDataException>(() => PipelinePlan.Read(Encoding.UTF8.GetBytes(
                 wire.Replace("checked-i32", "signed"))));
-            var emitted = Assembly.Load(Cil.EmitPipeline(plan)).GetType("Monad.Generated.RecordPipeline")!
+            var emitted = Assembly.Load(Cil.EmitPipeline(plan)).GetType("Give.Generated.RecordPipeline")!
                 .GetMethod("Run")!.CreateDelegate<Func<byte[], RecordSource, RangeOptions, CancellationToken, long[]>>();
             byte[] bytes = Encoding.ASCII.GetBytes(FormattableString.Invariant($"0\n{input}\n"));
             Fails<OverflowException>(() => emitted(bytes, source, new(1), default));
@@ -75,7 +75,7 @@ internal static class CollectionAdversary
                      "Give.Segments.Fixed.v1", "indexed", "checked-i32" })
             Fails<InvalidDataException>(() => SegmentPlan.Read(Encoding.UTF8.GetBytes(json.Replace(key, "invalid"))));
         Fails<InvalidDataException>(() => new SegmentPlan(1, MapPlan.Unary("A.Effect", "int", "int"), [], null));
-        var emitted = Assembly.Load(Cil.EmitSegments(plan)).GetType("Monad.Generated.SegmentPipeline")!
+        var emitted = Assembly.Load(Cil.EmitSegments(plan)).GetType("Give.Generated.SegmentPipeline")!
             .GetMethod("Run")!.CreateDelegate<Func<SegmentSource, CancellationToken, long[][]>>();
         foreach (var run in new Func<SegmentSource, CancellationToken, long[][]>[] {
             emitted, (source, token) => SegmentRunner.Run(plan, source, token) })

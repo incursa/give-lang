@@ -19,7 +19,7 @@ const squares = require('node:fs').readFileSync(path.join(__dirname,'../examples
 module.exports = async ({root, recordSource, open, request, stop, frame, values, dispose, edit}) => {
     const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(),'give-eval-')));
     const cli = path.join(root,'give');
-    const args = ['Experiments/Library/bin/Release/net10.0/Monad.Library.dll','project-build-trace'];
+    const args = ['Experiments/Library/bin/Release/net10.0/Give.Library.dll','project-build-trace'];
     function project(name,text) {
         const file = path.join(dir,name+'.gv');
         fs.writeFileSync(file,text);

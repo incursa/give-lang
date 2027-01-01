@@ -6,7 +6,7 @@ From the repository root with the .NET 10 SDK and a POSIX shell, run
 sh Experiments/Adapters/run.sh
 ```
 
-The script builds the two [example exports](Delivery/Delivery.msproj.json) as a real CIL library, checks the schema against its `api.json`, generates two C# files and compiles a [detached consumer](Consumer/Program.cs). It needs no external packages. Each run prints a fresh directory under `tmp/adapters`. The generated files in its Consumer directory depend only on the standard library, DispatchRules.dll and Monad.Runtime.dll.
+The script builds the two [example exports](Delivery/Delivery.msproj.json) as a real CIL library, checks the schema against its `api.json`, generates two C# files and compiles a [detached consumer](Consumer/Program.cs). It needs no external packages. Each run prints a fresh directory under `tmp/adapters`. The generated files in its Consumer directory depend only on the standard library, DispatchRules.dll and Give.Runtime.dll.
 
 ## Use the generated code
 
@@ -47,7 +47,7 @@ dotnet "$gen" verify "$api" "$schema" "$work/Delivery.g.cs"
 
 ## Schema and receipt
 
-Start with [adapter.json](Delivery/adapter.json). The generator accepts one `monadsharp.adapter.v1` schema and one `monadsharp.library.v1` API. Use exact camelCase keys. Omit optional properties. Duplicate keys, unknown schema members and explicit nulls fail.
+Start with [adapter.json](Delivery/adapter.json). The generator accepts one `give.adapter.v1` schema and one `give.library.v1` API. Use exact camelCase keys. Omit optional properties. Duplicate keys, unknown schema members and explicit nulls fail.
 
 - Match assembly, type, export, `lines` result, async mode and every parameter and callback in ABI order. A callback declares name, input, optional secondInput, output and effect. Kinds are int, text, bytes and lines. Pure delegates return directly. Read delegates take a trailing cancellation token and return a task. Optional integer result bounds apply before the value reaches the graph.
 - Give each facade its own namespace. Use ASCII identifiers of at most 100 characters starting with uppercase letters, then letters, digits or underscores. Source parameter names may start lowercase. Namespace and library paths are dotted with a 200-character maximum. The generator checks reserved record members and requires distinct generated names. Reusing a nominal type name on inputs deliberately shares that ID type.

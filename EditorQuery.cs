@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Collections.Immutable;
-using Monad.Compiler;
+using Give.Compiler;
 
-namespace Monad;
+namespace Give;
 
 /// <summary>CLI position lookup. Lines and columns are one-based, spans are zero-based UTF-16.</summary>
 internal sealed record EditorQuery(

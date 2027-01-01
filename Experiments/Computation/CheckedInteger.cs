@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-namespace Monad.Computation;
+namespace Give.Computation;
 
 /// <summary>Integer semantics shared by closed-bound folding and execution.
 /// Operands have already been checked against the slot types.</summary>

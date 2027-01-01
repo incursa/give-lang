@@ -8,7 +8,7 @@ const { EventEmitter, once } = require('node:events');
 const path = require('node:path');
 const rpc = require('../client/node_modules/vscode-jsonrpc/node');
 
-const server = process.argv[2] ?? path.join(__dirname, '../client/server/Monad.LanguageServer.dll');
+const server = process.argv[2] ?? path.join(__dirname, '../client/server/Give.LanguageServer.dll');
 async function test(hierarchical) {
     const proc = spawn('dotnet', [server], { stdio: ['pipe', 'pipe', 'inherit'] });
     const exit = once(proc, 'exit');
@@ -25,7 +25,7 @@ async function test(hierarchical) {
         const textDocument = { uri, version: ++version };
         if (version === 1)
             await session.sendNotification('textDocument/didOpen', {
-                textDocument: { ...textDocument, languageId: 'monadsharp', text }
+                textDocument: { ...textDocument, languageId: 'give', text }
             });
         else await session.sendNotification('textDocument/didChange', { textDocument, contentChanges: [{ text }] });
         const [update] = await next;
@@ -87,9 +87,9 @@ async function test(hierarchical) {
         assert.deepEqual((await references(use, true)).map(r => r.range.start), [at('seed'), use]);
         assert.deepEqual((await references(at('seed'), false)).map(r => r.range.start), [use]);
         for (const method of ['flow', 'run', 'trace'])
-            await assert.rejects(request('monadsharp/' + method, { id: 'main/n' }), e => e.code === -32803);
+            await assert.rejects(request('give/' + method, { id: 'main/n' }), e => e.code === -32803);
         assert.deepEqual(await edit(incomplete + 'seed); return n;}'), []);
-        assert.equal((await request('monadsharp/run')).reference.values.result, 2);
+        assert.equal((await request('give/run')).reference.values.result, 2);
         assert.equal((await references(use, true)).length, 3);
         assert.equal(await query('signatureHelp', at('); return', 1)), null);
 
@@ -110,7 +110,7 @@ async function test(hierarchical) {
         await edit(body + 'Twice(arg);return unknown;}');
         assert.deepEqual((await query('definition', at('=Twice', 1))).range.start, at('Twice'));
         assert.equal((await references(at('var arg', 4), true)).length, 2);
-        await assert.rejects(request('monadsharp/flow'), /MS3020/);
+        await assert.rejects(request('give/flow'), /MS3020/);
 
         const pair = 'record Pair { int left; int right; } ';
         const make = pair + 'int main(){var a=1;var p=Pair(a,';
@@ -147,7 +147,7 @@ async function test(hierarchical) {
             ['add(input.', null], ['1; // read(input.', null]
         ]) {
             await edit('int main(){var a=' + fragment);
-            assert.equal(await request('monadsharp/hostArgument', {position:at()}), expected, fragment);
+            assert.equal(await request('give/hostArgument', {position:at()}), expected, fragment);
         }
         for (const suffix of ['// ,)', '/* ,)', '/*/']) {
             await edit(incomplete + suffix);

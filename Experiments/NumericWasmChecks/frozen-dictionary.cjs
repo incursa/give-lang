@@ -15,7 +15,7 @@ fs.mkdirSync(out);
 const file = name => path.join(out,name);
 const save = (name,data) => { fs.writeFileSync(file(name),data); return file(name); };
 const hash = b => createHash("sha256").update(b).digest("hex");
-const compiler = "Experiments/Library/bin/Release/net10.0/Monad.Library.dll";
+const compiler = "Experiments/Library/bin/Release/net10.0/Give.Library.dll";
 const host = "Experiments/RequestHost/bin/Release/net10.0/RequestHost.dll";
 const library = "examples/collections/FrozenDictionary.gv";
 const encoding = "examples/fastid/dictionary/Encoding.gv";
@@ -70,7 +70,7 @@ function column(port,cells) {
     return b;
 }
 function inspect(bodies,columns) {
-    assert(bodies.some(body=>body.schema==="monad.computation.v6"));
+    assert(bodies.some(body=>body.schema==="give.computation.v6"));
     const steps = bodies.flatMap(body=>body.exports.flatMap(e=>e.plan.steps.map(s=>s.activity)));
     assert(!steps.some(s=>/^Column(Append|Set)\./.test(s.name)),"runtime dictionary construction");
     const bytes = steps.filter(s=>s.name==="Bytes").map(s=>s.bytes);

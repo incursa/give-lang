@@ -2,7 +2,7 @@ using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Buffers.Binary;
 using System.Security.Cryptography;
-using Monad.Runtime;
+using Give.Runtime;
 using Give.Bcl;
 
 var data = File.ReadAllBytes(args[1]);
@@ -56,7 +56,7 @@ sealed class Query
     {
         data = input;
         source = new("Lines.NextBlock", "Lines.NextLine", 1, Codec, Records.NextBlock, Records.NextLine, Decode);
-        reduce = give ? Monad.Generated.RecordPipeline.Run : Reference;
+        reduce = give ? Give.Generated.RecordPipeline.Run : Reference;
     }
 
     private int Decode(ReadOnlySpan<byte> line)
@@ -137,7 +137,7 @@ sealed class Query
                 if (index != work.Items++) throw new Exception("Bad provider order");
                 return callback(body, index);
             }, token));
-        visit = give ? Monad.Generated.SegmentPipeline.Visit : Reference;
+        visit = give ? Give.Generated.SegmentPipeline.Visit : Reference;
         sink = Publish;
     }
 

@@ -86,7 +86,7 @@ def main():
             digest(reference.WORK/'bin/pthreads') != manifest['binary_sha256']['pthreads']):
         raise ValueError('Rebuild the pinned native reference')
     artifacts = list(DLL.parent.glob('*.dll')) + [reference.WORK/'bin/pthreads', Path(__file__)]
-    report = dict(schema='monad.stream-comparison.v1', reference=reference.PIN, seed=21, track='B',
+    report = dict(schema='give.stream-comparison.v1', reference=reference.PIN, seed=21, track='B',
                   host=platform.platform(), machine=platform.machine(), cpus=os.cpu_count(),
                   sdk=subprocess.check_output(['dotnet','--version'], text=True).strip(),
                   runtimes=[s.split()[1] for s in subprocess.check_output(['dotnet','--list-runtimes'], text=True).splitlines()

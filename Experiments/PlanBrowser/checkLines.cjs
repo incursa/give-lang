@@ -25,7 +25,7 @@ async function cases(checkFile) {
     const entry = (name, ...nodes) => ({name, plan:{result:nodes.length, roots:[nodes.length],
         steps:nodes.map((a,i)=>({previous:null,activity:{id:i+1,form:"constant",inputs:[],guards:[],
             after:[],effect:"pure",resource:null,literal:null,...a}}))}});
-    const plan = (version,...exports) => ({schema:"monad.computation.v"+version,exports});
+    const plan = (version,...exports) => ({schema:"give.computation.v"+version,exports});
     const run = (doc, providers, observe) => globalThis.runPlan(doc,wasm,"Run",[],providers,{observe});
     const equal = (a,b) => JSON.stringify(a) === JSON.stringify(b);
     let accepted = 0, rejected = 0;
@@ -113,7 +113,7 @@ async function main() {
             assert.equal(py.status,valid?0:2,label+" viewer "+py.stderr);
             assert.equal(fs.existsSync(output),valid);
             if (process.argv.includes("--model")) {
-                const cli = path.join(__dirname,"../PlanWasm/bin/Release/net10.0/Monad.PlanWasm.dll");
+                const cli = path.join(__dirname,"../PlanWasm/bin/Release/net10.0/Give.PlanWasm.dll");
                 const net = spawnSync("dotnet",[cli,"build",input,path.join(dir,label+".wasm")]);
                 assert.equal(net.status,valid?0:1,label+" model "+net.stderr);
             }

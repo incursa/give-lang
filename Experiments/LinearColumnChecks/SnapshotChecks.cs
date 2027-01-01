@@ -5,10 +5,10 @@ using System.Collections;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Text;
-using Monad.Computation;
-using Monad.Computation.Frozen;
-using Monad.MapExecution;
-using static Monad.Computation.Frozen.OwnedColumn;
+using Give.Computation;
+using Give.Computation.Frozen;
+using Give.MapExecution;
+using static Give.Computation.Frozen.OwnedColumn;
 
 internal static class SnapshotChecks
 {

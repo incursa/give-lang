@@ -1,6 +1,6 @@
 # Bounded ordered chunk processing
 
-This .NET 10 experiment tests a possible streaming contract with generated inputs. All iteration, scheduling, hashing, indexing, compression and output run in a **handwritten C# host**. No MonadSharp source, generated CIL, automatic parallelism or upstream implementation runs here. The [Dedup implementation](../Dedup/) and [reference](../DedupReference/) cover other parts of that comparison.
+This .NET 10 experiment tests a possible streaming contract with generated inputs. All iteration, scheduling, hashing, indexing, compression and output run in a **handwritten C# host**. No Give source, generated CIL, automatic parallelism or upstream implementation runs here. The [Dedup implementation](../Dedup/) and [reference](../DedupReference/) cover other parts of that comparison.
 
 ## Run
 

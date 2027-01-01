@@ -5,9 +5,9 @@ using Microsoft.Win32.SafeHandles;
 using System.Globalization;
 using System.Text.Json;
 using Give.Bcl;
-using Monad.Computation;
-using Monad.MapExecution;
-using Monad.Runtime;
+using Give.Computation;
+using Give.MapExecution;
+using Give.Runtime;
 
 // Used only by the project test tool. Keep real console writes on stdout.
 // Validate the package and caller framing outside the observed execution.

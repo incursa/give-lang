@@ -7,7 +7,7 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../../Compiler/Monad.Compiler.csproj" />
+    <ProjectReference Include="../../../Compiler/Give.Compiler.csproj" />
   </ItemGroup>
   <PropertyGroup Condition="'$(BrowserBackend)' != ''">
     <DefineConstants>$(DefineConstants);BROWSER_TARGET</DefineConstants>

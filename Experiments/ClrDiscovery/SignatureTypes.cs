@@ -4,7 +4,7 @@
 using System.Collections.Immutable;
 using System.Reflection.Metadata;
 
-namespace Monad.ClrDiscovery;
+namespace Give.ClrDiscovery;
 
 // The spelling is diagnostic only. A type defined by the scanned DLL must never
 // acquire a framework role just by having a familiar namespace and name.

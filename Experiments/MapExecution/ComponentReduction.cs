@@ -3,9 +3,9 @@
 
 using System.Collections.Immutable;
 using System.Runtime.Intrinsics;
-using Monad.Computation;
+using Give.Computation;
 
-namespace Monad.MapExecution;
+namespace Give.MapExecution;
 
 /// <summary>Only an explicit device outage can select the CPU after
 /// admission. Cancellation, invalid output and disagreement are terminal.</summary>

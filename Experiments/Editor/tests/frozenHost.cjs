@@ -49,7 +49,7 @@ module.exports = async function frozenHost(api, until) {
     async function check(doc,tables) {
         await show(doc);
         const version = doc.version;
-        const result = await command('monadsharp.checkFrozen');
+        const result = await command('give.checkFrozen');
         assert.deepEqual(result,{uri:doc.uri.toString(),version,valid:tables>0,tables});
         if (tables) await until(()=>!diagnostics(doc).length);
     }
@@ -60,10 +60,10 @@ module.exports = async function frozenHost(api, until) {
     }
 
     try {
-        await api.extensions.getExtension('incursa.monadsharp-research').activate();
-        assert((await api.commands.getCommands()).includes('monadsharp.checkFrozen'));
+        await api.extensions.getExtension('incursa.give-research').activate();
+        assert((await api.commands.getCommands()).includes('give.checkFrozen'));
         const doc = await open('Lookup.gv',input);
-        assert.equal(doc.languageId,'monadsharp');
+        assert.equal(doc.languageId,'give');
         await issue(doc,'GVFROZENCHECK');
         await unverified(doc);
         await check(doc,1);
@@ -121,7 +121,7 @@ module.exports = async function frozenHost(api, until) {
         try {
             // host.sh also checks both diagnostics logged by the extension in test mode.
             for (const name of ['runGive','replayGive']) {
-                assert.equal(await command('monadsharp.'+name,{input:'1'}),undefined);
+                assert.equal(await command('give.'+name,{input:'1'}),undefined);
                 assert.equal(api.window.activeTextEditor.document,attached);
             }
         } finally {

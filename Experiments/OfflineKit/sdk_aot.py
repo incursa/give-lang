@@ -20,7 +20,7 @@ def link_input(image, plan):
     api = manifest(image, "aot", plan)
     if api.get("program") == "console" and api.get("input", "") in (None, "int", "text") and api.get("output") == "int":
         file = "GiveConsole.dll"
-        require_file(image / "Monad.Runtime.dll", "aot")
+        require_file(image / "Give.Runtime.dll", "aot")
     elif api.get("program") == "numeric" and api.get("input") == api.get("output") == "int":
         file = "GiveNumeric.dll"
     else:

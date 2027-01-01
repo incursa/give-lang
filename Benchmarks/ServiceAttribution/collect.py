@@ -16,7 +16,7 @@ from lab import cpu, capture
 ROOT = HERE.parents[1]
 SEQ = "4386eb4cecfb2908f6214570977e1c2d1c3deba2b0b0f70c8158eb6046f432c3"
 DLLS = {"Quoting.dll": "2112202960c0474df402716cc2ff16207519ba33ad62277d68e6792f14743697",
-        "Monad.Runtime.dll": "f2922366cc64515401ba51f125a1cbaddcecd57720bdac6fe368aa8cea852c16"}
+        "Give.Runtime.dll": "f2922366cc64515401ba51f125a1cbaddcecd57720bdac6fe368aa8cea852c16"}
 
 
 def sources():

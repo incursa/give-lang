@@ -2,17 +2,17 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text;
-using Monad.Compiler;
+using Give.Compiler;
 
-namespace Monad;
+namespace Give;
 
 /// <summary>Parser-only oracles. The generated fragments need not type-check.
-/// Set MONADSHARP_STRESS=1 for longer lists and all four-operator chains.</summary>
+/// Set GIVE_STRESS=1 for longer lists and all four-operator chains.</summary>
 internal static class ParserAdversaryTests
 {
     public static void Test()
     {
-        bool stress = Environment.GetEnvironmentVariable("MONADSHARP_STRESS") == "1";
+        bool stress = Environment.GetEnvironmentVariable("GIVE_STRESS") == "1";
         var lists = Lists(stress ? 10 : 6);
         int expressions = Expressions(stress ? 4 : 3) + Expressions(stress ? 3 : 2, calls: true);
         int headers = ContextualHeaders();

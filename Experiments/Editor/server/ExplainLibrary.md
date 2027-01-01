@@ -1,6 +1,6 @@
 # Library preview over stdio
 
-Send `monadsharp/explainLibrary` after `textDocument/didOpen`. For a single
+Send `give/explainLibrary` after `textDocument/didOpen`. For a single
 `.msf` source the active buffer suffices. With multiple sources, supply all
 snapshots in the same request. The server validates manifest paths without
 opening files, following project imports, loading assemblies or running
@@ -158,8 +158,8 @@ compares the provider and manifest groups as sets, and acquires all groups
 together until the task settles. The preview reports declared requirements.
 Only the host can check the actual provider's identity and group membership.
 
-The separate CLI plan uses `monad.computation.v2` for the entire document if
-any activity uses groups. Otherwise it retains `monad.computation.v1`. The LSP
+The separate CLI plan uses `give.computation.v2` for the entire document if
+any activity uses groups. Otherwise it retains `give.computation.v1`. The LSP
 preview exposes the grouped fields directly without a schema property.
 
 ## Failure and limits
@@ -187,8 +187,8 @@ from the checkout root.
 
 ```sh
 dotnet build -c Release Experiments/Editor/server
-node Experiments/Editor/tests/library.cjs Experiments/Editor/server/bin/Release/net10.0/Monad.LanguageServer.dll
-node Experiments/Editor/tests/libraryMulti.cjs Experiments/Editor/server/bin/Release/net10.0/Monad.LanguageServer.dll
-node Experiments/Editor/tests/libraryOrder.cjs Experiments/Editor/server/bin/Release/net10.0/Monad.LanguageServer.dll
-node Experiments/Editor/tests/libraryGroups.cjs Experiments/Editor/server/bin/Release/net10.0/Monad.LanguageServer.dll
+node Experiments/Editor/tests/library.cjs Experiments/Editor/server/bin/Release/net10.0/Give.LanguageServer.dll
+node Experiments/Editor/tests/libraryMulti.cjs Experiments/Editor/server/bin/Release/net10.0/Give.LanguageServer.dll
+node Experiments/Editor/tests/libraryOrder.cjs Experiments/Editor/server/bin/Release/net10.0/Give.LanguageServer.dll
+node Experiments/Editor/tests/libraryGroups.cjs Experiments/Editor/server/bin/Release/net10.0/Give.LanguageServer.dll
 ```

@@ -6,9 +6,9 @@ using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.Library;
+using Give.Compiler;
+using Give.Computation;
+using Give.Library;
 
 internal static partial class LoopCommand
 {
@@ -108,7 +108,7 @@ internal static partial class LoopCommand
     {
         using var file = File.OpenRead(path);
         long length = file.Length;
-        if (length > Monad.Runtime.Library.MaxUnits)
+        if (length > Give.Runtime.Library.MaxUnits)
             throw new InvalidDataException("At most 1,048,576 input bytes.");
         var input = new byte[length];
         file.ReadExactly(input);

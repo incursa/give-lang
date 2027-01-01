@@ -18,8 +18,8 @@ CARD = TMP / "more.json"
 CHECKS = WORK / "verified.json"
 PACKAGES = HERE.parent / "ScoreCapture/packages.json"
 LIBRARIES = {
-    "UTS": (TMP / "uts-build/bin/UTS/release", "UtsRules", TMP / "uts-build/obj/UTS/release/MonadSharp/UTS.csproj/compiled"),
-    "Files": (TMP / "fclones/app", "DuplicateRules", TMP / "fclones/build/obj/Fclones/release/MonadSharp/Fclones.csproj/compiled"),
+    "UTS": (TMP / "uts-build/bin/UTS/release", "UtsRules", TMP / "uts-build/obj/UTS/release/Give/UTS.csproj/compiled"),
+    "Files": (TMP / "fclones/app", "DuplicateRules", TMP / "fclones/build/obj/Fclones/release/Give/Fclones.csproj/compiled"),
     "Dense": (WORK / "dense/rules", "NativeRules", WORK / "dense/rules"),
 }
 
@@ -99,9 +99,9 @@ def artifacts():
         il = WORK / f"build-{name}-aot/bin/{name}/release_osx-arm64"
         paths.extend([jit / name, aot / name, jit / (name + ".dll"), il / (name + ".dll"),
                       jit / "libclrjit.dylib", jit / "libcoreclr.dylib"])
-        hashes = {rules: meta["assemblySha256"].lower(), "Monad.Runtime": meta["runtimeSha256"].lower()}
+        hashes = {rules: meta["assemblySha256"].lower(), "Give.Runtime": meta["runtimeSha256"].lower()}
         if name == "Files":
-            for dep in ("Monad.Computation", "Monad.MapExecution"):
+            for dep in ("Give.Computation", "Give.MapExecution"):
                 hashes[dep] = sha(library / (dep + ".dll"))
         for dep, expected in hashes.items():
             copies = [folder / (dep + ".dll") for folder in (library, jit, il)]

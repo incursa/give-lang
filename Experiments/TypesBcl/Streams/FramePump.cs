@@ -5,9 +5,9 @@ using System;
 using System.Collections.Immutable;
 using System.IO;
 using System.Threading;
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.MapExecution;
+using Give.Compiler;
+using Give.Computation;
+using Give.MapExecution;
 
 namespace Give.Streams;
 

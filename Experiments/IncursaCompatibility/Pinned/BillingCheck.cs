@@ -3,7 +3,7 @@
 
 using System.Globalization;
 using System.Text.Json;
-using Monad.Compiler;
+using Give.Compiler;
 
 CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
 if (args is ["source", var leaf, var cycles, var statements, var client])

@@ -34,7 +34,7 @@ def inputs(a):
         require(len(data.splitlines()) == n and data == (a.verify / "out/candidate" / name).read_bytes(), name)
     for build, root, name in zip(BUILDS, (a.stage, a.trial), ("tree", "candidate"), strict=True):
         cold.admission(build, root)
-        for dll in ("MatchedFlows.dll", "Monad.Runtime.dll"):
+        for dll in ("MatchedFlows.dll", "Give.Runtime.dll"):
             require(digest(root / "flows" / dll) == proofs[f"out/{name}/flows/{dll}"], dll)
     feed = {p.name: digest(p) for p in a.feed.glob("*.nupkg")}
     require(feed == json.loads((HERE.parent / "ScoreCapture/packages.json").read_bytes()), "feed")
@@ -84,7 +84,7 @@ def main():
     guard()
     shutil.copytree(a.out / "stage27/jit", a.out / "join03/jit")
     guard()
-    shutil.copyfile(a.trial / "flows/Monad.Runtime.dll", a.out / "join03/jit/Monad.Runtime.dll")
+    shutil.copyfile(a.trial / "flows/Give.Runtime.dll", a.out / "join03/jit/Give.Runtime.dll")
     old = manifest["pins"]["ordinary"]["final"]["drivers"]["balance"]["files"]["jit"]
     for name, pin in old.items():
         if name.startswith("Balance"):

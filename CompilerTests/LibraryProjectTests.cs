@@ -5,7 +5,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace Monad.Compiler;
+namespace Give.Compiler;
 
 public static class LibraryProjectTests
 {
@@ -249,7 +249,7 @@ public static class LibraryProjectTests
             Bad(Project(["Price.msf"], type: name), "type");
             Bad(Project(["Price.msf"], exports: [name]), "export");
         }
-        foreach (string name in new[] { "monad.runtime", "System.Runtime", "SYSTEM.PRIVATE.CORELIB" })
+        foreach (string name in new[] { "give.runtime", "System.Runtime", "SYSTEM.PRIVATE.CORELIB" })
             Bad(Project(["Price.msf"], assembly: name), "reserved");
         Bad(Project(["Price.msf"], exports: []), "export");
         Bad(Project(["Price.msf"], exports: ["Price", "Price"]), "duplicate");

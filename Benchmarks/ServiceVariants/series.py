@@ -40,7 +40,7 @@ def build_pins(work, overlays):
     require((folder / INPUT).read_bytes() == IDS, "input drift")
     files = {str(p.relative_to(folder)): run.digest(p) for rt in run.RUNTIMES
              for p in sorted((folder / "attribution" / rt).iterdir()) if p.is_file() and p.suffix != ".pdb"}
-    for name in ("Quoting.dll", "Monad.Runtime.dll"):
+    for name in ("Quoting.dll", "Give.Runtime.dll"):
         require(files["attribution/jit/" + name] == quote["binaries"]["Quote/lib/" + name]
                 == run.digest(work / "Quote/lib" / name), name)
     for rt in run.RUNTIMES:

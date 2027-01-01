@@ -20,7 +20,7 @@ function graph(items) {
 function doc(items, step, scalar = 17, computation = 6) {
     const entries = [{name:"main", plan:graph(items)}];
     if (step) entries.push({name:"Step", plan:graph(step)});
-    return {schema:"give.scalar.v"+scalar, body:{schema:"monad.computation.v"+computation, exports:entries}};
+    return {schema:"give.scalar.v"+scalar, body:{schema:"give.computation.v"+computation, exports:entries}};
 }
 const wire = d => Buffer.from(JSON.stringify(d)+"\n");
 const both = (d,test) => {

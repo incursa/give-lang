@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-using Monad.Compiler;
-using Monad.Data;
+using Give.Compiler;
+using Give.Data;
 
-namespace Monad.DataMemory;
+namespace Give.DataMemory;
 
 // Calculate intervals offline. Event order supplies the schedule, fixtures supply
 // predicate outcomes. No value previews, live counters or scheduler state are inputs.

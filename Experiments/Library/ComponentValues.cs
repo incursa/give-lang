@@ -3,11 +3,11 @@
 
 using System.Text;
 using System.Text.Json;
-using Monad.Computation;
-using Monad.MapExecution;
-using Bcl = Monad.Runtime.Library;
+using Give.Computation;
+using Give.MapExecution;
+using Bcl = Give.Runtime.Library;
 
-namespace Monad.Library;
+namespace Give.Library;
 
 // JSON belongs only at the command boundary. A record has the qualified
 // name of its declaration. Its children follow that declaration recursively.

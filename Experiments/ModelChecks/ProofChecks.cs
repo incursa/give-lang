@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-using Monad.Computation;
-using Monad.Computation.Proofs;
-using Monad.MapExecution;
+using Give.Computation;
+using Give.Computation.Proofs;
+using Give.MapExecution;
 
 internal static class ProofChecks
 {

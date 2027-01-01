@@ -3,7 +3,7 @@
 
 using System.Diagnostics;
 
-namespace Monad.Runtime;
+namespace Give.Runtime;
 
 public sealed record TraversalEvent(string Kind, int Ordinal, int Offset, int Length, long Count,
     int Bytes, long StartNs, long EndNs, int Thread);
@@ -38,7 +38,7 @@ public sealed class TraversalTrace : IDisposable
     }
     public TraversalCapture Snapshot()
     {
-        lock (events) return new("monad.traversal.v1", truncated, [.. events]);
+        lock (events) return new("give.traversal.v1", truncated, [.. events]);
     }
     public void Dispose()
     {

@@ -28,7 +28,7 @@ def verify(fixed, checks):
         require(vt[name] == pair[name], name)
     for name in ("jit/MatchedFlows.dll", "jit/Balance.deps.json", "jit/Balance.runtimeconfig.json"):
         require(vt["files"][name] == pair["files"][name], name)
-    for name in ("jit/Monad.Runtime.dll", "aot/Balance"):
+    for name in ("jit/Give.Runtime.dll", "aot/Balance"):
         require(vt["files"][name] != pair["files"][name], "unchanged " + name)
     base.validate(checks)
     require(checks == previous["checks"], "Slot 11 controls")

@@ -3,9 +3,9 @@
 
 using System.Reflection;
 using System.Reflection.Emit;
-using Monad.Compiler;
-using Monad.Library;
-using Monad.MapExecution;
+using Give.Compiler;
+using Give.Library;
+using Give.MapExecution;
 
 internal static class FixedEditCilChecks
 {

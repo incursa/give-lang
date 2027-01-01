@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-using Monad.Compiler;
+using Give.Compiler;
 
 int checks=0;
 void Check(bool ok,string why){if(!ok)throw new Exception(why);checks++;}

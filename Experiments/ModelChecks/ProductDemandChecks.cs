@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Collections.Immutable;
-using Monad.Computation;
-using Monad.MapExecution;
+using Give.Computation;
+using Give.MapExecution;
 
 // Build the producer, shipping wrapper and consumer independently. A record
 // can be ready even when none of its fields can be evaluated successfully.

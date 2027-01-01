@@ -65,7 +65,7 @@ def build(work, env, args):
               f"-p:RestoreConfigFile={config}"]
     cli = args.library_cli
     if cli is None:
-        cli = work / "compiler/Monad.Library.dll"
+        cli = work / "compiler/Give.Library.dll"
         command("dotnet", "build", "Experiments/Library/Library.csproj", *common,
                 "--artifacts-path", work / "tool-build", "-o", cli.parent)
     cli = cli.resolve()
@@ -75,7 +75,7 @@ def build(work, env, args):
         out = work / name
         command("dotnet", cli, "build", project, out)
         meta = json.loads((out / "api.json").read_bytes())
-        for dll, key in [(name, "assemblySha256"), ("Monad.Runtime", "runtimeSha256")]:
+        for dll, key in [(name, "assemblySha256"), ("Give.Runtime", "runtimeSha256")]:
             source = out / (dll + ".dll")
             target = lib / source.name
             require(sha(source) == meta[key].lower(), "incorrect assembly digest")
@@ -102,11 +102,11 @@ def build(work, env, args):
             "trimming or Native AOT warning in build.log")
     jit = work / "jit"
     files = [native, jit / "NativeBench", jit / "NativeBench.dll", *sorted(jit.glob("*.json")),
-             jit / "Shipping.dll", jit / "Kernels.dll", jit / "Monad.Runtime.dll"]
-    require({p.name for p in jit.glob("Monad*.dll")} == {"Monad.Runtime.dll"}, "unexpected DLL dependencies")
+             jit / "Shipping.dll", jit / "Kernels.dll", jit / "Give.Runtime.dll"]
+    require({p.name for p in jit.glob("Give*.dll")} == {"Give.Runtime.dll"}, "unexpected DLL dependencies")
     deps = json.loads((jit / "NativeBench.deps.json").read_bytes())
     info = dict(rid=rid, sdk=sdk("--version"), compiler_sha256=sha(cli), runtime=args.runtime_version,
-                compiler_dependencies={p.name: sha(p) for p in sorted(cli.parent.glob("Monad.*.dll"))},
+                compiler_dependencies={p.name: sha(p) for p in sorted(cli.parent.glob("Give.*.dll"))},
                 native_flags=target, cpu=cpu, adaptive=adaptive,
                 jit_libraries=sorted(deps["libraries"]),
                 native_format=subprocess.check_output(["file", "-b", native], text=True).strip(),
@@ -195,7 +195,7 @@ def run(work, env, args):
         row["median_ns"] = statistics.median(s[key] for s in row["samples"]) / divisor
     sources = [*HERE.glob("*.cs"), *HERE.glob("*.csproj"), *HERE.glob("*.msf"), *HERE.glob("*.json"),
                HERE / "run.py", *SHIPPING.glob("*.msf"), *SHIPPING.glob("*.json")]
-    return dict(schema="monadsharp.nativeaot.v1", source=args.source, exploratory=True, check_only=args.check,
+    return dict(schema="give.nativeaot.v1", source=args.source, exploratory=True, check_only=args.check,
                 utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),
                 build=info, os=platform.system(), release=platform.release(), arch=platform.machine(),
                 protocol=dict(A="warm ns per pair, median of process batch means",
@@ -213,7 +213,7 @@ def main():
     parser.add_argument("--repeat", type=int, default=5)
     parser.add_argument("--source", default="local", help="revision or snapshot label for the report")
     parser.add_argument("--runtime-version", default="10.0.16", help="same .NET 10 servicing release for both targets")
-    parser.add_argument("--library-cli", type=Path, help="use a prebuilt Monad.Library.dll")
+    parser.add_argument("--library-cli", type=Path, help="use a prebuilt Give.Library.dll")
     args = parser.parse_args()
     require(sys.platform in ("darwin", "linux"), "requires macOS or Linux")
     require(args.repeat > 0, "repeat must be positive")

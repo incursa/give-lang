@@ -10,16 +10,16 @@ const path=require('node:path');
 const hash=s=>require('node:crypto').createHash('sha256').update(s).digest('hex');
 
 module.exports=async(api,{box,dir,start,type,price,failure,stop,until,log})=>{
-    const extension=api.extensions.getExtension('incursa.monadsharp-research');
+    const extension=api.extensions.getExtension('incursa.give-research');
     assert(extension && extension.extensionPath.startsWith(path.join(box,'extensions')+path.sep));
     await extension.activate();
     const {show,selected,capture,dispose}=require('./linkedSession.cjs')(api,until);
     const [library,caller,cases]=JSON.parse(fs.readFileSync(path.join(box,'units.json')));
     const file=name=>path.join(dir,name);
-    const cmd=(name,...args)=>api.commands.executeCommand('monadsharp.'+name,...args);
+    const cmd=(name,...args)=>api.commands.executeCommand('give.'+name,...args);
     const project=name=>file(name)+'.json';
     async function create(name,content) {
-        const draft=await api.workspace.openTextDocument({language:'monadsharp',content});
+        const draft=await api.workspace.openTextDocument({language:'give',content});
         await show(draft);
         const destination=api.Uri.file(file(name));
         assert.equal(await cmd('createProject',{destination}),true);

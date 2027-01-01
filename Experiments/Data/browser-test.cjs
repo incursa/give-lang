@@ -11,7 +11,7 @@ const { spawnSync } = require("node:child_process");
 require("../Text/browser.js");
 require("./browser.js");
 
-const driver = path.join(__dirname, "bin/Release/net10.0/Monad.Data.dll");
+const driver = path.join(__dirname, "bin/Release/net10.0/Give.Data.dll");
 function dotnet(args, input, expected = 0) {
     const answer = spawnSync("dotnet", args, { input, maxBuffer: 8_388_608, timeout: 60_000 });
     if (answer.error) throw answer.error;

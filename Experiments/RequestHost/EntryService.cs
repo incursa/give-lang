@@ -6,8 +6,8 @@ using System.Collections.Immutable;
 using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using Monad.Computation;
-using Monad.MapExecution;
+using Give.Computation;
+using Give.MapExecution;
 
 /// <summary>Bounded JSON-lines application host. No domain types or business
 /// calculations are needed to run an entry package. Optional calendar hooks

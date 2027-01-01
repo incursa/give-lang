@@ -123,35 +123,35 @@ def roundtrip(folder, listing, expected=None):
 
 def controls(folder, listing):
     doc = roundtrip(folder, listing, binary())
-    require(ranges.bodies(doc) == ["monad.computation.v8"], "Wrong length body")
+    require(ranges.bodies(doc) == ["give.computation.v8"], "Wrong length body")
     steps = doc["bodies"][0]["exports"][0]["plan"]["steps"]
     actual = [s["activity"] for s in steps[-3:]]
     require([(a["name"], a["inputs"], a["after"]) for a in actual] ==
             [("RecordReady", [5], []), ("CountAppend", [1, 2], [6]), ("CountReplace", [7, 3], [])] and
             all((a["form"], a["effect"], a["type"]) == ("apply", "pure", "int") for a in actual),
             "Length operations or operand order changed")
-    require(ranges.bodies(roundtrip(folder, READY_ONLY)) == ["monad.computation.v8"], "Ready alone")
+    require(ranges.bodies(roundtrip(folder, READY_ONLY)) == ["give.computation.v8"], "Ready alone")
     dormant = roundtrip(folder, DORMANT)
     site = dormant["bodies"][0]["exports"][0]["plan"]["steps"][3]["activity"]
     require(site["guards"] == [2] and site["after"] == [3], "Lost dormant obligations")
-    require(ranges.bodies(roundtrip(folder, ITERATION)) == ["monad.computation.v8", "monad.computation.v1"],
+    require(ranges.bodies(roundtrip(folder, ITERATION)) == ["give.computation.v8", "give.computation.v1"],
             "Private iteration step did not select its own schema")
     linked = roundtrip(folder, LINKED)
     part = linked["library"]["parts"][0]["plan"]
     require(linked["library"]["schema"] == "give.composition.v13" and part["schema"] == "give.scalar.v19"
-            and part["body"]["schema"] == "monad.computation.v8" and ranges.bodies(linked) == ["monad.computation.v1"],
+            and part["body"]["schema"] == "give.computation.v8" and ranges.bodies(linked) == ["give.computation.v1"],
             "Linked step labels")
     roundtrip(folder, SCALAR)
     previous = (HERE / "examples/Ranges.gasm").read_bytes()
     require(convert(folder, "gasm", previous, "gmb", "ranges") == ranges.binary(), "Profile 16 changed")
     mixed = roundtrip(folder, HEADER + ranges.MIXED[len(ranges.HEADER):] + DORMANT[len(HEADER):])
-    require(ranges.bodies(mixed) == ["monad.computation.v7", "monad.computation.v8"], "Mixed profiles")
+    require(ranges.bodies(mixed) == ["give.computation.v7", "give.computation.v8"], "Mixed profiles")
     sibling = roundtrip(folder, HEADER + ranges.LINKED[len(ranges.HEADER):] + DORMANT[len(HEADER):])
     require(sibling["library"]["schema"] == "give.composition.v12" and
             sibling["library"]["parts"][0]["plan"]["schema"] == "give.scalar.v18", "Upgraded sibling")
     combined = change(HEADER + ranges.MIXED[len(ranges.HEADER):], b"  result %9",
                       b"  %10: i32 = count.replace(%8, %7)\n  %11: text = copy(%9) after (%10)\n  result %11")
-    require(ranges.bodies(roundtrip(folder, combined)) == ["monad.computation.v8"], "Mixed operations")
+    require(ranges.bodies(roundtrip(folder, combined)) == ["give.computation.v8"], "Mixed operations")
     for name in (b"CountAppend", b"CountReplace", b"RecordReady"):
         ordinary = ranges.ORDINARY.replace(b"CodePointRange", name)
         old = json.loads(convert(folder, "gasm", ordinary, "json", "owned"))
@@ -179,9 +179,9 @@ def mutations(folder, listing, doc, linked, previous):
     nested = json.dumps(linked).encode()
     for new, old in [(b"give.composition.v13", b"give.composition.v12"),
                      (b"give.scalar.v19", b"give.scalar.v18"),
-                     (b"monad.computation.v8", b"monad.computation.v7")]:
+                     (b"give.computation.v8", b"give.computation.v7")]:
         yield "json", change(nested, new, old), "lengths"
-    yield "json", change(data, b"monad.computation.v8", b"monad.computation.v7"), "lengths"
+    yield "json", change(data, b"give.computation.v8", b"give.computation.v7"), "lengths"
     yield "json", change(data, b'"pure"', b'"read"'), "lengths"
     yield "json", change(data, b"CountReplace", b"CountReplace.int"), "lengths"
     for source, before, after in [

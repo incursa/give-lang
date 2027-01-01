@@ -11,7 +11,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="QueensRules" HintPath="$(LibraryDir)/QueensRules.dll" />
-    <Reference Include="Monad.Runtime" HintPath="$(LibraryDir)/Monad.Runtime.dll" />
+    <Reference Include="Give.Runtime" HintPath="$(LibraryDir)/Give.Runtime.dll" />
     <Reference Include="PrefixSearch" HintPath="$(LibraryDir)/PrefixSearch.dll" />
   </ItemGroup>
 </Project>

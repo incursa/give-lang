@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-using Monad.Computation;
-using Monad.ModelLanguage;
+using Give.Computation;
+using Give.ModelLanguage;
 
 if (args is not ["numeric" or "owned" or "linked" or "text" or "format" or "views" or "loops" or "blocks" or "records" or "primitives" or "characters" or "recovery" or "bytes" or "lines" or "columns" or "ranges" or "lengths" or "folds" or "starts", var input, var output])
 {

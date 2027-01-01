@@ -1,6 +1,6 @@
 # Runtime discovery with bounded plans
 
-Can a finite plan participate in an irregular traversal larger than 256 activities? This experiment builds plans on demand and passes the discovered children back to a host queue. All inputs are generated. The only project dependency is [Monad.Computation](../../Experiments/Computation/Plan.cs).
+Can a finite plan participate in an irregular traversal larger than 256 activities? This experiment builds plans on demand and passes the discovered children back to a host queue. All inputs are generated. The only project dependency is [Give.Computation](../../Experiments/Computation/Plan.cs).
 
 Run both commands from the repository root with .NET 10 and Python 3.10+.
 

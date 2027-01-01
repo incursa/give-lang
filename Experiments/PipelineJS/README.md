@@ -25,9 +25,9 @@ const json = JSON.stringify(result, (_, v) => typeof v === "bigint" ? String(v) 
 
 ## Ordered record pipelines
 
-- **v1** uses `monad.pipeline.v1`, a predicate in `filter` or null, and one `map`. It drains the input.
-- **v2** uses `monad.pipeline.v2` with `stages` and `take` in place of those fields. Each stage contains `kind` equal to `"map"` or `"filter"` and a closed integer map document in `body`. Supply 1–32 stages in execution order, including at least one map.
-- **v3** uses `monad.pipeline.v3` and adds the required field `arithmetic` to **each** stage, including filters. Its value is `"wrap-i32"` or `"checked-i32"`. Earlier schemas reject this field and always wrap.
+- **v1** uses `give.pipeline.v1`, a predicate in `filter` or null, and one `map`. It drains the input.
+- **v2** uses `give.pipeline.v2` with `stages` and `take` in place of those fields. Each stage contains `kind` equal to `"map"` or `"filter"` and a closed integer map document in `body`. Supply 1–32 stages in execution order, including at least one map.
+- **v3** uses `give.pipeline.v3` and adds the required field `arithmetic` to **each** stage, including filters. Its value is `"wrap-i32"` or `"checked-i32"`. Earlier schemas reject this field and always wrap.
 
 The ordered [record contracts](../RecordBcl/README.md) support `Lines.NextBlock`, `Lines.NextLine`, minimum 1 and either `Http.Status` or `Numbers.Int32`. These operations are also available by name in `GivePipeline.operations`. Each sum or histogram counter is a checked signed 64-bit `BigInt`. Histograms have 1–65,536 bins and reject invalid indices.
 
@@ -98,7 +98,7 @@ Both evaluators check signed guards in order, then successful or skipped prerequ
 
 JavaScript validates the document and manages framing, packet headers, slicing, decoding, stage order, filtering, stopping, reduction and output in both modes. In Wasm mode each validated graph, including a byte predicate, gets an import-free module exporting `run(i32) -> i32`. The emitter in `pipeline.js` compiles guards, `after` prerequisites, lazy selections and arithmetic. Checked operations widen to signed i64 and trap if narrowing changes the result. Memo and overflow flags reset on entry, even after a trap. Compilation requires Wasm support and permission to compile modules. There is no automatic fallback.
 
-The wire limit is 3 MiB, the range limit is 8 KiB and each closed `monad.map.v1` body is limited to 1 MiB and 256 slots. Unknown fields, duplicate keys, fractional or exponential numbers, invalid UTF-8 and noncanonical contracts fail preflight. Unreachable slots are validated too. Input must remain stable during execution. This serial, in-memory host does not provide arbitrary callback binding, streaming I/O or cancellation.
+The wire limit is 3 MiB, the range limit is 8 KiB and each closed `give.map.v1` body is limited to 1 MiB and 256 slots. Unknown fields, duplicate keys, fractional or exponential numbers, invalid UTF-8 and noncanonical contracts fail preflight. Unreachable slots are validated too. Input must remain stable during execution. This serial, in-memory host does not provide arbitrary callback binding, streaming I/O or cancellation.
 
 ## Build byte buffers
 

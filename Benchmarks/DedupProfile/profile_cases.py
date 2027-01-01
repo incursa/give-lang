@@ -94,7 +94,7 @@ def main():
                   profile_sha256={p.name: sha(p.read_bytes()) for p in sorted(HERE.iterdir())
                                   if p.suffix in {".cs", ".csproj", ".py", ".sh"}},
                   dll_sha256={n: sha((BIN / n).read_bytes()) for n in
-                              ("DedupProfile.dll", "DedupRules.dll", "Monad.Runtime.dll")}, rows=rows)
+                              ("DedupProfile.dll", "DedupRules.dll", "Give.Runtime.dll")}, rows=rows)
     text = json.dumps(report, indent=2, allow_nan=False)
     if args.out:
         with args.out.open("x") as out:

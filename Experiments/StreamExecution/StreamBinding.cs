@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-using Monad.Computation;
-using Monad.Runtime;
+using Give.Computation;
+using Give.Runtime;
 
-namespace Monad.StreamExecution;
+namespace Give.StreamExecution;
 
 /// <summary>Ordered operations name the declared resource and identify its actual owner.
 /// Operations and owners must remain stable and exclusive to the run through cleanup.</summary>

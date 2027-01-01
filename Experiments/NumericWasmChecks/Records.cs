@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-using Monad.Computation;
-using Monad.Computation.Frozen;
-using Monad.Library;
+using Give.Computation;
+using Give.Computation.Frozen;
+using Give.Library;
 
 internal static partial class TypedChecks
 {
@@ -58,7 +58,7 @@ internal static partial class TypedChecks
         VerifyRecord("slice", Window("ByteAt(Slice(Slice(b, 1, 3), 1, 2), 1)"), buffers);
         VerifyRecord("skipped", Window("if (ByteCount(b) == 0) { 9 } else { b[0] }"), buffers);
         VerifyRecord("large", Window("ByteAt(b, ByteCount(b)-1)"),
-            new byte[Monad.Runtime.Library.MaxUnits + 1], new byte[Monad.Runtime.Library.MaxUnits], new byte[] { 255 });
+            new byte[Give.Runtime.Library.MaxUnits + 1], new byte[Give.Runtime.Library.MaxUnits], new byte[] { 255 });
 
         // One load needs a nonzero offset in private memory. Index 2
         // succeeds for Marks but must fail for Codes and clear all fields.

@@ -11,7 +11,7 @@ const path = require('node:path');
 const base = path.resolve(__dirname,'../../../examples/collections');
 const read = name => fs.readFileSync(path.join(base,name),'utf8');
 function seal() {
-    const cli = path.resolve(__dirname,'../../Library/bin/Release/net10.0/Monad.Library.dll');
+    const cli = path.resolve(__dirname,'../../Library/bin/Release/net10.0/Give.Library.dll');
     const bytes = execFileSync('dotnet',[cli,'pack','Indexes','IndexedDictionary.gv'],{cwd:base});
     const sha256 = createHash('sha256').update(bytes).digest('hex');
     return {text:read('IndexedDictionary.gv'),doc:{uri:'give-module:/'+sha256+'/0.gv.txt'},

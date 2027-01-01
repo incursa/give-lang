@@ -10,7 +10,7 @@ if (!check && args.Length != 0) throw new ArgumentException("Use run.sh [--check
 
 #if ADAPTIVE
 // Keep the original single-worker trial allocation counters comparable.
-using var one = Monad.Runtime.CpuExecution.Limit(1);
+using var one = Give.Runtime.CpuExecution.Limit(1);
 const string emitter = "adaptive";
 #else
 const string emitter = "inline";
@@ -60,7 +60,7 @@ var report = new
         serverGc = GCSettings.IsServerGC, tiered = Environment.GetEnvironmentVariable("DOTNET_TieredCompilation"),
         hz = Stopwatch.Frequency, peakWorkingSetBytes = process.PeakWorkingSet64 > 0 ? process.PeakWorkingSet64 : (long?)null, trialWorkers = 1,
         sdk = Environment.GetEnvironmentVariable("MEMORY_SDK"),
-        rulesSha256 = Hash(typeof(Rules).Assembly.Location), runtimeSha256 = Hash(typeof(Monad.Runtime.Library).Assembly.Location),
+        rulesSha256 = Hash(typeof(Rules).Assembly.Location), runtimeSha256 = Hash(typeof(Give.Runtime.Library).Assembly.Location),
         benchmarkSha256 = Hash(typeof(Trial).Assembly.Location)
     },
     sourceSha256 = sourceHash, manifestSha256 = manifestHash,

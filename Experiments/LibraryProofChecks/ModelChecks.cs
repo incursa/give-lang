@@ -6,7 +6,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
-using Monad.Computation.Proofs;
+using Give.Computation.Proofs;
 
 public static class ProofModelChecks
 {

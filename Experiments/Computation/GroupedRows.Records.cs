@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-namespace Monad.Computation;
+namespace Give.Computation;
 
 public sealed partial class GroupedRows
 {

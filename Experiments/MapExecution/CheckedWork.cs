@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-using Monad.Computation.Frozen;
+using Give.Computation.Frozen;
 
-namespace Monad.MapExecution;
+namespace Give.MapExecution;
 
 /// <summary>Resources reserved by the checked entry scheduler. Counts describe
 /// work in the checked model, independent of native code or CLR object sizes.</summary>

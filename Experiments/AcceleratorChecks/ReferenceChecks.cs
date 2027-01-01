@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-using Monad.AcceleratorHost;
-using Monad.Computation;
-using Monad.MapExecution;
+using Give.AcceleratorHost;
+using Give.Computation;
+using Give.MapExecution;
 
 internal static partial class Checks
 {
@@ -59,7 +59,7 @@ internal static partial class Checks
                 Throws<IterationLimitException>(() => reference.RunChecked(inputs, default, new(visits - 1)));
                 Throws<IterationLimitException>(() => new GraphRunner(plan).Run(inputs, Mode.Cpu, maxIterations: visits - 1));
             }
-            foreach (var branch in plan.Graph.Nodes.Select(n => n.Transform).OfType<Monad.Library.ByteBranch>())
+            foreach (var branch in plan.Graph.Nodes.Select(n => n.Transform).OfType<Give.Library.ByteBranch>())
             {
                 var metal = branch.EmitMetal();
                 Check(metal.NeighborhoodPasses == branch.Passes && metal.ByteOutput &&

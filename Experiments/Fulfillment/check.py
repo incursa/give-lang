@@ -27,7 +27,7 @@ from tempfile import TemporaryDirectory
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-LIB = HERE.parent / "Library/bin/Release/net10.0/Monad.Library.dll"
+LIB = HERE.parent / "Library/bin/Release/net10.0/Give.Library.dll"
 HOST = HERE.parent / "RequestHost/bin/Release/net10.0/RequestHost.dll"
 RUNNER = HERE.parent / "RecordRunner/bin/Release/net10.0/RecordRunner.dll"
 BINARY = "23f34ba9ebad76226f4bbcead7c4a7b0cd73a4d1172e83dc7cbfa18c45425dea"

@@ -3,7 +3,7 @@
 
 using System.Security.Cryptography;
 using System.Text;
-using Monad.Compiler;
+using Give.Compiler;
 
 internal static partial class SemanticAuditChecks
 {

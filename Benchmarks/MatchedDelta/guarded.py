@@ -150,7 +150,7 @@ def labels(oracle):
 
 def run(base):
     lab = LAB/"old" if base is None else base
-    compiler = c.LIBRARY if base is None else lab/"compiler/bin/Library/release/Monad.Library.dll"
+    compiler = c.LIBRARY if base is None else lab/"compiler/bin/Library/release/Give.Library.dll"
     checker = c.OUT/"control/Measure" if base is None else lab/"control/Measure"
     if not checker.exists():
         build(["dotnet", "publish", c.HERE/"Host", *OPTS, "--artifacts-path", lab/"build-control",

@@ -4,7 +4,7 @@
 using System.Globalization;
 using System.Text;
 
-namespace Monad.Computation;
+namespace Give.Computation;
 
 /// <summary>A single binary digit. Boolean values have a different type.</summary>
 public readonly record struct Bit

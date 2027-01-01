@@ -18,7 +18,7 @@ also covers an empty list, one blank item and failed admission of dormant data.
 
 Run `dotnet "$checks" --filter plan-document` in its own process. It disables
 reflection-based JSON serialization and checks the generated metadata for
-`monad.computation.v1` through `v8`. The same checks run with the normal
+`give.computation.v1` through `v8`. The same checks run with the normal
 settings under `--filter independent`.
 
 [PlanDocument](../Computation/PlanDocument.cs) writes verified bodies and

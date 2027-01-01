@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-using Monad.Compiler;
-using static Monad.Compiler.TextKind;
+using Give.Compiler;
+using static Give.Compiler.TextKind;
 
-namespace Monad.DataMemory;
+namespace Give.DataMemory;
 
 internal sealed record Example(string Name, DataGraph Graph, string Source, string? Result)
 {

@@ -5,9 +5,9 @@ using System.Reflection;
 using System.Reflection.Metadata;
 using System.Reflection.PortableExecutable;
 using System.Security.Cryptography;
-using Monad.Computation;
-using Monad.Computation.Frozen;
-using Monad.Library;
+using Give.Computation;
+using Give.Computation.Frozen;
+using Give.Library;
 
 internal static class FrozenCilChecks
 {

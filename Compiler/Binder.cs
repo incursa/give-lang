@@ -4,7 +4,7 @@
 using System.Collections.Immutable;
 using System.Globalization;
 
-namespace Monad.Compiler;
+namespace Give.Compiler;
 
 /// <summary>Bind a syntactically valid file without expanding any calls.</summary>
 public static partial class Binder

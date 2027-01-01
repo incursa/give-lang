@@ -1,4 +1,4 @@
-# MonadSharp Research
+# Give
 
 The extension contains Give code under Apache 2.0. See `LICENSE.txt` and
 `NOTICE.txt` in the extension directory, the Unicode notices in `server` and
@@ -56,7 +56,7 @@ This local VS Code extension requires the .NET 10 runtime on PATH. Open a `.gv` 
 
 ## Give projects
 
-In a trusted local checkout, open `examples/unified/Bill.gv` with its sibling `Bill.gv.json`. Keep the status bar on **Give project · Auto**. Type diagnostics come from the Give v3 binder. Hover over Cost, then choose **Give: Run Give** and enter 12. The JSON result is `"3000"`. Save both files before running. The command uses the checkout’s POSIX `give` launcher and .NET 10 SDK. Planning or execution limits can still reject a well-typed program. Untitled Give and loose `.gv` and `.give` buffers use Give diagnostics in Auto. Use **MonadSharp: Select Profile → Integer** for an intentional legacy **Run Reference** session. `.msf` files keep legacy Auto detection.
+In a trusted local checkout, open `examples/unified/Bill.gv` with its sibling `Bill.gv.json`. Keep the status bar on **Give project · Auto**. Type diagnostics come from the Give v3 binder. Hover over Cost, then choose **Give: Run Give** and enter 12. The JSON result is `"3000"`. Save both files before running. The command uses the checkout’s POSIX `give` launcher and .NET 10 SDK. Planning or execution limits can still reject a well-typed program. Untitled Give and loose `.gv` and `.give` buffers use Give diagnostics in Auto. Use **Give: Select Profile → Integer** for an intentional legacy **Run Reference** session. `.msf` files keep legacy Auto detection.
 
 ### Replay a scalar computation
 
@@ -85,48 +85,48 @@ Use a trusted local checkout. Binding a library grants no access to a provider. 
 ## Legacy program commands
 
 * Hover a function to inspect ordering and possible effects. Use Go to Definition to jump to a declaration.
-* Choose **MonadSharp: Run Reference** to evaluate the file and compare one simulated schedule. All effects are in memory.
-* Choose **MonadSharp: Run with Fault** to fail a selected read, write or opaque call if it is attempted.
-* **MonadSharp: Inspect Flow** shows the static graph. Inputs, guards, success and resource order have different meanings.
-* **MonadSharp: Trace Value** follows explicit operand uses from the selected operation. It includes possible uses on branches, and omits dependencies mediated by storage or external code.
+* Choose **Give: Run Reference** to evaluate the file and compare one simulated schedule. All effects are in memory.
+* Choose **Give: Run with Fault** to fail a selected read, write or opaque call if it is attempted.
+* **Give: Inspect Flow** shows the static graph. Inputs, guards, success and resource order have different meanings.
+* **Give: Trace Value** follows explicit operand uses from the selected operation. It includes possible uses on branches, and omits dependencies mediated by storage or external code.
 
 Completions, parameter hints, references, document symbols, hover and definitions work on the current document. With incomplete source the editor can recover unambiguous names. Correct all diagnostics before running.
 
 ## Choose a profile
 
-Click **MonadSharp · Auto** in the status bar or use **MonadSharp: Select Profile**. Integer enables reference runs and manifest-backed app debugging. Text chooses the straight-line text compiler. Data enables mixed operations, deferred runs and data inspection. Play runs the selected text or data runtime on saved local files. Explicit choices keep the selected analyzer while editing, even without a complete main function. Return to Auto for sibling CLR project discovery. Selections last until the document closes or the server stops.
+Click **Give · Auto** in the status bar or use **Give: Select Profile**. Integer enables reference runs and manifest-backed app debugging. Text chooses the straight-line text compiler. Data enables mixed operations, deferred runs and data inspection. Play runs the selected text or data runtime on saved local files. Explicit choices keep the selected analyzer while editing, even without a complete main function. Return to Auto for sibling CLR project discovery. Selections last until the document closes or the server stops.
 
 ## Run a text program
 
-With the trusted repository open and the .NET 10 SDK installed, open `Experiments/Text/examples/sort.msf`. Choose **MonadSharp: Run Text Program**. Enter a line or select another open text document as input. Results appear beside your saved source in a new untitled document. The editor provides completions and signature help for text, bytes and lines. The text compiler runs locally without a manifest. Graph debugging and reference commands apply to integer programs.
+With the trusted repository open and the .NET 10 SDK installed, open `Experiments/Text/examples/sort.msf`. Choose **Give: Run Text Program**. Enter a line or select another open text document as input. Results appear beside your saved source in a new untitled document. The editor provides completions and signature help for text, bytes and lines. The text compiler runs locally without a manifest. Graph debugging and reference commands apply to integer programs.
 
 ## Inspect a mixed program
 
-Open `Experiments/Data/examples/quote.msf`. Place the cursor on ReadText and choose **MonadSharp: Explain Data Dependencies** for a static view of the current document. Choose **MonadSharp: Inspect Data Program**, enter 4, select Deferred, and use the arrows in **Mixed data trace** to examine earlier events. Select a caller or an operation to locate its expression. The inspector records through completion before showing history. Try 10 to require the supplier. Try 4 with Prefetch to see a cancellation or Eager to observe the unused supplier finish. **Run Text Program** chooses the compiler for your document and opens the full result. Both commands use the trusted checkout's .NET 10 SDK projects. The mixed inspector skips unused work, so discarded transformations may behave differently from a straight-line text run.
+Open `Experiments/Data/examples/quote.msf`. Place the cursor on ReadText and choose **Give: Explain Data Dependencies** for a static view of the current document. Choose **Give: Inspect Data Program**, enter 4, select Deferred, and use the arrows in **Mixed data trace** to examine earlier events. Select a caller or an operation to locate its expression. The inspector records through completion before showing history. Try 10 to require the supplier. Try 4 with Prefetch to see a cancellation or Eager to observe the unused supplier finish. **Run Text Program** chooses the compiler for your document and opens the full result. Both commands use the trusted checkout's .NET 10 SDK projects. The mixed inspector skips unused work, so discarded transformations may behave differently from a straight-line text run.
 
 ## Debug a parallel app
 
 To debug library code, build the brightness example as described in `Experiments/Bcl/README.md`. Set a breakpoint in `Experiments/Bcl/Core.msf` on line 5 and start debugging from `tmp/bcl/brightness.msf`. The call stack follows the original files when their content matches the build.
 
-With the repository root open as a trusted local folder and the .NET 10 SDK on PATH, open `examples/apps/trip.msf`. Set a breakpoint on line 4. Choose **MonadSharp: Debug App** and use Step Into twice. Inspect **Active reads**, then select an earlier event in **Parallel execution**. The call stack shows logical source callers and the scopes describe the whole graph.
+With the repository root open as a trusted local folder and the .NET 10 SDK on PATH, open `examples/apps/trip.msf`. Set a breakpoint on line 4. Choose **Give: Debug App** and use Step Into twice. Inspect **Active reads**, then select an earlier event in **Parallel execution**. The call stack shows logical source callers and the scopes describe the whole graph.
 
-Live stops hold scheduler transitions while provider timers can still progress. Use **MonadSharp: Record and Inspect App** to run once first and avoid changing races. Step Back inspects recorded events without executing writes again. See `Experiments/Editor/DEBUGGING.md` in the checkout for launch settings and limits.
+Live stops hold scheduler transitions while provider timers can still progress. Use **Give: Record and Inspect App** to run once first and avoid changing races. Step Back inspects recorded events without executing writes again. See `Experiments/Editor/DEBUGGING.md` in the checkout for launch settings and limits.
 
 ## Run the calculator
 
-Use desktop VS Code with the **.NET 10 SDK** on PATH. Open the MonadSharp repository root as a local folder. Only trust a checkout whose code you intend to run. The app commands compile and run its `Experiments/Apps` project.
+Use desktop VS Code with the **.NET 10 SDK** on PATH. Open the Give repository root as a local folder. Only trust a checkout whose code you intend to run. The app commands compile and run its `Experiments/Apps` project.
 
-1. Choose **MonadSharp: Open Calculator Sample** or open `examples/apps/calculator.msf`. Keep `calculator.app.json` beside it and save edits to both files. The commands never save for you.
+1. Choose **Give: Open Calculator Sample** or open `examples/apps/calculator.msf`. Keep `calculator.app.json` beside it and save edits to both files. The commands never save for you.
 2. Click **Run Console App** (play icon) in the editor title. Press Enter three times in the integrated terminal for 6 × 7 = 42. Enter Q to quit. Click **Debug App** beside Play to pause on the first read. Both commands also appear in the Command Palette.
-3. Choose **MonadSharp: Open Browser App** to build a fresh copy and open its local `index.html` in your default browser. The extension keeps each temporary site until the session ends. Run the command again after editing.
+3. Choose **Give: Open Browser App** to build a fresh copy and open its local `index.html` in your default browser. The extension keeps each temporary site until the session ends. Run the command again after editing.
 
 Each app needs a matching `<name>.msf` and `<name>.app.json` inside the checkout. The installed extension requires the repository folder to be open. The development launcher also accepts loose files from its own checkout. Remote workspaces and redirected files are unsupported. If the build fails, check the SDK, source and manifest. **Run Reference** remains available for the current buffer without a manifest.
 
 ## Follow a computation
 
-In **input-flow.msf**, right-click inside **read(textBox)** and choose **MonadSharp: Follow Computation**. You can also run it from the Command Palette. If the cursor matches several expanded operations or none, choose a starting operation by its line and call path. Choose **Run without a fault**, **Fail** on an effect, or **Hold** on a read. A fault applies only if the effect is attempted. Press Escape to cancel.
+In **input-flow.msf**, right-click inside **read(textBox)** and choose **Give: Follow Computation**. You can also run it from the Command Palette. If the cursor matches several expanded operations or none, choose a starting operation by its line and call path. Choose **Run without a fault**, **Fail** on an effect, or **Hold** on a read. A fault applies only if the effect is attempted. Press Escape to cancel.
 
-Read **MonadSharp Reference** in the Output panel. The example illustrates three different questions.
+Read **Give Reference** in the Output panel. The example illustrates three different questions.
 
 * **Where is the input used?** The addition on line 21 derives a value. The database write on line 12 forwards its immediate input when successful. The audit write uses a separate constant, so it appears under **Other operations**. Line numbers start at one. An operation can appear several times when different calls expand the same helper.
 * **What happened?** Each operation shows its outcome in one simulated schedule. Try failing the input read. The addition and database write are blocked, and the result is unavailable. A skipped or blocked operation never attempts its effect.
@@ -136,7 +136,7 @@ The report follows possible explicit operand uses. It cannot establish whether c
 
 ## Can a result publish while a read is pending?
 
-Open **branch-return.msf** and put the cursor on `var second`. Choose **MonadSharp: Follow Computation**, then **Hold read remote**. The model leaves that read pending and runs the work that can still proceed.
+Open **branch-return.msf** and put the cursor on `var second`. Choose **Give: Follow Computation**, then **Hold read remote**. The model leaves that read pending and runs the work that can still proceed.
 
 * **Published outputs** shows `result = 1`. **Drain** is incomplete because the read is still pending. A held snapshot has no reference comparison.
 * **Chosen dependency** shows the then operand. The else operand, `main/answer/validated`, is unneeded for this selection. The corresponding check is skipped. The remote read lives outside the branch, so it remains separate work.
@@ -144,12 +144,12 @@ Open **branch-return.msf** and put the cursor on `var second`. Choose **MonadSha
 
 Change `number` from 1 to 10 without saving and repeat. The else arm now needs the read. The check and result stay pending. Run normally to see the modeled read return zero and the check fail. Each command starts a fresh simulation.
 
-For automated use, `vscode.commands.executeCommand('monadsharp.follow', { hold: 'main/second' })` follows the operation under the cursor. Supply at most one of `hold` and `fault`. Pass `{ fault: null }` to run normally without opening the effect picker.
+For automated use, `vscode.commands.executeCommand('give.follow', { hold: 'main/second' })` follows the operation under the cursor. Supply at most one of `hold` and `fault`. Pass `{ fault: null }` to run normally without opening the effect picker.
 
 ## .NET library projects
 
-In a trusted local folder, open an .msf file with exactly one matching sibling .msproj.json. The extension checks the current buffers, including unsaved changes, and presents library diagnostics. Hover a callback to see its C# delegate type, effect and caller path. Choose **MonadSharp: Inspect CLR Calls** to navigate from an export to a call site. No callback runs during inspection. For ordered calls the hover shows the resource, previous slot and how the call contributes to completion. In Dialogue/Rules/Conversation.msf, compare the two ReadLine calls in Meet with the discarded read in Pause. An ordered call on a skipped branch can settle without invoking the provider.
+In a trusted local folder, open an .msf file with exactly one matching sibling .msproj.json. The extension checks the current buffers, including unsaved changes, and presents library diagnostics. Hover a callback to see its C# delegate type, effect and caller path. Choose **Give: Inspect CLR Calls** to navigate from an export to a call site. No callback runs during inspection. For ordered calls the hover shows the resource, previous slot and how the call contributes to completion. In Dialogue/Rules/Conversation.msf, compare the two ReadLine calls in Meet with the discarded read in Pause. An ordered call on a skipped branch can settle without invoking the provider.
 
 Use Go to Definition and Find All References across sibling files. Edits in an open helper update the caller’s diagnostics before saving. Keep up to 256 source files in the manifest directory with at most 1 MiB of combined UTF-8 text. Project imports and nested directories require the CLI. Folders with more than sixteen candidate manifests and ambiguous matches fall back to ordinary program diagnostics. Use the library CLI for larger projects.
 
-In **ResourcePilot/Rules/Cursors.msf**, hover Snapshot and choose **MonadSharp: Inspect CLR Calls**. The call takes labels from slots 3 and 4 but waits for moves 5 and 6 through the left and right groups. The editor can report that a single receiver is required. The host verifies the actual instance bindings when the export is invoked.
+In **ResourcePilot/Rules/Cursors.msf**, hover Snapshot and choose **Give: Inspect CLR Calls**. The call takes labels from slots 3 and 4 but waits for moves 5 and 6 through the left and right groups. The editor can report that a single receiver is required. The host verifies the actual instance bindings when the export is invoked.

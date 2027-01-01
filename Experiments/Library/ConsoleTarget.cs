@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-using Monad.Computation;
-using Monad.MapExecution;
+using Give.Computation;
+using Give.MapExecution;
 
-namespace Monad.Library;
+namespace Give.Library;
 
 /// <summary>Shared instruction selection for compiled Console programs. The
 /// program chooses which expressions to demand. The caller chooses the target.

@@ -51,7 +51,7 @@ public int Get(int n){
 
 function artifacts() {
     const cwd=fs.mkdtempSync(path.join(os.tmpdir(),'give-fixed-fields-'));
-    const cli=path.resolve(__dirname,'../../Library/bin/Release/net10.0/Monad.Library.dll');
+    const cli=path.resolve(__dirname,'../../Library/bin/Release/net10.0/Give.Library.dll');
     const run=(...args)=>execFileSync('dotnet',[cli,...args],{cwd});
     const pins=deps=>deps.flatMap(dep=>['--module',dep.file,dep.pin.sha256]);
     function write(name,text) {

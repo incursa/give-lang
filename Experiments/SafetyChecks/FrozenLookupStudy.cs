@@ -3,10 +3,10 @@
 
 using System.Collections.Immutable;
 using System.Text;
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.Computation.Frozen;
-using Monad.MapExecution;
+using Give.Compiler;
+using Give.Computation;
+using Give.Computation.Frozen;
+using Give.MapExecution;
 
 // A closed question about the compiled FastId Digit entry. No production
 // summaries, solver hooks, execution limits or assumptions on input data.

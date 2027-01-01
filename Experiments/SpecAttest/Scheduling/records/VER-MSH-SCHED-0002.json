@@ -2,7 +2,7 @@
   "artifact_id": "VER-MSH-SCHED-0002",
   "artifact_type": "verification",
   "title": "Permission and failure",
-  "domain": "monadsharp",
+  "domain": "give",
   "status": "planned",
   "owner": "Incursa",
   "verifies": [

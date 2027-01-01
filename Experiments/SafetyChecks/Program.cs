@@ -3,8 +3,8 @@
 
 using System.Collections.Immutable;
 using System.Numerics;
-using Monad.Compiler;
-using Monad.MapExecution;
+using Give.Compiler;
+using Give.MapExecution;
 
 int reports = 0, points = 0, unknowns = 0;
 SafetyRange all = new(int.MinValue, int.MaxValue);

@@ -3,7 +3,7 @@
 
 using System.Collections.Immutable;
 
-namespace Monad.Computation;
+namespace Give.Computation;
 
 // Limit specialization independently of execution. Once exhausted, later
 // operations get full-width intervals and retain all their checks.

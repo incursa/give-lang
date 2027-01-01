@@ -46,7 +46,7 @@ try {
     writeFileSync(join(work, "Test.gv.json"), JSON.stringify({schema: "give.project.v3", source: "Test.gv"}));
     for (const source of [...positive, ...negative]) {
         writeFileSync(join(work, "Test.gv"), source);
-        const oracle = spawnSync("dotnet", [join(experiments, "Library/bin/Release/net10.0/Monad.Library.dll"),
+        const oracle = spawnSync("dotnet", [join(experiments, "Library/bin/Release/net10.0/Give.Library.dll"),
             "project-plan", "Test.gv.json"], {cwd: work, encoding: "utf8"});
         if (oracle.error) throw oracle.error;
         const accepted = positive.includes(source);

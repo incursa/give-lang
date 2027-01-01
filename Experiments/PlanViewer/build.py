@@ -12,7 +12,7 @@ from pathlib import Path
 import re
 
 HERE = Path(__file__).resolve().parent
-VERSIONS = tuple(f"monad.computation.v{n}" for n in range(1, 9))
+VERSIONS = tuple(f"give.computation.v{n}" for n in range(1, 9))
 
 
 def require(ok, message):
@@ -286,7 +286,7 @@ def check_async(cil, plan, live, users):
         require("async" not in cil, "Unexpected asynchronous details")
         return
     if frame and "async" not in cil and cil["reason"] == "async-callback":
-        return  # Original monad.inspect.v1, before sequence selection.
+        return  # Original give.inspect.v1, before sequence selection.
     details = cil["async"]
     ordered = [steps[i-1] for i in sorted(live)]
     ops = [s["activity"] for s in ordered]
@@ -394,7 +394,7 @@ def annotations(info, plan, files):
     if stream is None:
         return
     require("owned" not in stream or name(stream["owned"]), "Invalid owned method")
-    require(stream["schema"] == "monad.stream.v1" and type(stream["invert"]) is bool and
+    require(stream["schema"] == "give.stream.v1" and type(stream["invert"]) is bool and
             stream["method"] == info["name"] + "Stream" and stream["decisions"] == info["name"] + "Decisions" and
             ("owned" not in stream or stream["owned"] == info["name"] + "Owned") and
             (stream["ordering"], stream["lifetime"], stream["release"]) ==
@@ -437,7 +437,7 @@ def annotations(info, plan, files):
 
 
 def validate(data):
-    inspected = data["schema"] == "monad.inspect.v1"
+    inspected = data["schema"] == "give.inspect.v1"
     doc = data["document"] if inspected else data
     entries = doc["exports"]
     require(doc["schema"] in VERSIONS and array(entries, 64) and entries, "Unsupported plan or exports")
@@ -467,9 +467,9 @@ def validate(data):
 
 def check_trace(data, trace):
     """Bind one capture to a verified stream specialization before rendering."""
-    require(data["schema"] == "monad.inspect.v1" and "planSha256" in data,
+    require(data["schema"] == "give.inspect.v1" and "planSha256" in data,
             "Trace overlay needs an inspection with planSha256")
-    require(trace["schema"] == "monad.stream.trace.v1" and trace["planSha256"] == data["planSha256"],
+    require(trace["schema"] == "give.stream.trace.v1" and trace["planSha256"] == data["planSha256"],
             "Trace schema or plan hash mismatch")
     stream = next((e["stream"] for e in data["exports"] if e["name"] == trace["export"]), None)
     require(stream is not None, "Trace export does not match a stream specialization")
@@ -540,7 +540,7 @@ def build(source, target, trace_path=None):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
-    parser.add_argument("--trace", type=Path, help="Measured monad.stream.trace.v1 for this inspection")
+    parser.add_argument("--trace", type=Path, help="Measured give.stream.trace.v1 for this inspection")
     parser.add_argument("-o", "--output", type=Path, default=Path("tmp/view.html"))
     args = parser.parse_args()
     try:

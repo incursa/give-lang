@@ -1,5 +1,5 @@
-#ifndef MONAD_DEDUP_HOOKS_H
-#define MONAD_DEDUP_HOOKS_H
+#ifndef GIVE_DEDUP_HOOKS_H
+#define GIVE_DEDUP_HOOKS_H
 
 /* The Dedup subset of the PARSEC 3.0 instrumentation interface. */
 enum __parsec_benchmark { __parsec_dedup = 3 };

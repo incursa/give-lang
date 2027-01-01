@@ -8,11 +8,11 @@ global using System.Linq;
 using System.Reflection;
 using System.Text;
 using System.Text.Json;
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.Library;
-using Monad.MapExecution;
-using Monad.Runtime;
+using Give.Compiler;
+using Give.Computation;
+using Give.Library;
+using Give.MapExecution;
+using Give.Runtime;
 
 namespace CompilerComparison;
 
@@ -84,7 +84,7 @@ internal static class Seed
             ], 3);
             kernels.Add((name + ".3", plan.Steps[2].Activity));
         }
-        Save("integers.wasm", Monad.PlanWasm.Wasm.Emit(kernels));
+        Save("integers.wasm", Give.PlanWasm.Wasm.Emit(kernels));
 
         var mismatched = new GivePackage([
             new SourceText("namespace Browser; public int main(string s){return Length(s);}", "Wrong.gv"),

@@ -2,11 +2,11 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Collections.Immutable;
-using Monad.Computation;
-using Monad.MapExecution;
-using static Monad.Compiler.SafetyIntervals;
+using Give.Computation;
+using Give.MapExecution;
+using static Give.Compiler.SafetyIntervals;
 
-namespace Monad.Compiler;
+namespace Give.Compiler;
 
 /// <summary>Zero-based formal. Null bounds mean that the actual failed.</summary>
 public sealed record ArgumentDemand(int Index, SafetyRange? Bounds);

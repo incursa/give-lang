@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-using Monad.MapExecution;
+using Give.MapExecution;
 
 internal static partial class BlockLifetimeChecks
 {
@@ -178,7 +178,7 @@ internal static partial class BlockLifetimeChecks
     private static void VerifyLiveWindows(Subject subject, int rows, int width, int expected)
     {
         var loop = subject.Loop;
-        var step = subject.Plan.Functions[Monad.Computation.Iteration.StepName(loop.Name)!];
+        var step = subject.Plan.Functions[Give.Computation.Iteration.StepName(loop.Name)!];
         var plan = LoopCheckpoints.Analyze(loop, step, subject.Plan.Functions);
         int chunks = (rows + plan.Width - 1) / plan.Width;
         var budget = new IterationOptions((1L + width) * rows);

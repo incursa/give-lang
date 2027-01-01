@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Collections.Immutable;
-using Monad.Computation;
+using Give.Computation;
 
-namespace Monad.MapExecution;
+namespace Give.MapExecution;
 
 /// <summary>Source roles distinguish queries from input even when both have a nullary signature.</summary>
 public enum ConsoleRole { Output, Input, Capability, Measurement }

@@ -101,7 +101,7 @@ def check(work, compare):
         raise AssertionError("Expected the pinned Incursa.Types reference corpus")
     cases = [json.loads(row) for row in rows.splitlines()]
     failures = sum(row["failure"] == "Contract" for row in cases)
-    compiler = build(ROOT / "Experiments/Library/Library.csproj", work, "Monad.Library")
+    compiler = build(ROOT / "Experiments/Library/Library.csproj", work, "Give.Library")
     variants = {"original": package(work, compiler, HERE / "Schedule.gv")}
     if compare:
         variants["nested"] = package(work, compiler, HERE / "Nested/Schedule.gv")

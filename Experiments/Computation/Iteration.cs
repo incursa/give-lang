@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-namespace Monad.Computation;
+namespace Give.Computation;
 
 /// <summary>Finite, interruptible iteration. A caller supplies a count, a signed range, a byte
 /// sequence or text, the initial state and references to outer values. The step receives

@@ -3,10 +3,10 @@
 
 using System.Text;
 using System.Text.Json;
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.MapExecution;
-using Monad.Runtime;
+using Give.Compiler;
+using Give.Computation;
+using Give.MapExecution;
+using Give.Runtime;
 
 const string Header = "namespace Lesson; import Give.Console; ";
 static GiveAnalysis Analyze(string source) =>
@@ -59,6 +59,8 @@ static EntryPackage App(string body) => Compile(Header + "public int main(){" + 
 var legacyBytes = File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Legacy.json"));
 var legacy = Compile("namespace Legacy; import Give.Console; public int main(text value){Console.WriteLine(value);return 3;}");
 Require(legacy.Write().AsSpan().SequenceEqual(legacyBytes.AsSpan().TrimEnd((byte)'\n')), "Legacy model changed");
+var foreignBody = Encoding.UTF8.GetString(legacyBytes).Replace("give.computation.v1", "other.computation.v1", StringComparison.Ordinal);
+Reject(() => EntryPackage.Read(Encoding.UTF8.GetBytes(foreignBody)));
 Check(EntryPackage.Read(legacyBytes), [], "Zoë\r\n\n", 3, args: ["Zoë\r\n"]);
 Check(App("""
     Console.Write("A");

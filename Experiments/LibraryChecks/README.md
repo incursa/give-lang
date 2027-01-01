@@ -6,7 +6,7 @@ Run from the repository root with Python 3.10+ and the .NET 10 SDK.
 python3 Experiments/LibraryChecks/check.py
 ```
 
-The script builds the [library CLI](../Library/Library.csproj) in Release and assembles a fresh three-project fixture under `tmp/`. It adds two generated limit cases to [Exports.msf](Exports.msf), [Helpers.msf](Helpers.msf) and [Validation.msf](Validation.msf). The CLI checks and publishes that project. The test copies only `Parcel.dll` and `Monad.Runtime.dll` into a separate [C# consumer](Consumer.csproj.in) with file references. The test relocates the executable, its two JSON host files and both DLLs before deleting the temporary build tree. It runs the consumer with only those files and the test data. Assembly checks confirm the two DLLs load locally and their other dependencies resolve from the shared .NET runtime.
+The script builds the [library CLI](../Library/Library.csproj) in Release and assembles a fresh three-project fixture under `tmp/`. It adds two generated limit cases to [Exports.msf](Exports.msf), [Helpers.msf](Helpers.msf) and [Validation.msf](Validation.msf). The CLI checks and publishes that project. The test copies only `Parcel.dll` and `Give.Runtime.dll` into a separate [C# consumer](Consumer.csproj.in) with file references. The test relocates the executable, its two JSON host files and both DLLs before deleting the temporary build tree. It runs the consumer with only those files and the test data. Assembly checks confirm the two DLLs load locally and their other dependencies resolve from the shared .NET runtime.
 
 ## What the checks establish
 

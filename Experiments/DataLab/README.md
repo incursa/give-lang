@@ -48,7 +48,7 @@ Every supplier uses the same rate, delay and failure setting. Changing examples 
 The JSON follows the CLI `inspect` shape with `source`, `graph`, `demand`, `report` and `explanations`. Each explanation has an event index, node ID, English reason and direct dependency IDs. Indices are zero-based in the file and one-based in the slider. Guard polarity and success edges remain in the graph. Select lists its predicate and chosen operand when known. The browser derives the reasons from event prefixes and typed edges, using the exact integer predicate previews. The CLI records its reasons during execution. A predicate can still explain a skipped branch after its value has been released, even at Live 0. Compare them on a concrete run with
 
 ~~~sh
-printf 4 | dotnet Experiments/Data/bin/Release/net10.0/Monad.Data.dll inspect \
+printf 4 | dotnet Experiments/Data/bin/Release/net10.0/Give.Data.dll inspect \
     Experiments/DataLab/examples/outside.msf --rate bad --delay 900 --demand eager
 ~~~
 

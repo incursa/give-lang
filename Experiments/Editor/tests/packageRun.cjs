@@ -51,17 +51,17 @@ async function protocol(session) {
         async function open(file) {
             const doc = {uri:pathToFileURL(file).href,version:1};
             docs.push(doc);
-            await session.sendNotification('textDocument/didOpen',{textDocument:{...doc,languageId:'monadsharp',text:fs.readFileSync(file,'utf8')}});
-            if (fs.existsSync(file+'.json')) await session.sendRequest('monadsharp/giveProject',{
+            await session.sendNotification('textDocument/didOpen',{textDocument:{...doc,languageId:'give',text:fs.readFileSync(file,'utf8')}});
+            if (fs.existsSync(file+'.json')) await session.sendRequest('give/giveProject',{
                 textDocument:doc,manifest:fs.readFileSync(file+'.json','utf8')});
         }
         for (const file of sources) await open(file);
         const pins = modules.map(({file,sha256}) => ({sha256,bytes:fs.readFileSync(file).toString('base64')}));
-        const bind = (items = pins) => session.sendRequest('monadsharp/givePackage',{
+        const bind = (items = pins) => session.sendRequest('give/givePackage',{
             textDocuments:docs, library:{modules:items,recordEntries:[entry]}});
         const {id,valid} = await bind();
         assert.equal(valid,true);
-        const run = (textDocuments = docs) => session.sendRequest('monadsharp/givePackagePlan',{textDocuments,id});
+        const run = (textDocuments = docs) => session.sendRequest('give/givePackagePlan',{textDocuments,id});
         const original = await run();
         assert.deepEqual(original.entries,[entry]);
         const expected = await give('package','--record-entry',entry,...modules.flatMap(m=>['--module',m.file,m.sha256]),...sources);
@@ -90,7 +90,7 @@ async function protocol(session) {
         await open(path.join(dir,'Characters.gv'));
         const source = await bind([]);
         assert.equal(source.valid,true);
-        const editable = () => session.sendRequest('monadsharp/givePackagePlan',{textDocuments:docs,id:source.id});
+        const editable = () => session.sendRequest('give/givePackagePlan',{textDocuments:docs,id:source.id});
         const before = await editable();
         const library = fs.readFileSync(integers,'utf8');
         await change(library.replace('TryParseInt64(', 'BadName('),docs[3]);

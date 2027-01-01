@@ -3,7 +3,7 @@
 
 using System.Collections.Immutable;
 
-namespace Monad.Compiler;
+namespace Give.Compiler;
 
 /// <summary>Slot 0 is the source text. Other IDs are one-based and topologically ordered.
 /// Inputs carry values, After requires successful settlement and Guards are signed
@@ -17,7 +17,7 @@ public sealed record DataNode(int Id, string Op, TextKind Kind, ImmutableArray<i
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public string? Text { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public Monad.Computation.ByteConstant? Bytes { get; init; }
+    public Give.Computation.ByteConstant? Bytes { get; init; }
     public string? Resource { get; init; }
 }
 

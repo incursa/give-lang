@@ -1,16 +1,16 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-using static Monad.Library.WasmEncoding;
-using Pixel = Monad.Library.ByteTransform.Expr;
+using static Give.Library.WasmEncoding;
+using Pixel = Give.Library.ByteTransform.Expr;
 
-namespace Monad.Library;
+namespace Give.Library;
 
 public static partial class NumericWasm
 {
     private sealed partial class Writer
     {
-        private const int MaxBytes = Monad.Runtime.Library.MaxUnits;
+        private const int MaxBytes = Give.Runtime.Library.MaxUnits;
 
         private void ClearPrivate(int bytes)
         {

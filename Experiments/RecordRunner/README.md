@@ -73,7 +73,7 @@ Replace the body with `return Sum(Take(Decode(input, Numbers.Int32), 2));` to ob
 
 In v2 projects, Map, Filter and CountWhere check signed Int32 intermediates throughout the helper, including nested calls. Request modular arithmetic with WrappingMap, WrappingFilter or WrappingCountWhere for that operation only. CheckedMap and CheckedFilter remain valid. V1 projects retain their wrapping defaults. Plan bounds are checked in v2 regardless of stage options. Add, subtract, multiply and the minimum signed integer divided by −1 can overflow. Remainder in the last case is zero. Division and remainder by zero fail in either mode. A failing operation in an undemanded arm stays dormant. Sums and histogram counters use checked Int64. This feature does not promote an entire expression to 64 bits.
 
-For example, replacing `Map(kept, Shift)` in [Case.gv](../../Benchmarks/Jq/Case.gv) with `CheckedMap(kept, Shift)` makes input 1073741824 fail at multiplication. The original wraps and produces 2147483635. A v2 records project or a checked stage in v1 selects `monad.pipeline.v3`, with an explicit `arithmetic` field of `wrap-i32` or `checked-i32` on each stage. Existing v1 and v2 plans retain their behavior.
+For example, replacing `Map(kept, Shift)` in [Case.gv](../../Benchmarks/Jq/Case.gv) with `CheckedMap(kept, Shift)` makes input 1073741824 fail at multiplication. The original wraps and produces 2147483635. A v2 records project or a checked stage in v1 selects `give.pipeline.v3`, with an explicit `arithmetic` field of `wrap-i32` or `checked-i32` on each stage. Existing v1 and v2 plans retain their behavior.
 
 ## Fixed-width byte segments
 
@@ -89,7 +89,7 @@ An `indexed main(bytes input)` starts with `Segments(input, width)` for a width 
 
 [SegmentPlan](../Computation/SegmentPlan.cs) specifies `give.segments.v1`, the `Give.Segments.Fixed.v1` provider, `borrowed-call` ownership and `reject-demanded` tail policy. The plan carries no machine-specific worker choices. The [provider](../RecordBcl/Segments.cs) owns framing, the [runtime](../Runtime/SegmentExecution.cs) owns the synchronous per-slice reduction and output cap, and the host owns input and serialization. The execution path is sequential regardless of the requested worker ceiling. A custom provider must obey the contract, including synchronous invocation, stable bytes, cancellation and immediate stopping. A matching name cannot establish those properties.
 
-`./give compile --target cil` emits SegmentPipeline.dll and Monad.Runtime.dll. [SegmentHost](../../Benchmarks/Discovery/SegmentHost/) shows how to bind the provider and call the generated method. See the [portable JS and Wasm reader](../PipelineJS/) for the independent execution path.
+`./give compile --target cil` emits SegmentPipeline.dll and Give.Runtime.dll. [SegmentHost](../../Benchmarks/Discovery/SegmentHost/) shows how to bind the provider and call the generated method. See the [portable JS and Wasm reader](../PipelineJS/) for the independent execution path.
 
 ## Variable payloads and publication
 

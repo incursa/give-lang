@@ -88,7 +88,7 @@ For CLI reproducibility and malformed module checks, run
 
 ```sh
 dotnet build Experiments/Library -c Release -m:2
-python3 -B Experiments/LanguageChecks/modules.py Experiments/Library/bin/Release/net10.0/Monad.Library.dll
+python3 -B Experiments/LanguageChecks/modules.py Experiments/Library/bin/Release/net10.0/Give.Library.dll
 ```
 
 ## Explicit namespaces in give.module.v4

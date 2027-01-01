@@ -9,6 +9,6 @@
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="Parcel" HintPath="lib/Parcel.dll" />
-    <Reference Include="Monad.Runtime" HintPath="lib/Monad.Runtime.dll" />
+    <Reference Include="Give.Runtime" HintPath="lib/Give.Runtime.dll" />
   </ItemGroup>
 </Project>

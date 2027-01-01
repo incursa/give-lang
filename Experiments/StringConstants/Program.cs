@@ -6,9 +6,9 @@ using System.Globalization;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.MapExecution;
+using Give.Compiler;
+using Give.Computation;
+using Give.MapExecution;
 
 // Give source adapter and execution control for the isolated literal experiment.
 // No trial opcodes, providers or schema versions enter a production reader.

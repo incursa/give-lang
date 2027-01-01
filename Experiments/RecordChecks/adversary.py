@@ -47,7 +47,7 @@ def check(dll, folder):
 
     # Check graph shape and helper precedence without using a renderer or running the pipeline.
     total = run("sum", "\ufeff" + SUM.replace("\n", "\r\n"))
-    assert total["schema"] == "monad.pipeline.v1" and total["reduction"] == "sum"
+    assert total["schema"] == "give.pipeline.v1" and total["reduction"] == "sum"
     assert total["bins"] == 1 and total["filter"] is None
     assert total["decode"]["name"] == "Numbers.Int32" and total["range"]["order"] == "input"
     item = total["map"]["item"]["exports"][0]["plan"]
@@ -91,7 +91,7 @@ def check(dll, folder):
     for count in (0, 1, 2147483647):
         prefix = SUM.replace("return Sum(out)", f"var prefix = Take(out, {count}); return Sum(prefix)")
         limited = run("take", prefix)
-        assert limited["schema"] == "monad.pipeline.v2" and limited["take"] == count
+        assert limited["schema"] == "give.pipeline.v2" and limited["take"] == count
     for count in (32, 33):
         chain = "var a0 = Map(rows, F);"
         chain += "".join(f"var a{i} = Filter(a{i-1}, F);" for i in range(1, count))

@@ -36,7 +36,7 @@ function checkRawGrammar() {
 checkRawGrammar();
 {
     const {patterns} = require('../client/grammar.json');
-    const token = new RegExp('^' + patterns.find(p=>p.name==='constant.numeric.monadsharp').match + '$','u');
+    const token = new RegExp('^' + patterns.find(p=>p.name==='constant.numeric.give').match + '$','u');
     for (const n of ['0xF0_FF','0x_FFu','0b_01','1_000_000','18446744073709551615UL','0b10_01','0xFFu','42lU']) assert(token.test(n),n);
     const character = patterns.find(p=>p.name==='string.quoted.single.give');
     const escape = new RegExp('^'+character.patterns[0].match+'$','u');
@@ -44,7 +44,7 @@ checkRawGrammar();
 }
 
 async function test() {
-    const child = spawn('dotnet',[path.resolve(__dirname,'../client/server/Monad.LanguageServer.dll')],
+    const child = spawn('dotnet',[path.resolve(__dirname,'../client/server/Give.LanguageServer.dll')],
         {stdio:['pipe','pipe','inherit']});
     const exit = once(child,'exit');
     const session = rpc.createMessageConnection(new rpc.StreamMessageReader(child.stdout),new rpc.StreamMessageWriter(child.stdin));
@@ -53,7 +53,7 @@ async function test() {
     session.listen();
     let textDocument;
     const example = file => fs.readFileSync(path.resolve(__dirname,'../../../examples/unified',file),'utf8');
-    const request = (method,extra={}) => session.sendRequest('monadsharp/'+method,{textDocument,...extra});
+    const request = (method,extra={}) => session.sendRequest('give/'+method,{textDocument,...extra});
     const query = (method,character) => session.sendRequest('textDocument/'+method,{textDocument,position:{line:0,character}});
     async function diagnostics(action) {
         const next = once(updates,'update');
@@ -94,7 +94,7 @@ async function test() {
             const source = file+'.gv';
             textDocument = {uri:'file:///offline/'+source,version:1};
             await diagnostics(()=>session.sendNotification('textDocument/didOpen',{
-                textDocument:{...textDocument,languageId:'monadsharp',text:example(source)}
+                textDocument:{...textDocument,languageId:'give',text:example(source)}
             }));
             assert.deepEqual(await attach(example(source+'.json')),[],file);
             assert.equal(await request('profile'),'give');
@@ -660,10 +660,10 @@ async function test() {
             textDocument = {uri:'file:///offline/'+name+'.gv',version:1};
             docs.push(textDocument);
             await diagnostics(()=>session.sendNotification('textDocument/didOpen',{
-                textDocument:{...textDocument,languageId:'monadsharp',text}
+                textDocument:{...textDocument,languageId:'give',text}
             }));
         }
-        const pack = await session.sendRequest('monadsharp/givePackage',{textDocuments:docs});
+        const pack = await session.sendRequest('give/givePackage',{textDocuments:docs});
         assert(pack.valid);
         const client = files[2][1];
         const label = client.indexOf('Label("x")');
@@ -675,7 +675,7 @@ async function test() {
         assert.equal((await query('definition',prefix+1)).uri,docs[1].uri);
         assert.match((await query('hover',prefix+1)).contents.value,/const text Prefix$/);
         assert.equal((await query('completion',prefix)).find(i=>i.label==='Prefix').kind,21);
-        await session.sendRequest('monadsharp/givePackage',{textDocuments:[]});
+        await session.sendRequest('give/givePackage',{textDocuments:[]});
         beginGroup('constant and template projects');
         await require('./constants.cjs')(session, updates, beginGroup);
         beginGroup('member and application projects');

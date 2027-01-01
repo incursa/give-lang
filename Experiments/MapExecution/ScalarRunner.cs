@@ -1,13 +1,13 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-using Monad.Computation;
-using Monad.Computation.Frozen;
+using Give.Computation;
+using Give.Computation.Frozen;
 using System.Text;
 using System.Runtime.CompilerServices;
-using Bcl = Monad.Runtime.Library;
+using Bcl = Give.Runtime.Library;
 
-namespace Monad.MapExecution;
+namespace Give.MapExecution;
 
 public sealed record PublishedResult(int Error, object? Value)
 {

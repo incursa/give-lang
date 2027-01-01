@@ -2,7 +2,7 @@
   "artifact_id": "VER-MSH-APPS-0005",
   "artifact_type": "verification",
   "title": "Retained and ordinary inputs",
-  "domain": "monadsharp",
+  "domain": "give",
   "status": "planned",
   "owner": "Incursa",
   "verifies": [

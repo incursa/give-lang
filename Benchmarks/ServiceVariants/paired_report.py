@@ -90,11 +90,11 @@ Source b100aebbecf4087dd3efb3c330590678d808e6d5. Both arms use seq. Only the can
 
 {" → ".join(pins["patches"])}
 
-| Build | MatchedFlows.dll | Monad.Runtime.dll |
+| Build | MatchedFlows.dll | Give.Runtime.dll |
 | --- | --- | --- |""")
     for b in ("baseline", "candidate"):
         files = pins["builds"][b]["files"]
-        print(f'| {b} | {files["jit/MatchedFlows.dll"]} | {files["jit/Monad.Runtime.dll"]} |')
+        print(f'| {b} | {files["jit/MatchedFlows.dll"]} | {files["jit/Give.Runtime.dll"]} |')
     print(f"""
 Manifest SHA-256 {manifest}. Bundle SHA-256 {digest}.
 

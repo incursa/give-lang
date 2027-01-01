@@ -16,7 +16,7 @@ import subprocess
 from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[2]
-LIB = ROOT / "Experiments/Library/bin/Release/net10.0/Monad.Library.dll"
+LIB = ROOT / "Experiments/Library/bin/Release/net10.0/Give.Library.dll"
 HOST = ROOT / "Experiments/RequestHost/bin/Release/net10.0/RequestHost.dll"
 TIERS = (100000, 500000, 1000000)
 SHIPPING = ("Pickup", "Local", "Mail", "Express")

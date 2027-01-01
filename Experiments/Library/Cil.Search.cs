@@ -3,10 +3,10 @@
 
 using System.Reflection;
 using System.Reflection.Emit;
-using Monad.Computation;
-using Monad.Runtime;
+using Give.Computation;
+using Give.Runtime;
 
-namespace Monad.Library;
+namespace Give.Library;
 
 public static partial class Cil
 {
@@ -19,7 +19,7 @@ public static partial class Cil
         var assembly = new PersistedAssemblyBuilder(
             new AssemblyName("PrefixSearch") { Version = new Version(1, 0, 0, 0) }, typeof(object).Assembly);
         var module = assembly.DefineDynamicModule("PrefixSearch.dll");
-        var api = module.DefineType("Monad.Generated.PrefixSearch",
+        var api = module.DefineType("Give.Generated.PrefixSearch",
             TypeAttributes.Public | TypeAttributes.Abstract | TypeAttributes.Sealed, Contract(typeof(object)));
         const MethodAttributes local = MethodAttributes.Private | MethodAttributes.Static;
 

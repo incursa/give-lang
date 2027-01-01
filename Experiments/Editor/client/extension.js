@@ -27,7 +27,7 @@ async function activate(context) {
 async function start(context,folder) {
     folder?.check();
     const { LanguageClient, State } = require('vscode-languageclient/node');
-    const output = vscode.window.createOutputChannel('MonadSharp Reference');
+    const output = vscode.window.createOutputChannel('Give Reference');
     context.subscriptions.push(output);
     if (folder) {
         const status = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left,10);
@@ -38,13 +38,13 @@ async function start(context,folder) {
         output.appendLine('Give local folder · ' + folder.runtime + ' · ' + folder.tools);
     }
     const library = require('./library').setup(vscode, context, () => client);
-    const option = 'monadsharp.embeddedLanguages.enabled';
+    const option = 'give.embeddedLanguages.enabled';
     const enabled = () => vscode.workspace.getConfiguration().get(option, true);
-    client = new LanguageClient('monadsharp', 'MonadSharp', {
-        command: folder?.runtime ?? 'dotnet', args: [context.asAbsolutePath('server/Monad.LanguageServer.dll')],
+    client = new LanguageClient('give', 'Give', {
+        command: folder?.runtime ?? 'dotnet', args: [context.asAbsolutePath('server/Give.LanguageServer.dll')],
         ...(folder && {options:{cwd:folder.server}})
     }, { initializationOptions: () => ({ embeddedLanguages: enabled() }),
-        middleware: {handleDiagnostics:library.handleDiagnostics}, documentSelector: [{ language: 'monadsharp' }] });
+        middleware: {handleDiagnostics:library.handleDiagnostics}, documentSelector: [{ language: 'give' }] });
     await registerAppButtons(vscode, context);
     require('./debug').register(vscode, context, appPaths, commandEditor);
     const dataTrace = require('./dataTrace').setup(vscode, context);
@@ -52,7 +52,7 @@ async function start(context,folder) {
     context.subscriptions.push(vscode.workspace.onDidChangeConfiguration(event => {
         if (event.affectsConfiguration(option) && client.state === State.Running)
             return client.sendNotification('workspace/didChangeConfiguration', {
-                settings: { monadsharp: { embeddedLanguages: { enabled: enabled() } } }
+                settings: { give: { embeddedLanguages: { enabled: enabled() } } }
             });
     }));
     const division = require('./divisionSafety').register(vscode, context, client);
@@ -67,7 +67,7 @@ async function start(context,folder) {
     });
     await require('./give').setup(vscode, context, client, update, appPaths, commandEditor, State.Running, safety);
     if (folder) closeHttp = await require('./httpDebug').register(vscode,context,folder);
-    context.subscriptions.push(vscode.commands.registerCommand('monadsharp.openCalculator', async () => {
+    context.subscriptions.push(vscode.commands.registerCommand('give.openCalculator', async () => {
         try {
             const folder = vscode.workspace.workspaceFolders?.[0];
             const root = folder?.uri.fsPath ?? path.resolve(context.extensionPath, '../../..');
@@ -76,20 +76,20 @@ async function start(context,folder) {
             await vscode.window.showTextDocument(uri);
             return uri.toString();
         } catch (error) {
-            vscode.window.showErrorMessage('MonadSharp · ' + error.message);
+            vscode.window.showErrorMessage('Give · ' + error.message);
         }
     }));
     context.subscriptions.push(vscode.languages.registerCompletionItemProvider(
-        { language: 'monadsharp', scheme: 'file' }, {
+        { language: 'give', scheme: 'file' }, {
             provideCompletionItems: (doc, pos, token) => resourceNames(context, doc, pos, token)
         }, '.'));
 
     for (const action of ['run', 'fault', 'flow', 'trace', 'follow', 'runText', 'inspectData', 'explainData', 'explainLibrary', 'runConsoleApp', 'openBrowserApp']) {
-        context.subscriptions.push(vscode.commands.registerCommand('monadsharp.' + action, async options => {
+        context.subscriptions.push(vscode.commands.registerCommand('give.' + action, async options => {
             try {
                 const editor = commandEditor(options);
-                if (!editor || editor.document.languageId !== 'monadsharp')
-                    throw new Error('Open a MonadSharp file first.');
+                if (!editor || editor.document.languageId !== 'give')
+                    throw new Error('Open a Give file first.');
                 const accepted = action === 'explainLibrary' ? ['auto'] :
                     action === 'inspectData' || action === 'explainData' ? ['data'] :
                     action === 'runText' ? ['text','data'] : ['integer'];
@@ -99,7 +99,7 @@ async function start(context,folder) {
                 if (action === 'inspectData' || action === 'runText') {
                     const doc = editor.document;
                     const version = doc.version;
-                    const profile = await client.sendRequest('monadsharp/profile', {
+                    const profile = await client.sendRequest('give/profile', {
                         textDocument: { uri: doc.uri.toString(), version, selection: profiles.selection(doc) }
                     });
                     check();
@@ -113,12 +113,12 @@ async function start(context,folder) {
                 if (action === 'runConsoleApp') return await launchApp(vscode, context, editor.document, false);
                 if (action === 'openBrowserApp') {
                     return await vscode.window.withProgress({
-                        location: vscode.ProgressLocation.Notification, title: 'MonadSharp · Building browser app'
+                        location: vscode.ProgressLocation.Notification, title: 'Give · Building browser app'
                     }, () => launchApp(vscode, context, editor.document, true));
                 }
                 return await execute(editor, action, output, options);
             } catch (e) {
-                vscode.window.showErrorMessage('MonadSharp · ' + e.message);
+                vscode.window.showErrorMessage('Give · ' + e.message);
             }
         }));
     }
@@ -142,7 +142,7 @@ function registerAppButtons(api, context) {
         const files = new Set();
         if (api.workspace.isTrusted) {
             for (const { document: doc } of api.window.visibleTextEditors) {
-                if (doc.languageId !== 'monadsharp' || doc.uri.scheme !== 'file') continue;
+                if (doc.languageId !== 'give' || doc.uri.scheme !== 'file') continue;
                 try {
                     await appPaths(api, context, doc, { allowEdits: true });
                     files.add(doc.uri.fsPath);
@@ -152,14 +152,14 @@ function registerAppButtons(api, context) {
                 if (request !== revision) return;
             }
         }
-        return api.commands.executeCommand('setContext', 'monadsharp.appFiles', [...files]);
+        return api.commands.executeCommand('setContext', 'give.appFiles', [...files]);
     }
     const manifests = api.workspace.createFileSystemWatcher('**/*.app.json', false, true, false);
     context.subscriptions.push(manifests, manifests.onDidCreate(refresh), manifests.onDidDelete(refresh),
         api.window.onDidChangeVisibleTextEditors(refresh), api.workspace.onDidChangeWorkspaceFolders(refresh),
         api.workspace.onDidGrantWorkspaceTrust(refresh),
         api.workspace.onDidSaveTextDocument(doc => {
-            if (doc.languageId === 'monadsharp' || doc.uri.fsPath.endsWith('.app.json')) return refresh();
+            if (doc.languageId === 'give' || doc.uri.fsPath.endsWith('.app.json')) return refresh();
         }));
     return refresh();
 }
@@ -171,7 +171,7 @@ async function resourceNames(context, doc, pos, token) {
     const version = doc.version;
     try {
         const check = profiles.guard(doc, 'integer');
-        const kind = await client.sendRequest('monadsharp/hostArgument', {
+        const kind = await client.sendRequest('give/hostArgument', {
             textDocument: { uri: doc.uri.toString(), version },
             position: { line: pos.line, character: pos.character }
         }, token);
@@ -201,7 +201,7 @@ async function appPaths(api, context, doc, { allowEdits = false, textProgram = f
     if (folderSession.get(context))
         throw new Error('In Folder Replay, use Give: Bind Library Consumer and Give: Replay Linked Scalar. ' +
             'Use the terminal to publish HTTP.');
-    if (!api.workspace.isTrusted) throw new Error('App commands require a trusted MonadSharp checkout.');
+    if (!api.workspace.isTrusted) throw new Error('App commands require a trusted Give checkout.');
     if (api.env.remoteName || doc.uri.scheme !== 'file' || doc.uri.authority || doc.isUntitled ||
         !['.gv', '.give', '.msf'].includes(path.extname(doc.uri.fsPath).toLowerCase()))
         throw new Error('Open a saved local .gv file to launch an app.');
@@ -214,7 +214,7 @@ async function appPaths(api, context, doc, { allowEdits = false, textProgram = f
     // extension needs an explicit workspace folder for the repository root.
     const root = folder?.uri.scheme === 'file' ? folder.uri.fsPath :
         development && !api.workspace.workspaceFolders?.length ? checkout : null;
-    const outside = 'Open the MonadSharp repository root as a trusted folder and select an app inside it.';
+    const outside = 'Open the Give repository root as a trusted folder and select an app inside it.';
     if (!root) throw new Error(outside);
     const relative = path.relative(root, doc.uri.fsPath);
     if (path.isAbsolute(relative) || relative === '..' || relative.startsWith('..' + path.sep))
@@ -226,12 +226,12 @@ async function appPaths(api, context, doc, { allowEdits = false, textProgram = f
     const manifest = relative.slice(0, -path.extname(relative).length) + '.app.json';
     const project = path.join(cwd, 'Experiments', 'Apps');
     const marker = path.join(cwd, 'Experiments', 'Editor', 'client', 'package.json');
-    if (!await regularFile(path.join(cwd, 'Monad.csproj')) ||
-        !await regularFile(path.join(cwd, 'Compiler', 'Monad.Compiler.csproj')) ||
+    if (!await regularFile(path.join(cwd, 'Give.csproj')) ||
+        !await regularFile(path.join(cwd, 'Compiler', 'Give.Compiler.csproj')) ||
         !await regularFile(marker))
         throw new Error(outside);
     const identity = JSON.parse(await fs.readFile(marker, 'utf8'));
-    if (identity.publisher !== 'incursa' || identity.name !== 'monadsharp-research') throw new Error(outside);
+    if (identity.publisher !== 'incursa' || identity.name !== 'give-research') throw new Error(outside);
     if (newProject && newSource) {
         const dir = path.dirname(source);
         if (await fs.realpath(dir) !== dir || !(await fs.stat(dir)).isDirectory())
@@ -249,14 +249,14 @@ async function appPaths(api, context, doc, { allowEdits = false, textProgram = f
     if (textProgram) {
         const projectName = textProgram === 'Data' ? 'Data' : 'Text';
         if (!await regularFile(path.join(cwd, 'Experiments', projectName, projectName + '.csproj')))
-            throw new Error('Expected the local MonadSharp ' + projectName + ' project.');
+            throw new Error('Expected the local Give ' + projectName + ' project.');
         return { cwd, source };
     }
     if (!await regularFile(path.join(cwd, manifest)))
         throw new Error('Expected an adjacent ' + path.basename(manifest) + ' file.');
     const projects = (await fs.readdir(project).catch(() => [])).filter(name => name.endsWith('.csproj'));
     if (projects.length !== 1 || !await regularFile(path.join(project, projects[0])))
-        throw new Error('Expected one local .NET project in Experiments/Apps. Check the MonadSharp checkout.');
+        throw new Error('Expected one local .NET project in Experiments/Apps. Check the Give checkout.');
     return { cwd, source, manifest: path.join(root, manifest) };
 }
 
@@ -287,21 +287,21 @@ async function launchApp(api, context, doc, browser, executeFile = execFile) {
         checkSaved();
         // dotnet itself is the terminal process. No shell command or task auto-save.
         const terminal = api.window.createTerminal({
-            name: 'MonadSharp · ' + path.basename(source), cwd, isTransient: true,
+            name: 'Give · ' + path.basename(source), cwd, isTransient: true,
             shellPath: 'dotnet', shellArgs: [...args, 'run', source]
         });
         const closed = api.window.onDidCloseTerminal(t => {
             if (t !== terminal) return;
             closed.dispose();
             if (t.exitStatus?.code)
-                api.window.showErrorMessage('MonadSharp · Console app exited with code ' + t.exitStatus.code +
+                api.window.showErrorMessage('Give · Console app exited with code ' + t.exitStatus.code +
                     '. Check the build and app inputs.');
         });
         terminal.show();
         return;
     }
 
-    const temp = await fs.mkdtemp(path.join(await fs.realpath(os.tmpdir()), 'monadsharp-app-'));
+    const temp = await fs.mkdtemp(path.join(await fs.realpath(os.tmpdir()), 'give-app-'));
     const output = path.join(temp, 'site');
     const cleanup = () => fs.rm(temp, { recursive: true, force: true });
     let opened = false;
@@ -344,7 +344,7 @@ async function execute(editor, action, output, options) {
         selection:profiles.selection(doc) };
     const request = async (method, extra = {}) => {
         check();
-        const result = await client.sendRequest('monadsharp/' + method, { textDocument, ...extra });
+        const result = await client.sendRequest('give/' + method, { textDocument, ...extra });
         check();
         if (doc.isClosed || doc.version !== textDocument.version ||
             result.version !== textDocument.version || result.uri !== textDocument.uri)

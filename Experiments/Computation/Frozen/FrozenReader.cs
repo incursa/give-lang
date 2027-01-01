@@ -6,7 +6,7 @@ using System.Collections.Immutable;
 using System.Security.Cryptography;
 using System.Text;
 
-namespace Monad.Computation.Frozen;
+namespace Give.Computation.Frozen;
 
 /// <summary>One checked scalar body and all its external bytes bindings. Pin must
 /// be approved independently. Creation itself authorizes no invocation.</summary>

@@ -3,7 +3,7 @@
 
 using System.Globalization;
 
-namespace Monad.Apps;
+namespace Give.Apps;
 
 internal static class Program
 {

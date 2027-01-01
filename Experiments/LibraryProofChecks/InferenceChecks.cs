@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Collections.Immutable;
-using Monad.Computation.Proofs;
+using Give.Computation.Proofs;
 
 public static class InferenceChecks
 {

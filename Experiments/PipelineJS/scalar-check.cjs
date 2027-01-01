@@ -11,7 +11,7 @@ function graph(activities, result = activities.length) {
         previous: null
     }));
     const plan = { steps, roots: [result], result };
-    return { schema: "give.scalar.v1", body: { schema: "monad.computation.v1", exports: [{ name: "main", plan }] } };
+    return { schema: "give.scalar.v1", body: { schema: "give.computation.v1", exports: [{ name: "main", plan }] } };
 }
 const op = (name, type, ...inputs) => ({
     name, type, inputs, form: name === "Select" ? "select" : "apply", literal: null
@@ -134,7 +134,7 @@ assert.throws(() => run([...deep, c(0)]));
 const wire = JSON.stringify(graph([c(7)]));
 for (const invalid of [
     wire + "[]", "\uFEFF" + wire, wire.slice(1), wire.replace("give.scalar.v1", "give.scalar.v2"),
-    wire.replace("monad.computation.v1", "monad.computation.v2"), wire.replace("main", "other"),
+    wire.replace("give.computation.v1", "give.computation.v2"), wire.replace("main", "other"),
     wire.replace('"body":', '"b\\u006fdy":null,"body":'), wire.replace('"previous":null', '"previous":1'),
     wire.replace('"previous":null', '"previous":null,"extra":null'), wire.replace(',"previous":null', ""),
     wire.replace('"roots":[1]', '"roots":[]'), wire.replace('"roots":[1]', '"roots":[1,1]'),
@@ -634,7 +634,7 @@ const literalText = text => ({ name:"Text", type:"text", form:"constant", inputs
 function v9(items, result) {
     const doc = graph(items, result);
     doc.schema = "give.scalar.v9";
-    doc.body.schema = "monad.computation.v3";
+    doc.body.schema = "give.computation.v3";
     return doc;
 }
 for (const sample of ["", "e\u0301", "é", "\ufeff💡\0\r\n", "\ufffd"]) {

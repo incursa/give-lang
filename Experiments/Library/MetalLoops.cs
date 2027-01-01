@@ -2,11 +2,11 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text;
-using Monad.Computation;
-using LoopValue = Monad.Library.ArrayLoops.Node;
-using Expr = Monad.Library.ByteTransform.Expr;
+using Give.Computation;
+using LoopValue = Give.Library.ArrayLoops.Node;
+using Expr = Give.Library.ByteTransform.Expr;
 
-namespace Monad.Library;
+namespace Give.Library;
 
 /// <summary>Prove a split on the expanded package, before device selection.
 /// The input is a single immutable byte buffer. All stages use the same

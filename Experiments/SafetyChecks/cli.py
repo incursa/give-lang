@@ -10,7 +10,7 @@ import subprocess
 from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[2]
-CLI = ROOT / "Experiments/Library/bin/Release/net10.0/Monad.Library.dll"
+CLI = ROOT / "Experiments/Library/bin/Release/net10.0/Give.Library.dll"
 DIVISION = ROOT / "Experiments/TotalityCases/Division.gv"
 MIN, MAX = -(1 << 31), (1 << 31) - 1
 

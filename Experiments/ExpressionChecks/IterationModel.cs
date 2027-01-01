@@ -3,8 +3,8 @@
 
 using System.Collections.Immutable;
 using System.Text;
-using Monad.Computation;
-using Monad.MapExecution;
+using Give.Computation;
+using Give.MapExecution;
 
 // No Give frontend. This is also the reference model for the compiler's loops.
 internal static class IterationModel

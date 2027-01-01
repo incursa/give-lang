@@ -37,14 +37,14 @@ def session(server, snapshots):
         doc = {"uri": URI, "version": version}
         if version == 1:
             messages.append({"method": "textDocument/didOpen", "params": {
-                "textDocument": {**doc, "languageId": "monadsharp", "text": source}}})
+                "textDocument": {**doc, "languageId": "give", "text": source}}})
         else:
             messages.append({"method": "textDocument/didChange", "params": {
                 "textDocument": doc, "contentChanges": [{"text": source}]}})
         if version == 2:
-            messages.append({"id": "stale", "method": "monadsharp/explainLibrary", "params": {
+            messages.append({"id": "stale", "method": "give/explainLibrary", "params": {
                 "textDocument": {**doc, "version": 1}, "manifest": manifest}})
-        messages.append({"id": version, "method": "monadsharp/explainLibrary",
+        messages.append({"id": version, "method": "give/explainLibrary",
                          "params": {"textDocument": doc, "manifest": manifest}})
     messages.extend([{"method": "textDocument/didClose", "params": {"textDocument": {"uri": URI}}},
                      {"id": "stop", "method": "shutdown"}, {"method": "exit"}])

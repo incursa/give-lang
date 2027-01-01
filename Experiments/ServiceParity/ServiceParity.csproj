@@ -9,7 +9,7 @@
   <ItemGroup>
     <Compile Remove="Dual/**/*.cs" />
     <Reference Include="Quoting" HintPath="$(RuleDir)/Quoting.dll" />
-    <Reference Include="Monad.Runtime" HintPath="$(RuleDir)/Monad.Runtime.dll" />
+    <Reference Include="Give.Runtime" HintPath="$(RuleDir)/Give.Runtime.dll" />
     <None Include="$(RuleDir)/api.json" Link="api.json" CopyToOutputDirectory="Always" />
   </ItemGroup>
 </Project>

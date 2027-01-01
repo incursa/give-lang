@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-using Monad.MapExecution;
+using Give.MapExecution;
 
-namespace Monad.Compiler;
+namespace Give.Compiler;
 
 /// <summary>Policy for all required initializers in one source snapshot.
 /// Zero forbids the corresponding kind of work. This never changes a model
@@ -40,7 +40,7 @@ internal sealed class ConstantBuild
         limits.Validate();
         cancellation.ThrowIfCancellationRequested();
         Meter = new(new(limits.Slots, limits.Iterations, limits.DataBytes), limits.OutputBytes,
-            Monad.Computation.TextConstants.MaxBodyBytes);
+            Give.Computation.TextConstants.MaxBodyBytes);
         Cancellation = cancellation;
     }
 

@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Collections.Immutable;
-using Monad.Computation;
+using Give.Computation;
 
-namespace Monad.Compiler;
+namespace Give.Compiler;
 
 /// <summary>Types before and after argument conversion. Instance receivers occupy slot zero.</summary>
 public sealed record GiveArgumentInfo(string Type, string ParameterType, bool IsReceiver);

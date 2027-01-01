@@ -9,7 +9,7 @@ import sys
 
 from check import DLL, ROOT, check, columns, run, verify
 
-LIBRARY = ROOT / "Experiments/Library/bin/Release/net10.0/Monad.Library.dll"
+LIBRARY = ROOT / "Experiments/Library/bin/Release/net10.0/Give.Library.dll"
 
 
 def compare(out, name, before, after, status=0):

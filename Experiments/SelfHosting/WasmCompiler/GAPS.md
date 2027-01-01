@@ -249,7 +249,7 @@ For a small repro, save the Give snippet as `Probe.gv`. Use the following
 commands from the checkout root. On Windows, redirect native output to preserve the package bytes.
 
 ```powershell
-$library = (Resolve-Path 'Experiments/Library/bin/Release/net10.0/Monad.Library.dll').Path
+$library = (Resolve-Path 'Experiments/Library/bin/Release/net10.0/Give.Library.dll').Path
 $probe = (Resolve-Path 'Probe.gv').Path
 $plan = Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid().ToString() + '.json')
 $process = Start-Process dotnet -ArgumentList @("`"$library`"", 'package', '--entry', 'Probe.main', "`"$probe`"") -RedirectStandardOutput $plan -WindowStyle Hidden -Wait -PassThru
@@ -313,7 +313,7 @@ and an output byte buffer. The host must keep those values intact.
 - PlanWasm expects a computation document. Passing the compiler's
   `give.entries.v20` to `Experiments/PlanWasm/Program.cs:17` fails during
   deserialization in `Experiments/Computation/PlanDocument.cs:147`.
-  The error reads `The JSON value could not be converted to Monad.Computation.PlanDocument+Export. Path: $.exports[0] | LineNumber: 0 | BytePositionInLine: 54.`
+  The error reads `The JSON value could not be converted to Give.Computation.PlanDocument+Export. Path: $.exports[0] | LineNumber: 0 | BytePositionInLine: 54.`
   The entries document names its exports with strings. Extracting just the
   verified entry's plan with `PlanDocument.Write` reaches the operation check
   in `Experiments/PlanWasm/Program.cs:26` and fails with

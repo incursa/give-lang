@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-using LoopValue = Monad.Library.ArrayLoops.Node;
+using LoopValue = Give.Library.ArrayLoops.Node;
 
-namespace Monad.Library;
+namespace Give.Library;
 
 // Legality depends only on the checked graph. Targets may tighten the code
 // size and minimum trip count budgets, never relax the arithmetic proof.

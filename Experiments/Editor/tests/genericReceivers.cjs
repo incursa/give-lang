@@ -32,7 +32,7 @@ public int main(int n){
 function pack(text) {
     const cwd=fs.mkdtempSync(path.join(os.tmpdir(),'give-receivers-'));
     try {
-        const cli=path.resolve(__dirname,'../../Library/bin/Release/net10.0/Monad.Library.dll');
+        const cli=path.resolve(__dirname,'../../Library/bin/Release/net10.0/Give.Library.dll');
         fs.writeFileSync(path.join(cwd,'Lib.gv'),text);
         fs.writeFileSync(path.join(cwd,'Lib.gv.json'),JSON.stringify({schema:'give.project.v3',source:'Lib.gv'}));
         const raw=execFileSync('dotnet',[cli,'pack','Wrappers','Lib.gv'],{cwd});

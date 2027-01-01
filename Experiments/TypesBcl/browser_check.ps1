@@ -19,9 +19,9 @@ if (!$PSBoundParameters.ContainsKey('CompilerDirectory')) {
 }
 $root = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $compiler = (Resolve-Path -LiteralPath $CompilerDirectory).Path
-$library = Join-Path $root 'Experiments/Library/bin/Release/net10.0/Monad.Library.dll'
+$library = Join-Path $root 'Experiments/Library/bin/Release/net10.0/Give.Library.dll'
 $hostDll = Join-Path $root 'Experiments/RequestHost/bin/Release/net10.0/RequestHost.dll'
-$emitter = Join-Path $root 'Experiments/PlanWasm/bin/Release/net10.0/Monad.PlanWasm.dll'
+$emitter = Join-Path $root 'Experiments/PlanWasm/bin/Release/net10.0/Give.PlanWasm.dll'
 $binary = Join-Path $PSScriptRoot 'Binary'
 $text = Join-Path $PSScriptRoot 'ScalarText'
 $utf8 = [Text.UTF8Encoding]::new($false, $true)
@@ -53,9 +53,9 @@ function Write-BrowserTargets($Names, $Backend, [bool]$Standalone) {
         Select-Object -First 1
     if (!$framework) { throw 'Install the net10.0 targeting pack.' }
     $bin = Split-Path $library
-    $runtime = Join-Path $bin 'Monad.Library.runtimeconfig.json'
+    $runtime = Join-Path $bin 'Give.Library.runtimeconfig.json'
     $refs = @((Get-ChildItem (Join-Path $framework.FullName 'ref/net10.0/*.dll')).FullName)
-    $assemblies = Get-Item -LiteralPath "$bin/Monad.Computation.dll","$bin/Monad.Runtime.dll"
+    $assemblies = Get-Item -LiteralPath "$bin/Give.Computation.dll","$bin/Give.Runtime.dll"
     foreach ($assembly in $assemblies) {
         $refs += $assembly.FullName
         [IO.File]::WriteAllBytes((Join-Path $build $assembly.Name), [IO.File]::ReadAllBytes($assembly.FullName))
@@ -91,7 +91,7 @@ function Write-IntegerKernels {
         }
         @{name=$op; plan=@{steps=$steps; result=3; roots=@(3)}}
     }
-    $doc = @{schema='monad.computation.v1'; exports=$exports}
+    $doc = @{schema='give.computation.v1'; exports=$exports}
     $json = ConvertTo-Json -InputObject $doc -Depth 10 -Compress
     [IO.File]::WriteAllBytes("$work/integers.json", $utf8.GetBytes($json))
     dotnet $emitter build "$work/integers.json" "$work/integers.wasm"

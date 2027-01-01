@@ -13,26 +13,26 @@ const profiles = require('../client/profile');
 // collected any contexts. A draft must never default to Run Reference.
 function menus() {
     const {commands,menus} = require('../client/package.json').contributes;
-    const command = (list,id)=>list.find(c=>c.command==='monadsharp.'+id);
+    const command = (list,id)=>list.find(c=>c.command==='give.'+id);
     const title = menus['editor/title'];
     const create = command(commands,'createProject');
     assert.equal(create.title,'Give: Create or Save as Give Project');
     assert.equal(command(title,'createProject').when,create.enablement);
     assert(create.enablement.includes('resourceScheme == untitled && resourceExtname != .msf'));
     assert(create.enablement.includes('resourceExtname == .gv || resourceExtname == .give'));
-    for (const key of ['isWorkspaceTrusted','!remoteName','resourcePath not in monadsharp.giveFiles',
-        'resourcePath not in monadsharp.overrideFiles']) assert(create.enablement.includes(key));
+    for (const key of ['isWorkspaceTrusted','!remoteName','resourcePath not in give.projectFiles',
+        'resourcePath not in give.overrideFiles']) assert(create.enablement.includes(key));
     for (const list of [title,commands,menus.commandPalette]) {
         const run = command(list,'run');
         const condition = run.when ?? run.enablement;
-        assert(condition.includes('(resourceExtname == .msf || resourcePath in monadsharp.overrideFiles)'));
-        assert(condition.includes('resourcePath not in monadsharp.giveFiles'));
+        assert(condition.includes('(resourceExtname == .msf || resourcePath in give.overrideFiles)'));
+        assert(condition.includes('resourcePath not in give.projectFiles'));
     }
     for (const id of ['runGive','replayGive','replayGiveBuild','replayGiveRun']) {
         const enabled = command(commands,id).enablement;
-        const target = id === 'runGive' ? 'runnableGiveFiles' :
-            id === 'replayGiveBuild' ? 'buildGiveFiles' : id === 'replayGiveRun' ? 'runHistoryGiveFiles' : 'standaloneGiveFiles';
-        assert.equal(enabled,'isWorkspaceTrusted && resourcePath in monadsharp.' + target);
+        const target = id === 'runGive' ? 'runnableFiles' :
+            id === 'replayGiveBuild' ? 'buildFiles' : id === 'replayGiveRun' ? 'runHistoryFiles' : 'standaloneFiles';
+        assert.equal(enabled,'isWorkspaceTrusted && resourcePath in give.' + target);
         assert(command(title,id).when.includes(enabled));
     }
 }
@@ -57,7 +57,7 @@ class Uri {
 }
 function document(uri,text) {
     const isUntitled = uri.scheme === 'untitled';
-    return {uri,isUntitled,isDirty:isUntitled,languageId:'monadsharp',fileName:uri.fsPath,
+    return {uri,isUntitled,isDirty:isUntitled,languageId:'give',fileName:uri.fsPath,
         version:1,getText:()=>text};
 }
 
@@ -131,7 +131,7 @@ async function test(dir) {
     assert.deepEqual(JSON.parse(manifest),{schema:'give.project.v3',source:'Copy.gv'});
     profiles.projects.set(saved,manifest);
     const client = {sendRequest:async(method,params)=>{
-        assert.equal(method,'monadsharp/profile');
+        assert.equal(method,'give/profile');
         assert.equal(params.expectedManifest,manifest);
         return {inputs:1,consoleApp:true};
     }};
@@ -163,7 +163,7 @@ async function test(dir) {
     assert.equal(await failed.result,undefined);
     assert.match(errors.pop(),/Build failed/);
     assert.deepEqual(choices.pop(),['Show Problems','Retry Run']);
-    assert.deepEqual(actions.pop(),['monadsharp.runGive',saved.uri]);
+    assert.deepEqual(actions.pop(),['give.runGive',saved.uri]);
     answer = 'Show Problems';
     const late = await start();
     ++saved.version;
@@ -188,7 +188,7 @@ async function races(dir) {
     await fs.writeFile(doc.fileName,doc.getText());
     const replies = [];
     const client = {sendRequest(method,params) {
-        assert.equal(method,'monadsharp/giveProject');
+        assert.equal(method,'give/giveProject');
         return new Promise(resolve=>replies.push({resolve,manifest:params.manifest}));
     }};
     const snapshots = [];

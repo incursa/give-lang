@@ -7,13 +7,13 @@ using System.Reflection.Metadata.Ecma335;
 using System.Reflection.PortableExecutable;
 using System.Security.Cryptography;
 
-namespace Monad.Apps;
+namespace Give.Apps;
 
 /// <summary>Emits the arithmetic for a verified app graph. The host schedules nodes,
 /// supplies values (including the selected input), performs I/O and records failures.</summary>
 public static class Cil
 {
-    /// <summary>Build a .NET library exposing Monad.Generated.App.Eval(int index, int a, int b).</summary>
+    /// <summary>Build a .NET library exposing Give.Generated.App.Eval(int index, int a, int b).</summary>
     public static byte[] Emit(Flow graph)
     {
         ArgumentNullException.ThrowIfNull(graph);
@@ -85,7 +85,7 @@ public static class Cil
         var bodies = new BlobBuilder();
         int offset = new MethodBodyStreamEncoder(bodies).AddMethodBody(il, maxStack: 2);
         // Hash the encoded method after the switch and branch targets have been fixed up.
-        var name = "Monad.Generated.App." + Convert.ToHexString(SHA256.HashData(bodies.ToArray()));
+        var name = "Give.Generated.App." + Convert.ToHexString(SHA256.HashData(bodies.ToArray()));
         var metadata = new MetadataBuilder();
         var mvid = metadata.ReserveGuid();
         metadata.AddModule(0, metadata.GetOrAddString(name + ".dll"), mvid.Handle, default, default);
@@ -116,7 +116,7 @@ public static class Cil
         metadata.AddTypeDefinition(TypeAttributes.NotPublic, default, metadata.GetOrAddString("<Module>"),
             default, field, method);
         metadata.AddTypeDefinition(TypeAttributes.Public | TypeAttributes.Abstract | TypeAttributes.Sealed,
-            metadata.GetOrAddString("Monad.Generated"), metadata.GetOrAddString("App"),
+            metadata.GetOrAddString("Give.Generated"), metadata.GetOrAddString("App"),
             objectType, field, method);
 
         var pe = new ManagedPEBuilder(PEHeaderBuilder.CreateLibraryHeader(), new MetadataRootBuilder(metadata),

@@ -1,20 +1,20 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-#r "Monad.Computation.dll"
-#r "Monad.Runtime.dll"
-#r "Monad.MapExecution.dll"
-#r "Monad.Compiler.dll"
+#r "Give.Computation.dll"
+#r "Give.Runtime.dll"
+#r "Give.MapExecution.dll"
+#r "Give.Compiler.dll"
 #r "MetalHost.dll"
 
 open System
 open System.Collections.Immutable
 open System.IO
 open System.Threading
-open Monad.Compiler
-open Monad.Computation
-open Monad.MapExecution
-open Monad.MetalHost
+open Give.Compiler
+open Give.Computation
+open Give.MapExecution
+open Give.MetalHost
 
 // This is an external caller. In particular, the CLI entry point never
 // runs to initialize the Metal bridge or to translate the input.

@@ -4,7 +4,7 @@ After building the Library and ModelLanguage/Tool projects, run the following ch
 
 ```sh
 python3 -B Experiments/ModelLanguage/Checks/source_roundtrip.py \
-  Experiments/Library/bin/Release/net10.0/Monad.Library.dll \
+  Experiments/Library/bin/Release/net10.0/Give.Library.dll \
   Experiments/ModelLanguage/Tool/bin/Release/net10.0/ModelTool.dll
 ```
 

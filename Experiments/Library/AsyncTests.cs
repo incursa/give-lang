@@ -2,11 +2,11 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Reflection;
-using Monad.Compiler;
-using Monad.Runtime;
-using Operation = Monad.Runtime.ResourceMethod<System.Func<int, System.Threading.CancellationToken, System.Threading.Tasks.Task<int>>>;
+using Give.Compiler;
+using Give.Runtime;
+using Operation = Give.Runtime.ResourceMethod<System.Func<int, System.Threading.CancellationToken, System.Threading.Tasks.Task<int>>>;
 
-namespace Monad.Library;
+namespace Give.Library;
 
 internal static partial class AsyncTests
 {

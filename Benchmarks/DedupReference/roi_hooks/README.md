@@ -16,7 +16,7 @@ bin/serial-roi -c -p -t 1 -i inputs/mixed.dat -o serial.ddp
 bin/pthreads-roi -c -p -t 2 -i inputs/mixed.dat -o parallel.ddp
 ```
 
-Each successful encode emits one line to stderr, formatted as `MONAD_ROI {"wall_ns":123,"cpu_ns":456}` with measured integers. Keep stderr separate from the ordinary PARSEC banner on stdout. A separate `-u` decode has its own ROI line. Check the exit code and archive before using any sample. The build manifest is `tmp/dedup-reference/roi-build.json`.
+Each successful encode emits one line to stderr, formatted as `GIVE_ROI {"wall_ns":123,"cpu_ns":456}` with measured integers. Keep stderr separate from the ordinary PARSEC banner on stdout. A separate `-u` decode has its own ROI line. Check the exit code and archive before using any sample. The build manifest is `tmp/dedup-reference/roi-build.json`.
 
 ## Boundaries
 

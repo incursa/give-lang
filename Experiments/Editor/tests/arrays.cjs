@@ -14,7 +14,7 @@ function sealedLibrary(library,client) {
     const root = path.resolve(__dirname,'../../..');
     const dir = fs.mkdtempSync(path.join(root,'tmp/editor-arrays.'));
     try {
-        const cli = path.join(root,'Experiments/Library/bin/Release/net10.0/Monad.Library.dll');
+        const cli = path.join(root,'Experiments/Library/bin/Release/net10.0/Give.Library.dll');
         const compile = (...args) => execFileSync('dotnet',[cli,...args],{cwd:dir});
         fs.writeFileSync(path.join(dir,'Tools.gv'),library);
         fs.writeFileSync(path.join(dir,'Buyer.gv'),client);

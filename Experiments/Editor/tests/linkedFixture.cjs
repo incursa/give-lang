@@ -11,7 +11,7 @@ const {pathToFileURL} = require('node:url');
 const {register} = require('../client/giveReplay');
 
 function compile(...args) {
-    const tool = path.join(__dirname,'../client/server/tools/Monad.Library.dll');
+    const tool = path.join(__dirname,'../client/server/tools/Give.Library.dll');
     const input = args[0] === 'linked-trace' ? args.pop() : '';
     return execFileSync('dotnet',[tool,...args],{input,encoding:'utf8'});
 }

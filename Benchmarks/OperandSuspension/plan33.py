@@ -80,8 +80,8 @@ def check_graph(info, api):
 def inspect(root):
     """Use on a previously authorized build directory only. Never load the DLLs."""
     path = root/"flows"
-    runtime = digest(path/"Monad.Runtime.dll")
-    require(digest(root/"build/bin/Library/release/Monad.Runtime.dll") == runtime, "runtime copy")
+    runtime = digest(path/"Give.Runtime.dll")
+    require(digest(root/"build/bin/Library/release/Give.Runtime.dll") == runtime, "runtime copy")
     require(digest(path/"MatchedFlows.dll") == a.prior.FLOW, "service byte drift")
     require(digest(root/"flows.json") == a.INSPECTION, "inspection drift")
     api = json.loads((path/"api.json").read_bytes())
@@ -89,7 +89,7 @@ def inspect(root):
     require(api.pop("runtimeSha256").lower() == runtime and api["assemblySha256"].lower() == a.prior.FLOW
             and sha(encode(api)) == API, "API binding")
     return dict(runtime=runtime, assembly=a.prior.FLOW, inspection=a.INSPECTION,
-                api=digest(path/"api.json"), compiler=digest(root/"build/bin/Library/release/Monad.Library.dll"))
+                api=digest(path/"api.json"), compiler=digest(root/"build/bin/Library/release/Give.Library.dll"))
 
 
 def proposal():

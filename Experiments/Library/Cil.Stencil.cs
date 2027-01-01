@@ -4,12 +4,12 @@
 using System.Reflection;
 using System.Reflection.Emit;
 using System.Runtime.Intrinsics;
-using Expr = Monad.Library.ByteTransform.Expr;
+using Expr = Give.Library.ByteTransform.Expr;
 using Bytes = System.Runtime.Intrinsics.Vector128<byte>;
 using Signed = System.Runtime.Intrinsics.Vector128<short>;
 using static System.Reflection.Emit.OpCodes;
 
-namespace Monad.Library;
+namespace Give.Library;
 
 public static partial class Cil
 {

@@ -3,7 +3,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using Dedup;
-using Monad.Runtime;
+using Give.Runtime;
 
 static void Require(bool ok, string message)
 {
@@ -18,7 +18,7 @@ using var document = JsonDocument.Parse(plan);
 using var inspect = JsonDocument.Parse(File.ReadAllBytes(FileAt("inspect.json")));
 using var api = JsonDocument.Parse(File.ReadAllBytes(FileAt("lib/api.json")));
 var root = inspect.RootElement;
-Require(root.GetProperty("schema").GetString() == "monad.inspect.v1" &&
+Require(root.GetProperty("schema").GetString() == "give.inspect.v1" &&
     root.GetProperty("planSha256").GetString() == digest &&
     JsonElement.DeepEquals(document.RootElement, root.GetProperty("document")), "Plan and inspect disagree.");
 static string Hash(string path) => Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path)));

@@ -3,7 +3,7 @@
 
 using System.Collections.Immutable;
 
-namespace Monad.Compiler;
+namespace Give.Compiler;
 
 /// <summary>Type-check the entire text profile before expanding main into a bounded slot plan.</summary>
 public static class TextCompiler

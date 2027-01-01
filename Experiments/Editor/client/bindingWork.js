@@ -8,7 +8,7 @@ const {randomUUID} = require('node:crypto');
 const {selectWork,selectedFiles} = require('./linkedReplay');
 const runner = require('./giveRunner');
 
-const view = 'monadsharp.boundWork';
+const view = 'give.boundWork';
 const expired = 'Bound work expired. Check the saved files, bind again and choose the batch.';
 const list = items=>items.join(', ') || 'none';
 // The CLI accepts decimal strings with leading zeroes. Never round long
@@ -249,7 +249,7 @@ function register(api,context,appPaths) {
         }
     }
 
-    const command=(name,f)=>api.commands.registerCommand('monadsharp.'+name,f);
+    const command=(name,f)=>api.commands.registerCommand('give.'+name,f);
     context.subscriptions.push(changed,api.window.registerTreeDataProvider(view,provider),
         command('inspectGiveWork',(uri,workers)=>start(false,uri,workers)),
         command('runGiveWork',(uri,workers)=>start(true,uri,workers)),

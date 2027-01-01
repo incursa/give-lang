@@ -1,11 +1,11 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-using static Monad.Library.WasmEncoding;
-using Monad.Computation;
-using Monad.Computation.Frozen;
+using static Give.Library.WasmEncoding;
+using Give.Computation;
+using Give.Computation.Frozen;
 
-namespace Monad.Library;
+namespace Give.Library;
 
 /// <summary>Import-free WebAssembly with a multi-value (status, payload)
 /// result. Numeric tables use private, fixed-size memory. Only an explicit

@@ -1,4 +1,4 @@
-# Compile a MonadSharp library for C#
+# Compile a Give library for C#
 
 Explore the [offline plan viewer](../PlanViewer/) with source-free plan JSON or run `inspect PROJECT [--stream EXPORT]` in the library CLI for source links and compiler decisions. The preview ZIP includes ready-to-open pages under `Plans/`. The [scalar CIL decision](Cil.md#inspect-the-emitted-method) records the body, its reason and any inlining request. CPU scheduling is a separate decision.
 
@@ -23,7 +23,7 @@ dotnet run -c Release --project Experiments/Library -- build "$project" "$out"
 | File | Purpose |
 | --- | --- |
 | Shipping.dll | Public static methods on Acme.Shipping, emitted directly as CIL |
-| Monad.Runtime.dll | Shared validation, text, codec and arithmetic operations |
+| Give.Runtime.dll | Shared validation, text, codec and arithmetic operations |
 | Shipping.xml | Optional CLR documentation for exported methods with adjacent plain-text `///` summaries |
 | api.json | Export names, kinds, declaration locations, expanded dependencies and SHA-256 hashes of the DLLs |
 
@@ -34,7 +34,7 @@ Reference both DLLs as shown in [Dispatch.csproj](../Interop/Consumer/Dispatch.c
 Use `map-plan PROJECT ITEM` to write a unary map document, then
 `build-map PLAN.json FRESH_DIRECTORY` to compile the document alone.
 For a fused filter, map and reduction, see [record pipelines](../PipelineChecks/).
-`Monad.Generated.IntegerMap.Run(int[] items, CancellationToken token)`
+`Give.Generated.IntegerMap.Run(int[] items, CancellationToken token)`
 reads a stable array, allocates a separate result and executes the ordered
 loop directly in CIL. Cancellation throws without publishing the result.
 The backend accepts closed pure integer bodies with no Div, Mod or After.
@@ -58,7 +58,7 @@ int Price(int units, text rate)
 
 A C# call to `Price(4, "pending")` returns 48. Calling `Price(10, "pending")` throws `System.IO.InvalidDataException` because the selected calculation needs the conversion. Putting `serial` on the function forces the earlier conversion to succeed before choosing a result. C# still evaluates the arguments to the call. Passing the return value of a C# network call cannot defer that call.
 
-## Supply C# methods to MonadSharp
+## Supply C# methods to Give
 
 Declare the permitted callbacks in the root [project](Projects.md) and call them like other functions in the [.msf source](../ClrInterop/Quotes/Quotes.msf). The [C# consumer](../ClrInterop/Consumer/Program.cs) supplies the implementation on each invocation.
 
@@ -84,7 +84,7 @@ Run `sh Experiments/ClrInterop/run.sh` to exercise loopback HTTP, or `python3 Ex
 
 `check PROJECT --json` returns `success` and `diagnostics`. Each diagnostic has a code, a message and a location when a source span exists. Check and build exit 1 on invalid input. Rebuild into a fresh directory so consumers of an earlier build keep a matched pair of DLLs.
 
-In `monadsharp.library.v1` each export includes a graph. IDs are local to that export and begin at 1. Parameter nodes come first and use zero-based literal indices. Inputs are ordered value operands. A signed guard selects the nonzero or zero path. After edges name required predecessors. Select takes a condition and two alternatives. File locations are root-relative, with zero-based UTF-16 offsets and one-based line and column numbers. Call sites are ordered from the outermost call inward.
+In `give.library.v1` each export includes a graph. IDs are local to that export and begin at 1. Parameter nodes come first and use zero-based literal indices. Inputs are ordered value operands. A signed guard selects the nonzero or zero path. After edges name required predecessors. Select takes a condition and two alternatives. File locations are root-relative, with zero-based UTF-16 offsets and one-based line and column numbers. Call sites are ordered from the outermost call inward.
 
 Up to 64 exports, 32 parameters per function, 256 expanded slots per export including parameters, 1,024 expanded bindings and 128 helper calls per path are supported. The root can declare up to 16 CLR callbacks. Recursion, arbitrary CLR member lookup, writes and overloads are unsupported. This prototype emits assemblies for .NET 10. It does not generate a PDB or implement source stepping from a C# process.
 
@@ -96,6 +96,6 @@ dotnet run -c Release --project Experiments/Types
 
 ## What consumers can learn before they call
 
-Projects exporting a grouped callback emit `monadsharp.library.v2` in api.json and `monad.computation.v2` through the plan command. The import carries the symbolic receiver in `resource` and its exclusive group set in `groups`. An export's `access` entries associate each grouped slot with its groups and its distinct ordering predecessors. The graph node at the same ID carries the argument slots, guards and source locations. Completion requires all `roots`. Actual instance identities belong to each invocation and never appear in the compiled graph.
+Projects exporting a grouped callback emit `give.library.v2` in api.json and `give.computation.v2` through the plan command. The import carries the symbolic receiver in `resource` and its exclusive group set in `groups`. An export's `access` entries associate each grouped slot with its groups and its distinct ordering predecessors. The graph node at the same ID carries the argument slots, guards and source locations. Completion requires all `roots`. Actual instance identities belong to each invocation and never appear in the compiled graph.
 
 The generated C# method expects the provider's typed ResourceMethod bindings. Its XML documentation includes parameter claims even without a source summary. [Try the compiled cursor example](../ResourcePilot/README.md) or [inspect the behavior](../Computation/Resources.md). Every callback on a receiver must use the same provider scope. Two receiver roles in one invocation must bind different scopes, since the compiler may already have planned them as independent. A claim protects the callback, including asynchronous cleanup. To exclude competitors across multiple operations, the host must protect the whole sequence.

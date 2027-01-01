@@ -4,10 +4,10 @@
 using System.Buffers.Binary;
 using System.Security.Cryptography;
 using System.Text.Json;
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.Computation.Frozen;
-using Monad.MapExecution;
+using Give.Compiler;
+using Give.Computation;
+using Give.Computation.Frozen;
+using Give.MapExecution;
 
 int readerChecks = ReaderChecks.Run(), loopChecks = LoopChecks.Run(), sourceChecks = SourceChecks.Run();
 Console.Error.WriteLine($"PASS {readerChecks} reader, {loopChecks} loop and {sourceChecks} frozen source checks");

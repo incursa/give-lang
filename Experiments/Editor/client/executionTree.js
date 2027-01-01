@@ -78,20 +78,20 @@ function register(api, context) {
             tree.tooltip = item.tooltip;
             if (item.icon) tree.iconPath = new api.ThemeIcon(item.icon);
             if (item.index !== undefined) tree.command = {
-                command: 'monadsharp.selectEvent', title: 'Inspect recorded event',
+                command: 'give.selectEvent', title: 'Inspect recorded event',
                 arguments: [api.debug.activeDebugSession?.id, item.index]
             };
             return tree;
         }
     };
-    context.subscriptions.push(changed, api.window.registerTreeDataProvider('monadsharp.execution', provider),
+    context.subscriptions.push(changed, api.window.registerTreeDataProvider('give.execution', provider),
         api.debug.onDidChangeActiveDebugSession(refresh),
         api.debug.onDidTerminateDebugSession(session => { snapshots.delete(session.id); refresh(); }),
-        api.commands.registerCommand('monadsharp.selectEvent', async (id, index) => {
+        api.commands.registerCommand('give.selectEvent', async (id, index) => {
             const session = api.debug.activeDebugSession;
             if (session?.id !== id || !snapshots.has(id)) return;
             try {
-                await session.customRequest('monadsharp/selectEvent', { index });
+                await session.customRequest('give/selectEvent', { index });
                 // Resolve again after selecting. An edit can switch every frame
                 // to generated positions while a tree item remains on screen.
                 const current = snapshots.get(id);
@@ -102,7 +102,7 @@ function register(api, context) {
                     doc.isDirty || doc.getText() !== current.program.documents[p.path]) return;
                 const selection = new api.Range(p.line - 1, p.column - 1, p.endLine - 1, p.endColumn - 1);
                 await api.window.showTextDocument(doc, { selection, preserveFocus: true });
-            } catch (e) { api.window.showErrorMessage('MonadSharp · ' + e.message); }
+            } catch (e) { api.window.showErrorMessage('Give · ' + e.message); }
         }));
     return (session, program, events, index) => {
         if (program) snapshots.set(session.id, {

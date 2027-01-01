@@ -12,7 +12,7 @@ const {createHash} = require("node:crypto");
 
 const root = path.resolve(process.argv[2]);
 fs.mkdirSync(root);
-const compiler = "Experiments/Library/bin/Release/net10.0/Monad.Library.dll";
+const compiler = "Experiments/Library/bin/Release/net10.0/Give.Library.dll";
 const host = "Experiments/NumericHost/bin/Release/net10.0/GiveApp.dll";
 const dotnet = (...args) => execFileSync("dotnet", args);
 const hash = data => createHash("sha256").update(data).digest("hex");

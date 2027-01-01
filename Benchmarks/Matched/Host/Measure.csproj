@@ -14,6 +14,6 @@
     <Reference Include="GiveNumeric" HintPath="$(KernelDir)/GiveNumeric.dll" />
   </ItemGroup>
   <ItemGroup Condition="'$(KernelDir)' == ''">
-    <ProjectReference Include="$(ArchiveRoot)/Experiments/MapExecution/Monad.MapExecution.csproj" />
+    <ProjectReference Include="$(ArchiveRoot)/Experiments/MapExecution/Give.MapExecution.csproj" />
   </ItemGroup>
 </Project>

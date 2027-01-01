@@ -3,7 +3,7 @@
 
 using System.Text;
 using System.Text.Json;
-using Monad.Computation;
+using Give.Computation;
 
 internal static class PlanDocumentChecks
 {
@@ -22,7 +22,7 @@ internal static class PlanDocumentChecks
         var export = new NamedPlan("Probe.Emit", plan);
         string encoded = PlanDocument.Write([export]);
         var bytes = Encoding.UTF8.GetBytes(encoded);
-        if (JsonElement.Parse(bytes).GetProperty("schema").GetString() != $"monad.computation.v{version}" ||
+        if (JsonElement.Parse(bytes).GetProperty("schema").GetString() != $"give.computation.v{version}" ||
             encoded.Contains('\r') || PlanDocument.Write(PlanDocument.Read(bytes)) != encoded)
             throw new Exception($"Unstable plan document v{version}.");
 
@@ -40,7 +40,7 @@ internal static class PlanDocumentChecks
     {
         // A producer can supply a body without using the serializer or a frontend.
         const string source = """
-            {"schema":"monad.computation.v1","exports":[{"name":"Browser.main","plan":{
+            {"schema":"give.computation.v1","exports":[{"name":"Browser.main","plan":{
               "steps":[
                 {"activity":{"id":1,"form":"argument","name":"Parameter","type":"text",
                   "inputs":[],"guards":[],"after":[],"effect":"pure","resource":null,"literal":0},"previous":null},

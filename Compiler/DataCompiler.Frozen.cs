@@ -3,12 +3,12 @@
 
 using System.Collections.Immutable;
 using System.Security.Cryptography;
-using Monad.Computation;
-using Monad.Computation.Frozen;
-using Monad.MapExecution;
-using static Monad.Compiler.TextKind;
+using Give.Computation;
+using Give.Computation.Frozen;
+using Give.MapExecution;
+using static Give.Compiler.TextKind;
 
-namespace Monad.Compiler;
+namespace Give.Compiler;
 
 /// <summary>Only an independently approved reader pin authorizes the complete
 /// combination. A detached scalar plan on its own has ordinary input semantics.</summary>

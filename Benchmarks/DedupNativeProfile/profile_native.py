@@ -172,7 +172,7 @@ def analyze(path, stats):
 def invoke(exe, folder):
     p = subprocess.run([exe, "-c", "-p", "-t", "2", "-i", "input", "-o", "out"],
                        cwd=folder, capture_output=True, timeout=60, check=True)
-    require(p.stderr.startswith(b"MONAD_ROI ") and p.stderr.count(b"\n") == 1, "Missing ROI")
+    require(p.stderr.startswith(b"GIVE_ROI ") and p.stderr.count(b"\n") == 1, "Missing ROI")
     return (folder / "out").read_bytes(), json.loads(p.stderr[10:])
 
 

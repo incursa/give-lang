@@ -4,11 +4,11 @@
 using System.Buffers.Binary;
 using System.Security.Cryptography;
 using System.Text;
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.Computation.Frozen;
-using Monad.MapExecution;
-using Schema = Monad.Computation.Frozen.FrozenCollectionSchema;
+using Give.Compiler;
+using Give.Computation;
+using Give.Computation.Frozen;
+using Give.MapExecution;
+using Schema = Give.Computation.Frozen.FrozenCollectionSchema;
 
 int checks = 0;
 void Check(bool condition, string why)

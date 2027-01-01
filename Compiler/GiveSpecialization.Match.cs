@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-using Monad.Computation;
-using Monad.Computation.Proofs;
+using Give.Computation;
+using Give.Computation.Proofs;
 
-namespace Monad.Compiler;
+namespace Give.Compiler;
 
 public static partial class GiveSpecialization
 {

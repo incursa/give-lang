@@ -134,15 +134,15 @@ checks a `PublishedCase` that distinguishes a zero tag from no repeat.
 
 ## Bind a function once
 
-Reference [Monad.Compiler](../../Compiler/Monad.Compiler.csproj) from a .NET 10
+Reference [Give.Compiler](../../Compiler/Give.Compiler.csproj) from a .NET 10
 project in the checkout. The following C# code uses the existing
 [Tokens.gv](../../examples/collections/trivia/Tokens.gv) and
 [Highlights.gv](../../examples/collections/trivia/Highlights.gv) from the
 repository root. Give declares the types and runs the calculations.
 
 ```csharp
-using Monad.Compiler;
-using Monad.MapExecution;
+using Give.Compiler;
+using Give.MapExecution;
 
 var folder = "examples/collections/trivia/";
 var tokens = GiveProject.LoadStandalone(folder + "Tokens.gv").SourceText;

@@ -172,7 +172,7 @@ def check(folder):
     names = [step["activity"]["name"] for body in doc["bodies"] for export in body["exports"]
              for step in export["plan"]["steps"] if step["activity"]["name"].startswith("Fold")]
     require(names == ["FoldBytes.Totals.Advance", "Fold.Totals.Advance"], "Qualified targets changed")
-    require(all(body["schema"] == "monad.computation.v1" for body in doc["bodies"]), "Body schema changed")
+    require(all(body["schema"] == "give.computation.v1" for body in doc["bodies"]), "Body schema changed")
     oversized = b64encode(bytes(65537)).decode()
     execute(folder, data, [
         ("Totals.Count", [0, 9], "9", None),

@@ -21,7 +21,7 @@ const factory = caller.replace('Pair<int,Item>(3','Make<int,Item>(3').replace('+
 function seal(text) {
     const cwd=fs.mkdtempSync(path.join(os.tmpdir(),'give-pair-'));
     try {
-        const cli=path.resolve(__dirname,'../../Library/bin/Release/net10.0/Monad.Library.dll');
+        const cli=path.resolve(__dirname,'../../Library/bin/Release/net10.0/Give.Library.dll');
         const source='Pairs.gv';
         fs.writeFileSync(path.join(cwd,source),text);
         fs.writeFileSync(path.join(cwd,source+'.json'),JSON.stringify({schema:'give.project.v3',source}));

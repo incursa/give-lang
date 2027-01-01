@@ -27,7 +27,7 @@ module.exports = async function checkApplication(api, until) {
     }
     const {Parts, ReadDelay, Schedule, Calendar} = docs;
     const sources = Object.values(docs).filter(d => d !== Parts).map(d => d.uri);
-    const bind = () => cmd('monadsharp.bindGiveApplication', {manifest:Parts.uri,sources});
+    const bind = () => cmd('give.bindGiveApplication', {manifest:Parts.uri,sources});
     const result = await bind();
     assert.equal(result?.valid,true,JSON.stringify(result));
     assert.equal(result.entries,2);
@@ -44,7 +44,7 @@ module.exports = async function checkApplication(api, until) {
     assert(await target(Schedule,'supplied &&',ReadDelay));
     assert(await target(ReadDelay,'TryParseFixed(input)',Calendar));
     // Re-selecting an incomplete set must leave the original application intact.
-    const incomplete = await cmd('monadsharp.bindGiveApplication', {
+    const incomplete = await cmd('give.bindGiveApplication', {
         manifest:Parts.uri, sources:sources.filter(uri => uri.toString() !== Calendar.uri.toString())
     });
     assert.equal(incomplete, undefined);
@@ -69,5 +69,5 @@ module.exports = async function checkApplication(api, until) {
     assert(await Parts.save());
     assert(!Parts.isDirty);
     assert.deepEqual(await bind(),result);
-    assert.equal((await cmd('monadsharp.detachGivePackage')).documents,0);
+    assert.equal((await cmd('give.detachGivePackage')).documents,0);
 };

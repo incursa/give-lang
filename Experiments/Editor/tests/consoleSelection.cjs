@@ -58,7 +58,7 @@ async function exercise(dir, {rpc, prompt, starting, started, response=reply, re
     const file = (name,text) => {
         const fileName = path.join(dir,name);
         fs.writeFileSync(fileName,text);
-        return {fileName,uri:uri(fileName),languageId:'monadsharp',version:1,isDirty:false,getText:()=>text};
+        return {fileName,uri:uri(fileName),languageId:'give',version:1,isDirty:false,getText:()=>text};
     };
     const main = file('Main.gv','namespace Demo; import Library; import Pinned; import Give.Console;\n' +
         'public int main(int x) { Console.WriteLine(Twice(Next(x))); return 0; }\n');
@@ -120,7 +120,7 @@ async function exercise(dir, {rpc, prompt, starting, started, response=reply, re
         await new Promise(resolve=>setImmediate(resolve));
     }
     assert.equal(replayed,0);
-    assert.deepEqual(requests,replay ? [] : [{method:'monadsharp/giveConsolePlan',params:{
+    assert.deepEqual(requests,replay ? [] : [{method:'give/giveConsolePlan',params:{
         id:'binding',uri:main.uri.toString(),textDocuments:[main,lib].map(d=>({uri:d.uri.toString(),version:1}))
     },t:token}]);
     assert.deepEqual(prompts,replay || rpc || (response !== reply && !started) ? [] : [token]);

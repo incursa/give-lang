@@ -1,7 +1,7 @@
 using System.Runtime.CompilerServices;
 using Give.Bcl;
-using Monad.Generated;
-using Monad.Runtime;
+using Give.Generated;
+using Give.Runtime;
 
 if (args is ["--runtime"])
 {

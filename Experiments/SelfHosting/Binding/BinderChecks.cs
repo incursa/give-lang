@@ -4,8 +4,8 @@
 using System.Collections.Immutable;
 using System.Reflection;
 using System.Security.Cryptography;
-using Monad.Compiler;
-using Monad.MapExecution;
+using Give.Compiler;
+using Give.MapExecution;
 
 namespace SelfHosting.Binding;
 
@@ -533,9 +533,9 @@ internal static partial class BinderChecks
             .GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)?.GetValue(target)
             ?? throw new MissingFieldException(name));
         var method = Field<EntryRunner>(component, "method");
-        var root = Field<Monad.Computation.EntrySummary>(method, "entry");
-        var registry = Field<Monad.Computation.EntryRegistry>(method, "definitions");
-        var plans = Field<ImmutableDictionary<string, Monad.Computation.EntrySummary>>(registry, "summaries");
+        var root = Field<Give.Computation.EntrySummary>(method, "entry");
+        var registry = Field<Give.Computation.EntryRegistry>(method, "definitions");
+        var plans = Field<ImmutableDictionary<string, Give.Computation.EntrySummary>>(registry, "summaries");
         Equal(true, plans.ContainsKey(root.Name), root.Name + " registered root");
         Console.WriteLine($"{root.Name} | {plans.Count} definitions");
         return plans.Values.SelectMany(plan => plan.Plan.Steps

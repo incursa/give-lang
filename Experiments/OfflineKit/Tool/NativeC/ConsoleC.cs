@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text;
-using Monad.Computation;
-using Monad.MapExecution;
+using Give.Computation;
+using Give.MapExecution;
 
 namespace Give.Offline;
 
@@ -160,7 +160,7 @@ internal sealed partial class ConsoleC
                 var body = entry.Dependencies.Single(d => d.Name == target);
                 Activity At(int slot) => plan.Steps[slot - 1].Activity;
                 if (a.Inputs is [var bound, var seed, var word] && a.Effect == Effect.Pure &&
-                    Monad.Library.PopCountLowering.TryMask(a, At(bound), At(seed), At(word), body.Plan, out ulong mask))
+                    Give.Library.PopCountLowering.TryMask(a, At(bound), At(seed), At(word), body.Plan, out ulong mask))
                     bitMask = mask;
                 else loop = ExpandLoop(body, inputs, depth, Iteration.IsRange(a.Name));
             }

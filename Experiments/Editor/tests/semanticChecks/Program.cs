@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.Json;
-using Monad.Compiler;
-using Monad.Editor;
-using G = Monad.Compiler.GiveSyntax;
+using Give.Compiler;
+using Give.Editor;
+using G = Give.Compiler.GiveSyntax;
 
 // Exercise the editor on real constructed trees. A text-only round trip
 // would miss a replaced root and cannot test old and new readers together.

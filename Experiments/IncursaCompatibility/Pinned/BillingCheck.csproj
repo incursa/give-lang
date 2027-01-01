@@ -9,6 +9,6 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="BillingCheck.cs;../CalendarShift/Oracle.cs" />
-    <ProjectReference Include="../../../Compiler/Monad.Compiler.csproj" />
+    <ProjectReference Include="../../../Compiler/Give.Compiler.csproj" />
   </ItemGroup>
 </Project>

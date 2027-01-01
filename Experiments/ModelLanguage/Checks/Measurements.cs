@@ -6,9 +6,9 @@ using System.IO.Compression;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text.Json;
-using Monad.Computation;
-using Monad.MapExecution;
-using Monad.ModelLanguage;
+using Give.Computation;
+using Give.MapExecution;
+using Give.ModelLanguage;
 
 namespace ModelLanguageChecks;
 

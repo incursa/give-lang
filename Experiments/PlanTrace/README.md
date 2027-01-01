@@ -7,11 +7,11 @@ From the repository root, run `sh Experiments/PlanTrace/run.sh` with the .NET 10
 ```sh
 mkdir -p tmp
 dotnet build -c Release Experiments/ResourcePilot
-dotnet Experiments/Library/bin/Release/net10.0/Monad.Library.dll plan \
+dotnet Experiments/Library/bin/Release/net10.0/Give.Library.dll plan \
   Experiments/ResourcePilot/Rules/Cursors.msproj.json > tmp/cursors.plan.json
 dotnet Experiments/ResourcePilot/bin/Release/net10.0/ResourcePilot.dll --trace 2> tmp/cursors.trace.json
 python3 Experiments/PlanTrace/inspect_trace.py tmp/cursors.plan.json \
-  Experiments/ResourcePilot/obj/Release/net10.0/MonadSharp/ResourcePilot.csproj/compiled/api.json \
+  Experiments/ResourcePilot/obj/Release/net10.0/Give/ResourcePilot.csproj/compiled/api.json \
   tmp/cursors.trace.json AdvanceBoth
 ```
 

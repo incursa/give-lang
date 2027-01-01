@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text;
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.MapExecution;
-using Bcl = Monad.Runtime.Library;
+using Give.Compiler;
+using Give.Computation;
+using Give.MapExecution;
+using Bcl = Give.Runtime.Library;
 
 internal static class ByteBuildChecks
 {

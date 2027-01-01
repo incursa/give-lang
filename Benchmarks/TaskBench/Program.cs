@@ -3,10 +3,10 @@ using Stopwatch = System.Diagnostics.Stopwatch;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
-using Monad.Computation;
-using Monad.PlanRunner;
+using Give.Computation;
+using Give.PlanRunner;
 #if SCHEDULER
-using Monad.Scheduler;
+using Give.Scheduler;
 #endif
 
 // Trusted inputs from run.py only. A process owns one graph, reused without overlap.

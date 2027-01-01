@@ -4,7 +4,7 @@
 using System.Runtime.CompilerServices;
 using System.Runtime.ExceptionServices;
 
-namespace Monad.Compiler;
+namespace Give.Compiler;
 
 // A synchronous trampoline for mutually recursive grammar and binding rules.
 // The compiler supplies a resumable frame for each rule. Start only saves the

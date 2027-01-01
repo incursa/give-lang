@@ -3,9 +3,9 @@
 
 using System.Globalization;
 using System.Text.Json;
-using Monad.Computation;
+using Give.Computation;
 
-namespace Monad.MapExecution;
+namespace Give.MapExecution;
 
 /// <summary>Owned scalar values at JSON boundaries. Integers and bits use
 /// decimal strings. Characters use one Unicode scalar. The plan supplies the record type and field order.</summary>

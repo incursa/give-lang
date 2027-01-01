@@ -94,7 +94,7 @@ def changes(before, after):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("compiler", type=Path, help="Path to Monad.Library.dll")
+    parser.add_argument("compiler", type=Path, help="Path to Give.Library.dll")
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[2])
     parser.add_argument("--compare", type=Path, help="Earlier inventory JSON")
     args = parser.parse_args()

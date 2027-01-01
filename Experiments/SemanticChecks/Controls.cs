@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-using Monad.MapExecution;
+using Give.MapExecution;
 
 internal static class Controls
 {

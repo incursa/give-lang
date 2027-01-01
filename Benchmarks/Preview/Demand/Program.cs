@@ -1,8 +1,8 @@
 using System.Text.Json;
 using Give.Bcl;
-using Monad.Computation;
-using Monad.MapExecution;
-using Monad.Runtime;
+using Give.Computation;
+using Give.MapExecution;
+using Give.Runtime;
 
 var plan = PipelinePlan.Read(File.ReadAllBytes(args[0]));
 // No FileStream user-space read-ahead beneath the observation point.

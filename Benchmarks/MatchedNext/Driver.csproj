@@ -14,7 +14,7 @@
   <ItemGroup>
     <Compile Include="Driver.cs" />
     <Reference Include="$(Pipeline)" HintPath="$(FamilyDir)/lib/$(Pipeline).dll" />
-    <Reference Include="Monad.Runtime" HintPath="$(FamilyDir)/lib/Monad.Runtime.dll" />
+    <Reference Include="Give.Runtime" HintPath="$(FamilyDir)/lib/Give.Runtime.dll" />
     <Reference Include="RecordBcl" HintPath="$(FamilyDir)/../bcl/RecordBcl.dll" />
   </ItemGroup>
 </Project>

@@ -3,13 +3,13 @@
 
 using System.Globalization;
 
-namespace Monad.Web;
+namespace Give.Web;
 
 internal static class Program
 {
     private const string Usage = """
-        Monad.Web serve FILE.msf [--port 0..65535] [--max-reads 1..256]
-        Monad.Web test
+        Give.Web serve FILE.msf [--port 0..65535] [--max-reads 1..256]
+        Give.Web test
         """;
 
     internal static (string Path, int Port, int MaxReads) Parse(string[] args)

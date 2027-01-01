@@ -51,7 +51,7 @@ function setup(dir,revision) {
         registerCommand(key,run) { commands.set(key,run); return {dispose:()=>commands.delete(key)}; },
         executeCommand(cmd,key,value) {
             assert.equal(cmd,'setContext');
-            assert.match(key,/^monadsharp\.localRequest\.(cancel|drain|release|switch)$/);
+            assert.match(key,/^give\.localRequest\.(cancel|drain|release|switch)$/);
             state[key.split('.').pop()]=value;
             state.active=state.cancel || state.drain || state.release;
         }
@@ -108,7 +108,7 @@ function setup(dir,revision) {
     context.subscriptions=[];
     register(api,context,m.client,m.update,appPaths,2);
     assert.throws(()=>descriptor({capture:'no launch'}),/Debug Local Request/);
-    const run = (action,...args) => commands.get('monadsharp.'+action+'LocalRequest')(...args);
+    const run = (action,...args) => commands.get('give.'+action+'LocalRequest')(...args);
     const start = async (requestId,scenario='standard') => {
         if (requestId) state.inputs.push(requestId);
         state.immediate=scenario==='local';

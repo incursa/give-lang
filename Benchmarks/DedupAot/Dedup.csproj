@@ -17,6 +17,6 @@
   <ItemGroup>
     <Compile Include="$(DedupSource)/*.cs" />
     <Reference Include="DedupRules" HintPath="$(LibraryDir)/DedupRules.dll" />
-    <Reference Include="Monad.Runtime" HintPath="$(LibraryDir)/Monad.Runtime.dll" />
+    <Reference Include="Give.Runtime" HintPath="$(LibraryDir)/Give.Runtime.dll" />
   </ItemGroup>
 </Project>

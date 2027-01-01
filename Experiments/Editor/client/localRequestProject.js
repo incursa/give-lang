@@ -72,7 +72,7 @@ module.exports = async function project(api, context, client, update, running, a
             guard();
             if (!sources.includes(name) || !profiles.members.has(file) ||
                 !workspace.textDocuments.includes(file) || !local(file.uri) || paths.get(file.uri.fsPath) !== name ||
-                file.isUntitled || file.languageId !== 'monadsharp' || file.version !== version ||
+                file.isUntitled || file.languageId !== 'give' || file.version !== version ||
                 !profiles.isGive(file) || typeof profiles.projects.get(file) !== 'string' ||
                 digest(profiles.projects.get(file)) !== hashes[name+'.json'])
                 throw new Error(rebind);

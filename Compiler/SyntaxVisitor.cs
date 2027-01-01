@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-namespace Monad.Compiler;
+namespace Give.Compiler;
 
 /// <summary>
 /// Walk a snapshot in source order. The node events follow the structural tree.

@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-using Monad.Computation.Frozen;
+using Give.Computation.Frozen;
 
-namespace Monad.MapExecution;
+namespace Give.MapExecution;
 
 /// <summary>Optional host controls. Each top-level invocation has a fresh quota,
 /// shared by all its ordinary loops. Historical folds keep their own contract.</summary>
@@ -56,8 +56,8 @@ internal partial class IterationSession(CancellationToken token, IterationOption
 
     // Immutable literal storage is shared by calls to one plan. Admission
     // is local to this execution, independent of CLR cache temperature.
-    private HashSet<Monad.Computation.Activity>? used;
-    public bool FirstUse(Monad.Computation.Activity activity) =>
+    private HashSet<Give.Computation.Activity>? used;
+    public bool FirstUse(Give.Computation.Activity activity) =>
         (used ??= new(ReferenceEqualityComparer.Instance)).Add(activity);
     private long? remaining = options?.MaxIterations;
 

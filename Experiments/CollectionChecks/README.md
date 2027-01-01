@@ -3,7 +3,7 @@
 [CollectionExecution.Map](../Runtime/CollectionExecution.cs) applies an independent function to a fixed, indexable collection. The caller receives a new array in input order.
 
 ```csharp
-using Monad.Runtime;
+using Give.Runtime;
 
 using var budget = CpuExecution.Limit(4);
 int[] sizes = [9, 2, 5];

@@ -13,6 +13,6 @@
   <ItemGroup>
     <Compile Include="$(Lab)/sources/*.cs" />
     <Reference Include="Quoting" HintPath="$(Rules)/Quoting.dll" />
-    <Reference Include="Monad.Runtime" HintPath="$(Rules)/Monad.Runtime.dll" />
+    <Reference Include="Give.Runtime" HintPath="$(Rules)/Give.Runtime.dll" />
   </ItemGroup>
 </Project>

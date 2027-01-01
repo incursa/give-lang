@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Runtime.CompilerServices;
-using Monad.Computation;
-using Bcl = Monad.Runtime.Library;
+using Give.Computation;
+using Bcl = Give.Runtime.Library;
 
-namespace Monad.MapExecution;
+namespace Give.MapExecution;
 
 // A private bytes value owns every referenced segment. Never keep a borrowed
 // view after Retain, and never expose a segment to a host. Append and prepend

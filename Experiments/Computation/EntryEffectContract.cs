@@ -5,7 +5,7 @@ using System.Collections.Immutable;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace Monad.Computation;
+namespace Give.Computation;
 
 /// <summary>A reviewed give.effects.v1 upper bound for one public entry. The caller
 /// is responsible for the provenance of the review. It grants no host authority.</summary>

@@ -41,7 +41,7 @@ def verify_host(folder, target, api):
     # SDK output can contain the checked player or a different kernel.
     for item in folder.rglob("*"):
         name = item.name.casefold()
-        if name.startswith("monad.") or name in ("program.json", "givenumeric.wasm"):
+        if name.startswith("give.") or name in ("program.json", "givenumeric.wasm"):
             raise SystemExit(f"Target '{target}' cannot deploy {item.name} with this numeric host.")
     if target == "aot":
         standalone(folder, "GiveApp")
@@ -56,7 +56,7 @@ def verify_host(folder, target, api):
     if not isinstance(libraries, dict) or not any(key.startswith("GiveNumeric/") for key in libraries):
         raise SystemExit("Target 'jit' requires GiveNumeric in GiveApp.deps.json.")
     for library in libraries:
-        if library.casefold().startswith("monad."):
+        if library.casefold().startswith("give."):
             raise SystemExit(f"Target 'jit' cannot depend on {library} in GiveApp.deps.json.")
 
 
@@ -79,7 +79,7 @@ out.parent.mkdir(parents=True, exist_ok=True)
 with TemporaryDirectory(prefix=".give-", dir=out.parent) as folder:
     work = Path(folder)
     lib, stage = work / "lib", work / "app"
-    compiler = here.parent / "Library/bin/Release/net10.0/Monad.Library.dll"
+    compiler = here.parent / "Library/bin/Release/net10.0/Give.Library.dll"
     if args.arrays:
         source = ["build-arrays", args.plan, lib]
         if args.cpu_catalog is not None:

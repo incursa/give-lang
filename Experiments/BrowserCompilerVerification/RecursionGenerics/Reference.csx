@@ -3,9 +3,9 @@
 
 using System.Text.Json;
 using System.Text.RegularExpressions;
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.MapExecution;
+using Give.Compiler;
+using Give.Computation;
+using Give.MapExecution;
 
 const string entry = "Trial.main";
 var json = new JsonSerializerOptions(JsonSerializerDefaults.Web);

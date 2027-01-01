@@ -10,7 +10,7 @@
     <DebugType>none</DebugType>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="$(Tree)/Compiler/Monad.Compiler.csproj" />
+    <ProjectReference Include="$(Tree)/Compiler/Give.Compiler.csproj" />
     <None Update="*.gv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="$(Tree)/Experiments/ArrayExamples/Series.gv;$(Tree)/Benchmarks/PortableTransfer/Reuse.gv"
           Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />

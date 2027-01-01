@@ -4,11 +4,11 @@
 using System.Buffers.Binary;
 using System.Collections.Immutable;
 using System.Reflection;
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.Computation.Frozen;
-using Monad.MapExecution;
-using static Monad.Computation.Frozen.OwnedColumn;
+using Give.Compiler;
+using Give.Computation;
+using Give.Computation.Frozen;
+using Give.MapExecution;
+using static Give.Computation.Frozen.OwnedColumn;
 
 int checks = 0;
 void Check(bool ok, string reason)

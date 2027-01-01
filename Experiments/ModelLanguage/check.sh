@@ -31,7 +31,7 @@ python3 -B "$lab/author.py" "$cases"
 for project in "$lab/Checks" "$lab/Tool" Experiments/Library Experiments/PlanWasm; do
     dotnet build "$project" --artifacts-path "$build" -m:1 -c Release -v:q -p:NuGetAudit=false
 done
-give="$build/bin/Library/release/Monad.Library.dll"
+give="$build/bin/Library/release/Give.Library.dll"
 python3 -B "$lab/Checks/source_roundtrip.py" "$give" "$build/bin/ModelTool/release/ModelTool.dll"
 python3 -B "$lab/record_recovery.py" "$give"
 checks="$build/bin/ModelLanguageChecks/release/ModelLanguageChecks.dll"
@@ -97,7 +97,7 @@ for name, value, fault, calls, published in [
         if observed != dict(result=dict(value=value, fault=fault), calls=calls, attempt=published, published=published):
             raise SystemExit(f"Unexpected {mode} replay for {name}")
 PYTEST
-dotnet "$build/bin/PlanWasm/release/Monad.PlanWasm.dll" build "$cases/legacy-plan.json" "$work/legacy.wasm"
+dotnet "$build/bin/PlanWasm/release/Give.PlanWasm.dll" build "$cases/legacy-plan.json" "$work/legacy.wasm"
 node "$lab/legacy.cjs" "$work/legacy.wasm"
 
 if [ "${1:-}" = "--measure" ]; then

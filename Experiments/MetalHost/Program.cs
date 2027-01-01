@@ -5,9 +5,9 @@ using System.Globalization;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Text;
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.Library;
+using Give.Compiler;
+using Give.Computation;
+using Give.Library;
 
 internal static class Program
 {

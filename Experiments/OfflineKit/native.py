@@ -52,7 +52,7 @@ def prepare(kit, obj, packages, output, console_obj):
             require(option.startswith("-") and "/" not in option and "\\" not in option, f"Bad option {option}")
         options.append(option)
     (tools / "compile.rsp").write_text("\n".join(options) + "\n")
-    app = ["GiveConsole.dll", "-o:app.o", "-r:Monad.Runtime.dll", *options[3:]]
+    app = ["GiveConsole.dll", "-o:app.o", "-r:Give.Runtime.dll", *options[3:]]
     (tools / "application.rsp").write_text("\n".join(app) + "\n")
     for name in STATIC:
         shutil.copy2(rid / "native" / name, tools)

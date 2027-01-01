@@ -52,9 +52,9 @@ module.exports = function linkedSession(api,until) {
     async function capture(doc,input,last=false) {
         const n=sessions.length;
         await show(doc);
-        if (last) assert(await cmd('monadsharp.replayGiveRun',doc.uri),'Console replay launch');
-        else if (input === undefined) assert(await cmd('monadsharp.replayGiveBuild',doc.uri),'compiler replay launch');
-        else assert(await cmd('monadsharp.replayGiveLinked',{input:String(input)}));
+        if (last) assert(await cmd('give.replayGiveRun',doc.uri),'Console replay launch');
+        else if (input === undefined) assert(await cmd('give.replayGiveBuild',doc.uri),'compiler replay launch');
+        else assert(await cmd('give.replayGiveLinked',{input:String(input)}));
         const item=await until('linked replay starts',()=>sessions[n]?.stops.length && sessions[n]);
         assert.equal(sessions.length,n+1);
         const {session}=item;
@@ -91,7 +91,7 @@ module.exports = function linkedSession(api,until) {
         const here=()=>api.debug.breakpoints.filter(bp=>
             bp.location?.uri.toString()===uri && bp.location.range.start.line===line-1);
         await show(doc,at);
-        assert(['monadsharp','give-pinned'].includes(doc.languageId),doc.languageId);
+        assert(['give','give-pinned'].includes(doc.languageId),doc.languageId);
         const prior=here();
         assert.equal(prior.length,enabled ? 0 : 1,'prior breakpoint on '+uri+':'+line);
         // VS Code's F9 action uses the focused editor. A private test

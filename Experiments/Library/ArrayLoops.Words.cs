@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-using Monad.Computation;
+using Give.Computation;
 
-namespace Monad.Library;
+namespace Give.Library;
 
 // Recognize the checked byte pack, including its precondition, byte order and
 // high-bit reinterpretation. Never grant an intrinsic based on a library name.

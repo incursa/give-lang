@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-using Monad.Compiler;
+using Give.Compiler;
 
 internal sealed record Example(string Name, string Body, string? Code = null, int Start = -1, int Width = 0, int? Result = null)
 {

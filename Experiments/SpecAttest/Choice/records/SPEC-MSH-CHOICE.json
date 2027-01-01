@@ -2,7 +2,7 @@
   "artifact_id": "SPEC-MSH-CHOICE",
   "artifact_type": "specification",
   "title": "Provisional choice and partial results",
-  "domain": "monadsharp",
+  "domain": "give",
   "capability": "Conditional results",
   "status": "draft",
   "owner": "Incursa",

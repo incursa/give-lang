@@ -16,7 +16,7 @@ module.exports = async function bindingWorkHost(api,until,root,extension) {
     assert.equal(path.join(box,'workspace'),root);
     const dir=await fs.mkdtemp(path.join(root,'tmp/Bound work '));
     const lesson=path.join(__dirname,'../../../examples/fares');
-    const cmd=(name,...args)=>api.commands.executeCommand('monadsharp.'+name,...args);
+    const cmd=(name,...args)=>api.commands.executeCommand('give.'+name,...args);
     const calls=()=>fs.readFile(path.join(box,'calls'),'utf8');
     const before=await calls();
     const {show,selected,view,dispose}=require('./linkedSession.cjs')(api,until);
@@ -35,7 +35,7 @@ module.exports = async function bindingWorkHost(api,until,root,extension) {
         return doc;
     }
     async function pair(helper,caller,namespace) {
-        const artifact=execFileSync(process.env.REAL_DOTNET,[path.join(extension,'server/tools/Monad.Library.dll'),
+        const artifact=execFileSync(process.env.REAL_DOTNET,[path.join(extension,'server/tools/Give.Library.dll'),
             'pack',namespace,helper.fileName]);
         const pin={uri:await save(namespace+'.json',artifact),sha256:createHash('sha256').update(artifact).digest('hex')};
         async function bind(pinned) {

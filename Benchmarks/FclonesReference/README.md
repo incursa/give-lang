@@ -36,7 +36,7 @@ tmp/fclones-reference/target/release/fclones group --format json --no-ignore --m
 
 One checked warmup per variant and width precedes alternating forward/reverse sample order. Generation and the full-byte oracle warm the filesystem. No page-cache flushing, CPU pinning or fclones hash cache. The median throughput numerator includes all regular input paths. Each sample retains process wall time, output byte counts, user and system CPU seconds and peak RSS from wait4. CPU and RSS always cover the **whole child**, including reporting for A. The extra A wall timer is Rust Instant. Warmups do not warm a persistent process. Results under uncontrolled contention are exploratory.
 
-All traversal, filtering, scheduling, hashing, grouping and reporting are upstream Rust and its dependencies. Python launches one child at a time, builds fixtures, checks results and records evidence. The local Rust driver sets pool widths, calls the library and times it. A separate width-1 diagnostic run counts upstream progress events and records cumulative timestamps at upstream info logs. It is excluded from samples. There is no MonadSharp source, plan, automatic compiler parallelism, BCL, CIL or runtime work here.
+All traversal, filtering, scheduling, hashing, grouping and reporting are upstream Rust and its dependencies. Python launches one child at a time, builds fixtures, checks results and records evidence. The local Rust driver sets pool widths, calls the library and times it. A separate width-1 diagnostic run counts upstream progress events and records cumulative timestamps at upstream info logs. It is excluded from samples. There is no Give source, plan, automatic compiler parallelism, BCL, CIL or runtime work here.
 
 ## Inputs and checks
 

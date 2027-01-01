@@ -7,18 +7,18 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
   <ItemGroup>
-    <MonadSharpProject Include="Rules/Queens.msproj.json" />
+    <GiveProject Include="Rules/Queens.msproj.json" />
   </ItemGroup>
-  <Import Project="../../Experiments/BuildIntegration/MonadSharp.targets" />
-  <Target Name="BuildPrefixSearch" AfterTargets="ReferenceMonadSharp"
+  <Import Project="../../Experiments/BuildIntegration/Give.targets" />
+  <Target Name="BuildPrefixSearch" AfterTargets="ReferenceGive"
           Condition="'$(DesignTimeBuild)' != 'true'">
     <PropertyGroup>
-      <_SearchPlan>$(_MonadDir)search.json</_SearchPlan>
-      <_SearchOutput>$(_MonadDir)search</_SearchOutput>
+      <_SearchPlan>$(_GiveDir)search.json</_SearchPlan>
+      <_SearchOutput>$(_GiveDir)search</_SearchOutput>
     </PropertyGroup>
     <RemoveDir Directories="$(_SearchOutput)" />
-    <Exec Command="dotnet &quot;@(_MonadTool->'%(FullPath)')&quot; search-plan &quot;@(MonadSharpProject)&quot; Attacks Decide &gt; &quot;$(_SearchPlan)&quot;" />
-    <Exec Command="dotnet &quot;@(_MonadTool->'%(FullPath)')&quot; build-search &quot;$(_SearchPlan)&quot; &quot;$(_SearchOutput)&quot;" />
+    <Exec Command="dotnet &quot;@(_GiveTool->'%(FullPath)')&quot; search-plan &quot;@(GiveProject)&quot; Attacks Decide &gt; &quot;$(_SearchPlan)&quot;" />
+    <Exec Command="dotnet &quot;@(_GiveTool->'%(FullPath)')&quot; build-search &quot;$(_SearchPlan)&quot; &quot;$(_SearchOutput)&quot;" />
     <ItemGroup>
       <Reference Include="$(_SearchOutput)/PrefixSearch.dll" Private="true" />
     </ItemGroup>

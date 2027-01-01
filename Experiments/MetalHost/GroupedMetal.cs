@@ -4,10 +4,10 @@
 using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Text;
-using Monad.Computation;
-using Monad.MapExecution;
+using Give.Computation;
+using Give.MapExecution;
 
-namespace Monad.MetalHost;
+namespace Give.MetalHost;
 
 /// <summary>Optional Metal implementation for a proved grouped reduction.
 /// The same proof drives typed components and byte-oriented Give programs.</summary>

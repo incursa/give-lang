@@ -5,8 +5,8 @@ using System.Collections.Immutable;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
-using Monad.Compiler;
-using Monad.Computation;
+using Give.Compiler;
+using Give.Computation;
 
 namespace PlanCompilerChecks;
 
@@ -69,7 +69,7 @@ internal static class Program
     private static byte[] Serialize(ImmutableArray<LibraryFunction> functions) =>
         JsonSerializer.SerializeToUtf8Bytes(new
         {
-            schema = "monad.computation.v1",
+            schema = "give.computation.v1",
             exports = functions.Select(f => new { f.Name, plan = LibraryPlanning.Create(f) })
         }, Json);
 

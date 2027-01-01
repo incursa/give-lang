@@ -34,7 +34,7 @@ def require(ok, message):
 
 def compile_controls(rust):
     run('dotnet', 'build', 'Benchmarks/Cpu', '-m:1', '-c', 'Release', '--no-incremental')
-    files = [DOTNET, DOTNET.with_name('CpuRules.dll'), DOTNET.with_name('Monad.Runtime.dll')]
+    files = [DOTNET, DOTNET.with_name('CpuRules.dll'), DOTNET.with_name('Give.Runtime.dll')]
     versions = {'sdk': run('dotnet', '--version')}
     if rust:
         versions['rustc'] = run('rustc', '-vV')
@@ -95,7 +95,7 @@ def main():
         summary[name] = dict(medianMs=statistics.median(ms), p95Ms=ms[(95 * len(ms) - 1) // 100],
                              medianCpuMs=statistics.median(cpu) if cpu else None)
     machine = run('sysctl', '-n', 'machdep.cpu.brand_string') if sys.platform == 'darwin' else platform.machine()
-    manifest = dict(schema='monadsharp.compare.v1', track='A', roundsPerChain=ROUNDS, answer=ANSWER,
+    manifest = dict(schema='give.compare.v1', track='A', roundsPerChain=ROUNDS, answer=ANSWER,
                     environment=dict(os=platform.platform(), cpu=machine, logical=os.cpu_count(),
                                      tiered=False, dotnetProcessors=2, python=platform.python_version(),
                                      **versions), flags=vars(args), order=order,

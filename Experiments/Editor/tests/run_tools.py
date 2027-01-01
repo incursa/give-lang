@@ -42,7 +42,7 @@ def check_closure():
 def copy_checkout(root):
     for name in SPEC["PROJECTS"]:
         shutil.copytree(ROOT / name, root / name, ignore=shutil.ignore_patterns("bin", "obj"))
-    for name in [*SPEC["LINKED"], "give", "Monad.csproj", "Experiments/Editor/run_tools.py",
+    for name in [*SPEC["LINKED"], "give", "Give.csproj", "Experiments/Editor/run_tools.py",
                  "Experiments/Editor/client/package.json"]:
         target = root / name
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -71,7 +71,7 @@ exec "$DOTNET_PATH" "$@"
     project.write_text(json.dumps({"schema": "give.project.v3", "source": app.name}))
     program = 'namespace Demo; import Give.Console; public int main(){ Console.WriteLine("Again"); return 0; }\n'
     app.write_text(program)
-    compiler = str(tools / "Monad.Library.dll")
+    compiler = str(tools / "Give.Library.dll")
     runner = str(tools / "RecordRunner.dll")
 
     def invoke(command="run", stop=False, **extra):
@@ -110,9 +110,9 @@ exec "$DOTNET_PATH" "$@"
     invoke(stop=True, GIVE_EDITOR_ROOT="")
     # Match on bytes, even for edits that do not change size or timestamp.
     for file in [root / "Compiler/Parser.cs", root / "Frontend.cs", root / "Experiments/RecordBcl/Records.cs",
-                 root / "Experiments/Runtime/Monad.Runtime.csproj", tools / "RecordRunner.dll",
+                 root / "Experiments/Runtime/Give.Runtime.csproj", tools / "RecordRunner.dll",
                  root / "Experiments/ConsolePortable/unicode17.json", tools / "Unicode-LICENSE.txt",
-                 tools / "Monad.Library.deps.json", tools / "GiveLocalRequests.dll",
+                 tools / "Give.Library.deps.json", tools / "GiveLocalRequests.dll",
                  root / "Experiments/Editor/client/localRequests.json", tools / SPEC["STAMP"]]:
         data, stat = file.read_bytes(), file.stat()
         file.write_bytes(bytes([data[0] ^ 1]) + data[1:])
@@ -123,7 +123,7 @@ exec "$DOTNET_PATH" "$@"
         file.write_text("")
         invoke(stop=True)
         file.unlink()
-    original = tools / "Monad.Library.dll"
+    original = tools / "Give.Library.dll"
     moved = tmp / "moved.dll"
     original.rename(moved)
     invoke(stop=True)
@@ -138,7 +138,7 @@ exec "$DOTNET_PATH" "$@"
     info["version"] = "0.14.15"
     (extension / "package.json").write_text(json.dumps(info))
     reply, calls = invoke()
-    assert calls == ["build", str(root / "Experiments/Library/bin/Release/net10.0/Monad.Library.dll"),
+    assert calls == ["build", str(root / "Experiments/Library/bin/Release/net10.0/Give.Library.dll"),
                      "build", str(root / "Experiments/RecordRunner/bin/Release/net10.0/RecordRunner.dll")], calls
     assert (reply.returncode, reply.stdout, reply.stderr) == (0, b"Again\n", b""), reply
     print("PASS repeated saved Run and Replay skip builds, preserve fresh plans, reject stale tools and rebuild across versions")

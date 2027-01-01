@@ -63,7 +63,7 @@ def managed(n, variant, rounds, *, correctness_only=False, **env):
 def inspect(variant):
     path = OUT / f"{variant}.txt"
     path.write_text("")
-    managed(8, variant, 1, DOTNET_JitDisasm="Monad.Generated.PrefixSearch:Visit Control:Visit*",
+    managed(8, variant, 1, DOTNET_JitDisasm="Give.Generated.PrefixSearch:Visit Control:Visit*",
             DOTNET_JitDisasmDiffable="1", DOTNET_JitStdOutFile=str(path))
     methods = {}
     for section in path.read_text().split("; Assembly listing for method ")[1:]:

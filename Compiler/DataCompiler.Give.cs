@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Collections.Immutable;
-using Monad.Computation;
-using static Monad.Compiler.TextKind;
+using Give.Computation;
+using static Give.Compiler.TextKind;
 
-namespace Monad.Compiler;
+namespace Give.Compiler;
 
 /// <summary>Rebuild a pre-constant plan explicitly. The mode applies to all
 /// source bodies in this build. Already pinned plans are never translated.</summary>

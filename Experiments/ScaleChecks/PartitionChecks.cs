@@ -4,9 +4,9 @@
 using System.Collections.Immutable;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using Monad.Computation;
-using Monad.ModelLanguage;
-using Monad.MapExecution;
+using Give.Computation;
+using Give.ModelLanguage;
+using Give.MapExecution;
 
 // Direct construction and the arithmetic oracle have no frontend dependency.
 // AutomaticPartitions uses the same cases against the compiler's cuts.

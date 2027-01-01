@@ -48,12 +48,12 @@ module.exports = async function readingsHost(api, until) {
         const range = new api.Range(start, start.translate(0, before.length));
         assert(await editor.edit(e => e.replace(range, after)));
     }
-    const bind = (docs, modules = []) => cmd('monadsharp.bindGiveLibrary', {
+    const bind = (docs, modules = []) => cmd('give.bindGiveLibrary', {
         sources:docs.map(d => d.uri), modules, recordEntries:[]
     });
     const run = async n => {
         await show(display);
-        return cmd('monadsharp.runGivePackage', {entry, input:JSON.stringify([String(n)])});
+        return cmd('give.runGivePackage', {entry, input:JSON.stringify([String(n)])});
     };
     async function expect(n, expected) {
         const result = JSON.parse(await run(n));
@@ -80,7 +80,7 @@ module.exports = async function readingsHost(api, until) {
     assert((await fs.readFile(station.fileName, 'utf8')).includes('Reading(15, 42)'));
     await replace(station, 'Reading(15, 43)', 'Reading(15, 42)');
     for (const doc of [station, history]) assert(await doc.save());
-    assert.equal((await cmd('monadsharp.detachGivePackage')).documents, 0);
+    assert.equal((await cmd('give.detachGivePackage')).documents, 0);
 
     async function pack(name, sha256, docs, imports = []) {
         const args = ['pack', ...imports.flatMap(p => ['--module', p.uri.fsPath, p.sha256]),
@@ -110,5 +110,5 @@ module.exports = async function readingsHost(api, until) {
     // Reject a partial dependency closure and preserve the previous valid selection.
     assert.equal(await bind([display], [readings]), undefined);
     await expect(-1, 42);
-    assert.equal((await cmd('monadsharp.detachGivePackage')).documents, 0);
+    assert.equal((await cmd('give.detachGivePackage')).documents, 0);
 };

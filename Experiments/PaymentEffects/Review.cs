@@ -4,8 +4,8 @@
 using System.Collections.Immutable;
 using System.Security.Cryptography;
 using System.Text.Json;
-using Monad.Computation;
-using Monad.MapExecution;
+using Give.Computation;
+using Give.MapExecution;
 using RetainedEffects;
 
 internal sealed record Ceiling(Domain Definitions, Reference Expected);

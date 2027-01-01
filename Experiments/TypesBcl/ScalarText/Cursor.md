@@ -63,7 +63,7 @@ dotnet build Experiments/Library -c Release -m:1 -nr:false
 dotnet build Experiments/RequestHost -c Release -m:1 -nr:false
 t=Experiments/TypesBcl/ScalarText
 host=Experiments/RequestHost/bin/Release/net10.0/RequestHost.dll
-lib=Experiments/Library/bin/Release/net10.0/Monad.Library.dll
+lib=Experiments/Library/bin/Release/net10.0/Give.Library.dll
 work=$(mktemp -d)
 dotnet "$lib" pack Give.Text "$t/Cursor.gv" > "$work/text.json"
 pin=$(shasum -a 256 "$work/text.json" | cut -d' ' -f1)

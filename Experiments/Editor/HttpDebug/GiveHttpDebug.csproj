@@ -8,8 +8,8 @@
   </PropertyGroup>
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
-    <ProjectReference Include="../../../Compiler/Monad.Compiler.csproj" />
-    <ProjectReference Include="../../MapExecution/Monad.MapExecution.csproj" />
+    <ProjectReference Include="../../../Compiler/Give.Compiler.csproj" />
+    <ProjectReference Include="../../MapExecution/Give.MapExecution.csproj" />
     <Compile Include="../../Web/Loopback.cs" Link="Loopback.cs" />
     <Compile Include="../../Library/ReplayFiles.cs" Link="ReplayFiles.cs" />
   </ItemGroup>

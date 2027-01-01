@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text;
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.MapExecution;
+using Give.Compiler;
+using Give.Computation;
+using Give.MapExecution;
 
 internal static class TextRangeChecks
 {
@@ -123,7 +123,7 @@ internal static class TextRangeChecks
         Check(part.Version == ScalarComposition.TextRangeSchema &&
               ScalarComposition.Read(Encoding.UTF8.GetBytes(part.Write())).Write() == part.Write(), "composition");
         string raw = PlanDocument.Write([new("main", scalar.Body)]);
-        Check(raw.Contains("monad.computation.v7") &&
+        Check(raw.Contains("give.computation.v7") &&
             PlanDocument.Write(PlanDocument.Read(Encoding.UTF8.GetBytes(raw))) == raw, "computation");
         Reject(() => PlanDocument.ReadGeneric(Encoding.UTF8.GetBytes(raw)), "generic reader of v7");
         string opaque = PlanDocument.WriteGeneric([new("main", scalar.Body)]);

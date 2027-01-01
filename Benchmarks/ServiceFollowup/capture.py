@@ -36,7 +36,7 @@ def identity(out, archive):
     files = {str(p.relative_to(out)): run.digest(p) for p in sorted((out / "Quote").glob("*/*"))
              if p.is_file() and p.suffix != ".pdb"}
     api = run.load(out / "Quote/lib/api.json")
-    for name, prop in (("Quoting", "assemblySha256"), ("Monad.Runtime", "runtimeSha256")):
+    for name, prop in (("Quoting", "assemblySha256"), ("Give.Runtime", "runtimeSha256")):
         require(files[f"Quote/lib/{name}.dll"] == api[prop].lower() == files[f"Quote/jit/{name}.dll"],
                 "runtime or executable drift")
     require(all(files["Quote/" + r + "/Driver"] for r in run.RUNTIMES), "incomplete build")
@@ -44,7 +44,7 @@ def identity(out, archive):
         b"record struct Work" + (service.HERE / "Driver.cs").read_bytes().split(b"record struct Work", 1)[1]),
         "job drift")
     closure = sorted((out / "build/bin/Library/release").glob("*.dll"))
-    require(any(p.name == "Monad.Library.dll" for p in closure), "missing frontend")
+    require(any(p.name == "Give.Library.dll" for p in closure), "missing frontend")
     inspect = run.load(out / "Quote/inspect.json")
     route, = inspect["exports"]
     return dict(source=run.origin(archive), host=host(), controls=run.CONTROLS, harness=service.harness(),

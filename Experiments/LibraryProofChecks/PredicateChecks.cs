@@ -2,15 +2,15 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Reflection;
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.MapExecution;
+using Give.Compiler;
+using Give.Computation;
+using Give.MapExecution;
 
 public static class PredicateChecks
 {
     public static int Run()
     {
-        var classify = typeof(FunctionSyntax).Assembly.GetType("Monad.Compiler.GivePredicateProof", true)!
+        var classify = typeof(FunctionSyntax).Assembly.GetType("Give.Compiler.GivePredicateProof", true)!
             .GetMethod("Classify", BindingFlags.NonPublic | BindingFlags.Static)!
             .CreateDelegate<Func<FunctionSyntax, Func<InvocationSyntax, bool>, string?>>();
         int checks = 0;

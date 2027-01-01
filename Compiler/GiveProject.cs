@@ -4,9 +4,9 @@
 using System.Collections.Immutable;
 using System.Text;
 using System.Text.Json;
-using Monad.Computation;
+using Give.Computation;
 
-namespace Monad.Compiler;
+namespace Give.Compiler;
 
 /// <summary>One immutable project snapshot. File I/O is confined to Load.
 /// V3 has one binding contract. V1 and v2 require explicit compatibility profiles.</summary>

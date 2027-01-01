@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text;
-using Monad.Computation;
+using Give.Computation;
 
-namespace Monad.PlanWasm;
+namespace Give.PlanWasm;
 
 // No start function, imports or shared memory. The scheduler calls only ready slots.
 internal static class Wasm

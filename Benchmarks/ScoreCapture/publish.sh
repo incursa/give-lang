@@ -4,7 +4,7 @@ set -eu
 export NUGET_PACKAGES="$PWD/tmp/native-aot-packages" DOTNET_PROCESSOR_COUNT=2
 work="$PWD/tmp/score"
 mkdir -p "$work/lib" "$work/feed"
-for dll in Monad.Runtime QueensRules PrefixSearch; do
+for dll in Give.Runtime QueensRules PrefixSearch; do
     cp "tmp/queens/build/bin/Queens/release/$dll.dll" "$work/lib/"
 done
 for mode in jit aot; do

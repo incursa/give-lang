@@ -14,7 +14,7 @@ require("../PipelineJS/scalar.js");
 const out = path.resolve(process.argv[2]);
 fs.mkdirSync(out);
 const file = name => path.join(out,name);
-const compiler = "Experiments/Library/bin/Release/net10.0/Monad.Library.dll";
+const compiler = "Experiments/Library/bin/Release/net10.0/Give.Library.dll";
 const host = "Experiments/NumericHost/bin/Release/net10.0/GiveApp.dll";
 const dotnet = (...args) => execFileSync("dotnet",args);
 const hash = b => createHash("sha256").update(b).digest("hex");
@@ -95,7 +95,7 @@ function check(name,src,rows) {
     if (name==="Postage") {
         // The old 102-byte module teed the successful precondition for
         // an unread copy. Its one remaining local now holds the price.
-        assert.equal(api.planSha256,"546ed162cc02f38a40d528282b0581ef22e2a27bb8812f34f16d35afe6439692");
+        assert.equal(api.planSha256,"e4f29877bdf1bf6180ad44bc64e38024dcfccc1899627ae5b857a3e610800fb9");
         assert.equal(api.wasmSha256,"02feef65486f4063710e697c5280c8a30a4e8672632c2459ef83992cc581c8a7");
         assert.equal(wasm.length,90);
         assert.deepEqual(tees,[]);

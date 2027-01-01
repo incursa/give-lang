@@ -16,7 +16,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 GIVE = ROOT / "give"
 TOOL = ("dotnet", HERE / "Tool/bin/Release/net10.0/give.dll")
-DRIVER = ("dotnet", HERE.parent / "Library/bin/Release/net10.0/Monad.Library.dll")
+DRIVER = ("dotnet", HERE.parent / "Library/bin/Release/net10.0/Give.Library.dll")
 PRICES = b"0\n4\n-1\n2147483647\n-2147483648\n4\n"
 RESULTS = b"0,0\n0,100\n4,0\n1,0\n4,0\n0,100\n"
 
@@ -49,7 +49,7 @@ def independent():
              step(3, "Const", literal=0), step(4, "AtMost", [3, 1], "bool"),
              step(5, "Flag", [4]), step(6, "Mul", [2, 1]), step(7, "Require", [5, 6])]
     body = dict(name="main", plan=dict(steps=steps, result=7, roots=[7]))
-    return dict(schema="give.scalar.v7", body=dict(schema="monad.computation.v1", exports=[body]))
+    return dict(schema="give.scalar.v7", body=dict(schema="give.computation.v1", exports=[body]))
 
 
 def digest(path):
@@ -138,7 +138,7 @@ def refusal_cases(work, model):
     run(*TOOL, "compile-plan", "--target", "aot", pipeline, missing, fail="cil only")
     legacy = work / "record API"
     run(*TOOL, "compile-plan", "--target", "cil", pipeline, legacy)
-    require(contents(legacy).keys() == {"RecordPipeline.dll", "api.json", "Monad.Runtime.dll"},
+    require(contents(legacy).keys() == {"RecordPipeline.dll", "api.json", "Give.Runtime.dll"},
             "wrong pipeline deployment")
     require(json.loads((legacy / "api.json").read_bytes()) ==
             json.loads(run(*DRIVER, "explain-plan", pipeline))["api"], "changed pipeline ABI")
@@ -274,7 +274,7 @@ public serial int main() {
     managed = work / "Counter app"
     expect(work, *TOOL, "compile", "--target", "cil", source, managed, out=f"Built cil in {managed}.\n".encode())
     require(contents(managed).keys() == {"GiveConsole.dll", "GiveConsole.runtimeconfig.json",
-                                        "Monad.Runtime.dll", "api.json"}, "unexpected CIL deployment")
+                                        "Give.Runtime.dll", "api.json"}, "unexpected CIL deployment")
     console_streams(work, *TOOL, "run", source)
     if native:
         linked = work / "Counter native"

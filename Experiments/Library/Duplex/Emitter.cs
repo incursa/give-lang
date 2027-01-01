@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-using Monad.Computation;
-using static Monad.Library.WasmEncoding;
+using Give.Computation;
+using static Give.Library.WasmEncoding;
 
-namespace Monad.Library.Duplex;
+namespace Give.Library.Duplex;
 
 // One instance per invocation. A pump visits each live slot in topological
 // order and appends every newly issued request to this turn's batch.

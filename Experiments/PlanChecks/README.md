@@ -6,7 +6,7 @@ Run from the repository root with Python 3.8+ and the .NET 10 SDK.
 python3 Experiments/PlanChecks/check.py
 ```
 
-The script builds a temporary copy under a path containing spaces. It extracts the [Dialogue](../Dialogue/README.md) plan through `Monad.Library plan`, copies the executables to separate directories, then removes the temporary source and compiler tree. The reference runner directory contains just two managed assemblies, PlanRunner and Monad.Computation. The original checkout stays intact.
+The script builds a temporary copy under a path containing spaces. It extracts the [Dialogue](../Dialogue/README.md) plan through `Give.Library plan`, copies the executables to separate directories, then removes the temporary source and compiler tree. The reference runner directory contains just two managed assemblies, PlanRunner and Give.Computation. The original checkout stays intact.
 
 The checks cover three questions.
 

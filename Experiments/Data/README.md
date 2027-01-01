@@ -8,7 +8,7 @@ From the repository root run
 
 ```sh
 dotnet build Experiments/Data -c Release
-host=Experiments/Data/bin/Release/net10.0/Monad.Data.dll
+host=Experiments/Data/bin/Release/net10.0/Give.Data.dll
 examples=Experiments/Data/examples
 printf 'Oslo\n Lima\nOslo\n' | dotnet "$host" run "$examples/postage.msf" --json
 printf 4 | dotnet "$host" inspect "$examples/quote.msf"

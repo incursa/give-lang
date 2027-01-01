@@ -8,7 +8,7 @@ const { once } = require('node:events');
 const path = require('node:path');
 const rpc = require('../client/node_modules/vscode-jsonrpc/node');
 
-const server = process.argv[2] ?? path.join(__dirname, '../client/server/Monad.LanguageServer.dll');
+const server = process.argv[2] ?? path.join(__dirname, '../client/server/Give.LanguageServer.dll');
 const uri = 'untitled:Rates-λ.msf';
 const source = [
     'text Price(text key, int count) {',
@@ -47,7 +47,7 @@ async function test() {
     session.onNotification('textDocument/publishDiagnostics', p => updates.push(p));
     session.listen();
     let version = 1;
-    const explain = (raw = manifest(), v = version) => session.sendRequest('monadsharp/explainLibrary',
+    const explain = (raw = manifest(), v = version) => session.sendRequest('give/explainLibrary',
         { textDocument: { uri, version: v }, manifest: raw });
     const edit = text => session.sendNotification('textDocument/didChange',
         { textDocument: { uri, version: ++version }, contentChanges: [{ text }] });
@@ -55,7 +55,7 @@ async function test() {
         await session.sendRequest('initialize', { capabilities: {} });
         await session.sendNotification('initialized', {});
         await session.sendNotification('textDocument/didOpen',
-            { textDocument: { uri, version, languageId: 'monadsharp', text: source } });
+            { textDocument: { uri, version, languageId: 'give', text: source } });
         const result = await explain();
         assert.equal(result.uri, uri);
         assert.equal(result.version, 1);
@@ -120,7 +120,7 @@ async function test() {
         }
         for (const bad of [42, null, {}, []])
             await assert.rejects(explain(bad), e => e.code === -32602);
-        await assert.rejects(session.sendRequest('monadsharp/explainLibrary', { textDocument: { uri, version } }),
+        await assert.rejects(session.sendRequest('give/explainLibrary', { textDocument: { uri, version } }),
             e => e.code === -32602);
         assert.deepEqual(await explain(), result);
         assert.equal(updates.length, 1);

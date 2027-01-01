@@ -1,11 +1,11 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-using Monad.Computation;
+using Give.Computation;
 
 [assembly: System.Runtime.CompilerServices.InternalsVisibleTo("AcceleratorHost")]
 
-namespace Monad.Library;
+namespace Give.Library;
 
 /// <summary>A proved byte pipeline. Input is a graph source slot or, for
 /// Split, the original argument ordinal independent of field order.</summary>

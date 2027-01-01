@@ -1,7 +1,7 @@
 {
-  "name": "monadsharp-research",
-  "displayName": "MonadSharp Research",
-  "description": "Write MonadSharp with IntelliSense, follow data dependencies and step through compiled apps.",
+  "name": "give-research",
+  "displayName": "Give",
+  "description": "Write Give with IntelliSense, follow data dependencies and step through compiled apps.",
   "version": "0.14.40",
   "publisher": "incursa",
   "license": "Apache-2.0",
@@ -14,12 +14,12 @@
   "engines": { "vscode": "^1.85.0" },
   "main": "./extension.js",
   "categories": ["Programming Languages", "Debuggers"],
-  "activationEvents": ["onDebugResolve:monadsharp", "onDebugInitialConfigurations"],
+  "activationEvents": ["onDebugResolve:give", "onDebugInitialConfigurations"],
   "contributes": {
     "configuration": {
       "title": "Give",
       "properties": {
-        "monadsharp.embeddedLanguages.enabled": {
+        "give.embeddedLanguages.enabled": {
           "type": "boolean",
           "default": true,
           "scope": "window",
@@ -28,8 +28,8 @@
       }
     },
     "languages": [{
-      "id": "monadsharp",
-      "aliases": ["Give", "MonadSharp"],
+      "id": "give",
+      "aliases": ["Give"],
       "extensions": [".gv", ".give", ".msf"],
       "configuration": "./language.json"
     }, {
@@ -37,23 +37,23 @@
       "aliases": ["Give library (read only)"]
     }],
     "grammars": [
-      {"language":"monadsharp","scopeName":"source.monadsharp","path":"./grammar.json"},
+      {"language":"give","scopeName":"source.give","path":"./grammar.json"},
       {"language":"give-pinned","scopeName":"source.give-pinned","path":"./pinnedGrammar.json"}
     ],
     "views": {
       "explorer": [
-        {"id":"monadsharp.boundWork","name":"Give · Bound Work","when":"monadsharp.boundWork.active"},
-        {"id":"monadsharp.dataTrace","name":"Mixed data trace","when":"monadsharp.dataTrace.active"}],
-      "debug": [{"id":"monadsharp.execution","name":"Parallel execution","when":"debugType == monadsharp"}]
+        {"id":"give.boundWork","name":"Give · Bound Work","when":"give.boundWork.active"},
+        {"id":"give.dataTrace","name":"Mixed data trace","when":"give.dataTrace.active"}],
+      "debug": [{"id":"give.execution","name":"Parallel execution","when":"debugType == give"}]
     },
     "viewsWelcome": [
-      {"view":"monadsharp.execution","contents":"Pause to inspect active work. Select a recorded event to see its source and values."}
+      {"view":"give.execution","contents":"Pause to inspect active work. Select a recorded event to see its source and values."}
     ],
-    "breakpoints": [{"language":"monadsharp"},{"language":"give-pinned"}],
+    "breakpoints": [{"language":"give"},{"language":"give-pinned"}],
     "debuggers": [{
-      "type": "monadsharp",
-      "label": "MonadSharp",
-      "languages": ["monadsharp"],
+      "type": "give",
+      "label": "Give",
+      "languages": ["give"],
       "configurationAttributes": {
         "launch": {
           "required": ["program"],
@@ -69,12 +69,12 @@
         }
       },
       "initialConfigurations": [
-        {"name":"Debug MonadSharp app","type":"monadsharp","request":"launch","program":"${file}","stopOnEntry":true}
+        {"name":"Debug Give app","type":"give","request":"launch","program":"${file}","stopOnEntry":true}
       ]
     }, {
       "type": "give-http",
       "label": "Give local HTTP",
-      "when": "monadsharp.folderSession && isWorkspaceTrusted"
+      "when": "give.folderSession && isWorkspaceTrusted"
     }, {
       "type": "give-replay",
       "label": "Give replay"
@@ -83,98 +83,98 @@
       "label": "Give local request"
     }],
     "commands": [
-      {"command":"monadsharp.boundWork.clear","title":"Give: Clear Bound Work","icon":"$(close)","enablement":"monadsharp.boundWork.active"},
-      {"command":"monadsharp.inspectGiveWork","title":"Give: Inspect Bound Work","enablement":"isWorkspaceTrusted && !remoteName && resourcePath in monadsharp.giveLibraryFiles"},
-      {"command":"monadsharp.runGiveWork","title":"Give: Run Bound Work","enablement":"isWorkspaceTrusted && !remoteName && resourcePath in monadsharp.giveLibraryFiles"},
-      {"command":"monadsharp.testGiveComponent","title":"Give: Test Component","enablement":"isWorkspaceTrusted && monadsharp.folderSession && resourcePath in monadsharp.giveCaseFiles"},
-      {"command":"monadsharp.testGiveBound","title":"Give: Test Bound Cases","enablement":"isWorkspaceTrusted && monadsharp.folderSession && resourcePath in monadsharp.giveCaseFiles"},
-      {"command":"monadsharp.runGiveInput","title":"Give: Run With Input","enablement":"isWorkspaceTrusted && monadsharp.folderSession && resourcePath in monadsharp.giveCaseFiles"},
-      {"command":"monadsharp.debugGiveHttp","title":"Give: Debug Local HTTP","icon":"$(debug-start)","enablement":"isWorkspaceTrusted && monadsharp.folderSession && resourcePath in monadsharp.giveLibraryFiles"},
-      {"command":"monadsharp.copyGiveHttpRequest","title":"Give: Copy HTTP Debug Request","enablement":"isWorkspaceTrusted && monadsharp.folderSession && debugType == give-http"},
-      {"command":"monadsharp.suggest","title":"Give: Show Suggestions","icon":"$(lightbulb)","enablement":"editorLangId == monadsharp"},
-      {"command":"monadsharp.createProject","title":"Give: Create or Save as Give Project","icon":"$(new-file)","enablement":"editorLangId == monadsharp && isWorkspaceTrusted && !remoteName && (resourceScheme == untitled && resourceExtname != .msf || resourceScheme == file && (resourceExtname == .gv || resourceExtname == .give)) && resourcePath not in monadsharp.giveFiles && resourcePath not in monadsharp.overrideFiles"},
-      {"command":"monadsharp.explainDivisionSafety","title":"Give: Explain Division Safety","enablement":"isWorkspaceTrusted && editorLangId == monadsharp && resourcePath not in monadsharp.givePackageFiles"},
-      {"command":"monadsharp.checkFrozen","title":"Give: Check Frozen Tables","enablement":"isWorkspaceTrusted && editorLangId == monadsharp && resourcePath not in monadsharp.givePackageFiles"},
-      {"command":"monadsharp.bindGiveApplication","title":"Give: Bind Open Application","enablement":"isWorkspaceTrusted"},
-      {"command":"monadsharp.bindGiveLibrary","title":"Give: Bind Library Consumer","enablement":"isWorkspaceTrusted"},
-      {"command":"monadsharp.explainEntrySafety","title":"Give: Explain Entry Safety","enablement":"isWorkspaceTrusted && editorLangId == monadsharp && resourcePath in monadsharp.givePackageFiles"},
-      {"command":"monadsharp.replayGiveLinked","title":"Give: Replay Linked Scalar","icon":"$(debug-alt)","enablement":"isWorkspaceTrusted && resourcePath in monadsharp.giveLibraryFiles"},
-      {"command":"monadsharp.showGiveReplaySite","title":"Give: Show Recorded Call or Operation","enablement":"isWorkspaceTrusted && debugType == give-replay"},
-      {"command":"monadsharp.runGivePackage","title":"Give: Run Open Package","icon":"$(play)","enablement":"isWorkspaceTrusted && resourcePath in monadsharp.giveLibraryFiles"},
-      {"command":"monadsharp.debugLocalRequest","title":"Give: Debug Local Request","enablement":"isWorkspaceTrusted && !remoteName && resourcePath in monadsharp.giveLibraryFiles"},
-      {"command":"monadsharp.cancelLocalRequest","title":"Give: Cancel Local Request","enablement":"monadsharp.localRequest.cancel"},
-      {"command":"monadsharp.drainLocalRequest","title":"Give: Finish Local Cleanup","enablement":"monadsharp.localRequest.drain"},
-      {"command":"monadsharp.switchLocalRequest","title":"Give: Switch Pending Lookup…","enablement":"isWorkspaceTrusted && monadsharp.localRequest.switch"},
-      {"command":"monadsharp.releaseLocalRequest","title":"Give: Resolve Local Request…","enablement":"isWorkspaceTrusted && monadsharp.localRequest.release"},
-      {"command":"monadsharp.bindGivePackage","title":"Give: Bind Open Package","enablement":"isWorkspaceTrusted"},
-      {"command":"monadsharp.detachGivePackage","title":"Give: Detach Open Package","enablement":"isWorkspaceTrusted"},
-      {"command":"monadsharp.replayGiveBuild","title":"Give: Replay Compiler Evaluation","icon":"$(debug-alt)","enablement":"isWorkspaceTrusted && resourcePath in monadsharp.buildGiveFiles"},
-      {"command":"monadsharp.replayGiveRun","title":"Give: Replay Last Run","icon":"$(history)","enablement":"isWorkspaceTrusted && resourcePath in monadsharp.runHistoryGiveFiles"},
-      {"command":"monadsharp.replayGive","title":"Give: Replay Scalar Trace","icon":"$(debug-alt)","enablement":"isWorkspaceTrusted && resourcePath in monadsharp.standaloneGiveFiles"},
-      {"command":"monadsharp.runGive","title":"Give: Run Give","icon":"$(play)","enablement":"isWorkspaceTrusted && resourcePath in monadsharp.runnableGiveFiles"},
-      {"command":"monadsharp.selectProfile","title":"MonadSharp: Select Profile","enablement":"editorLangId == monadsharp"},
-      {"command":"monadsharp.openCalculator","title":"MonadSharp: Open Calculator Sample","enablement":"isWorkspaceTrusted"},
-      {"command":"monadsharp.explainLibrary","title":"MonadSharp: Inspect CLR Calls"},
-      {"command":"monadsharp.explainData","title":"MonadSharp: Explain Data Dependencies"},
-      {"command":"monadsharp.inspectData","title":"MonadSharp: Inspect Data Program"},
-      {"command":"monadsharp.dataTrace.back","title":"MonadSharp: Previous Data Event","icon":"$(arrow-left)","enablement":"monadsharp.dataTrace.canBack"},
-      {"command":"monadsharp.dataTrace.forward","title":"MonadSharp: Next Data Event","icon":"$(arrow-right)","enablement":"monadsharp.dataTrace.canForward"},
-      {"command":"monadsharp.runText","title":"MonadSharp: Run Text Program","icon":"$(play)"},
-      {"command":"monadsharp.recordApp","title":"MonadSharp: Record and Inspect App"},
-      {"command":"monadsharp.debugApp","title":"MonadSharp: Debug App","icon":"$(debug-alt)"},
-      {"command":"monadsharp.run","title":"MonadSharp: Run Reference","icon":"$(play)","enablement":"editorLangId == monadsharp && (resourceExtname == .msf || resourcePath in monadsharp.overrideFiles) && resourcePath not in monadsharp.giveFiles && resourcePath not in monadsharp.textFiles"},
-      {"command":"monadsharp.runConsoleApp","title":"MonadSharp: Run Console App","icon":"$(play)"},
-      {"command":"monadsharp.openBrowserApp","title":"MonadSharp: Open Browser App","icon":"$(globe)"},
-      {"command":"monadsharp.fault","title":"MonadSharp: Run with Fault"},
-      {"command":"monadsharp.flow","title":"MonadSharp: Inspect Flow"},
-      {"command":"monadsharp.follow","title":"MonadSharp: Follow Computation"},
-      {"command":"monadsharp.trace","title":"MonadSharp: Trace Value"}
+      {"command":"give.boundWork.clear","title":"Give: Clear Bound Work","icon":"$(close)","enablement":"give.boundWork.active"},
+      {"command":"give.inspectGiveWork","title":"Give: Inspect Bound Work","enablement":"isWorkspaceTrusted && !remoteName && resourcePath in give.libraryFiles"},
+      {"command":"give.runGiveWork","title":"Give: Run Bound Work","enablement":"isWorkspaceTrusted && !remoteName && resourcePath in give.libraryFiles"},
+      {"command":"give.testGiveComponent","title":"Give: Test Component","enablement":"isWorkspaceTrusted && give.folderSession && resourcePath in give.caseFiles"},
+      {"command":"give.testGiveBound","title":"Give: Test Bound Cases","enablement":"isWorkspaceTrusted && give.folderSession && resourcePath in give.caseFiles"},
+      {"command":"give.runGiveInput","title":"Give: Run With Input","enablement":"isWorkspaceTrusted && give.folderSession && resourcePath in give.caseFiles"},
+      {"command":"give.debugGiveHttp","title":"Give: Debug Local HTTP","icon":"$(debug-start)","enablement":"isWorkspaceTrusted && give.folderSession && resourcePath in give.libraryFiles"},
+      {"command":"give.copyGiveHttpRequest","title":"Give: Copy HTTP Debug Request","enablement":"isWorkspaceTrusted && give.folderSession && debugType == give-http"},
+      {"command":"give.suggest","title":"Give: Show Suggestions","icon":"$(lightbulb)","enablement":"editorLangId == give"},
+      {"command":"give.createProject","title":"Give: Create or Save as Give Project","icon":"$(new-file)","enablement":"editorLangId == give && isWorkspaceTrusted && !remoteName && (resourceScheme == untitled && resourceExtname != .msf || resourceScheme == file && (resourceExtname == .gv || resourceExtname == .give)) && resourcePath not in give.projectFiles && resourcePath not in give.overrideFiles"},
+      {"command":"give.explainDivisionSafety","title":"Give: Explain Division Safety","enablement":"isWorkspaceTrusted && editorLangId == give && resourcePath not in give.packageFiles"},
+      {"command":"give.checkFrozen","title":"Give: Check Frozen Tables","enablement":"isWorkspaceTrusted && editorLangId == give && resourcePath not in give.packageFiles"},
+      {"command":"give.bindGiveApplication","title":"Give: Bind Open Application","enablement":"isWorkspaceTrusted"},
+      {"command":"give.bindGiveLibrary","title":"Give: Bind Library Consumer","enablement":"isWorkspaceTrusted"},
+      {"command":"give.explainEntrySafety","title":"Give: Explain Entry Safety","enablement":"isWorkspaceTrusted && editorLangId == give && resourcePath in give.packageFiles"},
+      {"command":"give.replayGiveLinked","title":"Give: Replay Linked Scalar","icon":"$(debug-alt)","enablement":"isWorkspaceTrusted && resourcePath in give.libraryFiles"},
+      {"command":"give.showGiveReplaySite","title":"Give: Show Recorded Call or Operation","enablement":"isWorkspaceTrusted && debugType == give-replay"},
+      {"command":"give.runGivePackage","title":"Give: Run Open Package","icon":"$(play)","enablement":"isWorkspaceTrusted && resourcePath in give.libraryFiles"},
+      {"command":"give.debugLocalRequest","title":"Give: Debug Local Request","enablement":"isWorkspaceTrusted && !remoteName && resourcePath in give.libraryFiles"},
+      {"command":"give.cancelLocalRequest","title":"Give: Cancel Local Request","enablement":"give.localRequest.cancel"},
+      {"command":"give.drainLocalRequest","title":"Give: Finish Local Cleanup","enablement":"give.localRequest.drain"},
+      {"command":"give.switchLocalRequest","title":"Give: Switch Pending Lookup…","enablement":"isWorkspaceTrusted && give.localRequest.switch"},
+      {"command":"give.releaseLocalRequest","title":"Give: Resolve Local Request…","enablement":"isWorkspaceTrusted && give.localRequest.release"},
+      {"command":"give.bindGivePackage","title":"Give: Bind Open Package","enablement":"isWorkspaceTrusted"},
+      {"command":"give.detachGivePackage","title":"Give: Detach Open Package","enablement":"isWorkspaceTrusted"},
+      {"command":"give.replayGiveBuild","title":"Give: Replay Compiler Evaluation","icon":"$(debug-alt)","enablement":"isWorkspaceTrusted && resourcePath in give.buildFiles"},
+      {"command":"give.replayGiveRun","title":"Give: Replay Last Run","icon":"$(history)","enablement":"isWorkspaceTrusted && resourcePath in give.runHistoryFiles"},
+      {"command":"give.replayGive","title":"Give: Replay Scalar Trace","icon":"$(debug-alt)","enablement":"isWorkspaceTrusted && resourcePath in give.standaloneFiles"},
+      {"command":"give.runGive","title":"Give: Run Give","icon":"$(play)","enablement":"isWorkspaceTrusted && resourcePath in give.runnableFiles"},
+      {"command":"give.selectProfile","title":"Give: Select Profile","enablement":"editorLangId == give"},
+      {"command":"give.openCalculator","title":"Give: Open Calculator Sample","enablement":"isWorkspaceTrusted"},
+      {"command":"give.explainLibrary","title":"Give: Inspect CLR Calls"},
+      {"command":"give.explainData","title":"Give: Explain Data Dependencies"},
+      {"command":"give.inspectData","title":"Give: Inspect Data Program"},
+      {"command":"give.dataTrace.back","title":"Give: Previous Data Event","icon":"$(arrow-left)","enablement":"give.dataTrace.canBack"},
+      {"command":"give.dataTrace.forward","title":"Give: Next Data Event","icon":"$(arrow-right)","enablement":"give.dataTrace.canForward"},
+      {"command":"give.runText","title":"Give: Run Text Program","icon":"$(play)"},
+      {"command":"give.recordApp","title":"Give: Record and Inspect App"},
+      {"command":"give.debugApp","title":"Give: Debug App","icon":"$(debug-alt)"},
+      {"command":"give.run","title":"Give: Run Reference","icon":"$(play)","enablement":"editorLangId == give && (resourceExtname == .msf || resourcePath in give.overrideFiles) && resourcePath not in give.projectFiles && resourcePath not in give.textFiles"},
+      {"command":"give.runConsoleApp","title":"Give: Run Console App","icon":"$(play)"},
+      {"command":"give.openBrowserApp","title":"Give: Open Browser App","icon":"$(globe)"},
+      {"command":"give.fault","title":"Give: Run with Fault"},
+      {"command":"give.flow","title":"Give: Inspect Flow"},
+      {"command":"give.follow","title":"Give: Follow Computation"},
+      {"command":"give.trace","title":"Give: Trace Value"}
     ],
     "menus": {
       "commandPalette": [
-        {"command":"monadsharp.testGiveComponent","when":"monadsharp.folderSession && isWorkspaceTrusted && !remoteName"},
-        {"command":"monadsharp.testGiveBound","when":"monadsharp.folderSession && isWorkspaceTrusted && !remoteName"},
-        {"command":"monadsharp.runGiveInput","when":"monadsharp.folderSession && isWorkspaceTrusted && !remoteName"},
-        {"command":"monadsharp.debugGiveHttp","when":"monadsharp.folderSession && isWorkspaceTrusted && !remoteName"},
-        {"command":"monadsharp.copyGiveHttpRequest","when":"monadsharp.folderSession && debugType == give-http"},
-        {"command":"monadsharp.debugLocalRequest","when":"isWorkspaceTrusted && !remoteName && resourcePath in monadsharp.giveLibraryFiles"},
-        {"command":"monadsharp.switchLocalRequest","when":"isWorkspaceTrusted && monadsharp.localRequest.switch"},
-        {"command":"monadsharp.releaseLocalRequest","when":"isWorkspaceTrusted && monadsharp.localRequest.release"},
-        {"command":"monadsharp.cancelLocalRequest","when":"monadsharp.localRequest.cancel"},
-        {"command":"monadsharp.drainLocalRequest","when":"monadsharp.localRequest.drain"},
-        {"command":"monadsharp.run","when":"editorLangId == monadsharp && (resourceExtname == .msf || resourcePath in monadsharp.overrideFiles) && resourcePath not in monadsharp.giveFiles && resourcePath not in monadsharp.textFiles"}
+        {"command":"give.testGiveComponent","when":"give.folderSession && isWorkspaceTrusted && !remoteName"},
+        {"command":"give.testGiveBound","when":"give.folderSession && isWorkspaceTrusted && !remoteName"},
+        {"command":"give.runGiveInput","when":"give.folderSession && isWorkspaceTrusted && !remoteName"},
+        {"command":"give.debugGiveHttp","when":"give.folderSession && isWorkspaceTrusted && !remoteName"},
+        {"command":"give.copyGiveHttpRequest","when":"give.folderSession && debugType == give-http"},
+        {"command":"give.debugLocalRequest","when":"isWorkspaceTrusted && !remoteName && resourcePath in give.libraryFiles"},
+        {"command":"give.switchLocalRequest","when":"isWorkspaceTrusted && give.localRequest.switch"},
+        {"command":"give.releaseLocalRequest","when":"isWorkspaceTrusted && give.localRequest.release"},
+        {"command":"give.cancelLocalRequest","when":"give.localRequest.cancel"},
+        {"command":"give.drainLocalRequest","when":"give.localRequest.drain"},
+        {"command":"give.run","when":"editorLangId == give && (resourceExtname == .msf || resourcePath in give.overrideFiles) && resourcePath not in give.projectFiles && resourcePath not in give.textFiles"}
       ],
       "view/title": [
-        {"command":"monadsharp.boundWork.clear","when":"view == monadsharp.boundWork","group":"navigation"},
-        {"command":"monadsharp.dataTrace.back","when":"view == monadsharp.dataTrace","group":"navigation@1"},
-        {"command":"monadsharp.dataTrace.forward","when":"view == monadsharp.dataTrace","group":"navigation@2"}
+        {"command":"give.boundWork.clear","when":"view == give.boundWork","group":"navigation"},
+        {"command":"give.dataTrace.back","when":"view == give.dataTrace","group":"navigation@1"},
+        {"command":"give.dataTrace.forward","when":"view == give.dataTrace","group":"navigation@2"}
       ],
       "editor/title": [
-        {"command":"monadsharp.debugGiveHttp","when":"monadsharp.folderSession && isWorkspaceTrusted && resourcePath in monadsharp.giveLibraryFiles","group":"navigation@1"},
-        {"command":"monadsharp.suggest","when":"editorLangId == monadsharp","group":"navigation@3"},
-        {"command":"monadsharp.createProject","when":"editorLangId == monadsharp && isWorkspaceTrusted && !remoteName && (resourceScheme == untitled && resourceExtname != .msf || resourceScheme == file && (resourceExtname == .gv || resourceExtname == .give)) && resourcePath not in monadsharp.giveFiles && resourcePath not in monadsharp.overrideFiles","group":"navigation@4"},
-        {"command":"monadsharp.replayGiveBuild","when":"editorLangId == monadsharp && isWorkspaceTrusted && resourcePath in monadsharp.buildGiveFiles","group":"navigation@3"},
-        {"command":"monadsharp.replayGiveRun","when":"editorLangId == monadsharp && isWorkspaceTrusted && resourcePath in monadsharp.runHistoryGiveFiles","group":"navigation@4"},
-        {"command":"monadsharp.replayGive","when":"editorLangId == monadsharp && isWorkspaceTrusted && resourcePath in monadsharp.standaloneGiveFiles","group":"navigation@2"},
-        {"command":"monadsharp.replayGiveLinked","when":"editorLangId == monadsharp && isWorkspaceTrusted && resourcePath in monadsharp.giveLibraryFiles","group":"navigation@2"},
-        {"command":"monadsharp.runGivePackage","when":"editorLangId == monadsharp && isWorkspaceTrusted && resourcePath in monadsharp.giveLibraryFiles","group":"navigation@1"},
-        {"command":"monadsharp.runGive","when":"editorLangId == monadsharp && isWorkspaceTrusted && resourcePath in monadsharp.runnableGiveFiles","group":"navigation@1"},
-        {"command":"monadsharp.runText","when":"editorLangId == monadsharp && (resourceExtname == .msf || resourcePath in monadsharp.overrideFiles) && isWorkspaceTrusted && resourceScheme == file && resourcePath in monadsharp.textFiles && resourcePath not in monadsharp.giveFiles","group":"navigation@1"},
-        {"command":"monadsharp.runConsoleApp","when":"editorLangId == monadsharp && (resourceExtname == .msf || resourcePath in monadsharp.overrideFiles) && isWorkspaceTrusted && resourceScheme == file && resourcePath in monadsharp.appFiles && resourcePath not in monadsharp.textFiles && resourcePath not in monadsharp.giveFiles","group":"navigation@1"},
-        {"command":"monadsharp.debugApp","when":"editorLangId == monadsharp && (resourceExtname == .msf || resourcePath in monadsharp.overrideFiles) && isWorkspaceTrusted && resourceScheme == file && resourcePath in monadsharp.appFiles && resourcePath not in monadsharp.textFiles && resourcePath not in monadsharp.giveFiles","group":"navigation@2"},
-        {"command":"monadsharp.run","when":"editorLangId == monadsharp && (resourceExtname == .msf || resourcePath in monadsharp.overrideFiles) && resourcePath not in monadsharp.appFiles && resourcePath not in monadsharp.textFiles && resourcePath not in monadsharp.giveFiles","group":"navigation@1"}],
+        {"command":"give.debugGiveHttp","when":"give.folderSession && isWorkspaceTrusted && resourcePath in give.libraryFiles","group":"navigation@1"},
+        {"command":"give.suggest","when":"editorLangId == give","group":"navigation@3"},
+        {"command":"give.createProject","when":"editorLangId == give && isWorkspaceTrusted && !remoteName && (resourceScheme == untitled && resourceExtname != .msf || resourceScheme == file && (resourceExtname == .gv || resourceExtname == .give)) && resourcePath not in give.projectFiles && resourcePath not in give.overrideFiles","group":"navigation@4"},
+        {"command":"give.replayGiveBuild","when":"editorLangId == give && isWorkspaceTrusted && resourcePath in give.buildFiles","group":"navigation@3"},
+        {"command":"give.replayGiveRun","when":"editorLangId == give && isWorkspaceTrusted && resourcePath in give.runHistoryFiles","group":"navigation@4"},
+        {"command":"give.replayGive","when":"editorLangId == give && isWorkspaceTrusted && resourcePath in give.standaloneFiles","group":"navigation@2"},
+        {"command":"give.replayGiveLinked","when":"editorLangId == give && isWorkspaceTrusted && resourcePath in give.libraryFiles","group":"navigation@2"},
+        {"command":"give.runGivePackage","when":"editorLangId == give && isWorkspaceTrusted && resourcePath in give.libraryFiles","group":"navigation@1"},
+        {"command":"give.runGive","when":"editorLangId == give && isWorkspaceTrusted && resourcePath in give.runnableFiles","group":"navigation@1"},
+        {"command":"give.runText","when":"editorLangId == give && (resourceExtname == .msf || resourcePath in give.overrideFiles) && isWorkspaceTrusted && resourceScheme == file && resourcePath in give.textFiles && resourcePath not in give.projectFiles","group":"navigation@1"},
+        {"command":"give.runConsoleApp","when":"editorLangId == give && (resourceExtname == .msf || resourcePath in give.overrideFiles) && isWorkspaceTrusted && resourceScheme == file && resourcePath in give.appFiles && resourcePath not in give.textFiles && resourcePath not in give.projectFiles","group":"navigation@1"},
+        {"command":"give.debugApp","when":"editorLangId == give && (resourceExtname == .msf || resourcePath in give.overrideFiles) && isWorkspaceTrusted && resourceScheme == file && resourcePath in give.appFiles && resourcePath not in give.textFiles && resourcePath not in give.projectFiles","group":"navigation@2"},
+        {"command":"give.run","when":"editorLangId == give && (resourceExtname == .msf || resourcePath in give.overrideFiles) && resourcePath not in give.appFiles && resourcePath not in give.textFiles && resourcePath not in give.projectFiles","group":"navigation@1"}],
       "editor/context": [
-        {"command":"monadsharp.suggest","when":"editorLangId == monadsharp","group":"navigation@1"},
-        {"command":"monadsharp.explainLibrary","when":"editorLangId == monadsharp && resourcePath not in monadsharp.giveFiles","group":"monadsharpApps@5"},
-        {"command":"monadsharp.explainData","when":"editorLangId == monadsharp && (resourceExtname == .msf || resourcePath in monadsharp.overrideFiles) && resourcePath not in monadsharp.giveFiles","group":"monadsharpApps@4"},
-        {"command":"monadsharp.inspectData","when":"editorLangId == monadsharp && (resourceExtname == .msf || resourcePath in monadsharp.overrideFiles) && resourceScheme == file && isWorkspaceTrusted && resourcePath not in monadsharp.giveFiles","group":"monadsharpApps@5"},
-        {"command":"monadsharp.runText","when":"editorLangId == monadsharp && (resourceExtname == .msf || resourcePath in monadsharp.overrideFiles) && resourceScheme == file && isWorkspaceTrusted && resourcePath not in monadsharp.giveFiles","group":"monadsharpApps@4"},
-        {"command":"monadsharp.recordApp","when":"editorLangId == monadsharp && (resourceExtname == .msf || resourcePath in monadsharp.overrideFiles) && resourceScheme == file && isWorkspaceTrusted && resourcePath not in monadsharp.textFiles && resourcePath not in monadsharp.giveFiles","group":"monadsharpApps@3"},
-        {"command":"monadsharp.debugApp","when":"editorLangId == monadsharp && (resourceExtname == .msf || resourcePath in monadsharp.overrideFiles) && resourceScheme == file && isWorkspaceTrusted && resourcePath not in monadsharp.textFiles && resourcePath not in monadsharp.giveFiles","group":"monadsharpApps@0"},
-        {"command":"monadsharp.runConsoleApp","when":"editorLangId == monadsharp && (resourceExtname == .msf || resourcePath in monadsharp.overrideFiles) && resourceScheme == file && isWorkspaceTrusted && resourcePath not in monadsharp.textFiles && resourcePath not in monadsharp.giveFiles","group":"monadsharpApps@1"},
-        {"command":"monadsharp.openBrowserApp","when":"editorLangId == monadsharp && (resourceExtname == .msf || resourcePath in monadsharp.overrideFiles) && resourceScheme == file && isWorkspaceTrusted && resourcePath not in monadsharp.textFiles && resourcePath not in monadsharp.giveFiles","group":"monadsharpApps@2"},
-        {"command":"monadsharp.follow","when":"editorLangId == monadsharp && (resourceExtname == .msf || resourcePath in monadsharp.overrideFiles) && resourcePath not in monadsharp.textFiles && resourcePath not in monadsharp.giveFiles","group":"navigation@1"},
-        {"command":"monadsharp.trace","when":"editorLangId == monadsharp && (resourceExtname == .msf || resourcePath in monadsharp.overrideFiles) && resourcePath not in monadsharp.textFiles && resourcePath not in monadsharp.giveFiles","group":"navigation@2"}
+        {"command":"give.suggest","when":"editorLangId == give","group":"navigation@1"},
+        {"command":"give.explainLibrary","when":"editorLangId == give && resourcePath not in give.projectFiles","group":"giveApps@5"},
+        {"command":"give.explainData","when":"editorLangId == give && (resourceExtname == .msf || resourcePath in give.overrideFiles) && resourcePath not in give.projectFiles","group":"giveApps@4"},
+        {"command":"give.inspectData","when":"editorLangId == give && (resourceExtname == .msf || resourcePath in give.overrideFiles) && resourceScheme == file && isWorkspaceTrusted && resourcePath not in give.projectFiles","group":"giveApps@5"},
+        {"command":"give.runText","when":"editorLangId == give && (resourceExtname == .msf || resourcePath in give.overrideFiles) && resourceScheme == file && isWorkspaceTrusted && resourcePath not in give.projectFiles","group":"giveApps@4"},
+        {"command":"give.recordApp","when":"editorLangId == give && (resourceExtname == .msf || resourcePath in give.overrideFiles) && resourceScheme == file && isWorkspaceTrusted && resourcePath not in give.textFiles && resourcePath not in give.projectFiles","group":"giveApps@3"},
+        {"command":"give.debugApp","when":"editorLangId == give && (resourceExtname == .msf || resourcePath in give.overrideFiles) && resourceScheme == file && isWorkspaceTrusted && resourcePath not in give.textFiles && resourcePath not in give.projectFiles","group":"giveApps@0"},
+        {"command":"give.runConsoleApp","when":"editorLangId == give && (resourceExtname == .msf || resourcePath in give.overrideFiles) && resourceScheme == file && isWorkspaceTrusted && resourcePath not in give.textFiles && resourcePath not in give.projectFiles","group":"giveApps@1"},
+        {"command":"give.openBrowserApp","when":"editorLangId == give && (resourceExtname == .msf || resourcePath in give.overrideFiles) && resourceScheme == file && isWorkspaceTrusted && resourcePath not in give.textFiles && resourcePath not in give.projectFiles","group":"giveApps@2"},
+        {"command":"give.follow","when":"editorLangId == give && (resourceExtname == .msf || resourcePath in give.overrideFiles) && resourcePath not in give.textFiles && resourcePath not in give.projectFiles","group":"navigation@1"},
+        {"command":"give.trace","when":"editorLangId == give && (resourceExtname == .msf || resourcePath in give.overrideFiles) && resourcePath not in give.textFiles && resourcePath not in give.projectFiles","group":"navigation@2"}
       ]
     }
   },

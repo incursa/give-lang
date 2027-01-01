@@ -4,7 +4,7 @@
 using System.Buffers.Binary;
 using System.Security.Cryptography;
 
-namespace Monad.Computation.Frozen;
+namespace Give.Computation.Frozen;
 
 public readonly record struct FrozenBlob(long Length, string Sha256);
 public readonly record struct FrozenBinding(FrozenBlob Blob, string TypeId, long Offset, long Length);

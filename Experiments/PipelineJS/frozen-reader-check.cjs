@@ -21,7 +21,7 @@ function graph(items) {
 }
 function plan(items, version = 1, extra = []) {
     return Buffer.from(JSON.stringify({schema:"give.scalar.v" + version,
-        body:{schema:"monad.computation.v" + (version === 9 ? 3 : 1),
+        body:{schema:"give.computation.v" + (version === 9 ? 3 : 1),
             exports:[{name:"main", plan:graph(items)}, ...extra]}}));
 }
 
@@ -51,7 +51,7 @@ async function load(slots, data = [11,22,33,44]) {
 
 async function lookupDirectory(directory) {
     const file = name => require("node:fs").readFileSync(require("node:path").join(directory,name));
-    const pin = "79cdb6a2463cab83fea57fa66b3c9a943abe9a39bd584eafe0ec161f88567c07";
+    const pin = "bb8f29ca3dbbc390717e8ec1dc63cf9ce861e5d5f8d2e686e1ab3588aae1c97a";
     for (const proof of [false,true]) {
         const source = {frame:file("table.gtb"),tablePin:file("table.sha256").toString()};
         const run = await GiveFrozen.bind(file("reader.json"),source,pin,{proof});
@@ -77,7 +77,7 @@ async function main() {
     // Canonical .NET ScalarPlan.Write() vectors. The second contains escaped
     // HTML and non-ASCII text in a dormant branch. Re-encoding changes its pin.
     const first = plan([arg(),c(0),c(0),c(1),op("Slice","view",1,2,4),op("ByteAt","int",5,3)]);
-    const pin = "4dbcb736e12749efb004fa5bfcf6fa7c720112bbba4f4f114d448e220019a631";
+    const pin = "d2f51e4f1b4905f5e569700ee784d4bbe1508e7da9e86dead2662974b24abb3e";
     assert.equal(approve(first,one),pin);
     const encoded = frame([Buffer.from([11,22,33,44])],[[0,1,2]]);
     const source = {frame:encoded.wire,tablePin:encoded.pin};
@@ -105,7 +105,7 @@ async function main() {
         {...op("Length","int",5),guards:[4]}, {...c(0),guards:[-4]},
         {...op("ByteAt","int",1,7),guards:[-4]}, op("Select","int",4,6,8)],9);
     const escaped = Buffer.from(plain.toString().replace("a&<é","a\\u0026\\u003C\\u00E9"));
-    const escapedPin = "211d9b89c16cf65914328094ec6eea7dcf38f7dc61d4000980c36793ff4d234c";
+    const escapedPin = "d5bb45d7bc9073368bf1da568f9a821aee9fa239545d99378454b6e3783198bb";
     assert.equal((await bind(escaped,one,escapedPin))(),22n);
     await assert.rejects(bind(plain,one,escapedPin), /Unapproved/);
     for (const wrong of [one.pin,pin.toUpperCase(),null,pin + "\n"])

@@ -1,4 +1,4 @@
-# Async C# and MonadSharp quotes
+# Async C# and Give quotes
 
 This benchmark calls the same generated `Acme.Quotes` methods as the [interop example](../ClrInterop/README.md). It compares them with direct C# implementations in [Workloads.cs](Workloads.cs). Both receive the same [System.Text.Json parser](../ClrInterop/Consumer/RateJson.cs) and the same in-memory supplier. No HTTP requests, package downloads or external services are needed.
 
@@ -9,7 +9,7 @@ sh Experiments/AsyncBench/run.sh --check
 sh Experiments/AsyncBench/run.sh
 ```
 
-The first command checks correctness and exercises both providers. The second also runs the measurements. Redirect stdout to save the environment and tables. Build logs go to stderr. The script builds [Quotes.msproj.json](../ClrInterop/Quotes/Quotes.msproj.json) in Release, references `Quotes.dll` and `Monad.Runtime.dll` by file path, and removes the temporary build directory on exit.
+The first command checks correctness and exercises both providers. The second also runs the measurements. Redirect stdout to save the environment and tables. Build logs go to stderr. The script builds [Quotes.msproj.json](../ClrInterop/Quotes/Quotes.msproj.json) in Release, references `Quotes.dll` and `Give.Runtime.dll` by file path, and removes the temporary build directory on exit.
 
 ## Five paths
 

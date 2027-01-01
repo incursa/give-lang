@@ -1,8 +1,8 @@
 using System.Diagnostics;
 using System.Text.Json;
 using Give.Bcl;
-using Monad.Generated;
-using Monad.Runtime;
+using Give.Generated;
+using Give.Runtime;
 
 // No video-specific constants or pixel loops. The compiled program chooses
 // width, predicates, arithmetic, output order and demand.

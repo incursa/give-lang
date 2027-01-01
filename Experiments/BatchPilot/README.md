@@ -10,7 +10,7 @@ From the repository root with a .NET 10 SDK and a POSIX shell, run the checks an
 sh Experiments/BatchPilot/run.sh
 ```
 
-The script builds the library tool, emits `Grocery.dll` and `Monad.Runtime.dll` into a fresh temporary directory, and builds the [C# host](Host/BatchPilot.csproj) against those files. It uses an empty local package feed and removes the temporary build on exit. Only JSON Lines go to stdout. The build, checks and summary go to stderr.
+The script builds the library tool, emits `Grocery.dll` and `Give.Runtime.dll` into a fresh temporary directory, and builds the [C# host](Host/BatchPilot.csproj) against those files. It uses an empty local package feed and removes the temporary build on exit. Only JSON Lines go to stdout. The build, checks and summary go to stderr.
 
 ```jsonl
 {"line":2,"orderId":"G100","totalCents":1399,"error":null}

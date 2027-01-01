@@ -12,7 +12,7 @@ require("../PipelineJS/scalar.js");
 
 const out = path.resolve(process.argv[2]);
 fs.mkdirSync(out);
-const compiler = "Experiments/Library/bin/Release/net10.0/Monad.Library.dll";
+const compiler = "Experiments/Library/bin/Release/net10.0/Give.Library.dll";
 const host = "Experiments/RequestHost/bin/Release/net10.0/RequestHost.dll";
 const hash = bytes => createHash("sha256").update(bytes).digest("hex");
 const inputs = [-2147483648,-1,0,1,2,3,4,2147483537,2147483617,2147483645,2147483647,1];

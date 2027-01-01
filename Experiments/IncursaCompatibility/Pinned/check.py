@@ -147,7 +147,7 @@ def check(work):
     (work / "empty").mkdir()
     leaf = CALENDAR / "Gregorian.gv"
     require(digest(leaf) == GREGORIAN and digest(CALENDAR / "Oracle.cs") == ORACLE, "Calendar input changed")
-    compiler = build(ROOT / "Experiments/Library/Library.csproj", work, "Monad.Library")
+    compiler = build(ROOT / "Experiments/Library/Library.csproj", work, "Give.Library")
     checker = build(HERE / "BillingCheck.csproj", work)
     host = build(ROOT / "Experiments/RequestHost/RequestHost.csproj", work)
     rows = dotnet(checker, "cases")

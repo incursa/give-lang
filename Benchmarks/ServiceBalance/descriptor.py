@@ -11,7 +11,7 @@ from campaign import HERE, ORDER, require, run
 
 DESC = "e413c1470a80b01fd2abb293cd21df3d3b90c5f4eb252f1e96b9e5cd2bb3214e"
 IMAGES = {"jit/MatchedFlows.dll": "5b8bf683036e10965013c116d3f7495f1f8e2404c2df1cad4ccbd7408f514c75",
-          "jit/Monad.Runtime.dll": "0e8f40f4baec9967c44f0f1d9409c4807b777344153b798daadae9453f642bb4"}
+          "jit/Give.Runtime.dll": "0e8f40f4baec9967c44f0f1d9409c4807b777344153b798daadae9453f642bb4"}
 ARCHIVE = "77d81dd8a4ba2fcf1cf6230af2d01d54d4bf09e8261172b2a2eb97038b8602d5"
 
 
@@ -32,7 +32,7 @@ def verify(fixed, checks):
         require(candidate["files"][name] == digest, "descriptor " + name)
     for name in ("jit/Balance.deps.json", "jit/Balance.runtimeconfig.json"):
         require(candidate["files"][name] == pair["files"][name], name)
-    for name in ("jit/MatchedFlows.dll", "jit/Monad.Runtime.dll", "aot/Balance"):
+    for name in ("jit/MatchedFlows.dll", "jit/Give.Runtime.dll", "aot/Balance"):
         require(candidate["files"][name] != pair["files"][name], "unchanged " + name)
     base.validate(checks)
     require(checks == previous["checks"], "Slot 11 controls")

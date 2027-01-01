@@ -3,9 +3,9 @@
 
 using System.Globalization;
 using System.Text;
-using Monad.Computation;
+using Give.Computation;
 
-namespace Monad.Library.Duplex;
+namespace Give.Library.Duplex;
 
 // Compile the verified, pure bytes-to-int closure from Give.Http. Fold
 // closed request fields at build time, including the response byte limit.

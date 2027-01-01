@@ -449,7 +449,7 @@ class Series:
         expected = {"T1": (4130071, 3305118, 10, "1b0607dd20722ac1"),
                     "T3": (4112897, 3599034, 1572, "30cc16e1abec82e3")}
         for name, expected_result in expected.items():
-            for engine in ("CSharp", "MonadCil"):
+            for engine in ("CSharp", "GiveCil"):
                 for workers, cutoff in ((1, 0), (2, 0), (2, 1), (2, 256), (2, 65536)):
                     rows = [r for r in d["samples"] if (r["tree"], r["engine"], r["workers"], r["cutoff"])
                             == (name, engine, workers, cutoff)]
@@ -538,7 +538,7 @@ class Series:
     def references(self):
         ref = self.raw("utsref")
         for name, (_, counts) in ref["cases"].items():
-            for variant in ("native", "CSharp-1", "CSharp-2", "MonadCil-1", "MonadCil-2"):
+            for variant in ("native", "CSharp-1", "CSharp-2", "GiveCil-1", "GiveCil-2"):
                 rows = [r for r in ref["samples"] if r["tree"] == name and r["variant"] == variant]
                 check(len(rows) == ref["repeats"], "UTS reference trials")
                 self.add("uts-ref", name, variant, "process", 2 if variant.endswith("-2") else 1,

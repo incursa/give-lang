@@ -53,7 +53,7 @@ try {
     # Reuse the Release compiler and runtime. Compile the small test driver with
     # the installed SDK so it needs no separate project, restore or package feed.
     $bin = Join-Path $root 'Experiments/Library/bin/Release/net10.0'
-    $lib = Join-Path $bin 'Monad.Library.dll'
+    $lib = Join-Path $bin 'Give.Library.dll'
     if (!$NoBuild) {
         dotnet build (Join-Path $root 'Experiments/Library') -c Release --no-restore -m:1 -nr:false -p:UseSharedCompilation=false
         if ($LASTEXITCODE) { throw 'Release Library build failed' }
@@ -67,12 +67,12 @@ try {
     $framework = Get-ChildItem $pack -Directory -Filter '10.0.*' | Sort-Object { [version]$_.Name } -Descending | Select-Object -First 1
     if (!$framework) { throw 'Install the net10.0 targeting pack.' }
     $refs = @((Get-ChildItem (Join-Path $framework.FullName 'ref/net10.0/*.dll')).FullName)
-    $assemblies = Get-ChildItem $bin -Filter 'Monad.*.dll'
+    $assemblies = Get-ChildItem $bin -Filter 'Give.*.dll'
     $refs += @($assemblies.FullName)
     foreach ($assembly in $assemblies) { Copy-Item -LiteralPath $assembly.FullName -Destination $build -Force }
     $options = @('-nologo','-noconfig','-nostdlib+','-parallel-','-nullable:enable','-warnaserror+','-deterministic+')
     $options += @($refs | ForEach-Object { "-r:$_" })
-    $runtime = Join-Path $bin 'Monad.Library.runtimeconfig.json'
+    $runtime = Join-Path $bin 'Give.Library.runtimeconfig.json'
     $driver = Join-Path $build 'Check.dll'
     $emitter = Join-Path $root 'Experiments/Targets/WasmEmitter.cs'
     $verifier = Join-Path $root 'Simulation/Verifier.cs'
@@ -109,7 +109,7 @@ try {
         if ($BrowserBackend) {
             # Compile the selected unmodified backend sources against the same
             # model and runtime. An explicitly requested target must succeed.
-            $browserOptions = @($options | Where-Object { $_ -notlike '*Monad.Library.dll' })
+            $browserOptions = @($options | Where-Object { $_ -notlike '*Give.Library.dll' })
             if ($Standalone) { $browserOptions += '-define:STANDALONE' }
             $files = @((Get-ChildItem -LiteralPath $BrowserBackend -File -Filter 'BrowserWasm*.cs').FullName)
             $files += @((Join-Path $BrowserBackend 'WasmEncoding.cs'), (Join-Path $PSScriptRoot 'BrowserTarget.cs'), $implicit)

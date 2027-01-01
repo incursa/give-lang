@@ -3,7 +3,7 @@
 
 'use strict';
 
-const view = 'monadsharp.dataTrace';
+const view = 'give.dataTrace';
 
 // A recording needs previews, never the full result or the input buffer.
 // Cap again after escaping control characters and avoid cutting surrogate pairs.
@@ -313,7 +313,7 @@ function setup(vscode, context) {
             const source = doc.getText();
             const textDocument = { uri: doc.uri.toString(), version: doc.version };
             const { line, character } = editor.selection.active;
-            const response = await client.sendRequest('monadsharp/explainData', {
+            const response = await client.sendRequest('give/explainData', {
                 textDocument, position: { line, character }
             });
             function checkVersion() {

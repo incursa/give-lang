@@ -1,0 +1,100 @@
+<Project>
+  <!-- The CLI is a build dependency only. A prebuilt DLL can replace the
+       project reference without changing the consumer or its output layout. -->
+  <ItemGroup Condition="'$(GiveCompiler)' == ''">
+    <ProjectReference Include="$(MSBuildThisFileDirectory)../Library/Library.csproj"
+                      ReferenceOutputAssembly="false" Private="false" PrivateAssets="all"
+                      OutputItemType="_GiveTool" />
+  </ItemGroup>
+
+  <!-- IntermediateOutputPath gains its configuration and framework in the SDK
+       targets, after this file is imported. Resolve the path at execution. -->
+  <Target Name="_GivePaths">
+    <PropertyGroup>
+      <_GiveDir>$(IntermediateOutputPath)Give/$(MSBuildProjectFile)/</_GiveDir>
+      <_GiveOutput>$(_GiveDir)compiled</_GiveOutput>
+      <_GiveStamp>$(_GiveDir)fingerprint</_GiveStamp>
+    </PropertyGroup>
+  </Target>
+
+  <Target Name="CleanGive" BeforeTargets="CoreClean" DependsOnTargets="_GivePaths">
+    <RemoveDir Directories="$(_GiveDir)" />
+  </Target>
+
+  <Target Name="BuildGive" DependsOnTargets="_GivePaths;ResolveProjectReferences"
+          Condition="'$(DesignTimeBuild)' != 'true'">
+    <ItemGroup>
+      <_GiveTool Include="$(GiveCompiler)" Condition="'$(GiveCompiler)' != ''" />
+    </ItemGroup>
+    <Error Condition="'@(GiveProject->Count())' != '1'"
+           Text="Include exactly one GiveProject item pointing to a .msproj.json file." />
+    <Error Condition="'@(_GiveTool->Count())' != '1' or !Exists('@(_GiveTool)')"
+           Text="Could not locate Give.Library.dll. Build project references or set GiveCompiler to its path." />
+    <PropertyGroup>
+      <_StreamFlag Condition="'$(GiveStream)' != ''">--stream $(GiveStream)</_StreamFlag>
+      <_GiveRoot>@(GiveProject->'%(RootDir)%(Directory)')</_GiveRoot>
+      <_GiveToolDir>@(_GiveTool->'%(RootDir)%(Directory)')</_GiveToolDir>
+    </PropertyGroup>
+
+    <Error Condition="'$(GiveStream)' != '' and !$([System.Text.RegularExpressions.Regex]::IsMatch('$(GiveStream)', '\A[A-Za-z_][A-Za-z_0-9]{0,199}\z'))"
+           Text="GiveStream must name one exported item function." />
+
+    <!-- Imports are confined to the root manifest's tree. Track the file set
+         as well as content so deletions and timestamp-preserving edits count. -->
+    <ItemGroup>
+      <_GiveInputs Include="$(_GiveRoot)**/*.msproj.json;$(_GiveRoot)**/*.msf;$(_GiveRoot)**/*.gv;$(_GiveRoot)**/*.give" />
+      <_GiveInputs Include="$(_GiveToolDir)*.dll;$(_GiveToolDir)Give.Library.*.json;$(MSBuildThisFileFullPath)" />
+      <_GiveExisting Include="$(_GiveOutput)/*" />
+    </ItemGroup>
+    <GetFileHash Files="@(_GiveInputs)">
+      <Output TaskParameter="Items" ItemName="_GiveInputHashes" />
+    </GetFileHash>
+    <GetFileHash Files="@(_GiveExisting)">
+      <Output TaskParameter="Items" ItemName="_GiveOutputHashes" />
+    </GetFileHash>
+    <ItemGroup>
+      <!-- MSBuild compares the saved item list case-insensitively. Mark each
+           capital with a character outside the identifier alphabet. -->
+      <_GiveKey Include="Stream=$([System.Text.RegularExpressions.Regex]::Replace('$(GiveStream)', '[A-Z]', '+$0'))" />
+      <_GiveKey Include="@(GiveProject->'%(FullPath)');@(_GiveTool->'%(FullPath)')" />
+      <_GiveKey Include="@(_GiveInputHashes->'%(FullPath) %(FileHash)')" />
+      <_GiveExpected Include="@(_GiveKey);@(_GiveOutputHashes->'%(Filename)%(Extension) %(FileHash)')" />
+    </ItemGroup>
+    <ReadLinesFromFile File="$(_GiveStamp)">
+      <Output TaskParameter="Lines" ItemName="_GiveSaved" />
+    </ReadLinesFromFile>
+    <PropertyGroup>
+      <_GiveChanged Condition="'@(_GiveExpected)' != '@(_GiveSaved)'">true</_GiveChanged>
+    </PropertyGroup>
+
+    <!-- The CLI publishes only to an empty or absent directory. Remove the
+         validity record before invoking it and record only successful outputs. -->
+    <Delete Files="$(_GiveStamp)" Condition="'$(_GiveChanged)' == 'true'" />
+    <RemoveDir Directories="$(_GiveOutput)" Condition="'$(_GiveChanged)' == 'true'" />
+    <!-- dotnet run normally suppresses plain stderr from Exec. Surface CLI
+         diagnostics even at quiet verbosity, including any source location. -->
+    <Exec Condition="'$(_GiveChanged)' == 'true'"
+          CustomErrorRegularExpression="^(.*\([0-9]+,[0-9]+\) )?MS[0-9]{4} "
+          Command="dotnet &quot;@(_GiveTool->'%(FullPath)')&quot; build &quot;@(GiveProject->'%(FullPath)')&quot; &quot;$(_GiveOutput)&quot; $(_StreamFlag)" />
+    <ItemGroup>
+      <_GiveArtifacts Include="$(_GiveOutput)/*" />
+    </ItemGroup>
+    <GetFileHash Files="@(_GiveArtifacts)" Condition="'$(_GiveChanged)' == 'true'">
+      <Output TaskParameter="Items" ItemName="_GiveBuilt" />
+    </GetFileHash>
+    <WriteLinesToFile File="$(_GiveStamp)" Overwrite="true" Condition="'$(_GiveChanged)' == 'true'"
+                      Lines="@(_GiveKey);@(_GiveBuilt->'%(Filename)%(Extension) %(FileHash)')" />
+  </Target>
+
+  <Target Name="ReferenceGive" BeforeTargets="ResolveAssemblyReferences"
+          DependsOnTargets="_GivePaths;BuildGive">
+    <!-- GenerateBuildDependencyFile watches MSBuildAllProjects. A manifest
+         can rename the generated assembly without changing any C# input. -->
+    <PropertyGroup Condition="Exists('$(_GiveStamp)')">
+      <MSBuildAllProjects>$(MSBuildAllProjects);$(_GiveStamp)</MSBuildAllProjects>
+    </PropertyGroup>
+    <ItemGroup Condition="Exists('$(_GiveStamp)')">
+      <Reference Include="$(_GiveOutput)/*.dll" Private="true" />
+    </ItemGroup>
+  </Target>
+</Project>

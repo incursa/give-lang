@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Reflection;
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.MapExecution;
-using static Monad.Computation.Frozen.OwnedColumn;
+using Give.Compiler;
+using Give.Computation;
+using Give.MapExecution;
+using static Give.Computation.Frozen.OwnedColumn;
 
 internal static class GuardedArrayChecks
 {

@@ -2,7 +2,7 @@
   "artifact_id": "VER-MSH-APPS-0008",
   "artifact_type": "verification",
   "title": "Host input rejection",
-  "domain": "monadsharp",
+  "domain": "give",
   "status": "planned",
   "owner": "Incursa",
   "verifies": [

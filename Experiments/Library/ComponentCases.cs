@@ -3,9 +3,9 @@
 
 using System.Text;
 using System.Text.Json;
-using Monad.MapExecution;
+using Give.MapExecution;
 
-namespace Monad.Library;
+namespace Give.Library;
 
 // The CLI and the folder test command use the same binding, limits, input
 // decoder and comparison. Neither route accepts a host or a supplied plan.

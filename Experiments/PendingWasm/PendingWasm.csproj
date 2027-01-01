@@ -7,8 +7,8 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../Compiler/Monad.Compiler.csproj" />
-    <ProjectReference Include="../MapExecution/Monad.MapExecution.csproj" />
+    <ProjectReference Include="../../Compiler/Give.Compiler.csproj" />
+    <ProjectReference Include="../MapExecution/Give.MapExecution.csproj" />
     <ProjectReference Include="../Library/Library.csproj" />
     <EmbeddedResource Include="Prompt.gv" LogicalName="Prompt.gv" />
     <EmbeddedResource Include="Helper.gv" LogicalName="Helper.gv" />

@@ -54,7 +54,7 @@ export TMPDIR="$box/temp/" TEMP="$box/temp" TMP="$box/temp"
 export GIVE_HOME="$kit" DOTNET_PROCESSOR_COUNT=1 DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_MULTILEVEL_LOOKUP=0
 /bin/mkdir -p "$box/temp" "$box/extensions" "$box/profile/User"
 /usr/bin/unzip -qo "$archive" -d "$box/expanded"
-extension="$box/extensions/incursa.monadsharp-research-__VERSION__"
+extension="$box/extensions/incursa.give-research-__VERSION__"
 /bin/mv "$box/expanded/extension" "$extension"
 config="$box/folder.plist"
 /usr/bin/plutil -create xml1 "$config"
@@ -68,7 +68,7 @@ config="$box/folder.plist"
   "extensions.autoCheckUpdates": false,
   "telemetry.telemetryLevel": "off",
   "workbench.startupEditor": "none",
-  "files.associations": {"*.gv": "monadsharp"},
+  "files.associations": {"*.gv": "give"},
   "task.allowAutomaticTasks": "off",
   "security.workspace.trust.enabled": true,
   "terminal.integrated.env.osx": {"GIVE_HOME": "${env:GIVE_HOME}", "PATH": "${env:GIVE_HOME}:${env:PATH}"}

@@ -3,10 +3,10 @@
 
 using System.Reflection;
 using System.Reflection.Emit;
-using Monad.Computation;
-using Monad.Runtime;
+using Give.Computation;
+using Give.Runtime;
 
-namespace Monad.Library;
+namespace Give.Library;
 
 public static partial class Cil
 {
@@ -17,7 +17,7 @@ public static partial class Cil
         ArgumentNullException.ThrowIfNull(plan);
         var assembly = new PersistedAssemblyBuilder(
             new AssemblyName("SegmentPipeline") { Version = new Version(1, 0, 0, 0) }, typeof(object).Assembly);
-        var api = assembly.DefineDynamicModule("SegmentPipeline.dll").DefineType("Monad.Generated.SegmentPipeline",
+        var api = assembly.DefineDynamicModule("SegmentPipeline.dll").DefineType("Give.Generated.SegmentPipeline",
             TypeAttributes.Public | TypeAttributes.Abstract | TypeAttributes.Sealed, Contract(typeof(object)));
         var bind = api.DefineMethod("Bind", MethodAttributes.Private | MethodAttributes.Static,
             typeof(SegmentRules), Type.EmptyTypes);

@@ -11,7 +11,7 @@ lab() {
 }
 if [ "$2" = generate ]; then
     lab build "$out/src/Experiments/Library" --artifacts-path "$out/build"
-    dotnet "$out/build/bin/Library/release/Monad.Library.dll" build "$here/Flows.msproj.json" "$out/Flows/lib"
+    dotnet "$out/build/bin/Library/release/Give.Library.dll" build "$here/Flows.msproj.json" "$out/Flows/lib"
     exit
 fi
 for runtime in jit aot; do

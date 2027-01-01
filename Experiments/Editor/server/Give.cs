@@ -3,13 +3,13 @@
 
 using System.Collections.Immutable;
 using System.Text;
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.MapExecution;
-using Monad.Computation.Frozen;
-using static Monad.Compiler.TokenKind;
+using Give.Compiler;
+using Give.Computation;
+using Give.MapExecution;
+using Give.Computation.Frozen;
+using static Give.Compiler.TokenKind;
 
-namespace Monad.Editor;
+namespace Give.Editor;
 
 internal sealed partial class Document
 {

@@ -15,7 +15,7 @@ const dir=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'give-observe-'))
 const dll=(project,name)=>process.argv.includes('--published')
     ? path.join(__dirname,'../client/server/tools',name+'.dll')
     : path.join(root,'Experiments',project,'bin/Release/net10.0',name+'.dll');
-const compiler=dll('Library','Monad.Library');
+const compiler=dll('Library','Give.Library');
 const runner=dll('RecordRunner','RecordRunner');
 
 function invoke(args,input) {

@@ -2,7 +2,7 @@
   "artifact_id": "SPEC-MSH-VIEWS",
   "artifact_type": "specification",
   "title": "Provisional record and view cases",
-  "domain": "monadsharp",
+  "domain": "give",
   "capability": "View parameters",
   "status": "draft",
   "owner": "Incursa",

@@ -3,11 +3,11 @@
 
 using System.Collections.Immutable;
 using System.Globalization;
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.MapExecution;
-using static Monad.Compiler.GiveSyntax;
-using static Monad.Compiler.TokenKind;
+using Give.Compiler;
+using Give.Computation;
+using Give.MapExecution;
+using static Give.Compiler.GiveSyntax;
+using static Give.Compiler.TokenKind;
 
 // Test-only bridge for expressions. The supplied side uses the
 // generated occurrence tree directly, with no input text or parser.

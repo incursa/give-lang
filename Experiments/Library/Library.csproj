@@ -2,7 +2,7 @@
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net10.0</TargetFramework>
-    <AssemblyName>Monad.Library</AssemblyName>
+    <AssemblyName>Give.Library</AssemblyName>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
@@ -18,7 +18,7 @@
     <EmbeddedResource Include="../Runtime/Duplex/host.mjs;../Runtime/Duplex/session.mjs" LogicalName="Duplex.%(Filename).mjs" />
     <EmbeddedResource Include="../ConsolePortable/GiveConsole.mjs" LogicalName="GiveConsole.mjs" />
     <None Update="give.cpu.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <ProjectReference Include="../../Compiler/Monad.Compiler.csproj" />
-    <ProjectReference Include="../Runtime/Monad.Runtime.csproj" />
+    <ProjectReference Include="../../Compiler/Give.Compiler.csproj" />
+    <ProjectReference Include="../Runtime/Give.Runtime.csproj" />
   </ItemGroup>
 </Project>

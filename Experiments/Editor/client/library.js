@@ -106,7 +106,7 @@ function setup(api, context, getClient) {
         const uri = doc.uri.toString();
         const project = await manifest(api, doc);
         if (!project || doc.isClosed || doc.version !== version) return;
-        const result = await getClient().sendRequest('monadsharp/explainLibrary', {
+        const result = await getClient().sendRequest('give/explainLibrary', {
             textDocument:{ uri, version }, manifest:project.text, sources:project.sources
         });
         if (result.version !== version || result.uri !== uri || !same(project, await manifest(api, doc)) ||
@@ -136,7 +136,7 @@ function setup(api, context, getClient) {
                     d.range.start.line === doc.lineCount - 1 && doc.offsetAt(toRange(d.range).start) === doc.getText().length
                         ? api.DiagnosticSeverity.Information : api.DiagnosticSeverity.Error);
                 item.code = d.code;
-                item.source = 'MonadSharp Library';
+                item.source = 'Give Library';
                 return item;
             }));
         }).catch(() => { if (active()) next(uri, diagnostics); });
@@ -153,7 +153,7 @@ function setup(api, context, getClient) {
         watcher.onDidDelete(refresh), api.workspace.onDidOpenTextDocument(d => refresh(d.uri)), api.workspace.onDidChangeTextDocument(e => refresh(e.document.uri)),
         api.workspace.onDidCloseTextDocument(d => refresh(d.uri)));
 
-    const local = {language:'monadsharp',scheme:'file'};
+    const local = {language:'give',scheme:'file'};
     function symbol(doc, position) {
         const uri = doc.uri.toString();
         const result = current.get(uri);
@@ -211,7 +211,7 @@ function setup(api, context, getClient) {
             };
         }));
         if (!items.length) { api.window.showInformationMessage('This library calls no CLR imports.'); return result; }
-        const pick = await api.window.showQuickPick(items, {title:'MonadSharp · Static CLR calls by export',
+        const pick = await api.window.showQuickPick(items, {title:'Give · Static CLR calls by export',
             placeHolder:result.imports.some(i => i.groups)
                 ? 'One provider scope per receiver · no aliases within a call · match group sets' : undefined,
             matchOnDescription:true, matchOnDetail:true});

@@ -93,7 +93,7 @@ python3 Benchmarks/Harness/run.py --name xorshift32 --track A --variant rust-ray
 ## Scheduling and attribution
 
 All workload logic, explicit concurrency choices and validation are host Rust
-or Python. There is no MonadSharp source, plan, compiler scheduling or BCL
+or Python. There is no Give source, plan, compiler scheduling or BCL
 work in these measurements. The crate forbids unsafe code in its own sources.
 Each parallel process creates one fixed private pool. The caller waits outside
 the pool. The serial variants create no pool.
@@ -151,7 +151,7 @@ that control. Other workloads and targets need their own measurements.
   45.792 μs versus 88.958 μs with a single chunk. For a 1 MiB output with one
   round per chain and 1,024 pairs per chunk, reuse took 110.666 μs versus
   115.083 μs fresh. The small difference needs replication under controlled load.
-* For MonadSharp, expose unsigned shifts, wrapping arithmetic and loop bodies
+* For Give, expose unsigned shifts, wrapping arithmetic and loop bodies
   to optimization. Preserve the option to interleave chains before choosing
   a fork. Represent disjoint writable ranges and bounded reuse in library
   contracts. A trace should separate scheduling, migration, actual intervals

@@ -4,7 +4,7 @@
 using System.Collections.Immutable;
 using System.Text;
 
-namespace Monad.Compiler;
+namespace Give.Compiler;
 
 /// <summary>An immutable parse snapshot. All tokens, even skipped input and EOF, own their leading trivia.</summary>
 public sealed partial class SyntaxTree

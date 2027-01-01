@@ -10,6 +10,6 @@
     <!-- Keep the root console project's recursive *.cs glob clean. -->
     <Compile Include="Host.cs.in" />
     <Reference Include="BlackFrame" HintPath="$(RuleDir)/BlackFrame.dll" />
-    <Reference Include="Monad.Runtime" HintPath="$(RuleDir)/Monad.Runtime.dll" />
+    <Reference Include="Give.Runtime" HintPath="$(RuleDir)/Give.Runtime.dll" />
   </ItemGroup>
 </Project>

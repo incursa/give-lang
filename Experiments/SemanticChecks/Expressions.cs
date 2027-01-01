@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text;
-using Monad.MapExecution;
+using Give.MapExecution;
 
 // COMP-04. Vary syntax depth without changing the input type or the
 // evaluation tree. Each split is a pure binding in the same scope.

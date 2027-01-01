@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Collections.Immutable;
-using Monad.Computation;
+using Give.Computation;
 
-namespace Monad.Compiler;
+namespace Give.Compiler;
 
 /// <summary>Zero identifies the consumer. The remaining indices follow the
 /// verified module's physical source order. Spans are local UTF-16 offsets.</summary>

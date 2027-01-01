@@ -12,7 +12,7 @@ require("../PlanBrowser/browser.js");
 
 function build(work) {
     const dotnet = (...args) => execFileSync("dotnet", args, { cwd: __dirname, encoding: "utf8", timeout: 60000 });
-    const tool = name => "../" + name + "/bin/Release/net10.0/Monad." + name + ".dll";
+    const tool = name => "../" + name + "/bin/Release/net10.0/Give." + name + ".dll";
     for (const name of ["Library", "PlanWasm"]) dotnet("build", "../" + name, "-c", "Release", "-m:1");
     const raw = dotnet(tool("Library"), "plan", "Groups.msproj.json");
     const input = path.join(work, "plan.json"), output = path.join(work, "groups.wasm");
@@ -35,7 +35,7 @@ function bind(scope, { Left = identity, Right = identity, Both = identity, Probe
 }
 
 async function check({ doc, bytes }) {
-    assert.equal(doc.schema, "monad.computation.v2");
+    assert.equal(doc.schema, "give.computation.v2");
     const plan = (name, document = doc) => document.exports.find(e => e.name === name).plan;
     const join = plan("Join");
     const grouped = join.steps.filter(s => s.activity.groups);

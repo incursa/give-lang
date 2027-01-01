@@ -62,7 +62,7 @@ def check(work, build, heap_mib=None):
                        check=True, cwd=ROOT, env=env)
 
     def give(*args, stderr=None):
-        return subprocess.check_output(["dotnet", BIN / "Monad.Library.dll", *args],
+        return subprocess.check_output(["dotnet", BIN / "Give.Library.dll", *args],
                                        cwd=HERE, env=env, stderr=stderr)
 
     def pin(name, path, *dependencies):
@@ -123,7 +123,7 @@ def check(work, build, heap_mib=None):
     probe.write_bytes(give("package", "--entry", "FrameChecks.Probe", "--entry", "FrameChecks.Position",
                            "--entry", "TokenChecks.Spans", "--entry", "TokenChecks.Replace",
                            *modules, "Frontend.gv", "StackChecks.gv", "TokenChecks.gv"))
-    references = [f"--reference:{BIN / ('Monad.' + name + '.dll')}"
+    references = [f"--reference:{BIN / ('Give.' + name + '.dll')}"
                   for name in ("Computation", "MapExecution", "Compiler")]
     # Prefer earlier collection between files when loading large source trees.
     env.setdefault("DOTNET_GCConserveMemory", "5")

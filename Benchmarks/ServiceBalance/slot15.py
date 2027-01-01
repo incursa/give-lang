@@ -69,11 +69,11 @@ All 288 serial processes, 4,608 measured batches, first traversals, individual c
 
 Base b100aebbecf4087dd3efb3c330590678d808e6d5 plus seq {SEQ}. Candidate adds pairFive {PAIR} then pair-vt-prod {VT}. Manifest {PINS}. Raw archive {SHA}.
 
-| Image | MatchedFlows.dll | Monad.Runtime.dll |
+| Image | MatchedFlows.dll | Give.Runtime.dll |
 | --- | --- | --- |""")
     for build in BUILDS:
         files = raw["pins"]["builds"][build]["files"]
-        print(f'| {build} | {files["jit/MatchedFlows.dll"]} | {files["jit/Monad.Runtime.dll"]} |')
+        print(f'| {build} | {files["jit/MatchedFlows.dll"]} | {files["jit/Give.Runtime.dll"]} |')
     print(f"""
 ~~~sh
 dir=Benchmarks/ServiceBalance

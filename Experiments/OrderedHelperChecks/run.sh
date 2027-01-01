@@ -9,7 +9,7 @@ checks=Experiments/OrderedHelperChecks
 dotnet build "$checks" -c Release -m:2 -nr:false -v:q
 dotnet build Experiments/Library -c Release -m:2 -nr:false -v:q
 runner=$checks/bin/Release/net10.0/OrderedHelperChecks.dll
-cli=Experiments/Library/bin/Release/net10.0/Monad.Library.dll
+cli=Experiments/Library/bin/Release/net10.0/Give.Library.dll
 dotnet "$runner"
 
 mkdir -p tmp

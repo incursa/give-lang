@@ -1,6 +1,6 @@
 # Can this membership renew?
 
-An offline C# consumer asks a compiled MonadSharp library to assess membership renewal. It uses a fixed membership (801), account (42) and seven-day grace policy. The caller supplies the calendar date. There is no dependency on the machine clock, network or external storage.
+An offline C# consumer asks a compiled Give library to assess membership renewal. It uses a fixed membership (801), account (42) and seven-day grace policy. The caller supplies the calendar date. There is no dependency on the machine clock, network or external storage.
 
 ## Run from the repository root
 
@@ -32,7 +32,7 @@ sh Experiments/DomainPilot/run.sh 0001-01-01 none auto
 
 ## C# boundary
 
-[run.sh](run.sh) builds `MembershipRules.dll`, uses the existing [adapter generator](../Adapters/README.md) to check [adapter.json](Rules/adapter.json) against the actual `api.json`, generates and verifies the facade, then compiles [Consumer](Consumer/Consumer.csproj) with file references to the rules DLL and `Monad.Runtime.dll`. Each run uses an empty local restore feed and removes its temporary directory. No generated application source is checked in.
+[run.sh](run.sh) builds `MembershipRules.dll`, uses the existing [adapter generator](../Adapters/README.md) to check [adapter.json](Rules/adapter.json) against the actual `api.json`, generates and verifies the facade, then compiles [Consumer](Consumer/Consumer.csproj) with file references to the rules DLL and `Give.Runtime.dll`. Each run uses an empty local restore feed and removes its temporary directory. No generated application source is checked in.
 
 ```csharp
 using Renewals;

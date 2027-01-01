@@ -7,7 +7,7 @@ From the repository root, build Stock and evaluate two of its slots directly.
 ```sh
 mkdir -p tmp/plan-wasm
 dotnet build Experiments/Library -c Release
-dotnet Experiments/Library/bin/Release/net10.0/Monad.Library.dll plan \
+dotnet Experiments/Library/bin/Release/net10.0/Give.Library.dll plan \
   Experiments/Preview/Stock/Rules/Stock.msproj.json > tmp/plan-wasm/stock.json
 dotnet run -c Release --project Experiments/PlanWasm -- build \
   tmp/plan-wasm/stock.json tmp/plan-wasm/stock.wasm
@@ -21,7 +21,7 @@ JS
 
 ## Execution boundary
 
-The builder reads `monad.computation.v1` through v5 with `PlanDocument.Read`, verifies operation signatures and emits one function per pure integer occurrence. Each function is named `<export>.<one-based activity ID>` and takes two signed i32 values, returning one i32. Pass zero for unused operands. There is no start function, imported operation or linear memory.
+The builder reads `give.computation.v1` through v5 with `PlanDocument.Read`, verifies operation signatures and emits one function per pure integer occurrence. Each function is named `<export>.<one-based activity ID>` and takes two signed i32 values, returning one i32. Pass zero for unused operands. There is no start function, imported operation or linear memory.
 
 * `Const` embeds its literal. Integer `Copy` returns its left operand. `Less` compares signed operands and returns 0 or 1.
 * `Add`, `Sub` and `Mul` wrap. `Div` truncates toward zero and wraps the minimum integer divided by −1. `Mod` yields zero for that pair. Both trap on zero divisors.

@@ -1,13 +1,13 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-namespace Monad.Library;
+namespace Give.Library;
 
 public static partial class BrowserWasm
 {
     private sealed partial class Writer
     {
-        private const int LineLimit = Monad.Runtime.Library.MaxLines;
+        private const int LineLimit = Give.Runtime.Library.MaxLines;
 
         // A lines value is a private array of immutable scalar texts.
         // Encoded lengths belong only to constants and column rows.

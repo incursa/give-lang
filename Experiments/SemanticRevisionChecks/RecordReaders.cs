@@ -3,8 +3,8 @@
 
 using System.Reflection;
 using System.Text.Json;
-using Monad.Compiler;
-using Monad.Computation;
+using Give.Compiler;
+using Give.Computation;
 
 internal static class RecordReaders
 {
@@ -13,7 +13,7 @@ internal static class RecordReaders
     public static int Emit(string source, string library)
     {
         var emitter = Assembly.LoadFrom(Path.GetFullPath(library))
-            .GetType("Monad.Library.NumericWasm", throwOnError: true)!
+            .GetType("Give.Library.NumericWasm", throwOnError: true)!
             .GetMethod("EmitRecord", [typeof(ScalarPlan)])
             ?.CreateDelegate<Func<ScalarPlan, byte[]>>()
             ?? throw new MissingMethodException("Expected NumericWasm.EmitRecord(ScalarPlan).");

@@ -14,7 +14,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 GIVE = ROOT / "give"
 PREVIEW = ROOT / "Experiments/DeveloperPreview/tools.py"
-LIBRARY = ROOT / "Experiments/Library/bin/Release/net10.0/Monad.Library.dll"
+LIBRARY = ROOT / "Experiments/Library/bin/Release/net10.0/Give.Library.dll"
 RUNNER = ROOT / "Experiments/RecordRunner/bin/Release/net10.0/RecordRunner.dll"
 MODEL = ROOT / "Experiments/ModelLanguage/Tool/bin/Release/net10.0/ModelTool.dll"
 OLD = "--legacy-text"
@@ -259,8 +259,8 @@ def versions(work):
     for bad, error in [
             (raw.replace(b"give.scalar.v9", b"give.scalar.v99"), "give.scalar.v1 through give.scalar.v20"),
             (raw.replace(b"give.scalar.v9", b"give.scalar.v8"), "does not match"),
-            (raw.replace(b"monad.computation.v3", b"monad.computation.v99"), "Unsupported computation schema"),
-            (raw.replace(b"monad.computation.v3", b"monad.computation.v1"), "schema does not match"),
+            (raw.replace(b"give.computation.v3", b"give.computation.v99"), "Unsupported computation schema"),
+            (raw.replace(b"give.computation.v3", b"give.computation.v1"), "schema does not match"),
             (raw.replace(b"\\u00E9", b"\\uDEAD"), "Malformed scalar document"),
             (raw.replace(b"\\u00E9", b"\xfe"), "Invalid UTF-8")]:
         require(bad != raw, "Missing mutation")

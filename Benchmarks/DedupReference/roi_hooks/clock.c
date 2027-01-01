@@ -42,7 +42,7 @@ void __parsec_roi_end(void) {
 void __parsec_bench_end(void) {
     if (state != COMPLETE) exit(EXIT_FAILURE);
     state = REPORTED;
-    if (fprintf(stderr, "MONAD_ROI {\"wall_ns\":%" PRIu64 ",\"cpu_ns\":%" PRIu64 "}\n",
+    if (fprintf(stderr, "GIVE_ROI {\"wall_ns\":%" PRIu64 ",\"cpu_ns\":%" PRIu64 "}\n",
                 wall_ns, cpu_ns) < 0 || fflush(stderr) != 0)
         exit(EXIT_FAILURE);
 }

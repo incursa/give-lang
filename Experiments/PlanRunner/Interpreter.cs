@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-using Monad.Computation;
+using Give.Computation;
 
-namespace Monad.PlanRunner;
+namespace Give.PlanRunner;
 
 // A reference host can support a subset of a producer's operations. Validate
 // the entire export before admitting the first effect, including inactive arms.

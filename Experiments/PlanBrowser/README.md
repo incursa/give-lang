@@ -56,7 +56,7 @@ This is cooperative exclusion within one JavaScript runtime. It depends on every
 
 ### Wire format
 
-The document uses the highest version required by any export. Grouped receivers require v2, `Text` requires v3, `Bytes` requires v4 and `Lines` requires `monad.computation.v5`, including empty literals. Otherwise the document uses v1. The browser checks all literal payloads, including unselected exports, before invoking a provider. The [Words producer](../PlanRunner/) supplies a decomposed accent, a NUL, an unused message and an empty result. Integer kernels retain their existing wrapping arithmetic.
+The document uses the highest version required by any export. Grouped receivers require v2, `Text` requires v3, `Bytes` requires v4 and `Lines` requires `give.computation.v5`, including empty literals. Otherwise the document uses v1. The browser checks all literal payloads, including unselected exports, before invoking a provider. The [Words producer](../PlanRunner/) supplies a decomposed accent, a NUL, an unused message and an empty result. Integer kernels retain their existing wrapping arithmetic.
 
 A `Lines` activity has type `lines`, form `constant` and canonical Base64 in `bytes`. Each of up to 65,536 strings has a four-byte unsigned little-endian UTF-8 byte count followed by its exact bytes. Each frame must decode independently. No splitting, BOM removal or normalization occurs. The empty list uses `""` and one empty string uses `"AAAAAA=="`. All literal text in UTF-8, raw byte constants and framed lines share a 1 MiB budget per body and 8 MiB per document.
 

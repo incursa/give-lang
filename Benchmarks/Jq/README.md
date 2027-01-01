@@ -6,7 +6,7 @@ Run from the integrated checkout with Python 3.10+ on macOS or Linux, .NET 10 SD
 python3 -B Benchmarks/Jq/run.py --check
 ```
 
-The command builds the library CLI and RecordRunner in Release with at most two build jobs, emits two plans and prints the path to `tmp/jq-*/evidence.json`. Use `--bin DIR` for an existing combined directory containing Monad.Library.dll, RecordRunner.dll and their runtime dependencies. It must support .gv projects, repeated stages and Take. Use `--jq-only` for an explicitly single-sided oracle check. Set `--repeat N` for measured pairs per case, default four.
+The command builds the library CLI and RecordRunner in Release with at most two build jobs, emits two plans and prints the path to `tmp/jq-*/evidence.json`. Use `--bin DIR` for an existing combined directory containing Give.Library.dll, RecordRunner.dll and their runtime dependencies. It must support .gv projects, repeated stages and Take. Use `--jq-only` for an explicitly single-sided oracle check. Set `--repeat N` for measured pairs per case, default four.
 
 ## Application contract
 

@@ -12,6 +12,6 @@
   <ItemGroup>
     <Compile Include="$(Lab)/attribution/*.cs" />
     <Reference Include="Quoting" HintPath="$(Lab)/Quote/lib/Quoting.dll" />
-    <Reference Include="Monad.Runtime" HintPath="$(Lab)/Quote/lib/Monad.Runtime.dll" />
+    <Reference Include="Give.Runtime" HintPath="$(Lab)/Quote/lib/Give.Runtime.dll" />
   </ItemGroup>
 </Project>

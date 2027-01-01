@@ -17,7 +17,7 @@ if (!$PSBoundParameters.ContainsKey('LibraryPath')) {
 }
 $artifacts = (Resolve-Path -LiteralPath $ArtifactsPath).Path
 $bin = (Resolve-Path -LiteralPath $LibraryPath).Path
-$runtime = Join-Path $bin 'Monad.Library.runtimeconfig.json'
+$runtime = Join-Path $bin 'Give.Library.runtimeconfig.json'
 if (!(Test-Path -LiteralPath $runtime -PathType Leaf)) { throw 'Build the Release Library first.' }
 if (Test-Path -LiteralPath $OutputPath) { throw 'Choose a new directory for reference outputs.' }
 $version = (dotnet --version).Trim()
@@ -31,7 +31,7 @@ $framework = Get-ChildItem $pack -Directory -Filter '10.0.*' |
 if (!$framework) { throw 'Install the net10.0 targeting pack.' }
 
 $out = (New-Item -ItemType Directory -Path $OutputPath).FullName
-$assemblies = Get-ChildItem -LiteralPath $bin -Filter 'Monad.*.dll' -File
+$assemblies = Get-ChildItem -LiteralPath $bin -Filter 'Give.*.dll' -File
 foreach ($assembly in $assemblies) { Copy-Item -LiteralPath $assembly.FullName -Destination $out }
 $references = @((Get-ChildItem (Join-Path $framework.FullName 'ref/net10.0/*.dll')).FullName)
 $references += @($assemblies.FullName)

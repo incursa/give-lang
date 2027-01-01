@@ -3,9 +3,9 @@
 
 using System.Collections.Immutable;
 using System.Globalization;
-using Monad.Computation;
+using Give.Computation;
 
-namespace Monad.MapExecution;
+namespace Give.MapExecution;
 
 // A suspended loop may ask first for exactly one field of the previous
 // visit. Follow only the first edge the evaluator must take. No arithmetic,

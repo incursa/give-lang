@@ -12,7 +12,7 @@ const path = require("node:path");
 const out = path.resolve(process.argv[2]);
 fs.mkdirSync(out);
 const file = name=>path.join(out,name);
-const compiler = "Experiments/Library/bin/Release/net10.0/Monad.Library.dll";
+const compiler = "Experiments/Library/bin/Release/net10.0/Give.Library.dll";
 const host = "Experiments/NumericHost/bin/Release/net10.0/GiveApp.dll";
 const cli = (...args)=>execFileSync("dotnet",[compiler,...args],{maxBuffer:8<<20});
 const hash = data=>createHash("sha256").update(data).digest("hex");
@@ -93,16 +93,16 @@ function inspect(wasm) {
     return {code:end-start,loads};
 }
 
-// Independent phase30 pins for unedited reads and a dynamic read index.
+// Pin the Give plans and phase30 binaries for unedited reads and a dynamic read index.
 // Compare the entire plan, CLR image and Wasm module for these controls.
 const pins = {
-    Static:["1fb1956f11c1117f022459bf4011a93c8565f9c28e4572b44adf47be4b20db29",
+    Static:["dfd3324649d6f0fe37bd11da6d3a3035348da5e9a6ee980f67824642b902edd5",
         "dc809f365dcf55bb2ebc9787aabebff309b84c4b43d9342a11b5f6401bcfbef1",
         "e02edadc63877682ec2b451b25a97fd9fb017ff6e207b8a1266b54473e7708ea"],
-    Literal:["7538f33538c4fd71b51d422a311ff32f4ad670874023f3c45efa4c09132c29d0",
+    Literal:["0e241a316120c7a82f3261b1cc6143b80a5636c7d9d13399536c93738b70d432",
         "4c1e522f1c4cf30910b5bf2485057579adb9e2f06def5393e9ea04da627910ab",
         "273cdb3ef9cca0f05ee09684b8dd66459186f589ab86b7ecf93266a7f5b75475"],
-    DynamicRead:["283689451502ffb4634776c10b78f70cc8e2eafc23acb8eb5bf5308f929a3a02",
+    DynamicRead:["e60f0b88cdc11509edee421503ccd3097132c3ab7773462648966561d80393db",
         "67b8c09fb5d3f378167950678e92d46cb2e912350e1eabf72044f25ab235bf61",
         "92f5038e3d6ba42f7656fd6130abeaaaa345445ed4eebca0624b5cf20e88c962"]
 };

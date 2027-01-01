@@ -20,7 +20,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 LAB = ROOT / "tmp/give-preview"
 BASE = "82371e06f5bf3cbec84e5749ab8cd8cee6db2c8d"
-CLI = Path("Experiments/Library/bin/Release/net10.0/Monad.Library.dll")
+CLI = Path("Experiments/Library/bin/Release/net10.0/Give.Library.dll")
 CASES = [*cases(), "Count8", "Detect"]
 ROUNDS = 6
 BATCHES = 20
@@ -58,7 +58,7 @@ def compile_library(work, arm, cli):
     require(plan["exports"][-2:] == real["exports"], "Discovery plans changed in the combined fixture")
     api = json.loads((folder / "lib/api.json").read_bytes())
     assembly = digest(folder / "lib/Limits.dll")
-    runtime = digest(folder / "lib/Monad.Runtime.dll")
+    runtime = digest(folder / "lib/Give.Runtime.dll")
     require(api.pop("assemblySha256").lower() == assembly and api["runtimeSha256"].lower() == runtime,
             "Published manifest does not match DLLs")
     return dict(assembly=assembly, runtime=runtime, plan=digest(folder / "plan.json"),
@@ -236,7 +236,7 @@ def measure(work, revision):
             shutil.copyfile(folder / "lib/Limits.dll", folder / "jit/Limits.dll")
             require(digest(folder / "jit/Probe.dll") == host, "Changed JIT caller")
         require(digest(folder / "jit/Limits.dll") == info["assembly"] and
-                digest(folder / "jit/Monad.Runtime.dll") == info["runtime"], "Wrong deployed pieces")
+                digest(folder / "jit/Give.Runtime.dll") == info["runtime"], "Wrong deployed pieces")
         files = {file.name: digest(file) for file in (folder / "jit").iterdir()
                  if file.is_file() and file.name != "Limits.dll"}
         data[arm] = info | dict(revision=pin, archive=digest(archive), jit=host, hostFiles=files,

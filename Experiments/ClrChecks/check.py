@@ -13,7 +13,7 @@ import tempfile
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 PROJECT = HERE.parent / "Library" / "Library.csproj"
-CLI = ["dotnet", PROJECT.parent / "bin" / "Release" / "net10.0" / "Monad.Library.dll"]
+CLI = ["dotnet", PROJECT.parent / "bin" / "Release" / "net10.0" / "Give.Library.dll"]
 # Expected expanded call sites in source order, including dead and repeated calls.
 SITES = {
     "Plain": [], "Show": ["Stamp", "Print", "Mirror"],
@@ -180,13 +180,13 @@ def consume(root, feed):
         check_metadata(package)
         consumer = folder / "consumer"
         consumer.mkdir()
-        for dll in ("Callbacks.dll", "Monad.Runtime.dll"):
+        for dll in ("Callbacks.dll", "Give.Runtime.dll"):
             shutil.copyfile(package / dll, consumer / dll)
         shutil.copyfile(HERE / "Program.cs", consumer / "Program.cs")
         shutil.copyfile(HERE / "Consumer.csproj.in", consumer / "Consumer.csproj")
         build_matrix(folder, consumer, deployed)
         build(consumer / "Consumer.csproj", feed)
-        for name in ("Callbacks.dll", "Monad.Runtime.dll", "Consumer.dll",
+        for name in ("Callbacks.dll", "Give.Runtime.dll", "Consumer.dll",
                      "Consumer.runtimeconfig.json", "Consumer.deps.json"):
             shutil.copyfile(consumer / "bin" / "Release" / "net10.0" / name, deployed / name)
     # Remove generated sources, build paths and published package before use.

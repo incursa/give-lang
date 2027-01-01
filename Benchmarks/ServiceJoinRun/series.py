@@ -55,7 +55,7 @@ def native_inputs(out):
         args = response.read_text().splitlines()
         require(args[0] == str(caller), "native caller")
         entry = {"caller": digest(caller), "response": digest(response)}
-        for name, pin in (("MatchedFlows.dll", cold.FLOW), ("Monad.Runtime.dll", cold.RUNTIME[build])):
+        for name, pin in (("MatchedFlows.dll", cold.FLOW), ("Give.Runtime.dll", cold.RUNTIME[build])):
             refs = [s for s in args if s.endswith("/" + name)]
             require(refs == ["-r:" + str(rules / name)] and digest(rules / name) == pin, name)
             entry[name] = pin

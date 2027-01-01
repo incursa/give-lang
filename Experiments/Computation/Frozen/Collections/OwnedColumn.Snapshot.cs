@@ -4,7 +4,7 @@
 using System.Buffers.Binary;
 using System.Collections.Immutable;
 
-namespace Monad.Computation.Frozen;
+namespace Give.Computation.Frozen;
 
 public static partial class OwnedColumn
 {

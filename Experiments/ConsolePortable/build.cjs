@@ -15,15 +15,15 @@ function tool(project, name, ...args) {
 }
 // Exercise the actual .NET prompt and failure streams under a terminal.
 fs.writeFileSync(path.join(output, "Prompt.json"),
-    tool("Library", "Monad.Library", "project-plan", path.join(source, "Prompt.gv")));
+    tool("Library", "Give.Library", "project-plan", path.join(source, "Prompt.gv")));
 for (const name of ["Welcome", "Details", "Legacy", "Measure"]) {
     const json = name === "Legacy" ? read("../ConsoleChecks/Legacy.json") :
-        tool("Library", "Monad.Library", "project-plan", path.join(source, name + ".gv"));
+        tool("Library", "Give.Library", "project-plan", path.join(source, name + ".gv"));
     const app = JSON.parse(json);
     const stem = path.join(output, name);
     fs.writeFileSync(stem + ".json", json);
     fs.writeFileSync(stem + ".body.json", JSON.stringify(app.bodies[0]));
-    tool("PlanWasm", "Monad.PlanWasm", "build", stem + ".body.json", stem + ".wasm");
+    tool("PlanWasm", "Give.PlanWasm", "build", stem + ".body.json", stem + ".wasm");
     if (name !== "Welcome") continue;
     const bundle = {
         app, ranges: JSON.parse(read("unicode17.json")),

@@ -4,9 +4,9 @@
 using System.Collections.Immutable;
 using System.Text;
 using System.Text.Json;
-using Monad.Compiler;
+using Give.Compiler;
 
-namespace Monad.Editor;
+namespace Give.Editor;
 
 // Only the request owns these snapshots. Never publish them as document edits.
 internal sealed class LibrarySources

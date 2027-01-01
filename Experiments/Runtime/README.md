@@ -1,12 +1,12 @@
-# Monad.Runtime
+# Give.Runtime
 
 [OrderedStream](OrderedStream.cs) runs [bounded stream drivers](../Library/Streams.md) using [synchronous buffer leases](BufferOperation.cs) and the shared spare-worker budget. The ordinary scalar API below retains its snapshot contract.
 
-Generated .NET 10 libraries use `Monad.Runtime.dll` alongside the exported DLL. The runtime has no compiler or CLI dependency. Build it from the repository root with `dotnet build Experiments/Runtime/Monad.Runtime.csproj -c Release`. See the [C# consumer](../Interop/README.md) for an end-to-end example.
+Generated .NET 10 libraries use `Give.Runtime.dll` alongside the exported DLL. The runtime has no compiler or CLI dependency. Build it from the repository root with `dotnet build Experiments/Runtime/Give.Runtime.csproj -c Release`. See the [C# consumer](../Interop/README.md) for an end-to-end example.
 
 ## Calls and ownership
 
-`Monad.Runtime.Library` exposes public static operations. Generated methods call `Validate` on every argument at entry, including arguments a branch may ignore, and on the return value. The overloads preserve `int` and validated `string` values. They snapshot `byte[]` and `string[]`, including empty arrays. A caller can change a returned array without changing an input or another call's result. Keep inputs stable during a call. Copying an array is not synchronization with concurrent writes.
+`Give.Runtime.Library` exposes public static operations. Generated methods call `Validate` on every argument at entry, including arguments a branch may ignore, and on the return value. The overloads preserve `int` and validated `string` values. They snapshot `byte[]` and `string[]`, including empty arrays. A caller can change a returned array without changing an input or another call's result. Keep inputs stable during a call. Copying an array is not synchronization with concurrent writes.
 
 The other operations borrow arrays read-only for the duration of a call. Text and Data adapters can therefore borrow immutable storage, freeze new results and measure or forward slots without cloning their arrays. Sort and reverse work on private copies. Filters allocate an exact-size result. Future operations must preserve these ownership rules.
 
@@ -60,7 +60,7 @@ python3 -B Experiments/BorrowChecks/escape.py
 
 [AsyncFrame](AsyncFrame.cs) supports the remaining generated exports with read or ordered callbacks. Generated code installs the static operation plan once per export. Each invocation holds its own providers, arguments, slot tasks, trace and cancellation token. A slot allocates a memo cell only when requested. The winning cell alone can call the supplier. The caller must await the returned task before disposing any provider it supplies. The frame joins admitted reads, including on a sibling failure. Cleanup outside the provider task remains the host's responsibility. A single failure propagates its original exception. Multiple failed slots produce an AggregateException in operand order. A shared failing slot appears once. Only an OperationCanceledException carrying the requested invocation token acknowledges a read cancellation. Other cancellations become InvalidDataException with the original cause.
 
-For a [callback trace](../ClrTrace/README.md), open a `using var trace = Monad.Runtime.CallbackTrace.Begin();` scope per invocation. Await the export, then call `trace.Snapshot()`. The opt-in recorder follows the execution context and captures import names, export names, slot IDs, phases and sequence numbers. Keep concurrent invocations in independent contexts. The recorder covers the callbacks of async exports only.
+For a [callback trace](../ClrTrace/README.md), open a `using var trace = Give.Runtime.CallbackTrace.Begin();` scope per invocation. Await the export, then call `trace.Snapshot()`. The opt-in recorder follows the execution context and captures import names, export names, slot IDs, phases and sequence numbers. Keep concurrent invocations in independent contexts. The recorder covers the callbacks of async exports only.
 
 For details, see the [callback contract](../Library/README.md) and [HTTP consumer](../ClrInterop/README.md).
 

@@ -3,7 +3,7 @@
 
 using System.Text;
 
-namespace Monad.Compiler;
+namespace Give.Compiler;
 
 /// <summary>Verified named constant. Strings report UTF-8 length, bytes report
 /// their length, and scalar values use the exact signed or unsigned magnitude.

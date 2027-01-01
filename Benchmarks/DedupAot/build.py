@@ -20,7 +20,7 @@ def sha(file):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--library-dir", type=Path, help="directory with existing DedupRules.dll and Monad.Runtime.dll")
+    parser.add_argument("--library-dir", type=Path, help="directory with existing DedupRules.dll and Give.Runtime.dll")
     parser.add_argument("--host", type=Path, default=HERE.parent / "Dedup", help="Dedup host source directory")
     args = parser.parse_args()
     host = args.host.resolve()
@@ -54,12 +54,12 @@ def publish(work, host, source):
         source = work / "generated"
         print(dotnet("build", "Experiments/Library/Library.csproj", *common,
                      "--artifacts-path", work / "compiler", "-o", work / "tool"))
-        print(dotnet(work / "tool/Monad.Library.dll", "build", host / "Rules.msproj.json",
+        print(dotnet(work / "tool/Give.Library.dll", "build", host / "Rules.msproj.json",
                      source, "--stream", "Encode"))
     # Keep build tools and unrelated assemblies out of the native compiler's reference path.
     lib = work / "lib"
     lib.mkdir()
-    for dll in ("DedupRules.dll", "Monad.Runtime.dll"):
+    for dll in ("DedupRules.dll", "Give.Runtime.dll"):
         shutil.copyfile(source / dll, lib / dll)
     published = work / "published"
     print(dotnet("publish", HERE / "Dedup.csproj", *common, "-r", rid, "--self-contained", "true",

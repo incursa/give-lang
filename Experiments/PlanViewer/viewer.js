@@ -5,7 +5,7 @@
 
 const $ = id => document.getElementById(id);
 const data = JSON.parse($('data').textContent);
-const inspected = data.schema === 'monad.inspect.v1';
+const inspected = data.schema === 'give.inspect.v1';
 const doc = inspected ? data.document : data;
 const sources = new Map((inspected ? data.sources : []).map(s => [s.path, s.text]));
 let plan, meta, locations, current, edges, uses;

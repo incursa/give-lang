@@ -6,7 +6,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace Monad.Computation;
+namespace Give.Computation;
 
 /// <summary>Explicit publication of an owned record. The declared signature must
 /// match the verified body, including layout, field order and unit identity.</summary>

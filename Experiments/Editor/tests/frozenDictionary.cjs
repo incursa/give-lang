@@ -32,7 +32,7 @@ public string Label(int number){
 function checkPackage(source,baseline) {
     const dir = fs.mkdtempSync(path.join(root,'tmp/editor-frozen-dict.'));
     try {
-        const cli = path.join(root,'Experiments/Library/bin/Release/net10.0/Monad.Library.dll');
+        const cli = path.join(root,'Experiments/Library/bin/Release/net10.0/Give.Library.dll');
         for (const [name,text] of [['FrozenDictionary.gv',source],['Letters.gv',letters],['Tags.gv',tags]])
             fs.writeFileSync(path.join(dir,name),text);
         fs.copyFileSync(path.join(root,'examples/collections/FrozenDictionary.gv.json'),path.join(dir,'FrozenDictionary.gv.json'));

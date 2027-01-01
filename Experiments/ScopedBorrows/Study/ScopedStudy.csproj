@@ -8,9 +8,9 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Model/ScopedModel.csproj" />
-    <ProjectReference Include="../../../Compiler/Monad.Compiler.csproj" />
-    <ProjectReference Include="../../ModelLanguage/Codec/Monad.ModelLanguage.csproj" />
-    <ProjectReference Include="../../MapExecution/Monad.MapExecution.csproj" />
-    <ProjectReference Include="../../Runtime/Monad.Runtime.csproj" />
+    <ProjectReference Include="../../../Compiler/Give.Compiler.csproj" />
+    <ProjectReference Include="../../ModelLanguage/Codec/Give.ModelLanguage.csproj" />
+    <ProjectReference Include="../../MapExecution/Give.MapExecution.csproj" />
+    <ProjectReference Include="../../Runtime/Give.Runtime.csproj" />
   </ItemGroup>
 </Project>

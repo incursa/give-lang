@@ -51,7 +51,7 @@ Run the caller from an archive with scalar ranges, pinned module imports and .NE
 export DOTNET_PROCESSOR_COUNT=2
 dotnet build Experiments/Library -c Release -m:2 -nr:false
 dotnet build Experiments/RequestHost -c Release -m:2 -nr:false
-lib=Experiments/Library/bin/Release/net10.0/Monad.Library.dll
+lib=Experiments/Library/bin/Release/net10.0/Give.Library.dll
 host=Experiments/RequestHost/bin/Release/net10.0/RequestHost.dll
 c=Experiments/TypesBcl/Characters
 t=Experiments/TypesBcl/ScalarText

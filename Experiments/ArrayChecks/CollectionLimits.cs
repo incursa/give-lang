@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text;
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.MapExecution;
+using Give.Compiler;
+using Give.Computation;
+using Give.MapExecution;
 
 /// <summary>Isolate the expression, logical host and physical collection bounds.
 /// In particular, parsing one huge chain is not a layout test.</summary>

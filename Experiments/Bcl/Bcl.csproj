@@ -8,6 +8,6 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Apps/Apps.csproj" />
-    <EmbeddedResource Include="Core.msf" LogicalName="Monad.Bcl.Core.msf" />
+    <EmbeddedResource Include="Core.msf" LogicalName="Give.Bcl.Core.msf" />
   </ItemGroup>
 </Project>

@@ -3,10 +3,10 @@
 
 using System.Security.Cryptography;
 using System.Text.Json;
-using Monad.Computation;
-using Monad.MapExecution;
+using Give.Computation;
+using Give.MapExecution;
 
-namespace Monad.Library;
+namespace Give.Library;
 
 // Both source and file commands arrive here with a document. No path,
 // syntax tree, approval or library resolver is needed to lower the model.
@@ -72,7 +72,7 @@ internal static class ModelCompiler
         var (name, dll) = schema is SegmentPlan.Schema or SegmentPlan.SchemaV2
             ? ("SegmentPipeline", Cil.EmitSegments(SegmentPlan.Read(bytes)))
             : ("RecordPipeline", Cil.EmitPipeline(PipelinePlan.Read(bytes)));
-        var runtime = File.ReadAllBytes(typeof(Monad.Runtime.Library).Assembly.Location);
+        var runtime = File.ReadAllBytes(typeof(Give.Runtime.Library).Assembly.Location);
         var api = DescribeLibrary(name, bytes, dll, runtime);
         return new(name, dll, api, runtime);
     }
@@ -80,7 +80,7 @@ internal static class ModelCompiler
     internal static byte[] DescribeLibrary(string name, byte[] bytes, byte[] dll, byte[] runtime) =>
         JsonSerializer.SerializeToUtf8Bytes(new
         {
-            assembly = name, type = $"Monad.Generated.{name}", method = "Run",
+            assembly = name, type = $"Give.Generated.{name}", method = "Run",
             planSha256 = ReplayFiles.Hash(bytes), assemblySha256 = ReplayFiles.Hash(dll),
             runtimeSha256 = ReplayFiles.Hash(runtime)
         }, Program.Json);
@@ -200,8 +200,8 @@ internal static class ModelCompiler
             }
             else if (program == "console")
             {
-                var assembly = typeof(Monad.Runtime.ConsoleProgram).Assembly;
-                File.Copy(assembly.Location, Path.Combine(work, "Monad.Runtime.dll"));
+                var assembly = typeof(Give.Runtime.ConsoleProgram).Assembly;
+                File.Copy(assembly.Location, Path.Combine(work, "Give.Runtime.dll"));
                 File.WriteAllText(Path.Combine(work, "GiveConsole.runtimeconfig.json"),
                     """{"runtimeOptions":{"tfm":"net10.0","framework":{"name":"Microsoft.NETCore.App","version":"10.0.0"}}}""");
             }
@@ -227,7 +227,7 @@ internal static class ModelCompiler
     private static void Publish(Images product, string destination) => Stage(destination, stage =>
     {
         File.WriteAllBytes(Path.Combine(stage, product.Name + ".dll"), product.Dll);
-        if (product.Runtime != null) File.WriteAllBytes(Path.Combine(stage, "Monad.Runtime.dll"), product.Runtime);
+        if (product.Runtime != null) File.WriteAllBytes(Path.Combine(stage, "Give.Runtime.dll"), product.Runtime);
         if (product.Wasm != null) File.WriteAllBytes(Path.Combine(stage, product.Name + ".wasm"), product.Wasm);
         File.WriteAllBytes(Path.Combine(stage, "api.json"), product.Api);
     });

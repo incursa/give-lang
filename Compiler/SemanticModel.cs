@@ -4,7 +4,7 @@
 using System.Collections.Immutable;
 using System.Runtime.CompilerServices;
 
-namespace Monad.Compiler;
+namespace Give.Compiler;
 
 public enum SymbolKind { Function, Parameter, Local, ResultPort, Block, Type, Field, Constant }
 

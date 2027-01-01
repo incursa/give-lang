@@ -3,7 +3,7 @@
 
 using System.Diagnostics;
 using System.Runtime.ExceptionServices;
-using Monad.Library;
+using Give.Library;
 
 internal static partial class LoopCommand
 {
@@ -198,7 +198,7 @@ internal static partial class LoopCommand
                 double begin = Now();
                 var data = HostValue(node.Sources[0]);
                 values[slot] = stage == null
-                    ? Monad.Runtime.Library.ConcatBytes(data, HostValue(node.Sources[1]))
+                    ? Give.Runtime.Library.ConcatBytes(data, HostValue(node.Sources[1]))
                     : stage.Cpu(data).Bytes!;
                 visits[i] = new(slot, "CPU", begin, Now(), null, null);
             }

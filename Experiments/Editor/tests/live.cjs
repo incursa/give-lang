@@ -31,10 +31,10 @@ function unit() {
 }
 
 async function intelligence(api, until) {
-    const doc = await api.workspace.openTextDocument({language:'monadsharp',
+    const doc = await api.workspace.openTextDocument({language:'give',
         content:'int main(){var seed=1;var n=add(seed, '});
     await api.window.showTextDocument(doc);
-    await api.commands.executeCommand('monadsharp.selectProfile','integer');
+    await api.commands.executeCommand('give.selectProfile','integer');
     try {
         const end = doc.positionAt(doc.getText().length);
         const use = doc.positionAt(doc.getText().lastIndexOf('seed'));
@@ -68,7 +68,7 @@ async function debug(api, until) {
     }
     const stops = [];
     let session, ended = false;
-    const tracker = api.debug.registerDebugAdapterTrackerFactory('monadsharp', {
+    const tracker = api.debug.registerDebugAdapterTrackerFactory('give', {
         createDebugAdapterTracker(s) {
             session = s;
             return { onDidSendMessage(message) {
@@ -81,7 +81,7 @@ async function debug(api, until) {
     const bp = new api.SourceBreakpoint(new api.Location(doc.uri,new api.Position(3,0)));
     api.debug.addBreakpoints([bp]);
     try {
-        assert(await api.commands.executeCommand('monadsharp.debugApp'));
+        assert(await api.commands.executeCommand('give.debugApp'));
         async function inspect(i, fn, callLine, count) {
             const stop = await until(() => stops[i]);
             const threadId = stop.threadId;
@@ -102,9 +102,9 @@ async function debug(api, until) {
         await session.customRequest('continue',{threadId});
         await inspect(3,'CarPrice',4,3);
         assert.equal(stops[3].reason,'breakpoint');
-        await api.commands.executeCommand('monadsharp.selectEvent',session.id,0);
+        await api.commands.executeCommand('give.selectEvent',session.id,0);
         await inspect(4,'FlightPrice',2,1);
-        await api.commands.executeCommand('monadsharp.selectEvent',session.id,2);
+        await api.commands.executeCommand('give.selectEvent',session.id,2);
         await inspect(5,'CarPrice',4,3);
         api.debug.removeBreakpoints([bp]);
         await session.customRequest('continue',{threadId});
@@ -113,7 +113,7 @@ async function debug(api, until) {
         await api.window.showTextDocument(doc);
         stops.length = 0;
         ended = false;
-        assert(await api.commands.executeCommand('monadsharp.recordApp'));
+        assert(await api.commands.executeCommand('give.recordApp'));
         const recordedThread = await inspect(0,'FlightPrice',2,1);
         assert.equal(session.configuration.record, true);
         await session.customRequest('continue',{threadId:recordedThread});

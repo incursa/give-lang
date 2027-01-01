@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Security.Cryptography;
-using Monad.Compiler;
+using Give.Compiler;
 
 // The build recorder runs during binding. It must never execute main or grant
 // access to a host simply because a caller imports a library.

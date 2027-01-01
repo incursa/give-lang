@@ -1,7 +1,7 @@
 # Plan optimizer experiment
 
 This .NET 10 executable doubles as a library. Its sole project reference is
-[Monad.Computation](../../Experiments/Computation/Plan.cs). It accepts compiler
+[Give.Computation](../../Experiments/Computation/Plan.cs). It accepts compiler
 and independently generated plans. Analysis calls no providers and leaves the
 graph, its slot IDs and its observable roots intact.
 
@@ -24,10 +24,10 @@ echo '{"workers":2,"forkNs":2500,"costNs":{"host.Mix":14000000,"Add":3}}' > tmp/
 dotnet "$opt" analyze tmp/plan.json tmp/profile.json
 ```
 
-Call `Monad.Optimization.Optimizer.Analyze(plan, profile)` from .NET. In the
+Call `Give.Optimization.Optimizer.Analyze(plan, profile)` from .NET. In the
 CLI JSON, look up `exports[].name`, then `report.alternatives[].decisions[].id`
 to join an occurrence back to the same revision of a compiler graph or trace.
-The envelope schema is `monad.optimization.v1`.
+The envelope schema is `give.optimization.v1`.
 
 * `workers` defaults to 2 (1–256). `forkNs` defaults to 2500 as an illustrative
   threshold. Set it to the measured incremental dispatch and join cost for the
@@ -94,7 +94,7 @@ measurements of upstream kernels.
 `measure` uses an original C# implementation of the agreed xorshift32 pair.
 The analysis fixture describes two opaque callbacks and wrapping addition.
 The host implements both loops, checks each lane against GF(2) jump-ahead
-reference values and checks the wrapped sum on every repetition. No MonadSharp
+reference values and checks the wrapped sum on every repetition. No Give
 source, generated CIL, automatic task creation or production scheduler participates.
 There is no Track B whole-application result here.
 

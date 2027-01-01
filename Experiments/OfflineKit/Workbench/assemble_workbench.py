@@ -60,13 +60,13 @@ def validate_kit(kit, editor, vsix, expected):
             check((item.external_attr >> 16) & 0o170000 != 0o120000, "Unexpected linked VSIX member")
         runpy.run_path(str(editor / "vsix_notices.py"))["verify"](archive)
         meta = json.loads(archive.read("extension/package.json"))
-        check(meta["name"] == "monadsharp-research" and meta["publisher"] == "incursa"
+        check(meta["name"] == "give-research" and meta["publisher"] == "incursa"
               and re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", meta["version"]), "Incompatible extension")
-        for command in ("folderSession.js", "httpDebug.js", "boundCases.js", "server/Monad.LanguageServer.dll",
-                        "server/tools/Monad.Library.dll", "server/tools/GiveHttpDebug.dll"):
+        for command in ("folderSession.js", "httpDebug.js", "boundCases.js", "server/Give.LanguageServer.dll",
+                        "server/tools/Give.Library.dll", "server/tools/GiveHttpDebug.dll"):
             check("extension/" + command in names, "Missing " + command)
         check("extension/give-folder.json" not in names, "Preselected folder in VSIX")
-        for name in ["Monad.Compiler.dll", "Monad.MapExecution.dll", "Monad.Computation.dll", "Monad.Runtime.dll"]:
+        for name in ["Give.Compiler.dll", "Give.MapExecution.dll", "Give.Computation.dll", "Give.Runtime.dll"]:
             local = (kit / "libexec" / name).read_bytes()
             check(archive.read("extension/server/tools/" + name) == local, "Mismatched compiler or runtime " + name)
         # The language server carries its own symbol paths. Keep its pinned build intact.

@@ -53,7 +53,7 @@ module.exports = async function theoremHost(api, until) {
     }
     const errors = doc=>api.languages.getDiagnostics(doc.uri).filter(d=>d.severity===api.DiagnosticSeverity.Error);
     try {
-        await api.extensions.getExtension('incursa.monadsharp-research').activate();
+        await api.extensions.getExtension('incursa.give-research').activate();
         await fs.writeFile(path.join(dir,'Colocated.gv.json'),await sample('Colocated.gv.json'));
         const single = await open('Colocated.gv',await sample('Colocated.gv'));
         await until(async()=>/inferred proof/.test(await hover(single,'OrdinalRead(')));
@@ -65,7 +65,7 @@ module.exports = async function theoremHost(api, until) {
         const laws = await open('RateLaws.gv',await sample('RateLaws.gv'));
         const use = await open('Shop.gv',consumer);
         const group = [helpers,laws,use];
-        const bound = await cmd('monadsharp.bindGiveLibrary',{sources:group.map(doc=>doc.uri),modules:[],recordEntries:[]});
+        const bound = await cmd('give.bindGiveLibrary',{sources:group.map(doc=>doc.uri),modules:[],recordEntries:[]});
         assert.deepEqual(bound,{documents:3,entries:0,valid:true});
         const ready = async()=>group.every(d=>!errors(d).length) &&
             /inferred proof/.test(await hover(laws,'DoubleRate(')) &&
@@ -76,7 +76,7 @@ module.exports = async function theoremHost(api, until) {
         assert(await links('Definition',laws,'row] == row + 7',laws,'row) => rates[row] == row + 7'));
         assert(await links('Definition',use,'InBounds<int>',helpers,'InBounds<T>'));
         await show(laws);
-        assert.equal(await cmd('monadsharp.runGivePackage',{entry:'Give.Rates.DoubleRate',input:'[]'}),undefined);
+        assert.equal(await cmd('give.runGivePackage',{entry:'Give.Rates.DoubleRate',input:'[]'}),undefined);
 
         // Still valid ordinary Give, but the body no longer supplies evidence.
         const opaque = original.replace(/for \(var j[\s\S]*?return true;/,'return true;');
@@ -94,7 +94,7 @@ module.exports = async function theoremHost(api, until) {
         console.log('PASS desktop theorem navigation, inferred references, zero entries, unsaved invalidation and moved repair');
     } finally {
         try {
-            await cmd('monadsharp.detachGivePackage');
+            await cmd('give.detachGivePackage');
             for (const doc of docs.reverse()) if (!doc.isClosed) {
                 await show(doc);
                 await cmd('workbench.action.revertAndCloseActiveEditor');

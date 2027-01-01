@@ -14,7 +14,7 @@ from tempfile import TemporaryDirectory
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
-LIB = ROOT / "Experiments/Library/bin/Release/net10.0/Monad.Library.dll"
+LIB = ROOT / "Experiments/Library/bin/Release/net10.0/Give.Library.dll"
 HOST = ROOT / "Experiments/RequestHost/bin/Release/net10.0/RequestHost.dll"
 MODEL = ROOT / "Experiments/ModelLanguage/Tool/bin/Release/net10.0/ModelTool.dll"
 TYPES = [prefix + str(width) for width in (8, 16, 32, 64) for prefix in ("Int", "UInt")]

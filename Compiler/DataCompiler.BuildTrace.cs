@@ -5,10 +5,10 @@ using System.Collections.Immutable;
 using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
-using Monad.Computation;
-using Monad.MapExecution;
+using Give.Computation;
+using Give.MapExecution;
 
-namespace Monad.Compiler;
+namespace Give.Compiler;
 
 public sealed record BuildEvent(string Function, int Iteration, int Slot, string Operation,
     string Phase, string Value, int Line, int Column, string Initializer, string Evaluator,

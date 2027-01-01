@@ -12,10 +12,10 @@ import tempfile
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-MODEL = HERE / "Monad.Computation.csproj"
+MODEL = HERE / "Give.Computation.csproj"
 RUNNER = HERE.parent / "PlanRunner/PlanRunner.csproj"
-COMPILER = ROOT / "Compiler/Monad.Compiler.csproj"
-RUNTIME = HERE.parent / "Runtime/Monad.Runtime.csproj"
+COMPILER = ROOT / "Compiler/Give.Compiler.csproj"
+RUNTIME = HERE.parent / "Runtime/Give.Runtime.csproj"
 SHARED_SOURCES = {
     COMPILER: {ROOT / name for name in ("Contracts.cs", "Frontend.cs", "Format.cs")},
     RUNTIME: {HERE.parent / "RecordRunner/UnixOutput.cs"},
@@ -63,7 +63,7 @@ def deployment(work):
     dotnet("publish", HERE.parent / "Preview/Stock/Stock.csproj", "-c", "Release",
            "-m:1", "--artifacts-path", work / "build", "-p:UseAppHost=false",
            f"-p:RestoreSources={feed}", "--no-self-contained", "-o", host)
-    expected = {"Stock", "StockRules", "Monad.Runtime"}
+    expected = {"Stock", "StockRules", "Give.Runtime"}
     dlls = {p.relative_to(host).as_posix() for p in host.rglob("*.dll")}
     require(dlls == {f"{name}.dll" for name in expected}, f"Unexpected published DLL set {dlls}")
     deps = json.loads((host / "Stock.deps.json").read_text(encoding="utf-8"))
@@ -74,9 +74,9 @@ def deployment(work):
            "-m:1", "--artifacts-path", work / "stream-build", "-p:UseAppHost=false",
            f"-p:RestoreSources={feed}", "--no-self-contained", "-o", stream)
     actual = {p.relative_to(stream).as_posix() for p in stream.rglob("*.dll")}
-    require(actual == {"StreamPilot.dll", "LatencyRules.dll", "Monad.Runtime.dll"},
+    require(actual == {"StreamPilot.dll", "LatencyRules.dll", "Give.Runtime.dll"},
             f"Unexpected stream dependency set {actual}")
-    require((host / "Monad.Runtime.dll").read_bytes() == (stream / "Monad.Runtime.dll").read_bytes(),
+    require((host / "Give.Runtime.dll").read_bytes() == (stream / "Give.Runtime.dll").read_bytes(),
             "Runtime assembly differs across --artifacts-path directories")
     moved_stream = stream.rename(work / "relocated stream")
     require("PASS byte parity for 4097 packets" in dotnet("StreamPilot.dll", "--test", cwd=moved_stream),
@@ -89,11 +89,11 @@ def deployment(work):
 
 if __name__ == "__main__":
     project(MODEL, set())
-    project(COMPILER, {MODEL, HERE.parent / "MapExecution/Monad.MapExecution.csproj"})
+    project(COMPILER, {MODEL, HERE.parent / "MapExecution/Give.MapExecution.csproj"})
     project(RUNNER, {MODEL}, "Exe")
-    project(HERE.parent / "MapExecution/Monad.MapExecution.csproj", {MODEL, RUNTIME})
+    project(HERE.parent / "MapExecution/Give.MapExecution.csproj", {MODEL, RUNTIME})
     project(RUNTIME, set())
-    project(HERE.parent / "StreamExecution/Monad.StreamExecution.csproj", {MODEL, RUNTIME})
+    project(HERE.parent / "StreamExecution/Give.StreamExecution.csproj", {MODEL, RUNTIME})
     print("PASS independent model and runtime, compiler can use the checked executor, independent interpreter uses only the model, map and stream bindings use only the model and runtime")
     scratch = ROOT / "tmp"
     scratch.mkdir(exist_ok=True)

@@ -57,7 +57,7 @@ const buyer=`namespace Orders; import Reports; public int main(int n){return Tot
 
 function artifacts() {
     const cwd=fs.mkdtempSync(path.join(os.tmpdir(),'give-projected-'));
-    const cli=path.resolve(__dirname,'../../Library/bin/Release/net10.0/Monad.Library.dll');
+    const cli=path.resolve(__dirname,'../../Library/bin/Release/net10.0/Give.Library.dll');
     function pack(name,text,version,dependency) {
         const source=name+'.gv';
         fs.writeFileSync(path.join(cwd,source),text);

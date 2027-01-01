@@ -27,7 +27,7 @@ To keep runs short, the runner divides positive sample delays by 12 in disposabl
 
 ## Local evidence
 
-The six files in `records/` link five revision-1 draft rules to reciprocal planned verifications. For optional offline validation with SpecAttest Standard 0.1.0-rc.1, copy the files into `examples/monadsharp/` of a disposable validator tree with the edition's model, schemas and artifact ID policy. Set `tool` to SpecTrace.Tool.dll and `root` to that tree.
+The six files in `records/` link five revision-1 draft rules to reciprocal planned verifications. For optional offline validation with SpecAttest Standard 0.1.0-rc.1, copy the files into `examples/give/` of a disposable validator tree with the edition's model, schemas and artifact ID policy. Set `tool` to SpecTrace.Tool.dll and `root` to that tree.
 
 ```sh
 for profile in core traceable auditable; do

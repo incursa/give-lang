@@ -3,7 +3,7 @@
 
 using System.Globalization;
 
-namespace Monad.Web;
+namespace Give.Web;
 
 // The only caller-specific code in the service is the published kernel.
 internal static class GiveEndpoint

@@ -16,7 +16,7 @@ const example = name=>fs.readFileSync(path.join(root,'Experiments/CollectionCont
 function compare(plan,library,client,expected,seal=false) {
     const cwd = fs.mkdtempSync(path.join(root,'tmp/editor-record-state.'));
     try {
-        const cli = path.join(root,'Experiments/Library/bin/Release/net10.0/Monad.Library.dll');
+        const cli = path.join(root,'Experiments/Library/bin/Release/net10.0/Give.Library.dll');
         const host = path.join(root,'Experiments/RequestHost/bin/Release/net10.0/RequestHost.dll');
         const compile = (...args)=>execFileSync('dotnet',[cli,...args],{cwd});
         fs.writeFileSync(path.join(cwd,'Receipts.gv'),library);

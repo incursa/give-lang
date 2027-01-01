@@ -4,7 +4,7 @@
 using System.Diagnostics;
 using System.Runtime.ExceptionServices;
 
-namespace Monad.Runtime;
+namespace Give.Runtime;
 
 public delegate void StreamReceipt(int inputLength, int tag, ReadOnlySpan<byte> projection);
 

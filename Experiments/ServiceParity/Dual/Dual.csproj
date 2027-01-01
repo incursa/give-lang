@@ -9,6 +9,6 @@
   <ItemGroup>
     <Reference Include="MatchedFlows" HintPath="$(Evidence)/flows/MatchedFlows.dll" />
     <Reference Include="Independent" HintPath="$(Evidence)/reads/Independent.dll" />
-    <Reference Include="Monad.Runtime" HintPath="$(Evidence)/flows/Monad.Runtime.dll" />
+    <Reference Include="Give.Runtime" HintPath="$(Evidence)/flows/Give.Runtime.dll" />
   </ItemGroup>
 </Project>

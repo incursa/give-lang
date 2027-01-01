@@ -13,7 +13,7 @@ from tempfile import TemporaryDirectory
 HERE = Path(__file__).resolve().parent
 PROJECTS = ("Computation", "Runtime", "MapExecution", "ModelLanguage/Codec", "ModelLanguage/Checks",
             "ModelLanguage/Tool")
-ASSEMBLIES = {"Monad.Computation", "Monad.Runtime", "Monad.MapExecution", "Monad.ModelLanguage",
+ASSEMBLIES = {"Give.Computation", "Give.Runtime", "Give.MapExecution", "Give.ModelLanguage",
               "ModelLanguageChecks"}
 
 
@@ -26,7 +26,7 @@ def conversions(folder, feed):
     subprocess.run(["dotnet", "build", "ModelLanguage/Tool", "-c", "Release", "-m:1", "-v:q",
                     "-nr:false", "-p:NuGetAudit=false", "--source", str(feed)], cwd=folder, check=True)
     binary = folder / "ModelLanguage/Tool/bin/Release/net10.0"
-    require({p.stem for p in binary.glob("*.dll")} == {"ModelTool", "Monad.Computation", "Monad.ModelLanguage"},
+    require({p.stem for p in binary.glob("*.dll")} == {"ModelTool", "Give.Computation", "Give.ModelLanguage"},
             "Converter must be independent of the compiler, runtime and executor")
 
     def convert(profile, source, output, rejection=None):

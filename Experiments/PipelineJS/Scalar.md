@@ -52,7 +52,7 @@ input decoding and splitting, which are separate from plan evaluation.
 
 ## Accepted plans
 
-A body uses `monad.computation.v1` for the original operations, v3 with text
+A body uses `give.computation.v1` for the original operations, v3 with text
 constants, v4 with byte constants, v5 with frozen lines, v6 with column
 operations, v7 with text ranges or v8 with array length operations.
 A `give.scalar.v1` plan
@@ -78,7 +78,7 @@ features select newer schemas, with the highest required version taking preceden
 * `give.scalar.v10` requires `FormatLong` in the main graph or a fold step.
   This pure operation takes one `long` and returns invariant signed decimal
   text. A JavaScript BigInt preserves every bit. A literal anywhere in the
-  program selects `monad.computation.v3`, otherwise the body stays v1.
+  program selects `give.computation.v3`, otherwise the body stays v1.
 
 * `give.scalar.v11` adds [finite iteration](../ModelLanguage/Loops.md) with a private
   stop flag and one carried scalar. A wide record still selects `give.scalar.wide.v1`.
@@ -115,10 +115,10 @@ features select newer schemas, with the highest required version taking preceden
   to exercise both interpreters and mutations after publication.
 
 * `give.scalar.v17` adds [inline scalar columns](Columns.md).
-* `give.scalar.v18` adds `CodePointRange` with `monad.computation.v7`.
+* `give.scalar.v18` adds `CodePointRange` with `give.computation.v7`.
   Text ranges take precedence over columns.
 * `give.scalar.v19` adds [independent array lengths](Columns.md#record-array-lengths)
-  with `monad.computation.v8`. A retained `CountAppend` or `CountReplace` in
+  with `give.computation.v8`. A retained `CountAppend` or `CountReplace` in
   the main graph or a step, even in a dormant branch, selects this pair
   ahead of text ranges and columns. Both proof settings check lengths
   and ranges on demand.

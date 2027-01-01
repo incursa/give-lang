@@ -3,11 +3,11 @@
 
 using System.Collections.Immutable;
 using System.Text;
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.Computation.Frozen;
-using Monad.MapExecution;
-using Schema = Monad.Computation.Frozen.FrozenCollectionSchema;
+using Give.Compiler;
+using Give.Computation;
+using Give.Computation.Frozen;
+using Give.MapExecution;
+using Schema = Give.Computation.Frozen.FrozenCollectionSchema;
 
 // Only the producers use Give source. The reader is a separate, closed
 // computation built directly from the model, with no producer dependency.

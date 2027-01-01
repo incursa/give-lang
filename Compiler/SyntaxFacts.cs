@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-using static Monad.Compiler.TokenKind;
+using static Give.Compiler.TokenKind;
 
-namespace Monad.Compiler;
+namespace Give.Compiler;
 
 /// <summary>Ordinal lexical rules for .msf source. Builtin names remain ordinary identifiers.</summary>
 public static class SyntaxFacts

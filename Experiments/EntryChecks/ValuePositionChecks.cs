@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Collections;
-using Monad.Computation;
-using Monad.MapExecution;
+using Give.Computation;
+using Give.MapExecution;
 
 // Build only public computation objects. Vary producer and use independently.
 // Every shape keeps a required host binding on an unreachable path, and every

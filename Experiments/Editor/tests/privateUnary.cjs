@@ -33,7 +33,7 @@ const access=use.replace('Read<Token>(box)','box.keys[0]');
 function seal(text) {
     const cwd=fs.mkdtempSync(path.join(os.tmpdir(),'give-private-unary-'));
     try {
-        const cli=path.resolve(__dirname,'../../Library/bin/Release/net10.0/Monad.Library.dll');
+        const cli=path.resolve(__dirname,'../../Library/bin/Release/net10.0/Give.Library.dll');
         const source='Packet.gv';
         fs.writeFileSync(path.join(cwd,source),text);
         fs.writeFileSync(path.join(cwd,source+'.json'),JSON.stringify({schema:'give.project.v3',source}));

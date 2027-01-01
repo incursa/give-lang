@@ -12,7 +12,7 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-LIBRARY = ROOT / "Experiments/Library/bin/Release/net10.0/Monad.Library.dll"
+LIBRARY = ROOT / "Experiments/Library/bin/Release/net10.0/Give.Library.dll"
 TOOL = ROOT / "Experiments/ModelLanguage/Tool/bin/Release/net10.0/ModelTool.dll"
 PREVIEW = ROOT / "Experiments/DeveloperPreview/tools.py"
 

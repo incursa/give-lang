@@ -113,7 +113,7 @@ def pins():
              HERE.parent / "ScoreCapture/packages.json", WORK / "plan.json", WORK / "rules/api.json",
              WORK / "jit/ExistsHost", WORK / "jit/ExistsHost.dll", WORK / "jit/libcoreclr.dylib",
              WORK / "jit/libclrjit.dylib", WORK / "aot/ExistsHost"]
-    for name, key in [("ExistsRules.dll", "assemblySha256"), ("Monad.Runtime.dll", "runtimeSha256")]:
+    for name, key in [("ExistsRules.dll", "assemblySha256"), ("Give.Runtime.dll", "runtimeSha256")]:
         copies = [WORK / d / name for d in ("rules", "jit", "build-aot/bin/ExistsHost/release_osx-arm64")]
         require(all(pin(p) == api[key].lower() for p in copies), f"Different {name} inputs")
         files.extend(copies)

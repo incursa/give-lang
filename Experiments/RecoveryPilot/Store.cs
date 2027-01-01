@@ -4,7 +4,7 @@
 using System.Security.Cryptography;
 using System.Text.Json;
 
-namespace Monad.RecoveryPilot;
+namespace Give.RecoveryPilot;
 
 internal sealed record Item(Guid Key, byte[] Bytes, Guid? Receipt = null)
 {

@@ -3,11 +3,11 @@
 
 using System.Collections.Immutable;
 using System.Globalization;
-using Monad.Computation;
-using Monad.MapExecution;
-using static Monad.Compiler.SafetyIntervals;
+using Give.Computation;
+using Give.MapExecution;
+using static Give.Compiler.SafetyIntervals;
 
-namespace Monad.Compiler;
+namespace Give.Compiler;
 
 /// <summary>Inclusive signed bounds. Boolean fields use 0 and 1.</summary>
 public readonly record struct SafetyRange(int Low, int High);

@@ -3,9 +3,9 @@
 
 using System.Security.Cryptography;
 using System.Text.Json.Nodes;
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.MapExecution;
+using Give.Compiler;
+using Give.Computation;
+using Give.MapExecution;
 
 const string quote = "Shipping.Quote", total = "Gauges.CorrectedTotal";
 int checks = 0;

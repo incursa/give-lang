@@ -3,9 +3,9 @@
 
 using System.Globalization;
 using System.Text;
-using Monad.Compiler;
+using Give.Compiler;
 
-namespace Monad;
+namespace Give;
 
 public static partial class GeneratedChecks
 {

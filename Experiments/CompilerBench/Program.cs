@@ -6,7 +6,7 @@ using System.Globalization;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
-using Monad.Compiler;
+using Give.Compiler;
 
 namespace CompilerBench;
 

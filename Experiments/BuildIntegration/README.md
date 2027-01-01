@@ -1,6 +1,6 @@
-# Call a MonadSharp library from an SDK project
+# Call a Give library from an SDK project
 
-For the optional [bounded stream export](../Library/Streams.md), set `<MonadSharpStream>Encode</MonadSharpStream>` to one exported function. Its name participates in the incremental build key.
+For the optional [bounded stream export](../Library/Streams.md), set `<GiveStream>Encode</GiveStream>` to one exported function. Its name participates in the incremental build key.
 
 With the .NET 10 SDK, run the sample from the repository root.
 
@@ -25,29 +25,29 @@ Expected output is `Pickup 0 cents, delivery 555 cents, supplier calls 1`. [Char
 
 ```xml
 <ItemGroup>
-  <MonadSharpProject Include="../Freight Rules/Freight.msproj.json" />
+  <GiveProject Include="../Freight Rules/Freight.msproj.json" />
 </ItemGroup>
-<Import Project="../MonadSharp.targets" />
+<Import Project="../Give.targets" />
 ```
 
-The [complete project](Consumer/Dispatch.csproj) needs no package or manual assembly references. When imported from its checkout location, [MonadSharp.targets](MonadSharp.targets) adds a build-only project reference to the [Library CLI](../Library/Library.csproj). MSBuild resolves the compiler DLL and builds the library before C# reference resolution.
+The [complete project](Consumer/Dispatch.csproj) needs no package or manual assembly references. When imported from its checkout location, [Give.targets](Give.targets) adds a build-only project reference to the [Library CLI](../Library/Library.csproj). MSBuild resolves the compiler DLL and builds the library before C# reference resolution.
 
 ### Use a prebuilt local CLI
 
-To keep the compiler project out of the application build, run `dotnet build Experiments/Library -c Release` once. Copy its entire `bin/Release/net10.0` directory and the targets file to the application tree. For example, put the targets file in `tools` and the CLI files in `tools/MonadSharp`. Keep the manifest item above. Set this property **before** the import, replacing the previous import.
+To keep the compiler project out of the application build, run `dotnet build Experiments/Library -c Release` once. Copy its entire `bin/Release/net10.0` directory and the targets file to the application tree. For example, put the targets file in `tools` and the CLI files in `tools/Give`. Keep the manifest item above. Set this property **before** the import, replacing the previous import.
 
 ```xml
 <PropertyGroup>
-  <MonadSharpCompiler>$(MSBuildProjectDirectory)/tools/MonadSharp/Monad.Library.dll</MonadSharpCompiler>
+  <GiveCompiler>$(MSBuildProjectDirectory)/tools/Give/Give.Library.dll</GiveCompiler>
 </PropertyGroup>
-<Import Project="tools/MonadSharp.targets" />
+<Import Project="tools/Give.targets" />
 ```
 
 The build uses the local `dotnet` host and accepts paths with spaces. Use a dedicated CLI directory, separate from the app's output.
 
 ## Rebuild and cleanup
 
-- The compiler stages the generated assembly, `Monad.Runtime.dll`, optional XML documentation and `api.json` under `$(IntermediateOutputPath)MonadSharp/$(MSBuildProjectFile)/compiled`. The SDK copies the two DLLs and available XML beside the app. The API report and compiler stay out of the app output.
+- The compiler stages the generated assembly, `Give.Runtime.dll`, optional XML documentation and `api.json` under `$(IntermediateOutputPath)Give/$(MSBuildProjectFile)/compiled`. The SDK copies the two DLLs and available XML beside the app. The API report and compiler stay out of the app output.
 - Every build checks SHA-256 hashes of the manifest tree's `*.msproj.json` and `*.msf` files, the local tool DLLs and host configuration, the targets file and the generated file set. Unchanged builds skip the CLI. Changes to unrelated matching files inside that tree may rebuild the library. This avoids a second manifest parser and notices deletions and edits with preserved timestamps.
 - A changed input invalidates the fingerprint before the CLI runs. Only success records a new one. A failed source build stops `dotnet run` and shows the compiler diagnostic. As with C# builds, an earlier successful app may still exist in `bin`. Avoid `--no-build` when checking changes.
 - Use `dotnet clean Experiments/BuildIntegration/Consumer -c Release` to clean the matching configuration. Design-time reference resolution can use a previously generated library. Run a normal build first.

@@ -5,11 +5,11 @@ using System.Collections.Immutable;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using Monad.Compiler;
-using Monad.Computation;
-using static Monad.Compiler.TextKind;
+using Give.Compiler;
+using Give.Computation;
+using static Give.Compiler.TextKind;
 
-namespace Monad;
+namespace Give;
 
 /// <summary>Cross-check the typed graph, generic plan and versioned wire document.</summary>
 public static class PlanBoundaryTests
@@ -28,8 +28,8 @@ public static class PlanBoundaryTests
         Check(serial.Roots.SequenceEqual([4, 2]) && serial.Steps[2].Activity.After.SequenceEqual([2]) &&
             serial.Steps[3].Activity.After.SequenceEqual([2, 3]), "serial prerequisites");
         var document = RoundTrip([new("Serial", serial), new("Entry", grouped)]);
-        Check(document.Contains("monad.computation.v2", StringComparison.Ordinal), "mixed document version");
-        Check(RoundTrip([new("Serial", serial)]).Contains("monad.computation.v1", StringComparison.Ordinal),
+        Check(document.Contains("give.computation.v2", StringComparison.Ordinal), "mixed document version");
+        Check(RoundTrip([new("Serial", serial)]).Contains("give.computation.v1", StringComparison.Ordinal),
             "ungrouped document version");
         int forged = Forged(document);
         int malformed = Wire();
@@ -110,7 +110,7 @@ public static class PlanBoundaryTests
     // the entire mutation space within the shared structural validation rules.
     private static (int Valid, int Rejected) Differential(LibraryFunction original, Plan plan)
     {
-        bool stress = Environment.GetEnvironmentVariable("MONADSHARP_STRESS") == "1";
+        bool stress = Environment.GetEnvironmentVariable("GIVE_STRESS") == "1";
         var graph = original.Graph;
         var activities = plan.Steps.Select(s => s.Activity).ToImmutableArray();
         int valid = 0, rejected = 0;
@@ -211,7 +211,7 @@ public static class PlanBoundaryTests
             else owner.AsObject().Remove(key);
         }
 
-        Change(root, "schema", "monad.computation.v1");
+        Change(root, "schema", "give.computation.v1");
         Change(plan, "result", 7);
         foreach (int[] roots in new int[][] { [], [16], [16, 12, 14], [12, 14, 16, 17], [16, 14, 12, 17],
             [16, 12, 14, 17, 17], [16, 5, 12, 14, 17], [16, 12, 14, 18] })
@@ -243,7 +243,7 @@ public static class PlanBoundaryTests
         var apply = new Activity(1, Form.Apply, "X", "int", [], [], []);
         var unit = new NamedPlan("F", Plan.Create([apply], 1));
         const string minimal = """
-            {"schema":"monad.computation.v1","exports":[{"name":"F","plan":{"result":1,"roots":[1],
+            {"schema":"give.computation.v1","exports":[{"name":"F","plan":{"result":1,"roots":[1],
             "steps":[{"activity":{"id":1,"form":"apply","type":"int","name":"X","inputs":[],"guards":[],"after":[]},"previous":null}]}}]}
             """;
         Equivalent(unit.Plan, PlanDocument.Read(Encoding.UTF8.GetBytes(minimal)).Single().Plan);
@@ -276,8 +276,8 @@ public static class PlanBoundaryTests
         Bad(",\"previous\":null", "");
         Bad("\"X\"", "\"\\ud800\"");
         Bad("\"X\"", "\"\\udc00\"");
-        Bad("monad.computation.v1", "monad.computation.v2");
-        Bad("monad.computation.v1", "monad.computation.v3");
+        Bad("give.computation.v1", "give.computation.v2");
+        Bad("give.computation.v1", "give.computation.v3");
         Bad("\"roots\":[1]", "\"roots\":[1],");
         Bad("\"steps\":", "/*hidden*/\"steps\":");
         Bad("\"exports\":[", "\"exports\":[null,");

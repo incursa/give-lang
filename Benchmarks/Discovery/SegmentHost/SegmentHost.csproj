@@ -8,6 +8,6 @@
   <ItemGroup>
     <ProjectReference Include="../../../Experiments/RecordBcl/RecordBcl.csproj" />
     <Reference Include="SegmentPipeline" HintPath="$(RuleDir)/SegmentPipeline.dll" />
-    <Reference Include="Monad.Runtime" HintPath="$(RuleDir)/Monad.Runtime.dll" />
+    <Reference Include="Give.Runtime" HintPath="$(RuleDir)/Give.Runtime.dll" />
   </ItemGroup>
 </Project>

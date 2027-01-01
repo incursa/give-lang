@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-using Monad.Computation;
-using static Monad.Library.WasmEncoding;
+using Give.Computation;
+using static Give.Library.WasmEncoding;
 
-namespace Monad.Library;
+namespace Give.Library;
 
 public static partial class NumericWasm
 {
@@ -22,7 +22,7 @@ public static partial class NumericWasm
     {
         // Leave room for two disjoint maximum-size windows. The caller
         // can grow memory from one page before invoking run.
-        private const int MaxBufferPages = (2 * Monad.Runtime.Library.MaxUnits + 65535) / 65536;
+        private const int MaxBufferPages = (2 * Give.Runtime.Library.MaxUnits + 65535) / 65536;
         internal int Source { get; init; } = -1;
         internal bool Writes { get; init; }
         private int inputCells, scratch;

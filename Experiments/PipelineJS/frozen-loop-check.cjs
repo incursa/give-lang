@@ -22,7 +22,7 @@ function body(items) {
 function plan(main, step, version = 11, extra = []) {
     const entries = [{name:"main",plan:body(main)},{name:"Loop0",plan:body(step)},...extra];
     return Buffer.from(JSON.stringify({schema:"give.scalar.v"+version,
-        body:{schema:"monad.computation.v1",exports:entries}}));
+        body:{schema:"give.computation.v1",exports:entries}}));
 }
 
 // Test-only producer. Re-approve invalid uses so a pin mismatch cannot hide them.
@@ -171,7 +171,7 @@ async function largeWindow() {
     const attempt = plan([...single,c(2146435071),op("ByteCount","int",1),op("Add","int",4,5),
         op("Add","int",3,6),op("FailureCode","int",7),c(1),op("Less","int",8,9),
         op("ValueOrDefault","int",7),op("PublishResult","result.int",8,11)],first);
-    const approved = "608cec5d577335982a7290d5aa66fc00c105ec7a7f995a8269ccb16061272374";
+    const approved = "18bcc73995338cf09d8d8057d700468e9333b128f1acc89b6d858ad4b79dc03b";
     for (const proof of [false,true]) {
         const attempted = await GiveFrozen.bind(attempt,big,approved,{proof,maxIterations:1});
         assert.deepEqual(attempted(),{ok:false,error:1,value:null});

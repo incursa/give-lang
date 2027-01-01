@@ -22,7 +22,7 @@ module.exports = async (session, updates) => {
         return session.sendRequest('textDocument/' + method,
             {textDocument:doc, position:locate(text, index + offset)});
     }
-    const bind = names => session.sendRequest('monadsharp/givePackage',
+    const bind = names => session.sendRequest('give/givePackage',
         {textDocuments:names.map(name => files.get(name).doc)});
     const edit = (name, text) => {
         const file = files.get(name);
@@ -53,7 +53,7 @@ module.exports = async (session, updates) => {
             const text = fs.readFileSync(path.resolve(__dirname, '../../../examples/periods', name + '.gv'), 'utf8');
             const doc = {uri:'file:///offline/periods/' + name + '.gv', version:1};
             files.set(name, {doc,text});
-            await session.sendNotification('textDocument/didOpen', {textDocument:{...doc,text,languageId:'monadsharp'}});
+            await session.sendNotification('textDocument/didOpen', {textDocument:{...doc,text,languageId:'give'}});
         }
         assert.equal((await bind(all)).valid, false);
         const [foreign] = problems('Window');

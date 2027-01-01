@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-using Monad.Library;
+using Give.Library;
 
-namespace Monad.AcceleratorHost;
+namespace Give.AcceleratorHost;
 
 internal enum DeviceFailure { Unavailable, Allocation, Upload, Launch, Reset, Readback }
 

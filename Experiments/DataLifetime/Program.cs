@@ -3,10 +3,10 @@
 
 using System.Collections.Concurrent;
 using System.Text;
-using Monad.Compiler;
-using Monad.Data;
+using Give.Compiler;
+using Give.Data;
 
-namespace Monad.DataLifetime;
+namespace Give.DataLifetime;
 
 internal static class Program
 {

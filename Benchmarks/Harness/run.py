@@ -19,7 +19,7 @@ import tempfile
 import time
 
 
-SCHEMA = "monadsharp.benchmark.v1"
+SCHEMA = "give.benchmark.v1"
 THREAD_ENV = ("DOTNET_PROCESSOR_COUNT", "OMP_NUM_THREADS", "RAYON_NUM_THREADS")
 ENV = THREAD_ENV + ("DOTNET_TieredCompilation", "DOTNET_TieredPGO", "DOTNET_gcServer",
                     "COMPlus_TieredCompilation", "COMPlus_gcServer", "OMP_DYNAMIC",

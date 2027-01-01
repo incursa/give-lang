@@ -25,7 +25,7 @@ head = head.replace(before, "args[1]").replace("var data = ", 'if (args[0] == "c
 matched = Path("Benchmarks/ServiceAttribution/Matched.cs").read_text()
 (dest/'Dynamic.cs').write_text(matched[:matched.index("    private static Triple Select")] + "}\n")
 trace = Path("Experiments/Runtime/CallbackTrace.cs").read_text()
-(dest/'ControlTrace.cs').write_text("namespace Monad.Runtime;\n\n" + trace[trace.index("public sealed class CallbackTrace"):].replace("CallbackTrace", "ControlTrace"))
+(dest/'ControlTrace.cs').write_text("namespace Give.Runtime;\n\n" + trace[trace.index("public sealed class CallbackTrace"):].replace("CallbackTrace", "ControlTrace"))
 PY
 for image in companion original; do
     rules=$bound

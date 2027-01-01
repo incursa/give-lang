@@ -14,7 +14,7 @@ The example generates an 8 MiB sequence of bytes 0 through 255 repeated 32,768 t
 | A · matched kernels | `baseline.json` | Read the pattern, compute CRC32 with Python's zlib binding and print the result. A peer must match both input and work. |
 | B · complete applications | `application.json` | Launch Python's gzip CLI and decompress a generated file. Verify the recreated bytes after exit. |
 
-These are synthetic smoke tests. Both are host-only, with no MonadSharp source, plan, automatic scheduling or explicit concurrency. The runner and tests are original project code. The examples use installed CPython (PSF License) and zlib (zlib license). No external code or datasets are vendored.
+These are synthetic smoke tests. Both are host-only, with no Give source, plan, automatic scheduling or explicit concurrency. The runner and tests are original project code. The examples use installed CPython (PSF License) and zlib (zlib license). No external code or datasets are vendored.
 
 ## Wrap a worker
 
@@ -39,7 +39,7 @@ Use one variant, worker count and input per report. Track A requires equivalent 
 
 Each launch includes process creation, runtime startup, JIT, execution, output and exit. `perf_counter_ns` stops on return from `wait4`. Hashing and correctness checks occur outside this interval. Default warmup is one checked launch, followed by five measured launches. A fresh process loses in-process JIT state. Input hashing and warmup can prime OS caches. Hold machine load, power, build flags, data, cache state and runtime configuration constant. Alternate variant order across independent series. Treat contended measurements as exploratory.
 
-`monadsharp.benchmark.v1` stores the replay arguments, source, artifact hashes, protocol, environment and raw samples including phase, exit status, wall nanoseconds and seconds, user/system/total CPU seconds, faults, context switches, peak RSS bytes when available and output sizes/digests. Resource values come from per-child OS accounting, including any descendants charged by the OS. Linux RSS is converted from KiB and macOS reports bytes. Avoid detached processes and build wrappers. RSS is a high-water mark, unsuitable for summing concurrent processes. CPU divided by wall alone cannot prove the target kernel ran in parallel.
+`give.benchmark.v1` stores the replay arguments, source, artifact hashes, protocol, environment and raw samples including phase, exit status, wall nanoseconds and seconds, user/system/total CPU seconds, faults, context switches, peak RSS bytes when available and output sizes/digests. Resource values come from per-child OS accounting, including any descendants charged by the OS. Linux RSS is converted from KiB and macOS reports bytes. Avoid detached processes and build wrappers. RSS is a high-water mark, unsuitable for summing concurrent processes. CPU divided by wall alone cannot prove the target kernel ran in parallel.
 
 Summaries exclude warmup and give minimum, median, mean, nearest-rank p95, maximum and sample standard deviation (null for one observation). With fewer than 20 samples p95 is the maximum. Use more samples and repeat noisy comparisons before acting.
 

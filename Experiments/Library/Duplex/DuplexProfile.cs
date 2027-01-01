@@ -3,10 +3,10 @@
 
 using System.Collections.Immutable;
 using System.Text.Json;
-using Monad.Compiler;
-using Monad.Computation;
+using Give.Compiler;
+using Give.Computation;
 
-namespace Monad.Library.Duplex;
+namespace Give.Library.Duplex;
 
 // The build selects a profile. Neither an import nor a serialized resource
 // name can select a provider, switch input order or grant an HTTP destination.

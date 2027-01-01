@@ -9,7 +9,7 @@
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <Reference Include="Incursa.Platform.Health" HintPath="$(PlatformHealth)" Private="true" />
-    <MonadSharpProject Include="../Rules/Health.msproj.json" />
+    <GiveProject Include="../Rules/Health.msproj.json" />
   </ItemGroup>
-  <Import Project="../../BuildIntegration/MonadSharp.targets" />
+  <Import Project="../../BuildIntegration/Give.targets" />
 </Project>

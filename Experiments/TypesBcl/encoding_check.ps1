@@ -8,7 +8,7 @@ param([ValidateSet('All', 'Words', 'Text', 'Writers', 'Applications', 'Portable'
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 $root = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
-$library = Join-Path $root 'Experiments/Library/bin/Release/net10.0/Monad.Library.dll'
+$library = Join-Path $root 'Experiments/Library/bin/Release/net10.0/Give.Library.dll'
 $requestHost = Join-Path $root 'Experiments/RequestHost/bin/Release/net10.0/RequestHost.dll'
 $utf8 = [Text.UTF8Encoding]::new($false, $true)
 $work = Join-Path ([IO.Path]::GetTempPath()) ('give-encoding-' + [Guid]::NewGuid().ToString('N'))

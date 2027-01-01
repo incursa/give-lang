@@ -2,7 +2,7 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text.Json;
-using Monad.Runtime;
+using Give.Runtime;
 
 // Reproduce Benchmarks/Memory/Kernels.cs's source and host-private-copy.
 // Keep the original callback and final-byte observation. Lengthen each

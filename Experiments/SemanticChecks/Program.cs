@@ -3,9 +3,9 @@
 
 using System.Globalization;
 using System.Security.Cryptography;
-using Monad.Compiler;
-using Monad.Computation;
-using Monad.MapExecution;
+using Give.Compiler;
+using Give.Computation;
+using Give.MapExecution;
 
 CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
 bool strict = args.Contains("--strict");

@@ -3,10 +3,10 @@
 
 using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
-using Monad.MapExecution;
-using static Monad.Compiler.SafetyIntervals;
+using Give.MapExecution;
+using static Give.Compiler.SafetyIntervals;
 
-namespace Monad.Compiler;
+namespace Give.Compiler;
 
 /// <summary>One local condition on successfully demanded operands. Arithmetic
 /// conditions use mathematical integers and are explanations, not Give code.</summary>

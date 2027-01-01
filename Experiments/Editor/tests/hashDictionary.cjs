@@ -29,7 +29,7 @@ public int Position(int key){return FrozenFind<int,int>(Saved,key);}`;
 
 function seal(text) {
     const cwd = path.join(root,'examples/collections');
-    const cli = path.join(root,'Experiments/Library/bin/Release/net10.0/Monad.Library.dll');
+    const cli = path.join(root,'Experiments/Library/bin/Release/net10.0/Give.Library.dll');
     const module = execFileSync('dotnet',[cli,'pack','FrozenCollections','FrozenDictionary.gv'],{cwd});
     assert.deepEqual(JSON.parse(module).sources,[text]);
     const sha256 = createHash('sha256').update(module).digest('hex');

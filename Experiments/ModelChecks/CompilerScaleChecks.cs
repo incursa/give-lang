@@ -3,8 +3,8 @@
 
 using System.Text;
 using System.Text.Json.Nodes;
-using Monad.Computation;
-using Monad.MapExecution;
+using Give.Computation;
+using Give.MapExecution;
 
 // Construct the lowered forms directly. The wire represents generic uses
 // at closed ports and bounded tail transfers with counted steps.

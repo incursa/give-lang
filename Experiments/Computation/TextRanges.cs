@@ -3,7 +3,7 @@
 
 using System.Text;
 
-namespace Monad.Computation;
+namespace Give.Computation;
 
 /// <summary>Half-open ranges of Unicode scalars in a validated Give string.</summary>
 public static class TextRanges

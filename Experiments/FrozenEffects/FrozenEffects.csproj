@@ -8,7 +8,7 @@
     <CheckForOverflowUnderflow>true</CheckForOverflowUnderflow>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../MapExecution/Monad.MapExecution.csproj" />
+    <ProjectReference Include="../MapExecution/Give.MapExecution.csproj" />
     <ProjectReference Include="../FrozenContracts/FrozenContracts.csproj" />
   </ItemGroup>
 </Project>

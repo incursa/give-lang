@@ -9,7 +9,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Remove="Compiler/**/*.cs;Simulation/**/*.cs;Contracts.cs;Frontend.cs;Format.cs;Experiments/**/*.cs;Benchmarks/**/*.cs" />
-    <ProjectReference Include="Compiler/Monad.Compiler.csproj" />
-    <ProjectReference Include="Simulation/Monad.Simulation.csproj" />
+    <ProjectReference Include="Compiler/Give.Compiler.csproj" />
+    <ProjectReference Include="Simulation/Give.Simulation.csproj" />
   </ItemGroup>
 </Project>

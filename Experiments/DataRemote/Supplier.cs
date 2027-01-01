@@ -4,7 +4,7 @@
 using System.Net;
 using System.Text;
 
-namespace Monad.DataRemote;
+namespace Give.DataRemote;
 
 // Only tests replace supplier timing, cleanup and reply bytes.
 internal sealed record Fixture(Func<CancellationToken, Task>? Ready = null, Func<Task>? Cleanup = null,

@@ -5,11 +5,11 @@ using System.Reflection;
 using System.Reflection.Emit;
 using System.Runtime.Intrinsics;
 using System.Text.Json;
-using Monad.Computation;
-using Expr = Monad.Library.ByteTransform.Expr;
+using Give.Computation;
+using Expr = Give.Library.ByteTransform.Expr;
 using static System.Reflection.Emit.OpCodes;
 
-namespace Monad.Library;
+namespace Give.Library;
 
 public static partial class Cil
 {
@@ -33,7 +33,7 @@ public static partial class Cil
         {
             schema = "give.byte-transform.v1", assembly = "GiveArrays", type = "Give.Generated.Arrays",
             method = "Run", entry = package.Exports.Single(), inputs = 1, input = "byte[][]", output = "bytes",
-            maxBytes = Monad.Runtime.Library.MaxUnits, keys = plan.Passes.Count == 0 ? ByteTransform.Keys : 0, scans = plan.Scans.Count,
+            maxBytes = Give.Runtime.Library.MaxUnits, keys = plan.Passes.Count == 0 ? ByteTransform.Keys : 0, scans = plan.Scans.Count,
             indexedReduction = plan.Regroup is { } fold ? new {
                 strategy = "count-then-regroup", maximumGroups = ByteTransform.Keys,
                 maximumContribution = fold.MaxWeight } : null,
@@ -338,7 +338,7 @@ public static partial class Cil
             il.Emit(Ldarg_0); Number(0); il.Emit(Ldelem_Ref); Set(source);
             Get(source); il.Emit(Brfalse,bad);
             Get(source); il.Emit(Ldlen); il.Emit(Conv_I4); Set(length);
-            Get(length); Number(Monad.Runtime.Library.MaxUnits); il.Emit(Bgt,bad);
+            Get(length); Number(Give.Runtime.Library.MaxUnits); il.Emit(Bgt,bad);
             il.Emit(Ldarg_2); Number(MaxWorkers); il.Emit(Bgt_Un,bad);
             if (groups == null) { Get(length); il.Emit(Brfalse,empty); }
             else

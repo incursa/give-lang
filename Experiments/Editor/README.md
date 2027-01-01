@@ -1,4 +1,4 @@
-# Try MonadSharp in VS Code
+# Try Give in VS Code
 
 **To begin outside the repository**, use the private Mac folder kit. Open `Start.md` and double-click `Open Give.command`. The [two-file units lesson](../../examples/learn/Units.md) takes you from an empty folder to a breakpoint during an incoming POST. Choose **Give: Test Bound Cases** from the caller to [check your predictions](LocalHttp.md#test-the-saved-pair) before restarting. See [how to prepare the kit](LocalHttp.md#build-the-folder-kit) and [the live controls](DEBUGGING.md#debug-an-incoming-http-request).
 
@@ -118,7 +118,7 @@ Open [Signals](../../examples/learn/Signals.gv). Hover over `'✓'` for U+2713. 
 
 In 0.14.15 open [Freight](../../examples/learn/Freight.gv) and run it with `5`. Expect `23`. Complete `order.rates.` inside the loop and go to the declaration of `extra`. Replace `extra` with `unknown`, check the field diagnostic and undo the edit. Hover over a local initialized with a [type test](../LanguageBreadth/CompilerOrder.md) to see `bool` and follow the test target to its declaration. These types come from the current source or package binding.
 
-With 0.14.14, open [Cards](../../examples/learn/Cards.gv), put a comma just after `{{points >= 10}}` and save. Run with `10`. The string contains the extra comma. Put the cursor on it, choose **Quick Fix** and run again. The [local checker](../EmbeddedLanguages/) follows `// give.syntax details json` on the resolved declaration. Its warnings never change project validity. Disable it with `monadsharp.embeddedLanguages.enabled`.
+With 0.14.14, open [Cards](../../examples/learn/Cards.gv), put a comma just after `{{points >= 10}}` and save. Run with `10`. The string contains the extra comma. Put the cursor on it, choose **Quick Fix** and run again. The [local checker](../EmbeddedLanguages/) follows `// give.syntax details json` on the resolved declaration. Its warnings never change project validity. Disable it with `give.embeddedLanguages.enabled`.
 
 ## Follow a checked operator
 
@@ -140,7 +140,7 @@ Open [service Math](../../examples/service/Math.gv) and [service Api](../../exam
 
 For an example with four documents, [move a meeting](../../examples/periods/Reschedule.md#try-a-two-step-change) in copies of the sources without their CLI manifests. A selection expression such as `if (accept) { Move(original, newStart) } else { original }` offers values and helpers in each arm. A function body and a conditional return block offer statements. Follow `selected.end.ticks` across both imported records.
 
-**Give: Detach Open Package**, closing a member, attaching a project or switching its profile restores individual document analysis. A server restart requires binding the set again. For LSP clients, send `monadsharp/givePackage` with `{"textDocuments":[{"uri":"file:///path/Math.gv","version":1}, ...]}` after opening all buffers. A stale version gives −32801. Duplicates and unknown documents give −32602. An empty array detaches. Edits use full synchronization. See the [live 100-entry test](../../Benchmarks/Preview/Project/editor.py).
+**Give: Detach Open Package**, closing a member, attaching a project or switching its profile restores individual document analysis. A server restart requires binding the set again. For LSP clients, send `give/givePackage` with `{"textDocuments":[{"uri":"file:///path/Math.gv","version":1}, ...]}` after opening all buffers. A stale version gives −32801. Duplicates and unknown documents give −32602. An empty array detaches. Edits use full synchronization. See the [live 100-entry test](../../Benchmarks/Preview/Project/editor.py).
 
 ### Run a library consumer
 
@@ -210,7 +210,7 @@ The server resolves each relative path against the chosen open buffers. It uses 
 
 Edits invalidate navigation until the group checks again. Changing or closing the application manifest detaches it. Use **Give: Detach Open Package** for either kind of group. CLI execution, service debugging and binding prebuilt plans or sealed modules are separate from this command.
 
-The [protocol test](tests/application.cjs) sends `monadsharp/givePackage` with the versioned `textDocuments` array and an additional `application` object containing the absolute file `uri` and the JSON source string `manifest`. It checks two chained parts, unsaved changes and exact CLI agreement. A valid response includes SHA-256 digests of the canonical composition and the optional service package. Failed compilations return no digest. The [VS Code test](tests/applicationHost.cjs) exercises a wrong selection, open edits, diagnostics, repair and detach.
+The [protocol test](tests/application.cjs) sends `give/givePackage` with the versioned `textDocuments` array and an additional `application` object containing the absolute file `uri` and the JSON source string `manifest`. It checks two chained parts, unsaved changes and exact CLI agreement. A valid response includes SHA-256 digests of the canonical composition and the optional service package. Failed compilations return no digest. The [VS Code test](tests/applicationHost.cjs) exercises a wrong selection, open edits, diagnostics, repair and detach.
 
 ## Explain a package entry
 
@@ -230,7 +230,7 @@ With extension 0.14.22 or later, open a local standalone `.gv` or `.give` file i
 
 Choose **Give: Explain Division Safety**. The **Give Division Safety** output shows the input domain and whether each division is reached. Hover over a division to see the operand origins, separate zero and overflow checks, and inputs that reproduced a failure. Earlier failures appear separately. A report of unknown leaves all runtime checks in place. You decide whether to add a guard or a contract.
 
-The command uses the current document version. It never edits a program or adds diagnostics. Edits, profile changes, closing the file and server restarts invalidate the advice. Run the command again after a change. The [stdio tests](tests/divisionSafety.cjs) exercise `monadsharp/explainDivisionSafety`, and the [host test](tests/divisionHost.cjs) checks the command and hover in VS Code.
+The command uses the current document version. It never edits a program or adds diagnostics. Edits, profile changes, closing the file and server restarts invalidate the advice. Run the command again after a change. The [stdio tests](tests/divisionSafety.cjs) exercise `give/explainDivisionSafety`, and the [host test](tests/divisionHost.cjs) checks the command and hover in VS Code.
 
 ## Check experimental frozen tables
 
@@ -254,7 +254,7 @@ Run Give and Replay cannot use this reader. Use `./give freeze SOURCE.gv NEW_DIR
 to create a separate build. Use `./give frozen NEW_DIRECTORY APPROVED_PIN --checked`
 with an independently approved reader pin and JSONL input.
 
-For stdio, send `monadsharp/checkFrozen` with
+For stdio, send `give/checkFrozen` with
 `{textDocument:{uri,version,selection:"auto"},expectedManifest:null}`.
 Supply the synchronized manifest string instead of null for an attached
 project. The response includes `uri`, `version`, `valid` and `tables`.
@@ -292,7 +292,7 @@ The VSIX includes the compiler and runner alongside the language server. The che
 
 A match skips both `dotnet build` calls. The launcher still compiles the current program or records its trace on each request. Missing Python 3, an older checkout or an invalid pair uses the normal SDK build path. Run in a terminal also follows that path by default. Rebuild the extension to refresh the bundled tools after changing compiler or runner sources.
 
-For direct stdio clients, send `monadsharp/giveProject` after didOpen with `{textDocument:{uri,version},manifest}`. Supply the exact JSON string or null to detach. The server opens no files. It republishes diagnostics and returns `{uri,version,profile,valid}`. An attached project survives edits and explicit overrides until detached or closed. Stale versions fail with -32801. The preflight query `monadsharp/profile` also accepts `expectedManifest` and rejects stale project content and invalid bindings. Run `node Experiments/Editor/tests/give.cjs` after building, then `sh Experiments/Editor/tests/host.sh` to exercise VS Code and the actual CLI.
+For direct stdio clients, send `give/giveProject` after didOpen with `{textDocument:{uri,version},manifest}`. Supply the exact JSON string or null to detach. The server opens no files. It republishes diagnostics and returns `{uri,version,profile,valid}`. An attached project survives edits and explicit overrides until detached or closed. Stale versions fail with -32801. The preflight query `give/profile` also accepts `expectedManifest` and rejects stale project content and invalid bindings. Run `node Experiments/Editor/tests/give.cjs` after building, then `sh Experiments/Editor/tests/host.sh` to exercise VS Code and the actual CLI.
 
 ## Legacy examples
 
@@ -301,11 +301,11 @@ For direct stdio clients, send `monadsharp/giveProject` after didOpen with `{tex
 These buttons appear on local app sources with an adjacent `.app.json` in the trusted checkout. Save both files before launching. The app host validates their contents at launch. For other integer examples, Play keeps its **Run Reference** behavior. Use the Command Palette to run that in-memory simulation on an app too.
 
 1. In order-summary.msf press Play. Expect result 21. Pass parcels instead of count to GetOrderSummary, check the diagnostic, undo and jump to its definition. Hover a function to see its own ordering and possible resource effects.
-2. In process-order.msf use **MonadSharp: Run with Fault** from the command palette. Pick the payment write. Shipping and confirmation must be blocked. Delete the serial modifier on ProcessOrder without saving, repeat the fault and compare the requirements and modeled world. Each run starts fresh.
-3. In input-flow.msf put the cursor on read(textBox) and use **MonadSharp: Trace Value**. Inspect the JSON next to the source. The input feeds the addition and database write. The audit write uses a constant. **MonadSharp: Inspect Flow** shows why the audit still waits. Try removing serial here too.
+2. In process-order.msf use **Give: Run with Fault** from the command palette. Pick the payment write. Shipping and confirmation must be blocked. Delete the serial modifier on ProcessOrder without saving, repeat the fault and compare the requirements and modeled world. Each run starts fresh.
+3. In input-flow.msf put the cursor on read(textBox) and use **Give: Trace Value**. Inspect the JSON next to the source. The input feeds the addition and database write. The audit write uses a constant. **Give: Inspect Flow** shows why the audit still waits. Try removing serial here too.
 
 4. In contacts.msf hover Send, SendVerified and SendCustomer. Replace the customer argument to the latter two with employee. Check the distinct reasons for rejection and use Go to Definition on Email in the Send body.
-5. In independent-fields.msf right-click the email literal and choose **MonadSharp: Follow Computation**. Fail the customerNumber read, then repeat with serial added before int main. Look at the mail write and the successful completion requirements. The same command on input-flow.msf shows the transformation at add.
+5. In independent-fields.msf right-click the email literal and choose **Give: Follow Computation**. Fail the customerNumber read, then repeat with serial added before int main. Look at the mail write and the successful completion requirements. The same command on input-flow.msf shows the transformation at add.
 
 6. In branch-return.msf follow `var second` and choose **Hold** on `main/second`. Compare the published value and the pending read. Change 1 to 10 and repeat. Follow `var number` to see the condition link.
 7. In branch-local.msf hold the read inside the alternate branch. The unselected read settles as skipped.
@@ -314,12 +314,12 @@ These buttons appear on local app sources with an adjacent `.app.json` in the tr
 ### Choose a profile for this document
 
 Outside Give v3 projects, the command line and server share [SourceProfile](../../Compiler/SourceProfile.cs).
-From the repository root, run `dotnet run -c Release --project Monad.csproj -- profile auto examples/apps/calculator.msf`.
+From the repository root, run `dotnet run -c Release --project Give.csproj -- profile auto examples/apps/calculator.msf`.
 The JSON includes selection, execution profile and diagnostics. An explicit
 `integer`, `text` or `data` argument overrides detection. This checks the
 source profile. App manifests and library exports have additional validation.
 
-Click **MonadSharp · Auto** in the status bar or run **MonadSharp: Select Profile**. The choice applies immediately to this buffer, including incomplete source. It survives edits and clears when the document closes or the language server stops. No project files or settings are written.
+Click **Give · Auto** in the status bar or run **Give: Select Profile**. The choice applies immediately to this buffer, including incomplete source. It survives edits and clears when the document closes or the language server stops. No project files or settings are written.
 
 | Profile | IntelliSense and execution |
 | --- | --- |
@@ -340,36 +340,36 @@ Text evaluates the conversion and reports invalid hex. Data skips the unused con
 
 ### Write before the file is complete
 
-Start an unsaved MonadSharp document with `int main(){var seed=1;var n=add(seed, ` and request suggestions. Look for seed, the second parameter of add and a working definition on the first argument. Complete the file with `seed);return n;}`. You can now run the reference model. Partial symbols describe lexical visibility. Only the strict compiler can approve execution.
+Start an unsaved Give document with `int main(){var seed=1;var n=add(seed, ` and request suggestions. Look for seed, the second parameter of add and a working definition on the first argument. Complete the file with `seed);return n;}`. You can now run the reference model. Partial symbols describe lexical visibility. Only the strict compiler can approve execution.
 
 ### Transform text
 
-Open [sort.msf](../Text/examples/sort.msf) from this checkout. Try removing the argument of `Sort` and requesting completions. The editor filters variables by the required kind. Restore the expression and save. With another document containing several lines open, choose **MonadSharp: Run Text Program**, select the document and compare the new output beside the source. You can also type a single line. Only the selected input goes to the local process.
+Open [sort.msf](../Text/examples/sort.msf) from this checkout. Try removing the argument of `Sort` and requesting completions. The editor filters variables by the required kind. Restore the expression and save. With another document containing several lines open, choose **Give: Run Text Program**, select the document and compare the new output beside the source. You can also type a single line. Only the selected input goes to the local process.
 
 In Auto, a `text main` signature enables [text](../Text/README.md) or mixed data analysis unless the file declares its own type named `text`. Graph inspection, stepping and the integer reference commands apply only to graph programs.
 
 ### Inspect a mixed program
 
-Open [postage.msf](../Data/examples/postage.msf) in the focused [development launcher](debug.command). Choose **MonadSharp: Inspect Data Program** to record a mixed graph. The [walkthrough](DEBUGGING.md) follows a canceled read while a second remains active. **MonadSharp: Run Text Program** uses the language server's versioned `monadsharp/profile` response to select the existing text compiler or the mixed compiler. The inspector always uses mixed semantics. Ordinary text programs with unused failing conversions can behave differently under demand-driven inspection.
+Open [postage.msf](../Data/examples/postage.msf) in the focused [development launcher](debug.command). Choose **Give: Inspect Data Program** to record a mixed graph. The [walkthrough](DEBUGGING.md) follows a canceled read while a second remains active. **Give: Run Text Program** uses the language server's versioned `give/profile` response to select the existing text compiler or the mixed compiler. The inspector always uses mixed semantics. Ordinary text programs with unused failing conversions can behave differently under demand-driven inspection.
 
 ### Debug the app
 
-Follow the [parallel debugger walkthrough](DEBUGGING.md). **MonadSharp: Debug App** stops the scheduler. **MonadSharp: Record and Inspect App** captures an uninterrupted run first. The Parallel execution view links active operations and dependency edges to recorded events.
+Follow the [parallel debugger walkthrough](DEBUGGING.md). **Give: Debug App** stops the scheduler. **Give: Record and Inspect App** captures an uninterrupted run first. The Parallel execution view links active operations and dependency edges to recorded events.
 
 ### Launch compiled apps
 
-In a trusted local checkout try completing `read(input.` or `write(output.` in a saved app. The editor reads the adjacent manifest, including unsaved manifest edits. In trip.msf hover over `input.flight` to see the host input. In trip.msf or calculator.msf choose **MonadSharp: Run Console App** or **MonadSharp: Open Browser App**. Both commands use a saved source file and its adjacent .app.json manifest in the trusted local checkout. **Run Reference** still operates on unsaved source with modeled resources. See the [application instructions](../Apps/README.md).
+In a trusted local checkout try completing `read(input.` or `write(output.` in a saved app. The editor reads the adjacent manifest, including unsaved manifest edits. In trip.msf hover over `input.flight` to see the host input. In trip.msf or calculator.msf choose **Give: Run Console App** or **Give: Open Browser App**. Both commands use a saved source file and its adjacent .app.json manifest in the trusted local checkout. **Run Reference** still operates on unsaved source with modeled resources. See the [application instructions](../Apps/README.md).
 
 ### Scope
 
 One .msf buffer is a complete program. The server syncs full text and bounds diagnostic output. Incomplete end-of-file constructs can be informational while typing. Recovered declarations support navigation while strict checks still gate effects and execution. Expansion errors are reported on command. Run and inspection use at most 256 graph nodes. The stdio transport accepts messages up to 16 MiB. Keep files small. The server handles requests sequentially and does not interrupt analysis in flight.
 
-The server supports LSP initialize, open/change/close, hover, definition, completion, signature help, references, document symbols, shutdown and exit. monadsharp/hostArgument checks whether the cursor is in a host resource argument. Only the client reads the manifest. Request extensions use textDocument with uri and version. Returned ranges use zero-based UTF-16 coordinates. The JSON describes one snapshot. Reissue after edits.
+The server supports LSP initialize, open/change/close, hover, definition, completion, signature help, references, document symbols, shutdown and exit. give/hostArgument checks whether the cursor is in a host resource argument. Only the client reads the manifest. Request extensions use textDocument with uri and version. Returned ranges use zero-based UTF-16 coordinates. The JSON describes one snapshot. Reissue after edits.
 
-- `monadsharp/selectProfile` accepts `{textDocument:{uri,version,selection?},profile}` with `auto`, `integer`, `text` or `data`. It republishes diagnostics for the same version and returns `{uri,version,selection,profile}`. Here `selection` is the requested mode and `profile` is the effective runtime. Supply the previous selection in `textDocument.selection` to reject stale requests even when the text version is unchanged. Unknown profiles return -32602. Stale versions and selections return -32801. The existing `monadsharp/profile` query returns the effective runtime string.
-- monadsharp/flow returns graphVersion, nodes with source ranges and outputs. Ids identify expanded occurrences. Calls and forwarded bindings can disappear in lowering.
-- monadsharp/trace also accepts id, an occurrence from flow. Each via entry identifies an incoming producer and zero-based operand. This static slice follows explicit operands across helpers. Guards, success prerequisites and settlement order are separately labeled. The result can include disabled branches and omits implicit propagation through storage or external code.
-- monadsharp/run optionally accepts fault, one modeled effect occurrence. A complete run returns the reference observation, static requirements for effects, one simulated schedule and an observation comparison. All resources are simulated. The order of one schedule does not imply required ordering. Alternatively supply hold with a read ID to withhold its attempt. The response includes hold and partial. With a hold, reference and matchesSource are null. Compare schedule IDs with the graph to find remaining work.
+- `give/selectProfile` accepts `{textDocument:{uri,version,selection?},profile}` with `auto`, `integer`, `text` or `data`. It republishes diagnostics for the same version and returns `{uri,version,selection,profile}`. Here `selection` is the requested mode and `profile` is the effective runtime. Supply the previous selection in `textDocument.selection` to reject stale requests even when the text version is unchanged. Unknown profiles return -32602. Stale versions and selections return -32801. The existing `give/profile` query returns the effective runtime string.
+- give/flow returns graphVersion, nodes with source ranges and outputs. Ids identify expanded occurrences. Calls and forwarded bindings can disappear in lowering.
+- give/trace also accepts id, an occurrence from flow. Each via entry identifies an incoming producer and zero-based operand. This static slice follows explicit operands across helpers. Guards, success prerequisites and settlement order are separately labeled. The result can include disabled branches and omits implicit propagation through storage or external code.
+- give/run optionally accepts fault, one modeled effect occurrence. A complete run returns the reference observation, static requirements for effects, one simulated schedule and an observation comparison. All resources are simulated. The order of one schedule does not imply required ordering. Alternatively supply hold with a read ID to withhold its attempt. The response includes hold and partial. With a hold, reference and matchesSource are null. Compare schedule IDs with the graph to find remaining work.
 
 ### Try a method on a returned value
 
@@ -397,15 +397,15 @@ host=Experiments/Apps/bin/Release/net10.0/Apps.dll
 dotnet build Experiments/Bcl -c Release
 node Experiments/Editor/tests/origins.cjs "$host" Experiments/Bcl/bin/Release/net10.0/Bcl.dll
 dotnet build Experiments/Data -c Release
-node Experiments/Editor/tests/dataTrace.cjs Experiments/Data/bin/Release/net10.0/Monad.Data.dll
+node Experiments/Editor/tests/dataTrace.cjs Experiments/Data/bin/Release/net10.0/Give.Data.dll
 node Experiments/Editor/tests/live.cjs
 node Experiments/Editor/tests/debugState.cjs "$host"
 node Experiments/Editor/tests/debugAdapter.cjs "$host"
 python3 -B Experiments/DebugChecks/verify.py "$host"
 sh Experiments/Editor/tests/host.sh
 cd Experiments/Editor/client
-npx --yes @vscode/vsce@4.1.1 package --no-rewrite-relative-links --out ../monadsharp-research.vsix
-python3 -IB ../vsix_notices.py ../monadsharp-research.vsix
+npx --yes @vscode/vsce@4.1.1 package --no-rewrite-relative-links --out ../give-research.vsix
+python3 -IB ../vsix_notices.py ../give-research.vsix
 ```
 
 Packaging copies the project license and notice from the repository root.
@@ -422,12 +422,12 @@ code_app="/Applications/Visual Studio Code.app/Contents"
 ELECTRON_RUN_AS_NODE=1 "$code_app/MacOS/Code" Experiments/Editor/tests/grammar.cjs --textmate "$code_app/Resources/app/node_modules.asar"
 ```
 
-From the repository root, run `sh Experiments/Editor/tests/host.sh --project` for the draft and saved-project desktop checks. After packaging, run `python3 -IB Experiments/Editor/tests/packaged.py Experiments/Editor/monadsharp-research.vsix --timeout` to load the unpacked VSIX outside the test workspace. This exercises default Restricted Mode. It then loads the packaged files through normal extension discovery in a second disposable profile, with workspace trust prompts disabled only for that controlled fixture. The optional `--timeout` also exercises the full two-minute launcher deadline. The file picker’s destination is supplied by the host test.
+From the repository root, run `sh Experiments/Editor/tests/host.sh --project` for the draft and saved-project desktop checks. After packaging, run `python3 -IB Experiments/Editor/tests/packaged.py Experiments/Editor/give-research.vsix --timeout` to load the unpacked VSIX outside the test workspace. This exercises default Restricted Mode. It then loads the packaged files through normal extension discovery in a second disposable profile, with workspace trust prompts disabled only for that controlled fixture. The optional `--timeout` also exercises the full two-minute launcher deadline. The file picker’s destination is supplied by the host test.
 
 The host test runs in a disposable profile. Set CODE to the desktop executable for this test if the CLI returns before the host exits. The private VSIX includes the server and needs the .NET 10 runtime. It is not published.
 
 ## Inspect generated library calls
 
-In [Conversation.msf](../Dialogue/Rules/Conversation.msf), hover ReadLine. Each prompt and read uses the terminal resource. **MonadSharp: Inspect CLR Calls** navigates to the source occurrence. For the same static dependencies in a tool, use [monadsharp/explainLibrary](server/ExplainLibrary.md) and inspect resource, previous and roots. A guard can still exclude an ordered operation.
+In [Conversation.msf](../Dialogue/Rules/Conversation.msf), hover ReadLine. Each prompt and read uses the terminal resource. **Give: Inspect CLR Calls** navigates to the source occurrence. For the same static dependencies in a tool, use [give/explainLibrary](server/ExplainLibrary.md) and inspect resource, previous and roots. A guard can still exclude an ordered operation.
 
-Open [Orders.msf](../BatchPilot/Rules/Orders.msf) with its adjacent manifest. In a trusted local workspace, hover FetchQuote or use **MonadSharp: Inspect CLR Calls**. The client resolves a single matching sibling project and passes the manifest and current source buffers to [the server](server/ExplainLibrary.md). Use Go to Definition on CasePrice to open Discounts.msf. An unsaved rename in that file changes the diagnostic in Orders.msf. The local client accepts sibling files only, up to 256 sources and 1 MiB of UTF-8 text combined. Use the CLI for project imports. It does not load assemblies or run providers. For observed runtime transitions use [ClrTrace](../ClrTrace/README.md) or the batch host's `--trace` flag. The static call list includes paths which may never execute.
+Open [Orders.msf](../BatchPilot/Rules/Orders.msf) with its adjacent manifest. In a trusted local workspace, hover FetchQuote or use **Give: Inspect CLR Calls**. The client resolves a single matching sibling project and passes the manifest and current source buffers to [the server](server/ExplainLibrary.md). Use Go to Definition on CasePrice to open Discounts.msf. An unsaved rename in that file changes the diagnostic in Orders.msf. The local client accepts sibling files only, up to 256 sources and 1 MiB of UTF-8 text combined. Use the CLI for project imports. It does not load assemblies or run providers. For observed runtime transitions use [ClrTrace](../ClrTrace/README.md) or the batch host's `--trace` flag. The static call list includes paths which may never execute.

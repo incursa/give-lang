@@ -35,7 +35,7 @@ function seal(library) {
     try {
         fs.writeFileSync(path.join(dir,'Dictionary.gv'),library);
         fs.writeFileSync(path.join(dir,'Dictionary.gv.json'),JSON.stringify({schema:'give.project.v3',source:'Dictionary.gv'}));
-        const cli=path.join(root,'Experiments/Library/bin/Release/net10.0/Monad.Library.dll');
+        const cli=path.join(root,'Experiments/Library/bin/Release/net10.0/Give.Library.dll');
         const bytes=execFileSync('dotnet',[cli,'pack','Collections','Dictionary.gv'],{cwd:dir});
         assert.equal(JSON.parse(bytes).schema,'give.module.v15');
         const sha256=createHash('sha256').update(bytes).digest('hex');

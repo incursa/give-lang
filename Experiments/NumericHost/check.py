@@ -14,7 +14,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
 GIVE = ROOT / "give"
-LIB = ROOT / "Experiments/Library/bin/Release/net10.0/Monad.Library.dll"
+LIB = ROOT / "Experiments/Library/bin/Release/net10.0/Give.Library.dll"
 APP_NAME = "GiveApp.exe" if os.name == "nt" else "GiveApp"
 SOURCES = ROOT / "examples/periods"
 MAX_TICK = 3_155_378_975_999_999_999
@@ -110,7 +110,7 @@ def deploy(folder, plan, rows, leaves, native, schema="give.numeric.v1", *, batc
         require(manifest["schema"] == schema and manifest["leaves"] == leaves,
                 "Unexpected numeric transport")
         require(manifest["planSha256"] == sha256(plan.read_bytes()).hexdigest(), "Unpinned program")
-        require(not list(out.glob("Monad.*")), "Research assemblies in production host")
+        require(not list(out.glob("Give.*")), "Research assemblies in production host")
         manifests.append(manifest)
         if target == "wasm":
             require(manifest["wasmSha256"] == sha256((out / "GiveNumeric.wasm").read_bytes()).hexdigest(),
@@ -290,10 +290,10 @@ def counted_loops(folder, native):
     require(b"8 cases" in run(GIVE, "test", duty), "Duty source cases")
     require(b"8 cases" in run(GIVE, "test", restock), "Restock source cases")
     require(b"9 cases" in run(GIVE, "test", dispatch), "Dispatch source cases")
-    # Preserve the exact plans that previously stopped at GV3010. The default
+    # Pin the Give plans for the two former GV3010 cases. The default
     # plan command includes the trailing line ending in the deployment pin.
-    pins = {"Savings": "82f7a1e81e759dd0dd40a28c652010c1e2d1e950c341c9fd5f85e11e39157680",
-            "Orders": "faada4166692871f04a088918b336447bfacffc72028d4405e6f243007dc4802"}
+    pins = {"Savings": "79d52374324cbac17e6c145d0446e27e12097538b5316422639a80d9ec57fbfb",
+            "Orders": "93e7b292bfb276c6d279354726a7d57117fb6cc56d6b28cb8226b1707b11b842"}
     common = [-(2**31), -1, 0, *range(1, 33), 64, 100]
     invalid = [("-2147483649", "5,0"), ("2147483648", "5,0"), ("0,1", "5,0"), ("0", "0,0")]
     savings = [(str(n), f"0,{5 * max(n, 0)}") for n in common + [65535, 65536, 65537, 1000000]]

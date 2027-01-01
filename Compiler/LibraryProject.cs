@@ -5,7 +5,7 @@ using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
 using System.Text;
 
-namespace Monad.Compiler;
+namespace Give.Compiler;
 
 /// <summary>Root-relative file, zero-based UTF-16 range and one-based line and column.</summary>
 public sealed record LibraryLocation(string File, int Start, int Length, int Line, int Column);
@@ -160,7 +160,7 @@ public sealed class LibraryProject
                 part.Length != 0 && SyntaxFacts.IsIdentifierStartCharacter(part[0]) &&
                 part.All(SyntaxFacts.IsIdentifierPartCharacter));
 
-            if (!Qualified(Assembly) || Assembly.Equals("Monad.Runtime", StringComparison.OrdinalIgnoreCase) ||
+            if (!Qualified(Assembly) || Assembly.Equals("Give.Runtime", StringComparison.OrdinalIgnoreCase) ||
                 Assembly.Equals("System.Runtime", StringComparison.OrdinalIgnoreCase) ||
                 Assembly.Equals("System.Private.CoreLib", StringComparison.OrdinalIgnoreCase))
                 throw new InvalidDataException("Invalid or reserved assembly name.");

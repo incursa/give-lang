@@ -1,12 +1,12 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-using Monad.Compiler;
-using Monad.Runtime;
+using Give.Compiler;
+using Give.Runtime;
 using System.Text.Json;
-using static Monad.Library.ReplayFiles;
+using static Give.Library.ReplayFiles;
 
-namespace Monad.Library;
+namespace Give.Library;
 
 internal static partial class BindingCommand
 {

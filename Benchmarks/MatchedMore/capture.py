@@ -41,7 +41,7 @@ def pins(archive, work, inputs):
     binaries = {str(p.relative_to(work)): run.digest(p) for p in sorted(files)}
     api = run.load(work / "Flows/lib/api.json")
     run.require([x["name"] for x in api["exports"]] == ["Directory", "Balance", "Labels"], "wrong exports")
-    for key, name in [("assemblySha256", "MatchedFlows.dll"), ("runtimeSha256", "Monad.Runtime.dll")]:
+    for key, name in [("assemblySha256", "MatchedFlows.dll"), ("runtimeSha256", "Give.Runtime.dll")]:
         run.require(api[key].lower() == binaries["Flows/lib/" + name] == binaries["Flows/jit/" + name],
                     "wrong " + name)
     for case in inputs:

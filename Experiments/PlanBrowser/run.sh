@@ -10,8 +10,8 @@ mkdir -p "$out"
 dotnet build Experiments/Library/Library.csproj -c Release -m:1
 dotnet build Experiments/PlanWasm -c Release -m:1
 dotnet build Experiments/PlanRunner -c Release -m:1
-compiler=Experiments/Library/bin/Release/net10.0/Monad.Library.dll
-wasm=Experiments/PlanWasm/bin/Release/net10.0/Monad.PlanWasm.dll
+compiler=Experiments/Library/bin/Release/net10.0/Give.Library.dll
+wasm=Experiments/PlanWasm/bin/Release/net10.0/Give.PlanWasm.dll
 
 build_plan() {
     dotnet "$compiler" plan "$2" > "$out/$1.json"

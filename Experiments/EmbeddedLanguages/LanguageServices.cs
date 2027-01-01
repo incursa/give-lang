@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Collections.Immutable;
-using Monad.Compiler;
+using Give.Compiler;
 
-namespace Monad.EmbeddedLanguages;
+namespace Give.EmbeddedLanguages;
 
 /// <summary>One decoded fragment or an opaque, typed hole. No executable tree or value.</summary>
 public readonly record struct Fragment(string? Text, string? HoleType);

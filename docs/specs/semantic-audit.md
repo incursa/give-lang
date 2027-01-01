@@ -142,7 +142,7 @@ evidence. Escalate any of these to P0 if it changes ordinary value admission.
 
 The 2026-12-29 review covered the working checkout based on `533952c`.
 It searched all 130 C# files directly under [Compiler](../../Compiler/)
-and its three [linked sources](../../Compiler/Monad.Compiler.csproj) for
+and its three [linked sources](../../Compiler/Give.Compiler.csproj) for
 syntax classes, tokens, raw names, node patterns, traversal and size checks.
 The review followed candidate decisions by family and checked syntax use
 in the library driver and model and execution projects. Static review can

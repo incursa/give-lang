@@ -6,11 +6,11 @@ Run the headline recovery sample and assertions from the repository root with th
 dotnet run -c Release --project Experiments/Outcomes
 ```
 
-Reference `Experiments/Outcomes/Outcomes.csproj` from a C# project. The executable assembly exposes `Monad.Outcomes` and references the data runtime. Given a verified `DataGraph graph`, `string input` and a provider `read`, a caller can handle each settled outcome explicitly.
+Reference `Experiments/Outcomes/Outcomes.csproj` from a C# project. The executable assembly exposes `Give.Outcomes` and references the data runtime. Given a verified `DataGraph graph`, `string input` and a provider `read`, a caller can handle each settled outcome explicitly.
 
 ```csharp
-using Monad.Data;
-using Monad.Outcomes;
+using Give.Data;
+using Give.Outcomes;
 
 var report = await DataRuntime.RunAsync(graph, input, read);
 var outcome = DataOutcome.From(graph, report);

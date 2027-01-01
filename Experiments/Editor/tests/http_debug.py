@@ -222,7 +222,7 @@ def main(tool, scratch):
     with session(tool, caller, library) as s:
         m = s.map
         assert m["entry"] == "Bench.main" and m["resultSlot"] == 8
-        assert m["planSha256"] == "78343e1ff5fbaa4db484c932a4bd0f2e3ad068ac478d30627cd4d89a3a5d1bf4"
+        assert m["planSha256"] == "8ec816f3af9dd37d672da5767efdc13a08b2a4199d68839d8812652323ed14ad"
         assert m["libraryManifestSha256"] is None
         assert m["sources"] == [sha256(f.read_bytes()).hexdigest() for f in (caller, library)]
         mul = m["operations"][7]

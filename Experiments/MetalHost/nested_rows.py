@@ -50,7 +50,7 @@ def verify(args, data, expected):
 def exercise(folder):
     library = ORDERS / "Receipts.gv"
     client = ORDERS / "Register.gv"
-    module = call("pack", "Receipts", library, tool=APP.parent / "Monad.Library.dll").stdout
+    module = call("pack", "Receipts", library, tool=APP.parent / "Give.Library.dll").stdout
     path = folder / "receipts.json"
     path.write_bytes(module)
     digest = hashlib.sha256(module).hexdigest()

@@ -15,7 +15,7 @@ From the integrated repository root with the .NET 10 SDK, build the scheduler an
 ```sh
 mkdir -p tmp
 dotnet build Benchmarks/Scheduler -c Release -m:1
-dotnet Benchmarks/Scheduler/bin/Release/net10.0/Monad.Scheduler.dll --trace > tmp/scheduler-trace.json
+dotnet Benchmarks/Scheduler/bin/Release/net10.0/Give.Scheduler.dll --trace > tmp/scheduler-trace.json
 dotnet build Benchmarks/Cpu -c Release -m:1
 dotnet Benchmarks/Cpu/bin/Release/net10.0/Cpu.dll --variant auto --trace --workers 2 --rounds 8000000 --repeat 5 > tmp/cpu-a.json
 python3 Benchmarks/Viewer/build.py tmp/scheduler-trace.json tmp/cpu-a.json -o tmp/viewer.html
@@ -26,7 +26,7 @@ python3 Benchmarks/Viewer/build.py tmp/scheduler-trace.json tmp/cpu-a.json -o tm
 
 ## What the viewer computes
 
-[model.js](model.js) accepts `monad.scheduler.trace.v1` with 1–256 slots, `monadsharp.cpu-a.v1` with `trace.events`, raw CPU event arrays, or an object with `events`, optional `name`, `track`, `workers` and `elapsedNs`. Up to 8,192 CPU boundary events and 16 MiB per file are supported. Record shorter runs for larger inputs. Event times must share one origin and use nonnegative safe integer nanoseconds. The end of the axis defaults to the last observation if elapsed time is unknown.
+[model.js](model.js) accepts `give.scheduler.trace.v1` with 1–256 slots, `give.cpu-a.v1` with `trace.events`, raw CPU event arrays, or an object with `events`, optional `name`, `track`, `workers` and `elapsedNs`. Up to 8,192 CPU boundary events and 16 MiB per file are supported. Record shorter runs for larger inputs. Event times must share one origin and use nonnegative safe integer nanoseconds. The end of the axis defaults to the last observation if elapsed time is unknown.
 
 - The sweep combines simultaneous changes. At time *t*, available includes tasks with `ready ≤ t < end`. Running counts `start ≤ t < end`. Waiting counts ready tasks that have yet to start. Counts are independent of the minimum visible bar width. The inspector shows rounded times with exact nanoseconds in tooltips.
 - Logical scheduler worker 0 is the caller. A lane can be reused across threads. Flat CPU events use managed thread IDs. Neither establishes physical core usage. Missing readiness, skipped-work counts, dependencies or incomplete intervals produce unknown metrics. Overlapping inclusive regions on one thread disable aggregate running and work totals.

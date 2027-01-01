@@ -4,12 +4,12 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Linq.Expressions;
-using Monad.Computation;
-using Monad.Computation.Frozen;
-using Bcl = Monad.Runtime.Library;
+using Give.Computation;
+using Give.Computation.Frozen;
+using Bcl = Give.Runtime.Library;
 using E = System.Linq.Expressions.Expression;
 
-namespace Monad.MapExecution;
+namespace Give.MapExecution;
 
 public sealed partial class CompiledColumns
 {

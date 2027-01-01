@@ -3,7 +3,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using Monad.Computation;
+using Give.Computation;
 
 namespace MachinePolicy;
 
@@ -26,7 +26,7 @@ internal static class Program
         if (value.ValueKind != JsonValueKind.Object)
             throw new InvalidDataException("Expected a plan document or inspection object.");
         if (value.TryGetProperty("schema", out var schema) && schema.ValueKind == JsonValueKind.String &&
-            schema.GetString() == "monad.inspect.v1")
+            schema.GetString() == "give.inspect.v1")
         {
             if (!value.TryGetProperty("document", out var document))
                 throw new InvalidDataException("Missing inspection document.");

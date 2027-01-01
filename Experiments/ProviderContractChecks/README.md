@@ -79,7 +79,7 @@ Use the runtime from the same build.
 ```sh
 checks="$work/check/bin/ProviderContractChecks/release"
 dotnet "$checks/ProviderContractChecks.dll" --emit-quote "$work/Quoting.dll"
-cp "$checks/Monad.Runtime.dll" "$work/"
+cp "$checks/Give.Runtime.dll" "$work/"
 ```
 
 From C# with those two references and two host delegates of type

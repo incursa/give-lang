@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-using Monad.Computation;
-using Monad.MapExecution;
+using Give.Computation;
+using Give.MapExecution;
 
-namespace Monad.Library.Duplex;
+namespace Give.Library.Duplex;
 
 // Derive pure subprograms from the verified entry. Static GET arguments
 // must be closed. The response computation takes the actual SendV3 packet.

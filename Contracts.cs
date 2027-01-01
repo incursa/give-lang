@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-namespace Monad;
+namespace Give;
 
 public sealed record Source(Function[] Functions);
 public sealed record Function(string Name, string[] Parameters, Step[] Body, Dictionary<string,string> Returns)

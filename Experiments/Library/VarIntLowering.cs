@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: Samuel McAravey
 // SPDX-License-Identifier: Apache-2.0
 
-using Monad.Computation;
+using Give.Computation;
 
-namespace Monad.Library;
+namespace Give.Library;
 
 // A structural proof for canonical unsigned base-128 loops. Only the lowered
 // operations count. The library, helper, loop, record and member names are free.

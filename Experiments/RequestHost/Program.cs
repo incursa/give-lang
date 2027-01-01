@@ -3,8 +3,8 @@
 
 using System.Globalization;
 using System.Text.Json;
-using Monad.Computation;
-using Monad.MapExecution;
+using Give.Computation;
+using Give.MapExecution;
 
 // A single-owner, line-framed application host. The policy field is a test
 // fixture supplied by the caller. This is not an HTTP authentication system.

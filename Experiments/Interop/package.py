@@ -19,7 +19,7 @@ NOTICES = {
     "NOTICE": HERE.parents[1] / "NOTICE",
     "Unicode-LICENSE.txt": HERE.parent / "ConsolePortable/Unicode-LICENSE.txt",
 }
-GUIDE = """# Shipping · MonadSharp from C#
+GUIDE = """# Shipping · Give from C#
 
 Run from this folder with the .NET 10 SDK.
 
@@ -34,13 +34,13 @@ retail (48) and bulk pricing (140). Try 10 pending Oslo to see an expected error
 
 Open Dispatch.csproj and Program.cs to see the C# side. The compiled library and
 its runtime are in lib alongside XML documentation and the machine-readable API
-and dependency graphs. The Shipping folder contains the original MonadSharp
-source for inspection. Recompile changes in the MonadSharp research checkout
+and dependency graphs. The Shipping folder contains the original Give
+source for inspection. Recompile changes in the Give research checkout
 using the instructions in Experiments/Library/README.md.
 """
 
 
-QUOTES_GUIDE = """# Quotes · C# and MonadSharp
+QUOTES_GUIDE = """# Quotes · C# and Give
 
 Run from this folder with the .NET 10 SDK, including ASP.NET Core.
 
@@ -60,7 +60,7 @@ RateClient.cs and RateJson.cs are the C# implementations passed at each call.
 Try changing the C# parser and running demo again.
 
 The precompiled DLLs, XML documentation and api.json are in lib.
-The .msf files are included for inspection. Recompile MonadSharp changes
+The .msf files are included for inspection. Recompile Give changes
 in the research checkout using Experiments/Library/README.md.
 """
 
@@ -77,7 +77,7 @@ def build(folder, quotes):
     subprocess.run(["dotnet", "run", "-c", "Release", "--project", HERE.parent / "Library",
                     "--", "build", root / assembly / project, out], check=True)
     api = json.loads((out / "api.json").read_bytes())
-    for key, name in [("assembly", assembly), ("runtime", "Monad.Runtime")]:
+    for key, name in [("assembly", assembly), ("runtime", "Give.Runtime")]:
         if api[key + "Sha256"].lower() != sha256((out / (name + ".dll")).read_bytes()).hexdigest():
             raise ValueError(f"Wrong package digest for {name}")
     docs = ET.parse(out / (assembly + ".xml")).findall("./members/member")
@@ -87,12 +87,12 @@ def build(folder, quotes):
         raise ValueError("Documentation and API disagree")
     files = {name: (root / "Consumer" / name).read_bytes()
              for name in ("Checks.cs", "Program.cs", *callers)}
-    for name in (assembly + ".dll", assembly + ".xml", "Monad.Runtime.dll", "api.json"):
+    for name in (assembly + ".dll", assembly + ".xml", "Give.Runtime.dll", "api.json"):
         files["lib/" + name] = (out / name).read_bytes()
     for name in (project, *sources):
         files[assembly + "/" + name] = (root / assembly / name).read_bytes()
     guide = QUOTES_GUIDE if quotes else GUIDE
-    files["README.md"] = (guide + "\nKeep `LICENSE`, `NOTICE` and `Unicode-LICENSE.txt` with `lib/Monad.Runtime.dll`.\n").encode()
+    files["README.md"] = (guide + "\nKeep `LICENSE`, `NOTICE` and `Unicode-LICENSE.txt` with `lib/Give.Runtime.dll`.\n").encode()
     files.update({name: source.read_bytes() for name, source in NOTICES.items()})
     archive = folder / (assembly + ".zip")
     with ZipFile(archive, "w") as package:
