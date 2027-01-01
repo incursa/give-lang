@@ -167,17 +167,19 @@ self-hosted compiler defines the supported source subset.
 The entry takes one `text`, `bytes` or `int` and returns `bytes` or `int`.
 A text-to-bytes entry may also export a text-to-int diagnostic. Both roots
 share a private function table, code for common dependencies and constants.
-The only public storage is a fixed, non-shared linear memory.
+The only public storage is non-shared linear memory.
 
 | Export | Contract |
 | --- | --- |
-| `memory` | Source starts at byte zero. Text is strict UTF-8, preserving BOMs, line endings and embedded NULs. Text inputs have 48 pages. Other entries have 16 pages. |
+| `memory` | Source starts at byte zero. Text is strict UTF-8, preserving BOMs, line endings and embedded NULs. Ordinary text inputs have 48 pages. Other entries start with 16 pages. |
 | `run(i32)` | Pass the input byte count or the integer itself. The two i32 results are the Give status and either an integer or the byte count written at zero. |
 | `errorOffset(i32)` | Optional diagnostic on the original input. Returns the status and the UTF-16 offset, with −1 for accepted source. |
 
-The text limit is 1,048,576 UTF-16 units. Three bytes per unit suffice for
-any valid UTF-8 input in that limit. Owned byte values, including columns,
-are limited to 1,048,576 bytes. The module checks the input extent and
+For entries with `errorOffset`, the adapter grows the 16-page source
+window as needed. Source length must fit a signed 32-bit byte count.
+Ordinary text values have a limit of 1,048,576 UTF-16 units. Three bytes
+per unit suffice for any valid UTF-8 input in that limit. Owned byte values,
+including columns, are limited to 1,048,576 bytes. The module checks the input extent and
 encoding before the first demand. A Give failure returns a nonzero status
 and zero payload without updating memory. Only a completed byte result
 overwrites the corresponding prefix. A zero-length compiler result with
@@ -304,9 +306,15 @@ linked libraries explicitly.
 
 ### Execution limits
 
-Host exhaustion is separate from a Give failure. The standalone module
-traps on exhaustion of its per-call frame budget of 1,048,576. The adapter
-rejects malformed JavaScript strings before encoding and throws on a
+Host exhaustion is separate from a Give failure. General-purpose
+`EmitStandalone` modules trap on exhaustion of their per-call budget of
+1,048,576 frames. The browser compiler built by `compile-browser.mjs`
+uses the [self-hosting compiler's worker policy](../SelfHosting/WasmCompiler/BrowserTarget.cs)
+for both source and package builds. That policy allows the lexer to scan
+long edits without counting every temporary frame toward the budget.
+Run these compiler images in a dedicated worker that the host can terminate.
+
+The adapter rejects malformed JavaScript strings before encoding and throws on a
 nonzero status. It leaves ordinary source refusals available as
 `{bytes, offset}`.
 
@@ -334,9 +342,11 @@ The standalone checks compare a tagged payload with the host UTF-8
 encoder across the Unicode scalar range. Moving the payload past its tag
 checks the actual write into the shared input and output window. A failed
 concatenation at the byte limit leaves the input untouched. The compiler
-integration check calls both exports directly with malformed UTF-8, invalid
-lengths and overlong text. It checks for status 5 with an unchanged input
-window, then verifies source offsets and compiled images on the same module.
+integration check calls both exports directly with malformed UTF-8 and
+lengths outside the current memory window. It checks for status 5 with
+an unchanged input window, then verifies source offsets and compiled images
+on the same module. The [integration comparison](../BrowserIntegration/compare.mjs)
+checks valid and invalid edits beyond the initial window and a subsequent repair.
 
 The worker check serves the compiler and test inputs over loopback to a
 headless Chromium-family browser in an isolated temporary profile. Omit

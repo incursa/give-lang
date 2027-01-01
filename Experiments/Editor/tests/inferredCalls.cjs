@@ -104,7 +104,9 @@ public int main(int n){
     return answer.value.cents;
 }`;
         await change(file,client);
-        assert((await bind(owner,file)).valid);
+        // The imported public templates belong to a library package.
+        assert((await send('givePackage',{textDocuments:[owner.doc,file.doc],
+            library:{modules:[],recordEntries:[]}})).valid);
         async function imported() {
             const key = 'Latest(rows';
             const signature = 'Lookup<Price> Latest<Price>(Batch<Price> batch, int key, Price fallback)';

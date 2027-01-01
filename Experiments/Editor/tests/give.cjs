@@ -85,6 +85,7 @@ async function test() {
         if (process.argv.includes('--division')) return await require('./divisionSafety.cjs')(session, updates);
         await require('./drafts.cjs')(session, updates);
         if (process.argv.includes('--drafts')) return;
+        if (process.argv.includes('--application')) return await require('./application.cjs')(session,updates);
         await require('./frozen.cjs')(session, updates);
         if (process.argv.includes('--frozen')) return;
         await require('./divisionSafety.cjs')(session, updates);
@@ -631,8 +632,9 @@ async function test() {
         const expr = 'bytes main(bytes input){return Retain(';
         await edit(expr);
         assert.equal((await query('signatureHelp',expr.length)).signatures[0].label,'bytes Retain(view input)');
-        for (const invalid of ['{',manifest.replace('Readings','Other'),manifest.replace('{','{"profile":"data",'),
-            manifest.replace('{','{"schema":"give.project.v3",'),' '.repeat(16385)])
+        assert.equal(manifest[0], '{');
+        for (const invalid of ['{',manifest.replace('Readings','Other'),'{"profile":"data",'+manifest.slice(1),
+            '{"schema":"give.project.v3",'+manifest.slice(1),' '.repeat(16385)])
             assert.equal((await attach(invalid))[0].code,'GVEDITOR');
         await attach(manifest);
         await edit('int main(){return 1;}');

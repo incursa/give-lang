@@ -195,12 +195,21 @@ test('option payloads and fallbacks run only on demand', async () => {
     assert.deepEqual(required(7n), {output: '7', diagnostics: []});
 });
 
-test('wrong modules and malformed input fail before a large edit', async () => {
+test('the adapter refuses wrong modules and malformed input', () => {
     assert.throws(() => new WebAssembly.Module(image.subarray(0, 5)), WebAssembly.CompileError);
     assert.throws(() => createStandaloneCompiler(new WebAssembly.Module(readFileSync(pair('compiler.wasm')))),
         /import-free Give compiler/);
     assert.throws(() => translate('\ud800'), /Invalid Unicode/);
-    assert.ok(translate(' '.repeat((1 << 20) + 1) + 'int main(int n){return n;}').bytes.length);
+});
+
+test('long edits preserve program bytes, refusal offsets and reuse after memory growth', async () => {
+    const prefix = ' '.repeat((1 << 20) + 1);
+    const identity = 'int main(int n){return n;}';
+    const result = translate(prefix + identity);
+    assert.ok(result.bytes.length);
+    assert.deepEqual(result, reference(identity));
+    const bad = prefix + '// 📦\r\n' + invalid;
+    assert.deepEqual(translate(bad), {bytes: new Uint8Array(), offset: bad.indexOf('missing')});
     const run = await backend.compile({source: 'int main(int n){return 12/n;}'});
     assert.deepEqual(run(0n), {output: '', diagnostics: ['DivisionByZero']});
     assert.deepEqual(run(3n), {output: '4', diagnostics: []});

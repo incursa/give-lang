@@ -13,7 +13,7 @@ if (!["--source-root", "--package"].includes(mode) || !input || !output || extra
 
 const args = mode === "--source-root"
     ? ["--compile-browser", input]
-    : ["--emit-standalone", input, "Browser.main", "Playground.ErrorOffset"];
+    : ["--emit-browser-compiler", input];
 const bytes = execFileSync("dotnet", [checks, ...args], {maxBuffer: 64 << 20});
 if (!WebAssembly.validate(bytes))
     throw new Error("Invalid compiler module or missing Wasm GC and exception handling support");

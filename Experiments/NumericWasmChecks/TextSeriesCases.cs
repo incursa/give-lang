@@ -39,7 +39,7 @@ internal static partial class TypedChecks
                     s = if (i % 2 == 0) { Concat(s, token) } else { Concat(FormatInt(i), s) };
                 }
                 var mid = CodePointCount(s) / 2;
-                var part = CodePointRange(s, mid, mid + 1);
+                var part = s[mid..mid + 1];
                 return CodePointAt(part,0) + CodePointAt(s,mid) + Length(s) + CodePointCount(s);
             }
             """), lengths);
@@ -48,9 +48,9 @@ internal static partial class TypedChecks
                 var left = "012345678901234567890123456789012";
                 var right = Concat(CodePoint(128512), "abcdefghij");
                 var s = Concat(Concat(left, right), Concat(right, left));
-                var a = CodePointRange(s, 1, n);
-                var b = CodePointRange(a, 1, CodePointCount(a));
-                return Utf8(Concat(b, CodePointRange(s, n, CodePointCount(s))));
+                var a = s[1..n];
+                var b = a[1..CodePointCount(a)];
+                return Utf8(Concat(b, s[n..CodePointCount(s)]));
             }
             """), [[-1], [0], [1], [2], [15], [32], [33], [34], [44], [45], [55], [56], [88], [89], [int.MaxValue]]);
         check("text-equality", Source("""

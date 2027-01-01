@@ -13,6 +13,37 @@ permissions:
   contents: read
 
 jobs:
+  integration:
+    name: Browser and editor integration
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Compare browser compiler profiles and check the bound editor
+        run: |
+          dotnet build Experiments/NumericWasmChecks -c Release -m:2
+          for step in prepare standalone compare prepare-binding binding; do
+            node "Experiments/BrowserIntegration/$step.mjs" "$RUNNER_TEMP/compiler"
+          done
+      - name: Check local approvals, document edits, completion and application manifests
+        run: |
+          dotnet publish Experiments/Editor/server -c Release -m:2 -o Experiments/Editor/client/server --no-self-contained -p:UseAppHost=false
+          python3 -IB Experiments/Editor/run_tools.py publish
+          npm ci --prefix Experiments/Editor/client --ignore-scripts --no-fund --no-audit
+          export GIVE_EDITOR_ROOT="$PWD/Experiments/Editor/client"
+          node Experiments/Editor/tests/localReadTable.cjs
+          node Experiments/Editor/tests/give.cjs --generic-aliases --inferred-calls --guarded-members --nested-receivers
+          node Experiments/Editor/tests/give.cjs --application
+
   roadmap:
     runs-on: ubuntu-24.04
     timeout-minutes: 5

@@ -105,9 +105,9 @@ constructor. Conflicting inference must report `GV2084` on the function
 name. An incorrect argument to `Id<int>` must report `MS5108` on the argument.
 Neither edit reaches emission. A repair must compile in the same session.
 
-The sequence also covers a missing name, an unsupported contract, a nested
-record, optional payloads and failure capture. A clean binding does not
-imply that the emitter supports the source.
+The sequence also covers a missing name, an unsupported `Fold` body, a
+precondition, a nested record, optional payloads and failure capture.
+A clean binding does not imply that the emitter supports the source.
 
 The `binding` directory holds the intermediate models and an independent
 test of [BindSource](../SelfHosting/Binding/Source.gv). Keep it outside the
@@ -122,7 +122,7 @@ missing field, a wrong constructor argument and checked overflow. Division
 by zero binds and compiles, then faults when called. A malformed UTF-8
 buffer must fail at the Wasm boundary and the next source must bind.
 The first compiled program must still run after later edits. Additional
-binder cases cover a 64-bit integer boundary, optional values,
+binder cases cover a 64-bit integer boundary, text built-ins, optional values,
 recoverable errors and named handlers.
 
 ## Check the static page

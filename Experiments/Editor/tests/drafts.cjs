@@ -108,8 +108,8 @@ module.exports = async (session, updates) => {
     const line = '\tConsole.WriteLine("🌊"); // keep this\r\n';
     const block = '// notes\r\nint main(){\r\n'+line+'}\r\n';
     let ds = await edit(block);
-    assert.equal(await corrected(ds[0].range),block.replace('int main',heading.replaceAll('\n','\r\n')+
-        'int main').replace('}', '\treturn 0;\r\n}'));
+    assert.equal(await corrected(ds[0].range),'// notes\r\n'+heading.replaceAll('\n','\r\n')+
+        'int main(){\r\n'+line+'\treturn 0;\r\n}\r\n');
     const missing = await edit('int main(){var x=1;}');
     assert(missing.some(d=>d.code==='GV2040' && !d.message.includes('return 0;')));
     for (const d of missing) assert.deepEqual(await fixes(d.range),[]);

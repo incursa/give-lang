@@ -96,8 +96,9 @@ module.exports = async function application(session, updates) {
         assert((await proposals('ReadDelay','TryParseFixed(input)')).includes('TryParseFixed'));
         assert((await proposals('Calendar','DurationStep);')).includes('DurationStep'));
 
+        assert.equal(manifest[0], '{');
         for (const broken of ['{', manifest.replace('ReadDelay.gv','Missing.gv'), manifest.replace('ReadDelay.gv','/private.gv'),
-            manifest.replace('"library":','"module":'), manifest.replace('{','{"schema":"duplicate",'),
+            manifest.replace('"library":','"module":'), '{"schema":"duplicate",' + manifest.slice(1),
             manifest.replace('"schema"', '"other"')])
             await assert.rejects(bind(names, {...app,manifest:broken}), e=>e.code===-32602);
         await assert.rejects(bind(['Schedule','ReadDelay']), e=>e.code===-32602);

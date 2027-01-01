@@ -53,8 +53,9 @@ module.exports=async function guardedMembers({session,updates,open,change,query,
             l.range.start.character===r.range.start.character),key);
     }
     async function edit(f,old,marked,expected) {
-        const before=f.text, key=marked.replace('|',''), pos=marked.indexOf('|');
-        assert(pos>=0 && before.includes(old));
+        const before=f.text, pos=marked.indexOf('|');
+        assert(pos>=0 && pos===marked.lastIndexOf('|') && before.includes(old));
+        const key=marked.slice(0,pos)+marked.slice(pos+1);
         await change(f,before.replace(old,key));
         const items=await hints(f,key,pos);
         assert.deepEqual(items.map(i=>i.label),expected,marked);

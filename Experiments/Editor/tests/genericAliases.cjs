@@ -110,7 +110,7 @@ module.exports=async function genericAliases({session,updates,open,change,query,
         assert.match(await hover(lib,'var row'),/unverified/);
         const dependency = issues.find(d=>d.code==='GV2082');
         assert.equal(dependency?.message,'The iteration source cannot depend on the changing accumulator.');
-        assert.deepEqual(dependency.range,{start:at(lib,'snapshot;'),end:at(lib,'snapshot;',8)});
+        assert.deepEqual(dependency.range,{start:at(lib,'snapshot){'),end:at(lib,'snapshot){',8)});
         assert.doesNotMatch(await hover(lib,'snapshot=Append')||'',/iteration source/);
         assert.equal(await query('definition',lib,'T item'),null);
         assert.equal(await query('definition',user,'Pick<int>'),null);

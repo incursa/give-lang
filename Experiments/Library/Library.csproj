@@ -11,6 +11,7 @@
     <EmbeddedResource Include="../ConsolePortable/wasi.ts" LogicalName="Give.Wasi.ts" />
     <EmbeddedResource Include="../ConsolePortable/unicode17.json" LogicalName="Give.Wasi.unicode17" />
     <InternalsVisibleTo Include="give" />
+    <InternalsVisibleTo Include="NumericWasmChecks" />
     <InternalsVisibleTo Include="PendingWasm" />
     <EmbeddedResource Include="../TypesBcl/Http/Protocol.gv;../TypesBcl/Http/Request.gv;../TypesBcl/Http/Headers.gv;../TypesBcl/Http/Http.gv" LogicalName="Http.%(Filename).gv" />
     <EmbeddedResource Include="../Runtime/Duplex/ManagedHost.cs.txt" WithCulture="false" LogicalName="ManagedHost" />

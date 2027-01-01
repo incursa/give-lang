@@ -64,6 +64,7 @@ const choice = 'int main(int n){return Resolve(Optional(n > 0, n + 3),Keep,Zero)
     ' int Keep(int n){return n;} int Zero(){return 0;}';
 const recover = 'int main(int n){return Resolve(Attempt(12 / n),Keep,Failure);}' +
     ' int Keep(int n){return n;} int Failure(int code){return -code;}';
+const partial = 'public int main(int n){return Fold(n,0,Advance);} int Advance(int acc,int i){return acc+i;}';
 const bindings = [
     {source: choice, offset: -1},
     {source: choice.replace('Keep,Zero', 'Keep,Absent'), token: 'Resolve'},
@@ -71,8 +72,11 @@ const bindings = [
     {source: recover, offset: -1},
     {source: prefix + 'int main(int n){return Attempt(12 / n).unknown;}', token: 'unknown'},
     {source: 'T Id<T>(T n){return n;} public int main(int n){return Id(n);}', offset: -1},
-    {source: 'ulong main(ulong n){return n + 18446744073709551615UL;}', offset: -2},
-    {source: 'ulong main(ulong n){return n + 18446744073709551616UL;}', token: '18446744073709551616UL'}
+    {source: 'ulong main(ulong n){return n + 18446744073709551615UL;}', offset: -1},
+    {source: 'ulong main(ulong n){return n + 18446744073709551616UL;}', token: '18446744073709551616UL'},
+    {source: 'int main(int n){return ParseInt(Trim(FormatInt(n)));}', offset: -1},
+    {source: 'int main(int n){return ParseInt(42);}', token: '42'},
+    {source: partial, offset: -2}
 ];
 
 function expected({source, token, end, offset}) {
@@ -147,18 +151,21 @@ console.log('PASS Node typed binding and independent compilation on', edits.leng
 
 const generic = 'T Id<T>(T x){return x;} public int main(int n){return Id(n);}';
 const missing = prefix + 'public int main(int n){return Missing(n);}';
-const partial = 'public int main(int n) requires(n>0){return n;}';
+const contract = 'public int main(int n) requires(n>0){return n;}';
+const badContract = contract.replace('requires(n', 'requires(result');
 const optional = 'public int main(int n){return Optional(n != 0, 42 / n).value;}';
 const badField = optional.replace('.value', '.missing');
 const caught = 'public int main(int n){return Attempt(8 / (n - 7)).error;}';
 const sequence = [
-    generic, missing, partial, invoice, optional, badField, caught,
+    generic, missing, partial, badContract, contract, invoice, optional, badField, caught,
     inferred, conflicting, explicit, wrongInput, projected, edited
 ];
 const stages = [
     ['emission', 'accepted', '', -1, 0, [0, 7]],
     ['binding', 'refused', 'MS5106', missing.indexOf('Missing'), 7, null],
     ['binding', 'unsupported', '', partial.indexOf('main'), 4, null],
+    ['binding', 'refused', 'MS5105', badContract.indexOf('result'), 6, null],
+    ['emission', 'accepted', '', -1, 0, [0, 7]],
     ['emission', 'accepted', '', -1, 0, [0, 7]],
     ['emission', 'accepted', '', -1, 0, [0, 6]],
     ['binding', 'refused', 'MS5100', badField.indexOf('missing'), 7, null],
@@ -195,7 +202,7 @@ const compileSource = createBoundCompiler(report, source => {
     return emit(source);
 });
 assert.deepEqual(await exerciseBound({sequence, compileSource}), stages);
-assert.deepEqual(submitted, [generic, invoice, optional, caught, inferred, explicit, projected, edited]);
+assert.deepEqual(submitted, [generic, contract, invoice, optional, caught, inferred, explicit, projected, edited]);
 assert.deepEqual(readFileSync(bound('give-compiler.wasm')), readFileSync(assets['give-compiler.wasm']));
 console.log('PASS binding reports, refusal before emission, generic call and recovery');
 

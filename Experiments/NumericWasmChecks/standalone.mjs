@@ -417,7 +417,7 @@ const [directory, ...options] = process.argv.slice(2);
 if (!directory) unit();
 else {
     const model = join(directory, "browser.json");
-    const emit = ["--emit-standalone", model, "Browser.main", "Playground.ErrorOffset"];
+    const emit = ["--emit-browser-compiler", model];
     const bytes = invoke(emit);
     const module = validate(bytes);
     assert.ok(bytes.equals(invoke(emit)), "Emission from the same model must be deterministic");

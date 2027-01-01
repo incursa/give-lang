@@ -56,9 +56,13 @@ module.exports=async function nestedReceivers({session,updates,open,change,query
     const request=position=>session.sendRequest('textDocument/completion',{textDocument:file.doc,position});
     const labels=items=>items.map(s=>s.label).sort();
     const first='return Mix(Id<Box<int>>(row).|, n);';
-    async function check(marked,expected) {
+    function unmark(marked) {
         const cursor=marked.indexOf('|');
-        const body=marked.replace('|','');
+        assert(cursor>=0 && cursor===marked.lastIndexOf('|'),marked);
+        return {cursor,body:marked.slice(0,cursor)+marked.slice(cursor+1)};
+    }
+    async function check(marked,expected) {
+        const {cursor,body}=unmark(marked);
         await change(file,program(body));
         const items=await request(at(file,body,cursor));
         assert.deepEqual(labels(items),expected,marked.slice(-160));
@@ -72,7 +76,7 @@ module.exports=async function nestedReceivers({session,updates,open,change,query
         const local=body=>program(body).replace('import Shapes;',
             library.replace('namespace Shapes;','').replaceAll('public','private'));
         await change(file,local(ready));
-        await change(file,local(first.replace('|','')));
+        await change(file,local(unmark(first).body));
         assert.deepEqual(labels(await request(at(file,', n);'))),['item']);
         await change(file,program(ready));
         assert((await bind()).valid);

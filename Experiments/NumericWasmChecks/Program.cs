@@ -5,13 +5,15 @@ using System.Text.Json;
 using Monad.Computation;
 using Monad.Library;
 
-if (args is ["--compile-browser" or "--emit-standalone" or "--emit-browser", ..])
+if (args is ["--compile-browser" or "--emit-browser-compiler" or "--emit-standalone" or "--emit-browser", ..])
 {
     try
     {
         byte[] image = args switch
         {
             ["--compile-browser", var checkout] => TypedChecks.CompileBrowser(checkout),
+            ["--emit-browser-compiler", var path] =>
+                TypedChecks.EmitBrowserCompiler(EntryPackage.Read(File.ReadAllBytes(path))),
             ["--emit-standalone", var path, var entry, .. var extra] when extra.Length <= 1 =>
                 BrowserWasm.EmitStandalone(EntryPackage.Read(File.ReadAllBytes(path)), entry, extra.SingleOrDefault()),
             ["--emit-browser", var path, var entry] =>

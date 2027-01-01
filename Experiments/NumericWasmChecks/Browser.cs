@@ -23,8 +23,15 @@ internal static partial class TypedChecks
         var encoding = new System.Text.UTF8Encoding(false, true);
         var sources = paths.Select(file => new SourceText(File.ReadAllText(Path.Combine(root, file), encoding), file));
         var package = new GivePackage([.. sources], entries: ["Browser.main", "Playground.ErrorOffset"]).Model;
-        return BrowserWasm.EmitStandalone(package, "Browser.main", "Playground.ErrorOffset");
+        return EmitBrowserCompiler(package);
     }
+
+    // Match the cancellable worker built by WasmCompiler/BrowserTarget.cs.
+    // Counting all allocations, including collectible lexer frames, exhausts
+    // the ordinary entry budget while scanning long edits.
+    internal static byte[] EmitBrowserCompiler(EntryPackage package) =>
+        BrowserWasm.EmitStandalone(package, "Browser.main", "Playground.ErrorOffset",
+            diagnosticBytes: null, limitFrames: false);
 
     // Compare an independently packaged Give compiler with the same reopened
     // model used to emit the browser module. Only the tests run this engine.

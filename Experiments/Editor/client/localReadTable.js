@@ -103,8 +103,12 @@ async function choose(window, guard, suggested) {
     });
     if (pick !== allow) return;
     // A signed input can repeat. It is never a session identity.
-    const requestId = (1n + randomBytes(8).readBigUInt64BE() % 9223372036854775807n).toString();
-    return Object.freeze({requestId,scenario:'table',input:Number(text)});
+    // Sample the full positive Int64 range uniformly. Zero is reserved.
+    let id;
+    do {
+        id = randomBytes(8).readBigUInt64BE() >> 1n;
+    } while (id === 0n);
+    return Object.freeze({requestId:id.toString(),scenario:'table',input:Number(text)});
 }
 
 // Optional navigation evidence from the same reviewed host invocation.

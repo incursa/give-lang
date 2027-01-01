@@ -15,13 +15,15 @@ const output = resolve(process.argv[2], 'binding');
 const bound = resolve(process.argv[2], 'bound');
 const standalone = resolve(process.argv[2], 'standalone');
 const binding = 'Experiments/SelfHosting/Binding/';
+// Keep the binder inputs in sync with ReportPackage in Binding/BrowserChecks.cs.
 const sources = [
     'examples/collections/Stack.gv',
     'Experiments/TypesBcl/ScalarText/Positions.gv',
     'Experiments/SelfHosting/Lexer.gv',
     'Experiments/SelfHosting/Assemble.gv',
     ...['BinderModel', 'BinderSyntax', 'BinderExpressions', 'BinderRecovery', 'BinderTokens',
-        'Binder', 'BinderChecks', 'BinderBodies', 'BinderOperators', 'BinderProducts', 'BinderGenerics', 'Source']
+        'Binder', 'BinderChecks', 'BinderBodies', 'BinderOperators', 'BinderProducts', 'BinderGenerics',
+        'BinderNumbers', 'BinderBuiltins', 'Source']
         .map(name => binding + name + '.gv')
 ];
 
