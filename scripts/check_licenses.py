@@ -13,6 +13,7 @@ import tomllib
 ROOT = Path(__file__).resolve().parents[1]
 COPYRIGHT = "SPDX-FileCopyrightText: Samuel McAravey"
 LICENSE = "SPDX-License-Identifier: Apache-2.0"
+BOOKLET_IMAGE = "5265c778588e6721f258b4202f4a06e06cc66ecd51cc4c646acc2eed03110f4c"
 # Compare canonical text, including all copyright and permission notices.
 # Review changes to these files separately from routine package builds.
 PINNED = {
@@ -22,6 +23,7 @@ PINNED = {
     "examples/bitset/LICENSE-Anomaly.txt": "a58ea346eb30077da23dec14fd73f84929b4136a41dd61c78c89f2ea66a52cc8",
     "Experiments/ConsolePortable/Unicode-LICENSE.txt": "68af68845f9302fdc7f4d903cbdb6f1d376cd97e9c753bff087c35917e7d8831",
     "Experiments/Editor/client/icon.png": "285afd328504cf349935ac7f2f42956dde3c087e1736058356df9b1d19d71b11",
+    f"Experiments/PlaygroundPackage/Booklet/{BOOKLET_IMAGE}/GiveNumeric.wasm": BOOKLET_IMAGE,
     "CONTRIBUTOR-AGREEMENT.md": "a7ee3d9da7d6351c15ee47a75f0a4c3f8dd28f8b0980e985d10cf99533e27637",
 }
 AGREEMENT = "incursa-give-contributor-agreement-v1"
@@ -30,14 +32,14 @@ MIXED = {
     "Experiments/TypesBcl/Characters/ClassRanges.gv": ("2016-2025 Unicode, Inc.", "Unicode-3.0"),
     "Experiments/SelfHosting/WasmCompiler/Wasm.gv": ("2016-2025 Unicode, Inc.", "Unicode-3.0"),
 }
-SHELL = {".py", ".sh", ".ps1", ".command", ".yml", ".yaml"}
+SHELL = {".py", ".sh", ".ps1", ".command", ".yml", ".yaml", ".jq", ".ninja"}
 SLASH = {".cs", ".csx", ".fs", ".fsx", ".c", ".h", ".cc", ".cpp", ".rs", ".m",
          ".swift", ".js", ".cjs", ".mjs", ".ts", ".mts", ".tsx", ".jsx"}
 LAUNCHERS = {"give", "Experiments/MetalHost/device", "Experiments/LanguageLab/lab"}
 ANNOTATED = {".gv", ".give", ".msf", ".gvx", ".gasm", ".gvs", ".gv.in",
              ".csproj", ".fsproj", ".props", ".targets", ".html", ".css",
              ".cs.in", ".mjs.in", ".csproj.in", ".proj.in", ".cs.txt", ".gv.txt",
-             ".gv.json.in", ".html.in", ".command.in"}
+             ".gv.json.in", ".html.in", ".command.in", ".gmb", ".glt", ".wat", ".smt2"}
 UNICODE_DATA = "Experiments/ConsolePortable/unicode17.json"
 
 
@@ -104,7 +106,7 @@ def check(files):
             raise ValueError(f"Missing required file {path}")
     for path, digest in PINNED.items():
         if sha256((ROOT / path).read_bytes()).hexdigest() != digest:
-            yield f"{path}: changed license, agreement or artwork. Review provenance and update the approved digest."
+            yield f"{path}: file differs from its approved digest. Review the terms and provenance."
     workflow = (ROOT / ".github/workflows/contributor-agreement.yml").read_text("utf-8")
     for setting in (f"agreement-id: {AGREEMENT}", f"storage-path: signatures/{AGREEMENT}.json",
                     "status-context: Contributor Agreement",
@@ -131,6 +133,8 @@ def check(files):
             for name, package in packages.items():
                 if name and package.get("license") not in {"MIT", "ISC", "Apache-2.0"}:
                     yield f"{path}: review missing or unexpected dependency license for {name}"
+        if path.lower().endswith(".wasm") and (path not in covered or path not in PINNED):
+            yield f"{path}: review the WebAssembly source and record the binary's attribution and digest"
         if path in covered:
             continue
         prefix = marker(path)

@@ -19,6 +19,9 @@ path = [
     "Experiments/ConsolePortable/wasi.ts",
     "Experiments/Runtime/Duplex/host.mjs",
     "Experiments/Runtime/Duplex/session.mjs",
+    "Experiments/OfflineKit/Tool/NativeC/direct_checks.py.retired",
+    "Experiments/OfflineKit/Tool/NativeC/storage_check.py.retired",
+    "Experiments/PlaygroundPackage/Booklet/5265c778588e6721f258b4202f4a06e06cc66ecd51cc4c646acc2eed03110f4c/GiveNumeric.wasm",
 ]
 SPDX-FileCopyrightText = "Samuel McAravey"
 SPDX-License-Identifier = "Apache-2.0"
@@ -31,6 +34,7 @@ path = [
     "Benchmarks/**.js", "Benchmarks/**.mjs", "Benchmarks/**.cjs",
     "Benchmarks/**.c", "Benchmarks/**.h", "Benchmarks/**.cc",
     "Benchmarks/**.cpp", "Benchmarks/**.rs",
+    "Benchmarks/**.jq", "Benchmarks/**.ninja",
 ]
 SPDX-FileCopyrightText = "Samuel McAravey"
 SPDX-License-Identifier = "Apache-2.0"
@@ -38,7 +42,7 @@ SPDX-License-Identifier = "Apache-2.0"
 # Debugger locations, diagnostics, pinned source inputs and saved models rely
 # on the original program bytes. Per-file notices take precedence.
 [[annotations]]
-path = ["**.gv", "**.give", "**.msf", "**.gvx", "**.gasm", "**.gvs", "**.gv.in"]
+path = ["**.gv", "**.give", "**.msf", "**.gvx", "**.gasm", "**.gvs", "**.gv.in", "**.gmb", "**.glt"]
 SPDX-FileCopyrightText = "Samuel McAravey"
 SPDX-License-Identifier = "Apache-2.0"
 
@@ -48,6 +52,7 @@ path = [
     "**.csproj", "**.fsproj", "**.props", "**.targets", "**.html", "**.css",
     "**.cs.in", "**.mjs.in", "**.csproj.in", "**.proj.in",
     "**.cs.txt", "**.gv.txt", "**.gv.json.in", "**.html.in", "**.command.in",
+    "**.wat", "**.smt2",
 ]
 SPDX-FileCopyrightText = "Samuel McAravey"
 SPDX-License-Identifier = "Apache-2.0"

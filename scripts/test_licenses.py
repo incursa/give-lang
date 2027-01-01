@@ -48,6 +48,10 @@ class LicensingTests(unittest.TestCase):
                 errors = list(RULES["check"](self.files - {path + ".license"}))
                 self.assertTrue(any(path in error for error in errors))
 
+    def test_new_wasm_image_needs_provenance(self):
+        errors = list(RULES["check"](self.files | {"assets/other.wasm"}))
+        self.assertTrue(any("assets/other.wasm" in error for error in errors))
+
     def test_dependency_needs_review(self):
         for value in (b'{}', b'{"license":"UNLICENSED"}'):
             data = b'{"packages":{"node_modules/example":' + value + b'}}'
