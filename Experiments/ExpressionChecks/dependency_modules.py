@@ -112,8 +112,8 @@ LINE = "private int Adjust(int x){return Shift(x)*2;}public int Line(int x){retu
 
 
 def prior(folder):
-    # v1 and v4 from arrays.py. Later pins and executable digests were
-    # captured before dependency support, without reserializing stdout.
+    # Preserve the original module pins. Check linked and retained executables
+    # in the Give schema using the exact bytes written to stdout.
     modules = {}
     for name, code, version, digest in [
         ("Flat", "int Keep(int n){return n;}", 1,
@@ -134,9 +134,9 @@ def prior(folder):
     app = client(folder, "Direct", [LEAF], "Shift(n)")
     for scalar, data, digest in [
         (True, cli("link", leaf.path, leaf.pin, app),
-         "90b515ef56c2477b82d2f69fbee84477eee41fe8e19253d8a177c52b73f98efb"),
+         "727079c8feefd792004532afc05bbcf25c7e9f55e00f5633605d76f09ed5c8a4"),
         (False, cli("package", *flags(leaf), app),
-         "f4ab36b9a32bb850f4e515e06303f612a907cf14a5895cd7b0c565868be00f46"),
+         "42602b4ec4aefee6eeee32021691e2f89359abe23166406ef5c89428223c8604"),
     ]:
         check(sha256(data).hexdigest() == digest, ("legacy executable", scalar))
         execute(folder, data, scalar, lambda n: n + 3)
