@@ -1,6 +1,6 @@
 # Assemble Give for Mac
 
-For a user, unpack **Give for Mac.zip**, keep the folder intact and open **Start.md**. Double-click **Check this Mac.command** for a temporary project and **Try the shop.command** to run the prebuilt native Console program. Copy **Shop builds/aot/GiveApp** alone to share the shop. **Compare prices.html** runs two locally compiled WebAssembly modules without a server. **Open Give.command** starts a private VS Code window if VS Code is in Applications.
+For a user, unpack **Give for Mac.zip**, keep the folder intact and open **Start.md**. Double-click **Check this Mac.command** for a temporary project and **Try the shop.command** to run the prebuilt native Console program. **Shop builds/aot/GiveApp** runs on its own. Include the [native notices](../Native.md#build-a-standalone-console-app) when sharing it. **Compare prices.html** runs two locally compiled WebAssembly modules without a server. **Open Give.command** starts a private VS Code window if VS Code is in Applications.
 
 ## Run a local Wasm build
 
@@ -28,6 +28,8 @@ node Experiments/OfflineKit/Workbench/browser-test.cjs --cil
 The browser test uses the page assembler and real compiler output, exercises the file picker and workers offline and compares the answers with the checked plans. The optional `--cil` check builds one isolated CIL consumer for the paired images. These checks run independently of the macOS packaging steps.
 
 ## Rebuild the preview
+
+Assembly checks the [kit notices](../README.md#licenses-and-notices) and the notices inside the VSIX before combining the two packages. The distribution also carries the editor host's `LICENSE.txt` and `ThirdPartyNotices.txt` in `editor/runtime`. Verification repeats these checks on the extracted ZIP.
 
 These commands are for maintainers on Apple silicon. Use Python 3.10 or later and matching, trusted inputs. Start with an extracted **Give Native** kit that includes the CIL, Native AOT and WebAssembly targets, Apple Command Line Tools or Xcode, the verified Give extension with bundled execution tools, and the matching Microsoft .NET 10 macOS arm64 distribution with ASP.NET Core. This assembler compiles the split shop and checks its system imports. It copies the runtime files and accepts a prebuilt extension. It doesn't download packages or install software.
 

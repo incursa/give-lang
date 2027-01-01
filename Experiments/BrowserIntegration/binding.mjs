@@ -5,6 +5,7 @@ import {readFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import {join, resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
+import {checkCompilerNotices} from '../BrowserWasm/notices.mjs';
 
 const [, , directory, browser, ...extra] = process.argv;
 if (!directory || (browser && browser !== '--browser') || extra.length)
@@ -181,6 +182,7 @@ async function exerciseBound({sequence, compileSource}) {
 }
 
 const bound = name => join(root, 'bound', name);
+checkCompilerNotices(bound('.'));
 const {createBoundCompiler} = await import(pathToFileURL(bound('binding.mjs')));
 const report = create(new WebAssembly.Module(readFileSync(bound('give-binding.wasm'))));
 const emit = create(compiler);

@@ -7,6 +7,7 @@ import {pathToFileURL} from "node:url";
 import {CompilerRefusal} from "./contract.mjs";
 import {bindCompiler, bindStandalone} from "./bind.mjs";
 import {compilerLimit, execute} from "./image.mjs";
+import {compilerNotices} from "./notices.mjs";
 
 async function pack(args) {
     const standalone = args[0] === "--standalone";
@@ -16,7 +17,7 @@ async function pack(args) {
     const dir = resolve(args[0]), output = resolve(args[1]);
     if (existsSync(output)) throw new Error("Choose a new bundle directory. The destination already exists.");
 
-    const files = new Map(), assets = {};
+    const files = new Map(compilerNotices), assets = {};
     const profile = standalone ? "standalone" : "values";
     const images = standalone ? ["give-compiler.wasm"] : ["compiler.wasm", "offset.wasm"];
     const adapters = standalone ? {"BrowserWasm.Standalone.mjs": "createStandaloneCompiler"} :

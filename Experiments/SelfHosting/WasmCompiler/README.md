@@ -61,6 +61,9 @@ Ordinary Give values and the emitted program keep their own size limits.
 There is no model interpreter or service in this page.
 
 To integrate the compiler in a worker, use these files from the same build.
+When distributing the compiler, include [LICENSE](../../../LICENSE),
+[NOTICE](../../../NOTICE) and the [Unicode notice](../../ConsolePortable/Unicode-LICENSE.txt).
+The [static packer](../../BrowserWasm/README.md) includes them in either profile.
 
 | File | Purpose |
 | --- | --- |
@@ -105,6 +108,7 @@ Try a missing operand or a checked overflow. An edit clears the old download.
 A dedicated worker handles the editor's source, with a 20 second preview
 budget. Use a browser with WebAssembly, Blob workers and gzip DecompressionStream.
 Open the generated page. [page.html](page.html) is its build template.
+Expand **Licenses and notices** to read the embedded texts without a network connection.
 
 To compile just one file, use a new destination. Node validates the module
 before publication. A refusal leaves the destination untouched.

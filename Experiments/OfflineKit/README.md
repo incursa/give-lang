@@ -59,6 +59,19 @@ The output carries one copy of the runtime. The compiler, developer commands,
 samples, editor and source are absent. Preserve the relative link to
 libexec/run when moving the folder.
 
+## Licenses and notices
+
+Give Mac and Give Native include the project [license](../../LICENSE)
+and [notice](../../NOTICE). The player inventory covers copies in `libexec`,
+the [Unicode notice](../ConsolePortable/Unicode-LICENSE.txt) and the matching
+.NET runtime's license and third-party notices. The bitset lesson carries
+[Anomaly's MIT notice](../../examples/bitset/LICENSE-Anomaly.txt).
+
+Give Native also carries the Native AOT runtime and compiler notices in
+`native-tools`. Keep the [app notices](Native.md#build-a-standalone-console-app)
+with a native executable you distribute. The [Workbench](Workbench/README.md)
+includes separate notices for the editor and its runtime.
+
 ## One editable library
 
 Follow the [split shop](Start.md#put-the-price-calculation-in-a-library).
@@ -228,6 +241,10 @@ The [former C backend](Tool/NativeC/) is preserved for reference. The
 active SDK, compiler, launcher and distribution exclude that backend.
 
 ## Rebuild and check as a maintainer
+
+Run `python3 -IB Experiments/OfflineKit/test_notices.py` on any platform
+to check the kit and player inventories against missing and stale notices.
+The Mac checks below also exercise the extracted archives and handoffs.
 
 These steps are for producing the kit from a disposable checkout. Use a
 Mac arm64 installation with Apple command-line tools, Python 3.10+ and the

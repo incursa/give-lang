@@ -9,6 +9,9 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 EXAMPLES = ("Assembly", "Queues", "Labels", "Seats", "Text", "Bitsets", "Chain", "Split", "Kiosk", "Units")
+PROJECT = ("LICENSE", "NOTICE")
+DOTNET = ("LICENSE.TXT", "THIRD-PARTY-NOTICES.TXT")
+PLAYER_NOTICES = (*PROJECT, *DOTNET, "Unicode-LICENSE.txt")
 
 
 def require(ok, message):
@@ -18,6 +21,39 @@ def require(ok, message):
 
 def digest(file):
     return hashlib.sha256(file.read_bytes()).hexdigest()
+
+
+def check_notice(file, source=None):
+    require(file.is_file() and not file.is_symlink() and file.read_bytes().strip(),
+            f"Missing or empty notice: {file}")
+    if source is not None:
+        require(digest(file) == digest(source), f"Notice differs from source: {file}")
+
+
+def check_player(lib):
+    for name in PROJECT:
+        check_notice(lib / name, HERE.parents[1] / name)
+    check_notice(lib / "Unicode-LICENSE.txt", HERE.parent / "ConsolePortable/Unicode-LICENSE.txt")
+    for name in DOTNET:
+        check_notice(lib / name)
+
+
+def check_notices(kit, *, native=False, workbench=False):
+    lib = kit / "libexec"
+    check_player(lib)
+    inventory = (lib / "player.sha256").read_text().splitlines()
+    for name in PLAYER_NOTICES:
+        require(inventory.count(f"{digest(lib / name)}  {name}") == 1,
+                f"Missing or stale player notice in player.sha256: {name}")
+    for name in PROJECT:
+        check_notice(kit / name, lib / name)
+    check_notice(kit / "Bitsets/LICENSE-Anomaly.txt", HERE.parents[1] / "examples/bitset/LICENSE-Anomaly.txt")
+    if native or workbench:
+        for name in (*DOTNET, "ILC-NOTICES.TXT"):
+            check_notice(kit / "native-tools" / name)
+    if workbench:
+        for name in ("LICENSE.txt", "ThirdPartyNotices.txt"):
+            check_notice(kit / "editor/runtime" / name)
 
 
 def assemble(published, runtime, target):
@@ -36,9 +72,13 @@ def assemble(published, runtime, target):
                 require(digest(file) == digest(dest), f"Two versions of {file.name}")
             else:
                 shutil.copy2(file, dest)
-    for name in ("LICENSE.TXT", "THIRD-PARTY-NOTICES.TXT"):
+    for name in DOTNET:
         shutil.copy2(runtime / name, lib / name)
-    names = sorted({file.name for file in player.iterdir()} | {"LICENSE.TXT", "THIRD-PARTY-NOTICES.TXT"})
+    # The checked player travels without the kit. Its inventory copies only libexec files.
+    for name in PROJECT:
+        shutil.copy2(HERE.parents[1] / name, target / name)
+        shutil.copy2(target / name, lib / name)
+    names = sorted({file.name for file in player.iterdir()} | set(PLAYER_NOTICES))
     require("Monad.Compiler.dll" not in names and "run" in names, "Unexpected player contents")
     (lib / "player.sha256").write_text("".join(f"{digest(lib / name)}  {name}\n" for name in names))
     native = [lib / name for name in ("give", "run", "createdump", "Monad.Library")] + sorted(lib.glob("*.dylib"))
@@ -120,6 +160,7 @@ def assemble(published, runtime, target):
     require({path.name for path in target.iterdir() if path.is_dir()} == {"libexec", *EXAMPLES},
             "Keep the portable and native examples in sync")
     shutil.copy2(HERE / "Start.md", target / "Start.md")
+    check_notices(target)
     print(f"PASS {len(native)} arm64 images, .NET {runtime.name}, {len(names)} player files")
 
 

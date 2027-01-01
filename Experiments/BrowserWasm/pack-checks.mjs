@@ -5,6 +5,7 @@ import {spawnSync} from "node:child_process";
 import {copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync} from "node:fs";
 import {join, resolve} from "node:path";
 import {fileURLToPath} from "node:url";
+import {checkCompilerNotices} from "./notices.mjs";
 
 if (process.argv.length < 3 || process.argv.length > 4)
     throw new Error("Usage: node pack-checks.mjs <compiler check directory> [standalone directory]");
@@ -49,4 +50,13 @@ writeFileSync(join(output, "existing.txt"), "existing");
 refuse([values], /already exists/);
 assert.deepEqual(readdirSync(output), ["existing.txt"]);
 assert.equal(readFileSync(join(output, "existing.txt"), "utf8"), "existing");
+for (const [profile, args] of [["values", [values]], ["standalone", ["--standalone", single]]]) {
+    const bundle = join(work, profile);
+    const run = spawnSync(process.execPath, [pack, ...args, bundle], {encoding: "utf8", windowsHide: true, timeout: 60000});
+    assert.ifError(run.error);
+    assert.equal(run.status, 0, run.stderr || run.stdout);
+    checkCompilerNotices(bundle);
+    writeFileSync(join(bundle, "Unicode-LICENSE.txt"), "truncated");
+    assert.throws(() => checkCompilerNotices(bundle), /changed compiler notice: Unicode-LICENSE/);
+}
 console.log("PASS compiler selection, missing artifacts, mixed entries and destination preservation");

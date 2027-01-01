@@ -47,6 +47,7 @@ def run(command, **opts):
         raise RuntimeError(f"{command[0]} exited with {exc.returncode}. {reason.strip()}") from exc
 
 def validate_kit(kit, editor, vsix, expected):
+    runpy.run_path(str(editor.parent / "OfflineKit/assemble.py"))["check_notices"](kit, native=True)
     check(file_hash(vsix) == expected, "Use the reviewed offline VSIX for this build")
     with ZipFile(vsix) as archive:
         names = archive.namelist()
@@ -54,6 +55,7 @@ def validate_kit(kit, editor, vsix, expected):
                 and "\\" not in n for n in names), "Unexpected VSIX member")
         for item in archive.infolist():
             check((item.external_attr >> 16) & 0o170000 != 0o120000, "Unexpected linked VSIX member")
+        runpy.run_path(str(editor / "vsix_notices.py"))["verify"](archive)
         meta = json.loads(archive.read("extension/package.json"))
         check(meta["name"] == "monadsharp-research" and meta["publisher"] == "incursa"
               and re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", meta["version"]), "Incompatible extension")
@@ -258,6 +260,7 @@ def main():
         launcher = replace((ASSETS / "Open Give.command.in").read_text(), SHA256=file_hash(vsix), VERSION=extension)
         save(kit / "Open Give.command", launcher, True)
         version = add_host(kit, args.dotnet.resolve())
+        runpy.run_path(str(editor.parent / "OfflineKit/assemble.py"))["check_notices"](kit, workbench=True)
         api = browser(kit, stage)
         guides(kit, editor, version, vsix, api)
         shop(kit, stage)

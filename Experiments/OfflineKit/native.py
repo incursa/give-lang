@@ -3,7 +3,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
-from assemble import EXAMPLES, require
+from assemble import EXAMPLES, PROJECT, check_notices, require
 
 HERE = Path(__file__).resolve().parent
 VERSION = "10.0.1"
@@ -14,6 +14,7 @@ STATIC = ("libSystem.Native.a libSystem.IO.Compression.Native.a libSystem.Net.Se
 
 
 def prepare(kit, obj, packages, output, console_obj):
+    check_notices(kit)
     runtime = packages / "microsoft.netcore.app.runtime.nativeaot.osx-arm64" / VERSION
     rid = runtime / "runtimes/osx-arm64"
     compiler = packages / "runtime.osx-arm64.microsoft.dotnet.ilcompiler" / VERSION
@@ -24,7 +25,8 @@ def prepare(kit, obj, packages, output, console_obj):
     for flag in ("--targetos:osx", "--targetarch:arm64", "--parallelism:1", "--feature:System.Globalization.Invariant=true"):
         require(flag in profile, f"Missing {flag}")
     shutil.copytree(kit / "libexec", output / "libexec")
-    shutil.copy2(kit / "give", output / "give")
+    for name in ("give", *PROJECT):
+        shutil.copy2(kit / name, output / name)
     for example in EXAMPLES:
         shutil.copytree(kit / example, output / example)
     tools = output / "native-tools"
@@ -74,6 +76,7 @@ def prepare(kit, obj, packages, output, console_obj):
         for line in subprocess.check_output(["otool", "-L", image], text=True).splitlines()[1:]:
             dep = line.split()[0]
             require(dep.startswith(("/System/Library/", "/usr/lib/")) or dep == "@rpath/" + name, dep)
+    # This pinned runtime and ILCompiler share the .NET MIT license.
     shutil.copy2(runtime / "LICENSE.TXT", tools)
     shutil.copy2(runtime / "THIRD-PARTY-NOTICES.TXT", tools)
     shutil.copy2(compiler / "THIRD-PARTY-NOTICES.TXT", tools / "ILC-NOTICES.TXT")
@@ -81,6 +84,7 @@ def prepare(kit, obj, packages, output, console_obj):
     (output / "Start.md").write_text("For optional single-file output, see [Native.md](Native.md).\n\n" +
         (kit / "Start.md").read_text().replace("**Give Mac**", "**Give Native**")
         .replace("This kit doesn't install or run a native\nlinker.", "Only the optional native command uses Apple Command Line Tools."))
+    check_notices(output, native=True)
 
 
 if __name__ == "__main__":

@@ -49,6 +49,8 @@ node "$tools/browser-compiler.mjs" '/path/to/chromium' $dest $page
 On Windows, set `GIVE_COMPILER_TEST_ROOT` to a short existing local directory
 if the temporary drive is slow or the extracted archive would exceed the
 path limit. This only changes where the packaging tests create fixtures.
+Set `GIVE_COMPILER_TEST_SHELL` to the PowerShell executable to test a
+specific installation, such as `pwsh` on Windows.
 
 To verify the direct API against every case from the same producer run,
 pass its evidence directory as the last argument. This requires a package
@@ -81,15 +83,21 @@ A passing result establishes agreement for the supplied cases.
 To hand off a ZIP instead of a folder, pass `-Archive` with a new filename.
 The archive has the same files at the same relative paths. Extract it
 to a new directory and run the same checker against the original page.
-Use the packaging sources that built the ZIP. The checker also compares
-the shipped ES module with that checkout's `compiler.mjs`.
+Use the packaging sources that built the ZIP. The checker compares
+the shipped ES module and all three notice files with that checkout.
+
+Keep `LICENSE`, `NOTICE` and `Unicode-LICENSE.txt` beside `compiler.json`
+in every distribution. These files cover the compiler, including its
+embedded Unicode data. They do not change the executable URLs or digests.
+The [offline page](#use-the-compiler-offline) embeds the same texts under
+**Licenses and notices** so it can travel alone.
 
 ```powershell
 & "$tools/PackCompiler.ps1" -Page $page -BrowserArtifacts $artifacts -Archive "$dest.zip"
 ```
 
 Omit `-BrowserArtifacts` and leave `GIVE_BROWSER_ARTIFACTS` unset for a
-three-file worker-only package. This also accepts a trusted page from the
+worker-only package. This also accepts a trusted page from the
 older adapter. With `-BrowserArtifacts` the worker's entry point selects
 one runtime from the build directory. It never falls back to a different
 compiler if a file is missing. A mismatched host, changed image or adapter
@@ -106,7 +114,7 @@ drivers, models and test outputs out of the served folder.
 
 To repackage offline, use the original trusted HTML with the extracted
 runtime directory as `-BrowserArtifacts`. The same packager and ZIP
-implementation can reproduce the archive without the compiler checkout.
+implementation can reproduce the archive with the same client and notices.
 The runtime files alone can't supply the original worker.
 
 ```powershell

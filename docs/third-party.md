@@ -32,6 +32,27 @@ representation of the values they process.
 | [Bitset intersection](../examples/bitset/README.md) | The example follows Anomaly's BVR-41 workload. Keep the [MIT notice](../examples/bitset/LICENSE-Anomaly.txt) with the example. |
 | [Duplicate file grouping](../Benchmarks/Fclones/README.md) | The benchmark implements a subset of fclones. The guide identifies the upstream revision and links to the [MIT notice](../Benchmarks/Fclones/LICENSE.fclones). |
 
+## Editor artwork
+
+The [editor icon](../Experiments/Editor/client/icon.png) is Incursa’s original
+128 px Rio package icon, used unchanged to identify the publisher. The
+[Apache license](../LICENSE) covers the original code. Section 6 limits
+the use of trademarks. Ask Incursa before using the mark to brand another
+product.
+
+## What goes in a package
+
+Keep the root license and notice with Give. Check the distribution itself,
+including copies inside nested packages. A link to the source checkout alone
+doesn't give an offline recipient the texts.
+
+| Distribution | Additional material and checks |
+| --- | --- |
+| [Editor extension](../Experiments/Editor/README.md) | The [VSIX check](../Experiments/Editor/vsix_notices.py) reads the manifest, license, notice, icon, both Unicode copies and the notices belonging to each bundled npm dependency. |
+| [Browser compiler](../Experiments/BrowserWasm/README.md) and [playground](../Experiments/PlaygroundPackage/README.md) | Keep the Unicode notice with the compiler. The self-contained compiler page includes the texts in the HTML. |
+| [Offline kits](../Experiments/OfflineKit/README.md) | Keep the .NET distribution notices, Unicode notice and the bitset example's MIT notice. The native compiler and Workbench add notices for their own toolchains. |
+| [Preview](../Experiments/Preview/README.md) and [C# samples](../Experiments/Interop/README.md) | Include the Unicode notice with the runtime. The standalone conversation page includes the project terms. |
+
 ## Additional inputs
 
 The [editor client](../Experiments/Editor/client/package-lock.json) and

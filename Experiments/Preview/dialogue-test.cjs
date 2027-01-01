@@ -1,5 +1,6 @@
 "use strict";
 const assert = require("node:assert/strict");
+const { readFileSync } = require("node:fs");
 const { resolve } = require("node:path");
 const { pathToFileURL } = require("node:url");
 const { chromium } = require("playwright");
@@ -48,8 +49,11 @@ async function test(browser) {
     await hold.uncheck();
     await page.getByText("Hello, 🌱 <b>Jo</b> from Montréal", {exact:true}).waitFor();
     assert.doesNotMatch(await page.locator("#log").textContent(), /discard this/);
-    await page.locator("summary").click();
-    assert.match(await page.locator("pre").innerText(), /ReadLine\(stream\)/);
+    await page.getByText("View source", {exact:true}).click();
+    assert.match(await page.locator("details:not(#notices) pre").innerText(), /ReadLine\(stream\)/);
+    await page.getByText("License and notices", {exact:true}).click();
+    assert.deepEqual(await page.locator("#notices pre").allTextContents(),
+        ["LICENSE", "NOTICE"].map(name => readFileSync(resolve(__dirname, "../..", name), "utf8").replaceAll("\r\n", "\n")));
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     assert.deepEqual(errors, []);
     console.log("PASS offline conversation, terminal order, lookup hold, restart, literal Unicode and mobile source");

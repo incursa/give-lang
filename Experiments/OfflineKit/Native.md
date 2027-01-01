@@ -22,7 +22,7 @@ files. Use `cil,wasm` with `compile` or `compile-plan` to get a numeric
 DLL, a Wasm module and a joint `api.json`. Console takes one target per
 invocation.
 
-## Send a Console app as one file
+## Build a standalone Console app
 
 Run the following from your starter folder. Building an AOT app needs
 Apple Command Line Tools or Xcode. The recipient needs no SDK, Give
@@ -32,6 +32,20 @@ installation or .NET installation.
 "$GIVE" compile --target aot Hello.gv Greeting
 ./Greeting/GiveApp
 ```
+
+The executable runs on its own. When sharing the app, include the Give,
+Unicode and .NET Native AOT notices in the accompanying documentation.
+For example, run this from the same folder and send the entire Greeting
+folder. The two .NET files come from the native profile used for this build.
+
+```sh
+kit=$(dirname "$GIVE")
+mkdir Greeting/notices
+cp "$kit/LICENSE" "$kit/NOTICE" "$kit/libexec/Unicode-LICENSE.txt" Greeting/notices/
+cp "$kit/native-tools/LICENSE.TXT" "$kit/native-tools/THIRD-PARTY-NOTICES.TXT" Greeting/notices/
+```
+
+The kit also includes `native-tools/ILC-NOTICES.TXT` for the compiler itself.
 
 Now copy a two-file shop into your own folder. Keep each adjacent project
 and test file. You can edit the price and run the saved tests yourself.

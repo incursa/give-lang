@@ -29,7 +29,9 @@ def check_workbench(vsix, scratch):
     examples = KIT["workbench_examples"]()
     base = {"Give.vsix", "Give.vsix.sha256", "open_folder.py", "Open Give.command",
             "Start.md", "Inventory.md", "README.md", "Verification.md"}
-    assert len(files) == 29 and set(files) == base | examples.keys()
+    assert len(files) == 31 and set(files) == base | examples.keys() | {"LICENSE", "NOTICE"}
+    for name in ("LICENSE", "NOTICE"):
+        assert files[name][1] == (EDITOR.parents[1] / name).read_bytes()
     assert {p.name for p in kit.iterdir() if p.is_dir()} == {"Inventory", "Picking"}
     assert all(mode == (0o755 if name == "Open Give.command" else 0o644) for name, (mode, _) in files.items())
     assert files["Give.vsix"][1] == vsix.read_bytes() and files["Give.vsix.sha256"][1] == (digest + "\n").encode()
@@ -117,7 +119,9 @@ def check(vsix, scratch):
     source.rename(kit)
     launcher = kit / "Open Give.command"
     assert {p.name for p in kit.iterdir()} == {
-        "Give.vsix", "Give.vsix.sha256", "open_folder.py", launcher.name, "Start.md"}
+        "Give.vsix", "Give.vsix.sha256", "open_folder.py", launcher.name, "Start.md", "LICENSE", "NOTICE"}
+    for name in ("LICENSE", "NOTICE"):
+        assert (kit / name).read_bytes() == (EDITOR.parents[1] / name).read_bytes()
     guide = (kit / "Start.md").read_text(encoding="utf-8")
     assert guide.count("```gv\n") == 2 and "## Use the checkout task" not in guide
     assert "Give: Test Bound Cases" in guide and "Bench.gv.tests.json" in guide

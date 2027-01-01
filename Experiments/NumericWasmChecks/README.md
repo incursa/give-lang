@@ -137,6 +137,9 @@ existing contracts.
 
 Serve the compiler as `application/wasm` beside
 [`BrowserWasm.Standalone.mjs`](../Library/BrowserWasm.Standalone.mjs).
+For distribution, keep [LICENSE](../../LICENSE), [NOTICE](../../NOTICE) and
+the [Unicode notice](../ConsolePortable/Unicode-LICENSE.txt) with the compiler,
+or use the [static bundle packer](../BrowserWasm/README.md).
 Use a trusted compiler build. The adapter takes care of the byte window
 and copies the result for each call.
 

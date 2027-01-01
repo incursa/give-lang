@@ -3,12 +3,14 @@ import {execFileSync} from 'node:child_process';
 import {copyFileSync, mkdirSync} from 'node:fs';
 import {dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {writeCompilerNotices} from '../BrowserWasm/notices.mjs';
 
 if (process.argv.length !== 3) throw new Error('Supply the prepared integration directory.');
 const here = dirname(fileURLToPath(import.meta.url));
 const output = resolve(process.argv[2]);
 const target = join(output, 'standalone');
 mkdirSync(target);
+writeCompilerNotices(target);
 execFileSync(process.execPath, [
     join(here, '../NumericWasmChecks/compile-browser.mjs'),
     '--package', join(output, 'compiler.json'), join(target, 'give-compiler.wasm')

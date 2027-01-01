@@ -11,6 +11,11 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 HERE = Path(__file__).resolve().parent
 SCRATCH = HERE.parents[1] / "tmp"
+NOTICES = {
+    "LICENSE": HERE.parents[1] / "LICENSE",
+    "NOTICE": HERE.parents[1] / "NOTICE",
+    "Unicode-LICENSE.txt": HERE.parent / "ConsolePortable/Unicode-LICENSE.txt",
+}
 GUIDE = """# Shipping · MonadSharp from C#
 
 Run from this folder with the .NET 10 SDK.
@@ -83,13 +88,18 @@ def build(folder, quotes):
         files["lib/" + name] = (out / name).read_bytes()
     for name in (project, *sources):
         files[assembly + "/" + name] = (root / assembly / name).read_bytes()
-    files["README.md"] = (QUOTES_GUIDE if quotes else GUIDE).encode()
+    guide = QUOTES_GUIDE if quotes else GUIDE
+    files["README.md"] = (guide + "\nKeep `LICENSE`, `NOTICE` and `Unicode-LICENSE.txt` with `lib/Monad.Runtime.dll`.\n").encode()
+    files.update({name: source.read_bytes() for name, source in NOTICES.items()})
     archive = folder / (assembly + ".zip")
     with ZipFile(archive, "w") as package:
         for name, data in sorted(files.items()):
             package.writestr(ZipInfo(name), data, compress_type=ZIP_DEFLATED)
     sample = folder / "standalone sample"
     with ZipFile(archive) as package:
+        for name, source in NOTICES.items():
+            if package.namelist().count(name) != 1 or package.read(name) != source.read_bytes():
+                raise ValueError(f"Missing or incorrect {assembly} notice: {name}")
         package.extractall(sample)
     subprocess.run(["dotnet", "run", "-c", "Release"], cwd=sample, check=True)
     output = SCRATCH / archive.name

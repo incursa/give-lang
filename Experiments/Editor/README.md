@@ -404,8 +404,16 @@ node Experiments/Editor/tests/debugAdapter.cjs "$host"
 python3 -B Experiments/DebugChecks/verify.py "$host"
 sh Experiments/Editor/tests/host.sh
 cd Experiments/Editor/client
-npx --yes @vscode/vsce@4.1.1 package --allow-missing-repository --skip-license --no-rewrite-relative-links --out ../monadsharp-research.vsix
+npx --yes @vscode/vsce@4.1.1 package --no-rewrite-relative-links --out ../monadsharp-research.vsix
+python3 -IB ../vsix_notices.py ../monadsharp-research.vsix
 ```
+
+Packaging copies the project license and notice from the repository root.
+The [archive check](vsix_notices.py) verifies the manifest license, project
+and Unicode notices, the publisher icon and the license files of the locked
+npm dependencies. Run it before sharing a VSIX or building a folder kit.
+Review the upstream files and update the expected notices when changing a
+dependency. See [third-party sources](../../docs/third-party.md).
 
 The [Give 101 inventory](../LanguageBreadth/Give101.md#editor-coverage) lists the editing boundaries. After building, run `sh Experiments/Editor/tests/host.sh --give101` for the focused editor, console and [two-stage debugger](DEBUGGING.md#follow-a-constant-into-the-running-program) walkthrough in a disposable profile. The full host suite includes those checks. The optional macOS command below uses the TextMate and Oniguruma engines shipped with VS Code. It tokenizes the lesson files without opening the editor.
 

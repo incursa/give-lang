@@ -1,5 +1,11 @@
 # MonadSharp Research
 
+The extension contains Give code under Apache 2.0. See `LICENSE.txt` and
+`NOTICE.txt` in the extension directory, the Unicode notices in `server` and
+`server/tools`, and the licenses and notices in each bundled npm package.
+The Incursa Rio icon identifies the publisher. The license does not grant
+general permission to use Incursa’s marks.
+
 If you launched the private folder kit, follow its `Inventory.md` or `Start.md`. Open your saved caller and all its editable libraries. Choose **Give: Bind Library Consumer**, select those documents, then choose **Give: Run With Input** on the caller. Type an integer and press Enter. **Give: Test Bound Cases** checks a saved suite against the same package. Both commands accept 1–15 library files. Debugging a POST or replaying a scalar input needs one compatible library. **Output → Give** distinguishes the package from the optional scalar plan.
 
 For a checkout, open the repository root as a trusted local folder. Open `examples/learn/Hello.gv` and choose **Give: Run Give**. Look for the greeting and exit status in **Output → Give**.

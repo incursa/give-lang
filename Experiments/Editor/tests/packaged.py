@@ -20,6 +20,7 @@ def verify(folder, file, timeout, trusted):
     checkout = fixture["copy_checkout"](folder / "workspace")
     (checkout / "tmp").mkdir()
     with zipfile.ZipFile(file) as archive:
+        runpy.run_path(str(HERE.parent / "vsix_notices.py"))["verify"](archive)
         archive.extractall(folder / "unpacked")
     installed = folder / "unpacked/extension"
     if not fixture["SPEC"]["matches"](installed):

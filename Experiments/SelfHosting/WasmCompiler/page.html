@@ -38,6 +38,7 @@ output.issue {font:600 18px/1.45 system-ui;color:#9b3927}
 details {margin-top:24px;font-size:14px}
 summary {font-weight:600}
 details p {max-width:86ch;margin-bottom:8px}
+details pre {white-space:pre-wrap;overflow-wrap:anywhere}
 @media(max-width:780px){.grid{grid-template-columns:1fr}main{padding:24px 14px}textarea{min-height:360px;font-size:14px}}
 </style>
 </head>
@@ -74,6 +75,7 @@ The generated program is a separate import-free Wasm module. No source is sent t
 conditionals, counted loops and Unicode text. Return a value on every path.
 The experiment reports the first rejection as a UTF-16 offset.</p>
 </details>
+<!-- GIVE_NOTICES -->
 </main>
 <script id="worker" type="text/plain">
 /* GIVE_RUNTIME */

@@ -1,5 +1,9 @@
 # MonadSharp preview
 
+Keep `LICENSE`, `NOTICE` and `Unicode-LICENSE.txt` with the .NET tools and runtime.
+Publishing the Host project copies them to the output folder. The standalone
+conversation page has its own **License and notices** section.
+
 ## Explore a computation without executing it
 
 Open **Plans/Latency.html** and follow the transform back to its guard, or open **Plans/Cursors.html** and follow the two groups required by Snapshot. **Plans/Dialogue.html** shows why a read can still be required when its result is unused. Each page works offline. Its adjacent inspection JSON contains the full source snapshots.

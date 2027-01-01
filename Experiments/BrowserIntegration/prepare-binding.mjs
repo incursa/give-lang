@@ -3,6 +3,7 @@ import {execFileSync} from 'node:child_process';
 import {copyFileSync, mkdirSync, writeFileSync} from 'node:fs';
 import {dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {writeCompilerNotices} from '../BrowserWasm/notices.mjs';
 
 if (process.argv.length !== 3) throw new Error('Supply the prepared integration directory.');
 const here = dirname(fileURLToPath(import.meta.url));
@@ -46,6 +47,7 @@ writeFileSync(join(output, 'binder.wasm'), probe, {flag: 'wx'});
 const reports = emit('reports', binding + 'BrowserBinding.gv',
     'Frontend.Binding.BindingReport', 'Frontend.Binding.BindingOffset');
 mkdirSync(bound);
+writeCompilerNotices(bound);
 writeFileSync(join(bound, 'give-binding.wasm'), reports, {flag: 'wx'});
 for (const name of ['give-compiler.wasm', 'BrowserWasm.Standalone.mjs', 'playground.mjs',
     'compilerBackend.mjs', 'compilerDiagnostics.mjs'])

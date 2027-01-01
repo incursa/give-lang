@@ -4,6 +4,7 @@ import {execFileSync} from 'node:child_process';
 import {copyFileSync, mkdirSync, writeFileSync} from 'node:fs';
 import {dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {writeCompilerNotices} from '../BrowserWasm/notices.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '../..');
@@ -38,6 +39,7 @@ function emit(entry) {
 const compiler = emit('Browser.main');
 const offset = emit('Playground.ErrorOffset');
 mkdirSync(bundle);
+writeCompilerNotices(bundle);
 writeFileSync(join(bundle, 'compiler.wasm'), compiler, {flag: 'wx'});
 writeFileSync(join(bundle, 'offset.wasm'), offset, {flag: 'wx'});
 copyFileSync(join(here, '../Library/BrowserWasm.mjs'), join(bundle, 'BrowserWasm.mjs'));

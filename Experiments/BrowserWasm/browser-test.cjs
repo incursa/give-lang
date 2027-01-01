@@ -27,7 +27,7 @@ const assets = ["backend.mjs", "backend.d.mts", "worker.mjs", "contract.mjs", "i
     "assets.mjs", ...standalone ? ["BrowserWasm.Standalone.mjs", "give-compiler.wasm"] :
         ["compiler.mjs", "BrowserWasm.mjs", "compiler.wasm", "offset.wasm"]];
 const damaged = standalone ? "give-compiler.wasm" : "offset.wasm";
-assert.deepEqual(readdirSync(directory).sort(), assets.sort());
+assert.deepEqual(readdirSync(directory).sort(), [...assets, "LICENSE", "NOTICE", "Unicode-LICENSE.txt"].sort());
 for (const name of assets) files.set("bundle/" + name, readFileSync(join(directory, name)));
 if (engineFile) {
     const engine = stripTypeScriptTypes(readFileSync(engineFile, "utf8"));

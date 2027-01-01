@@ -113,6 +113,7 @@ def verify(payload):
     # Use one read of the exact archive we will distribute. Compare the
     # client and server too, since the tool stamp covers the tools only.
     with zipfile.ZipFile(BytesIO(payload)) as archive:
+        runpy.run_path(str(EDITOR / "vsix_notices.py"))["verify"](archive)
         seen = set()
         for item in archive.infolist():
             if not item.filename.startswith("extension/"):
@@ -133,6 +134,8 @@ def build(archive, destination, *, workbench=False):
     if destination.exists() or destination.is_symlink():
         raise FileExistsError(f"Choose a new directory. {destination} already exists.")
     files = workbench_examples() if workbench else {}
+    for name in ("LICENSE", "NOTICE"):
+        files[name] = (EDITOR.parents[1] / name).read_bytes()
     payload = archive.read_bytes()
     stamp = verify(payload)
     digest = sha256(payload).hexdigest()

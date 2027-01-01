@@ -12,6 +12,11 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 HERE = Path(__file__).resolve().parent
 EXP = HERE.parent
 TEMP = EXP.parent / "tmp"
+NOTICES = {
+    "LICENSE": EXP.parent / "LICENSE",
+    "NOTICE": EXP.parent / "NOTICE",
+    "Unicode-LICENSE.txt": EXP / "ConsolePortable/Unicode-LICENSE.txt",
+}
 
 
 def run(directory, *command, expect=0, stdin=None):
@@ -27,7 +32,7 @@ def check(condition, message):
 
 
 def pack(work):
-    payload = {}
+    payload = NOTICES.copy()
     for project, name in (("Library", "Monad.Library"), ("ClrDiscovery", "Monad.ClrDiscovery"),
                           ("Adapters/Generator", "Generator"), ("PlanRunner", "PlanRunner"),
                           ("PlanWasm", "Monad.PlanWasm")):
@@ -38,7 +43,7 @@ def pack(work):
             "-p:IncludeSourceRevisionInInformationalVersion=false", "-p:EnableSourceControlManagerQueries=false")
         for file in (name + ".dll", name + ".deps.json", name + ".runtimeconfig.json"):
             payload["Tools/" + file] = out / file
-    for file in ("Monad.Compiler.dll", "Monad.Computation.dll", "Monad.Runtime.dll"):
+    for file in ("Monad.Compiler.dll", "Monad.Computation.dll", "Monad.MapExecution.dll", "Monad.Runtime.dll"):
         payload["Tools/" + file] = work / "Library" / file
     payload["Tools/MonadSharp.targets"] = EXP / "BuildIntegration/MonadSharp.targets"
     payload["Host/Preview.csproj"] = HERE / "Preview.csproj"
@@ -84,6 +89,9 @@ def pack(work):
         payload["Plans/" + data.name] = data
         payload["Plans/" + page_path.name] = page_path
     page = (HERE / "Dialogue.html").read_text(encoding="utf8")
+    # Conversation.html also ships on its own, without the .NET runtime or ZIP.
+    for name in ("LICENSE", "NOTICE"):
+        page = page.replace(f"__{name}__", html.escape(NOTICES[name].read_text(encoding="utf8")))
     page = page.replace("__TEXT__", (EXP / "Text/browser.js").read_text(encoding="utf8"))
     page = page.replace("__HOST__", (EXP / "PlanBrowser/browser.js").read_text(encoding="utf8"))
     page = page.replace("__PLAN__", plan.read_text(encoding="utf8").replace("<", r"\u003c"))
@@ -119,6 +127,9 @@ def pack(work):
 def verify(archive, work):
     sample = work / "unpacked preview"
     with ZipFile(archive) as package:
+        for name, source in NOTICES.items():
+            check(package.namelist().count(name) == 1 and package.read(name) == source.read_bytes(),
+                  f"Missing or incorrect preview notice: {name}")
         package.extractall(sample)
     project = ("dotnet", "run", "-c", "Release", "--project", "Host")
     check("14475 cents" in run(sample, *project), "Default batch failed")
@@ -206,6 +217,8 @@ def verify(archive, work):
     rule.write_bytes(original)
     target = work / "standalone"
     run(sample, "dotnet", "publish", "-c", "Release", "Host", "-o", target)
+    for name, source in NOTICES.items():
+        check((target / name).read_bytes() == source.read_bytes(), f"Incorrect published notice: {name}")
     check(not list(target.glob("Monad.Compiler*")), "Compiler leaked into deployed app")
     check((target / "Grocery.dll").read_bytes() == (sample / "Compiled/Grocery.dll").read_bytes(),
           "Rebuilt library differs from included DLL")

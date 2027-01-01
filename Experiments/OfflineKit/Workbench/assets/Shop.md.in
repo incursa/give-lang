@@ -86,6 +86,6 @@ printf '13\n' | ./Counter/GiveApp
 printf '13\n' | ./Revised/GiveApp
 ```
 
-Expect 160 and 180 cents respectively. Copy **Revised/GiveApp** to share the changed price.
+Expect 160 and 180 cents respectively. Share **Revised/GiveApp** with the [native app notices](Native.md#build-a-standalone-console-app).
 
 The largest successful quantity changes too. At 90 cents a sheet, `286331148` gives `2147483610`. One more label needs another sheet and overflows. Either update your expectations deliberately or restore the original price to pass the supplied tests.

@@ -4,6 +4,11 @@
   "description": "Write MonadSharp with IntelliSense, follow data dependencies and step through compiled apps.",
   "version": "0.14.40",
   "publisher": "incursa",
+  "license": "Apache-2.0",
+  "repository": "https://github.com/incursa/give-lang.git",
+  "scripts": {
+    "vscode:prepublish": "node ../stage_notices.cjs"
+  },
   "icon": "icon.png",
   "private": true,
   "engines": { "vscode": "^1.85.0" },

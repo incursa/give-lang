@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, writeFileSync} from 'node:fs';
+import {cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, unlinkSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {basename, dirname, join, resolve} from 'node:path';
 import {test} from 'node:test';
@@ -12,10 +12,16 @@ import {compileAndRun} from './compiler.mjs';
 const here = dirname(fileURLToPath(import.meta.url));
 const page = process.env.GIVE_COMPILER_PAGE;
 const scratch = process.env.GIVE_COMPILER_TEST_ROOT || tmpdir();
+const shell = process.env.GIVE_COMPILER_TEST_SHELL || (process.platform === 'win32' ? 'powershell.exe' : 'pwsh');
 const artifacts = process.env.GIVE_BROWSER_ARTIFACTS;
 if (!page) throw new Error('Set GIVE_COMPILER_PAGE to the trusted offline page from check.ps1 -Page.');
 const read = path => readFileSync(path, 'utf8');
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
+
+function checkNotices(folder) {
+    for (const source of ['../../LICENSE', '../../NOTICE', '../ConsolePortable/Unicode-LICENSE.txt'])
+        assert.deepEqual(readFileSync(join(folder, basename(source))), readFileSync(join(here, source)));
+}
 
 const standalone = read(page).includes('return createStandaloneCompiler(');
 const runtime = standalone ? 'standaloneWasm' : 'browserWasm';
@@ -23,7 +29,6 @@ const names = standalone ? ['BrowserWasm.Standalone.mjs', 'give-compiler.wasm', 
     ['BrowserWasm.mjs', 'compiler.mjs', 'compiler.wasm', 'offset.wasm', 'playground.mjs'];
 
 function pack(input, out, refusal, option = '-Destination', source) {
-    const shell = process.platform === 'win32' ? 'powershell.exe' : 'pwsh';
     const result = spawnSync(shell, ['-NoProfile', '-NonInteractive', '-File', join(here, 'PackCompiler.ps1'),
         '-Page', resolve(input), option, out, ...(source ? ['-BrowserArtifacts', resolve(source)] : [])], {cwd:dirname(out), encoding:'utf8', windowsHide:true});
     assert.ifError(result.error);
@@ -37,6 +42,7 @@ test('the delivered worker matches the script embedded in the offline page', asy
     const root = mkdtempSync(join(scratch, 'Give compiler '));
     const out = join(root, 'compiler files');
     pack(page, out);
+    checkNotices(out);
     const manifest = JSON.parse(read(join(out, 'compiler.json')));
     const worker = read(join(out, manifest.worker));
     assert.equal(manifest.schema, 'give.playground.compiler.v1');
@@ -74,6 +80,14 @@ test('the delivered worker matches the script embedded in the offline page', asy
         writeFileSync(client, original + ' ');
         await assert.rejects(verify, /module digest/);
         writeFileSync(client, original);
+        const notice = join(copy, 'NOTICE');
+        unlinkSync(notice);
+        await assert.rejects(verify, /missing or changed compiler notice: NOTICE/i);
+        cpSync(join(out, 'NOTICE'), notice);
+        const unicode = join(copy, 'Unicode-LICENSE.txt');
+        writeFileSync(unicode, 'truncated');
+        await assert.rejects(verify, /changed compiler notice: Unicode-LICENSE/i);
+        cpSync(join(out, 'Unicode-LICENSE.txt'), unicode);
         writeFileSync(join(dirname(file), 'debug.txt'), '');
         await assert.rejects(verify, /debug\.txt/);
     });
@@ -115,7 +129,6 @@ test('the ZIP reopens as the same static package and rejects replacement', async
     assert.equal(hash(readFileSync(repeat)), first, 'ZIP changed with its filename');
     archive(file, /already exists/i);
     assert.equal(hash(readFileSync(file)), first);
-    const shell = process.platform === 'win32' ? 'powershell.exe' : 'pwsh';
     const extract = spawnSync(shell, ['-NoProfile', '-NonInteractive', '-Command',
         "$ErrorActionPreference = 'Stop'; Add-Type -AssemblyName System.IO.Compression.FileSystem; " +
         "[IO.Compression.ZipFile]::ExtractToDirectory($env:GIVE_TEST_ZIP, $env:GIVE_TEST_EXTRACT)"],
@@ -125,6 +138,7 @@ test('the ZIP reopens as the same static package and rejects replacement', async
     assert.equal(extract.status, 0, extract.stdout + extract.stderr);
     assert.deepEqual(readdirSync(root).sort(), ['compiler kit.zip', 'repeat.zip', 'unpacked']);
     await checkCompiler(join(root, 'unpacked'), page);
+    checkNotices(join(root, 'unpacked'));
     const info = JSON.parse(read(join(root, 'unpacked', 'compiler.json')));
     assert.equal(Boolean(info.browserWasm), Boolean(artifacts && !standalone));
     assert.equal(Boolean(info.standaloneWasm), Boolean(artifacts && standalone));

@@ -49,11 +49,17 @@ To learn the syntax, [price a day pass and validate an invoice](Write%20Give.md)
 
 ## Send someone the result
 
-| Goal | Command from the project folder | Send |
+The table lists what runs. Keep the [applicable notices](CLI.md#share-a-build)
+with your distribution. For a native app, follow the
+[copying instructions](Native.md#build-a-standalone-console-app).
+The editor extension includes its own notices. The editor's .NET host
+includes `LICENSE.txt` and `ThirdPartyNotices.txt` in `editor/runtime`.
+
+| Goal | Command from the project folder | Files to run |
 | --- | --- | --- |
 | Run the greeting on another Apple silicon Mac | `"$GIVE" build Hello.gv Greeting` | The whole Greeting folder. Use `./Greeting/run`. |
-| Send the greeting as one file | `"$GIVE" compile --target aot Hello.gv Hello` | Just Hello/GiveApp. The native program uses macOS system services. |
-| Make a standalone native converter | `"$GIVE" compile --target aot --source Length.gv Bench.gv Convert` | Just Convert/GiveApp. Try `printf '12\n' \| ./Convert/GiveApp` for `0,3048`. |
+| Build a native greeting | `"$GIVE" compile --target aot Hello.gv Hello` | Hello/GiveApp. The native program uses macOS system services. |
+| Make a standalone native converter | `"$GIVE" compile --target aot --source Length.gv Bench.gv Convert` | Convert/GiveApp. Try `printf '12\n' \| ./Convert/GiveApp` for `0,3048`. |
 | Use the same converter in another program | `"$GIVE" targets --source Length.gv Bench.gv Export` | The managed DLL for a .NET host or the Wasm module for a WebAssembly host. Include api.json. |
 
 Run the greeting commands from your starter project and the converter commands from your copy of Units. Use a fresh output name each time. Only the [native build](Native.md) requires Apple's Command Line Tools or Xcode. The recipient doesn't need those tools or a .NET installation. You choose the target for both Console and numeric apps. Check [which Console operations compile directly](Native.md#check-what-the-compiler-can-handle).

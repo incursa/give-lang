@@ -82,6 +82,12 @@ try {
     [IO.File]::WriteAllText((Join-Path $files 'compiler.worker.js'), $worker, $utf8)
     [IO.File]::WriteAllText((Join-Path $files 'compiler.mjs'), $client, $utf8)
     $entries = @('compiler.json', "$version/compiler.mjs", "$version/compiler.worker.js")
+    # Notices travel with each package, independently of the executable cache key.
+    foreach ($path in '../../LICENSE', '../../NOTICE', '../ConsolePortable/Unicode-LICENSE.txt') {
+        $name = [IO.Path]::GetFileName($path)
+        [IO.File]::Copy((Join-Path $PSScriptRoot $path), (Join-Path $stage $name))
+        $entries += $name
+    }
     if ($BrowserArtifacts) {
         $folder = Join-Path $files 'wasm'
         [void][IO.Directory]::CreateDirectory($folder)

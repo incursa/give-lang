@@ -6,6 +6,7 @@ import {join, relative} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {gunzipSync} from 'node:zlib';
 import {isMainThread, parentPort, Worker, workerData} from 'node:worker_threads';
+import {checkCompilerNotices, compilerNotices} from '../BrowserWasm/notices.mjs';
 
 const hash = data => createHash('sha256').update(data).digest('hex');
 
@@ -147,7 +148,8 @@ export async function readVerifiedPackage(directory, page, reference) {
     if (runtime) assert.equal(runtime.url, './' + version + '/wasm/', 'Unexpected Wasm URL.');
     assert.equal(info.worker, './' + version + '/compiler.worker.js', 'Unexpected worker URL.');
     assert.equal(info.module, './' + version + '/compiler.mjs', 'Unexpected module URL.');
-    assert.deepEqual(readdirSync(directory).sort(), [version, 'compiler.json'].sort());
+    checkCompilerNotices(directory);
+    assert.deepEqual(readdirSync(directory).sort(), [version, 'compiler.json', ...compilerNotices.keys()].sort());
     assert(lstatSync(join(directory, version)).isDirectory(), 'Expected an embedded directory.');
     const names = ['compiler.mjs', 'compiler.worker.js'];
     if (runtime) names.push('wasm');

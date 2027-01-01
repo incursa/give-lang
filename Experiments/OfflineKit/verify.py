@@ -11,6 +11,7 @@ import console_checks
 import application_checks
 import split_checks
 import chain_checks
+from assemble import check_notices, check_player
 
 
 def require(value, detail):
@@ -157,6 +158,7 @@ def verify(archive, workspace):
     subprocess.run(["/usr/bin/ditto", "-x", "-k", archive, extract], check=True, timeout=120)
     native = (extract / "Give Native").is_dir()
     kit = (extract / ("Give Native" if native else "Give Mac")).rename(workspace / "Tools ☕")
+    check_notices(kit, native=native)
     give = kit / "give"
     project, inbox, home, path, temp = (workspace / name for name in ("New App", "Received", "home", "path", "tmp"))
     for folder in (project, inbox, home, path, temp):
@@ -267,6 +269,7 @@ def verify(archive, workspace):
     for name in ("Hello App", "First", "Second", "Ask"):
         handoff = inbox / name
         shutil.copytree(project / name, handoff, symlinks=True)
+        check_player(handoff / "libexec")
         require(not list(handoff.rglob("*.gv*")) and not list(handoff.rglob("Monad.Compiler*")) and not list(handoff.rglob("Monad.Library*")), "tool/source leak")
     player = kit / "libexec/run.dll"
     player.write_bytes(b"damaged")

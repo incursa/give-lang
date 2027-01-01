@@ -29,6 +29,11 @@ that package. The last command compares them with checked execution.
 Only the files in `bundle` are used by the value-host page. Keep the
 intermediate model and the .NET tools outside that directory.
 
+The static directories `bundle`, `standalone` and `bound` each carry
+`LICENSE`, `NOTICE` and `Unicode-LICENSE.txt`. Keep these files with
+the compiler when copying a directory. The Node checks compare the files
+with the [source notices](../../docs/third-party.md).
+
 The numeric conformance suite runs the preparation and Node checks for
 the value host. The following extra comparison needs a runtime with
 WebAssembly GC and exception handling. Use Node.js 24 or later.

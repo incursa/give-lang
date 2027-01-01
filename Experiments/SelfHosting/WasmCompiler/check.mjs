@@ -195,6 +195,7 @@ if (process.argv[3] === "--validate") {
     }
 
     if (process.argv.includes("--page")) {
+        const {compilerNotices} = await import("../../BrowserWasm/notices.mjs");
         const asset = name => readFileSync(new URL(name, import.meta.url), "utf8");
         const compressed = name => gzipSync(read(name)).toString("base64");
         let html = asset("page.html");
@@ -229,6 +230,14 @@ The generated program is a separate import-free Wasm module. No source is sent t
         }
         const code = runtime + "\n" + asset("playground.mjs");
         html = html.replace("/* GIVE_RUNTIME */", () => code.replace(/^export /gm, ""));
+        // The offline page may be the only file distributed. Keep attribution outside the worker.
+        const notices = [...compilerNotices].map(([name, bytes]) => {
+            const text = bytes.toString("utf8").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+            return `<h2>${name}</h2><pre>${text}</pre>`;
+        }).join("\n");
+        html = html.replace("<!-- GIVE_NOTICES -->", () =>
+            `<details><summary>Licenses and notices</summary>\n${notices}\n</details>`);
+        assert.ok(html.includes(notices), "Missing compiler notices in offline page.");
         assert.doesNotMatch(html, /GIVE_PACKAGE|GIVE_DIGIT|GIVE_INTEGERS|GIVE_RUNTIME/);
         if (browser) assert.doesNotMatch(html, /packageData|createCompiler\(/);
         if (standalone) assert.doesNotMatch(html, /instantiateBrowserWasm|createWasmCompiler/);

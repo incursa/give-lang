@@ -54,6 +54,11 @@ directory private. The browser needs a secure context, module workers,
 Web Crypto and WebAssembly. Serve `.mjs` as JavaScript and `.wasm` as
 `application/wasm`.
 
+Keep `LICENSE`, `NOTICE` and `Unicode-LICENSE.txt` with either profile
+when copying or distributing a bundle. The packer reads these files from
+the [Give checkout](../../docs/third-party.md). The worker loads only
+the compiler code and images.
+
 ## Connect the playground
 
 Pass the default export of the packaged `backend.mjs` to the site's existing
@@ -343,8 +348,8 @@ the browser.
 
 The [download tests](assets.test.mjs) cover compressed responses, read
 errors, malformed length headers and cancellation of the other image.
-The [packaging checks](pack-checks.mjs) reject missing and mixed artifacts
-and verify that an existing output directory is left intact.
+The [packaging checks](pack-checks.mjs) verify the notices in both profiles,
+reject missing and mixed artifacts and leave existing output directories intact.
 The harness intercepts requests for all files and rejects unexpected requests.
 A loopback socket supplies only the redirect probe because WebKit cannot
 synthesize an HTTP 302 through Playwright. It checks edits, arithmetic faults, source locations, broken

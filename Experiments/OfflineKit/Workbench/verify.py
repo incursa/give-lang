@@ -8,6 +8,7 @@ import json
 import os
 from pathlib import Path
 import re
+import runpy
 import shutil
 import subprocess
 from tempfile import TemporaryDirectory
@@ -188,6 +189,10 @@ def main():
         subprocess.run(["/usr/bin/ditto", "-x", "-k", archive, test], check=True, timeout=90)
         extracted = test / kit.name
         require(inventory(extracted) == expected, "Extraction changed a file, mode or link")
+        offline = Path(__file__).resolve().parents[1]
+        runpy.run_path(str(offline / "assemble.py"))["check_notices"](extracted, workbench=True)
+        with ZipFile(extracted / "editor/Give.vsix") as extension:
+            runpy.run_path(str(offline.parent / "Editor/vsix_notices.py"))["verify"](extension)
         links = check_guides(extracted)
         check_programs(extracted, test, args.native)
         require(inventory(extracted) == expected, "The installation was modified by a check")

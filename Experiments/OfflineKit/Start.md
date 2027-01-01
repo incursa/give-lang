@@ -57,7 +57,7 @@ Change `return 25;` to `return 30;` in Price.gv. Save and run
 Update the saved expectation and build into a new folder to ship the change.
 Use `"$GIVE" build Hello.gv MyHello` for a Console app.
 
-In **Give Native**, you can also send the greeting as one file. Try
+In **Give Native**, you can also run the greeting as one file. Try
 `"$GIVE" compile --target aot Hello.gv Hello` followed by `./Hello/GiveApp`.
 See Native.md for all three compilation targets and a two-file shop.
 
@@ -116,7 +116,7 @@ and the caller second. The seven saved cases live beside the caller.
 printf '13\n' | ./ShopFolder/run
 ```
 
-In **Give Native**, you can instead send one file. Run these commands
+In **Give Native**, you can instead build one executable. Run these commands
 from PrintShop before changing the price.
 
 ```sh
@@ -453,4 +453,14 @@ An unsupported choice fails before publication. The AOT kit includes the
 optional native tools. The compiler uses C# and the .NET runtime.
 
 This is a local development build without Developer ID signing or notarization.
-The runtime's license, third-party notices and Unicode license are in libexec.
+
+## Share a build
+
+The kit includes Give's `LICENSE` and `NOTICE`. A folder made by `give build`
+keeps copies in `libexec` alongside `Unicode-LICENSE.txt` and the .NET
+`LICENSE.TXT` and `THIRD-PARTY-NOTICES.TXT`. Send the entire folder.
+
+When distributing a separate program that includes Give code or Unicode
+tables, include the applicable notices with it or in its documentation.
+For native apps, see the copying instructions in Native.md. Keep
+`Bitsets/LICENSE-Anomaly.txt` with the bitset example.

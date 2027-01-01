@@ -15,6 +15,10 @@ Each run builds [Shipping.msproj.json](Shipping/Shipping.msproj.json) into a fre
 
 Both routes contain two stops, München and 東京. After trimming and deduplication, the manifest takes 15 UTF-8 bytes including one LF separator.
 
+For an offline copy, run `python3 Experiments/Interop/package.py` to create `tmp/Shipping.zip`.
+Add `--quotes` for `tmp/Quotes.zip`. Both archives include `LICENSE`, `NOTICE` and
+`Unicode-LICENSE.txt`. Keep these files with `Monad.Runtime.dll`, which embeds the Unicode data.
+
 ## Try another order
 
 Reuse the built consumer without recompiling. Pass a nonnegative unit count, a supplier rate and one or more single-line destinations.

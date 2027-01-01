@@ -4,6 +4,7 @@ import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {test} from 'node:test';
 import {checkCompiler, invalid} from '../Editor/tests/browser/compilerContract.mjs';
+import {checkCompilerNotices} from '../BrowserWasm/notices.mjs';
 
 if (process.argv.length !== 3) throw new Error('Supply the prepared integration directory.');
 const asset = (dir, name) => pathToFileURL(resolve(process.argv[2], dir, name));
@@ -30,8 +31,9 @@ const loop = `int main(int n) {
 
 test('one compiler without imports serves successive edits', async () => {
     assert.deepEqual(WebAssembly.Module.imports(module), []);
+    checkCompilerNotices(resolve(process.argv[2], 'standalone'));
     assert.deepEqual(readdirSync(single('.')).sort(), [
-        'BrowserWasm.Standalone.mjs', 'compilerBackend.mjs', 'compilerDiagnostics.mjs',
+        'BrowserWasm.Standalone.mjs', 'LICENSE', 'NOTICE', 'Unicode-LICENSE.txt', 'compilerBackend.mjs', 'compilerDiagnostics.mjs',
         'entry.mjs', 'give-compiler.wasm', 'playground.mjs'
     ]);
     await checkCompiler(backend, './no-prebuilt-program.wasm');

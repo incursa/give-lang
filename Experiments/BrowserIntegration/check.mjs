@@ -4,8 +4,10 @@ import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {test} from 'node:test';
 import {checkCompiler, invalid} from '../Editor/tests/browser/compilerContract.mjs';
+import {checkCompilerNotices} from '../BrowserWasm/notices.mjs';
 
 if (process.argv.length !== 3) throw new Error('Supply the prepared bundle directory.');
+checkCompilerNotices(process.argv[2]);
 const asset = name => pathToFileURL(resolve(process.argv[2], name));
 const {instantiateBrowserWasm} = await import(asset('BrowserWasm.mjs'));
 const {loadProgram} = await import(asset('playground.mjs'));

@@ -41,6 +41,14 @@ The CLI can use a populated `NUGET_PACKAGES` cache, `GIVE_RUNTIME_VERSION` and a
 
 [Typed strings](../ModelLanguage/Text.md) keep the original Boxes wording within 35 slots. The [migration suite](../StringConstants/migration.py) independently builds a compact program, checks old ZIP bytes, mixed imports, stale pins, exact size limits and rejection of unsupported versions. [Language checks](../LanguageChecks/TextConstantChecks.cs) preserve module identity, demand and both lowering modes. The [comparison](../StringConstants/) retains the old expansion failure and both independent trial encodings for review.
 
+## Distribution notices
+
+Check the [package contents](../../docs/third-party.md#what-goes-in-a-package)
+from the same revision as the build. Verify the [VSIX](../Editor/vsix_notices.py)
+before copying it into a folder kit. Run
+`python3 -IB Experiments/OfflineKit/test_notices.py` for the portable checks
+and the [kit verification](../OfflineKit/README.md) on the target Mac.
+
 ## Browser compiler and playground
 
 Check the compiler under development and the compiler bundled with the site
