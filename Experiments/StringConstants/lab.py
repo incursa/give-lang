@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Compare two isolated literal encodings. Only the build command needs .NET."""
 from argparse import ArgumentParser
 import json

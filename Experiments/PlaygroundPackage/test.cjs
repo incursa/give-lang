@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 'use strict';
 
 // Use the checkout compiler and real saved cases. All writes are to a

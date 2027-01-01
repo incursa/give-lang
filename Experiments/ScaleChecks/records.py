@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Exercise wide input, nominal boundaries and deep projections, without timings."""
 import json
 import subprocess

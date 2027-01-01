@@ -1,4 +1,7 @@
 #!/bin/sh
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 set -eu
 root=$(CDPATH= cd "$(dirname "$0")/../.." && pwd)
 pilot="$root/Experiments/BatchPilot"

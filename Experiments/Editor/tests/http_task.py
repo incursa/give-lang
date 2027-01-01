@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Exercise the checkout task in an isolated desktop VS Code process."""
 import argparse
 import errno

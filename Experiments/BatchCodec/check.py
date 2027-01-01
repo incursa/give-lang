@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Exercise the ordinary checked and prepared package against the CIL export."""
 import base64
 import json

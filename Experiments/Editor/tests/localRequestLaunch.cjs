@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 'use strict';
 // Simulated VS Code commands and DAP transport, real tool bundle, saved pins,
 // compiler, async runner and in-memory receiver. The desktop gate is separate.

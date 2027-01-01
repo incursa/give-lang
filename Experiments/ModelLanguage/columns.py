@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Independent GML column producer (--compact) and offline codec checks."""
 from hashlib import sha256
 import json

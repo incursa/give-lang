@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Cross-version checks using only public files, commands and a tiny independent writer."""
 from hashlib import sha256
 import json

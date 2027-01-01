@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Exercise real SDK builds, with the optional prebuilt tool in a path with spaces."""
 
 import hashlib

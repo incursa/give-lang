@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Cross-check emitted v6/v7 inputs and module boundaries through the installed command surfaces."""
 import hashlib
 import json

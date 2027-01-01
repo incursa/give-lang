@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Independent producer for checked entries. Requires only Python's standard library."""
 import json
 from pathlib import Path

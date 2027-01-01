@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Rebuild bundles with explicit writable arguments under their own source reader."""
 from pathlib import Path
 import sys

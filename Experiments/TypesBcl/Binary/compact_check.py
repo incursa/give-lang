@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Independent, exact integer oracle for the portable binary additions."""
 from hashlib import sha256
 from pathlib import Path

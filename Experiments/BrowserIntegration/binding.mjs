@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // Exercise the typed binder and the application compiler as independent Wasm
 // programs. Neither one supplies the other's expected diagnostics.
 import assert from 'node:assert/strict';

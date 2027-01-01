@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Run the generic collection design exercise. This lab uses the proposed .gvx surface."""
 from itertools import product
 from pathlib import Path

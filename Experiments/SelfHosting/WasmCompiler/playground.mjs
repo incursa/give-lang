@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // Browser and Node share exactly the same import-free module contract.
 export async function loadProgram(bytes) {
     if (!WebAssembly.validate(bytes)) throw new TypeError("Invalid WebAssembly module");

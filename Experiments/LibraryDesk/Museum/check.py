@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Run after building Library and LocalRequests in Release. All edits stay in scratch."""
 from hashlib import sha256
 import json

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Independent little-endian fixture for the standalone --manifest probe."""
 import hashlib
 import json

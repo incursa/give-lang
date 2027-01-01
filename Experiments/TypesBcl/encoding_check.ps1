@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 # Run from the checkout after building Library and RequestHost in Release.
 [CmdletBinding()]
 param([ValidateSet('All', 'Words', 'Text', 'Writers', 'Applications', 'Portable', 'Sequences')][string]$Group = 'All')

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Generate 100k-line groups, test every route and try the combined package at each tier.
 
 Run the Library and RequestHost builds in Limits.md first. The default tier is

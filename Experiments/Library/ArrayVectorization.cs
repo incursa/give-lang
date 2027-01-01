@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 using LoopValue = Monad.Library.ArrayLoops.Node;
 
 namespace Monad.Library;

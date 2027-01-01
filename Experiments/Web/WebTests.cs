@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 using System.Net;
 using System.Net.Http.Json;
 using System.Text;

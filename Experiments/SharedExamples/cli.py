@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Build and serve two ordinary clients of the same source dependency."""
 from hashlib import sha256
 import json

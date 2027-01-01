@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 'use strict';
 
 // Validate the static files without a web server or any checkout modules.

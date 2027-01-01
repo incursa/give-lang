@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Check the published receipt, reply loss and exclusion across independent processes."""
 from concurrent.futures import ThreadPoolExecutor
 import json

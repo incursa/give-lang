@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Source feature tags, scalar execution and legacy condition compatibility."""
 import importlib.util
 import json

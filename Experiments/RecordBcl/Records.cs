@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 namespace Give.Bcl;
 
 /// <summary>Stateless prefix lengths and single-record decoders over borrowed bytes.</summary>

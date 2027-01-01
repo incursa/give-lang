@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 import {execFileSync} from 'node:child_process';
 import {writeFileSync} from 'node:fs';
 import {resolve} from 'node:path';

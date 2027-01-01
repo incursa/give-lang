@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """One explicitly named scalar plan per process, including full owned records."""
 import hashlib
 import json

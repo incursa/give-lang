@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // Change one span of a reference-valid program. Keep both spellings in the
 // browser run, even if the compiler cannot yet compile the repair.
 internal sealed record Edit(Sample Repair, Rejection[] Invalid);

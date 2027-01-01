@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Build three Give projects in fresh directories and call the generated CLR API."""
 import argparse
 import hashlib

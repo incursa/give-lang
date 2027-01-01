@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 namespace SelfHosting.Binding;
 
 internal static partial class BinderChecks

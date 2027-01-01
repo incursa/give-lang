@@ -1,4 +1,7 @@
 #!/bin/sh
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 # Run inside the fusion suite's temporary directory.
 set -eu
 here=$(CDPATH= cd -- "$(dirname "$0")" && pwd)

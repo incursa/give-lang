@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Exercise real .gv snapshots, saved plans, malformed inputs and independent engines."""
 import json
 from pathlib import Path

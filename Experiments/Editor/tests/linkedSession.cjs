@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 'use strict';
 
 // Observe actual VS Code requests for the same replay adapter in both stages.

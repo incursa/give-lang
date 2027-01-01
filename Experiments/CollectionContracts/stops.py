@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Keep the three empty factories explicit when testing nested Series calls."""
 import argparse
 from hashlib import sha256

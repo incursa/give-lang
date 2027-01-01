@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Offline Scheduling CLI gate. Use with an absolute path to Apps.dll."""
 
 import argparse

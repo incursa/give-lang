@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 'use strict';
 
 // Build tests/asyncHost in Release, then run this file with Node. Test-only

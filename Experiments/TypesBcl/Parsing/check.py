@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Check ordinary Give parsers against .NET and canonical decimal spellings."""
 from base64 import b64encode
 from hashlib import sha256

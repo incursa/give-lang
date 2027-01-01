@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Exercise repeated typed reductions from a Release build of MetalHost.
 
 --cpu-only uses a copy without the bridge. --large adds three streams of

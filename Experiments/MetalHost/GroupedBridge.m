@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 #import <Foundation/Foundation.h>
 #import <Metal/Metal.h>
 #include <time.h>

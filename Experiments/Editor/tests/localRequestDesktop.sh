@@ -1,4 +1,7 @@
 #!/bin/sh
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 # Run only the extension under development. Keep VS Code's profile, extensions,
 # settings and all edited inputs in directories owned by this invocation.
 set -eu

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Verify generic keyed rows using the Release Library and RequestHost."""
 from collections import defaultdict
 from hashlib import sha256

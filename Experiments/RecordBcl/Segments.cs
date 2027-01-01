@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 namespace Give.Bcl;
 
 /// <summary>Visit complete fixed-width byte segments in input order. The visitor

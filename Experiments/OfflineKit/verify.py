@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Exercise a relocated kit, a second handoff and a machine with no tools on PATH."""
 from hashlib import sha256
 from pathlib import Path

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // Compile real app packages. Check their two hosts against independent integer calculations.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');

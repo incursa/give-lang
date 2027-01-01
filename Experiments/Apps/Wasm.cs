@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 namespace Monad.Apps;
 
 /// <summary>Emit an import-free eval(index, a, b) for the host's verified app graph.</summary>

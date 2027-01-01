@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 import {argument, checkedPair, imageLimit} from "./contract.mjs";
 
 export const compilerLimit = 8 * 1024 * 1024;

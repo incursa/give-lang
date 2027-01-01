@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 using Monad.Runtime;
 using Read = System.Func<int, System.Threading.CancellationToken, System.Threading.Tasks.Task<int>>;
 

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 import {argument, checkProgramTransfer, checkSource, CompilerRefusal, result} from "./contract.mjs";
 
 function startWorker() {

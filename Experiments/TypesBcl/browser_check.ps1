@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 # Exercise the optional self-hosted compiler with the same .NET and Node tools
 # as the checkout. CompilerDirectory is a read-only source directory.
 [CmdletBinding()]

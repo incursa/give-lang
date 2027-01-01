@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Run one Counter command against a private Windows console and redirected streams."""
 from contextlib import contextmanager
 import ctypes

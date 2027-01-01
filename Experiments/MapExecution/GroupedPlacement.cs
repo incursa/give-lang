@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 namespace Monad.MapExecution;
 
 // One runner belongs to one bound component. Only timing and a coarse key

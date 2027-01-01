@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Combine two local self-contained osx-arm64 publishes without a second runtime copy."""
 import hashlib
 import json

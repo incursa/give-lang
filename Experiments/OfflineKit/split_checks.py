@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Exercise the selected two-file application and both handoffs."""
 from hashlib import sha256
 import json

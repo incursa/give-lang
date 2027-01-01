@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 "use strict";
 // With Experiments/Library built in Release, run from the checkout root:
 // node Experiments/PipelineJS/record-state.cjs [NEW_DIRECTORY]

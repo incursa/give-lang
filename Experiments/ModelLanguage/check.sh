@@ -1,4 +1,7 @@
 #!/bin/sh
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 # Offline from a checkout with .NET 10, Python 3 and Node.
 set -eu
 cd "$(dirname "$0")/../.."

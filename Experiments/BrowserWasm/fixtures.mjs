@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // Independent, engine-valid fixtures for the two public entry points.
 import {strict as assert} from "node:assert";
 

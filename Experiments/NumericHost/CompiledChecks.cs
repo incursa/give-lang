@@ -2,6 +2,9 @@
 #:property NuGetAudit=false
 #:property PublishAot=false
 #:property TreatWarningsAsErrors=true
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 
 // Run from the repository root after building Library in Release.
 // The JIT test process loads the generated assemblies for ABI inspection.

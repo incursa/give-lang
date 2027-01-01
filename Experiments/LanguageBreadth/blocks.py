@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Black-box Give block contract. Observe an old checkout or require a passing slice."""
 import argparse
 from dataclasses import dataclass

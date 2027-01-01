@@ -1,4 +1,7 @@
 #!/bin/bash
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 # Supply a fresh destination. All deployment and benchmark output stays there.
 set -euo pipefail
 entry=Batch

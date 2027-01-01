@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 "use strict";
 // After Release builds of Library and RequestHost, run from the repository root:
 // node Experiments/PipelineJS/array-lengths.cjs NEW_DIRECTORY

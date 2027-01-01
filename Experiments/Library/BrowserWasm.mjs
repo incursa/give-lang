@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // Value storage and checked primitives for modules emitted by BrowserWasm.
 // No source parser, operation graph or compilation service is needed here.
 const encoder = new TextEncoder();

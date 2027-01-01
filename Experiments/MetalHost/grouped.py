@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """End-to-end Give grouped reductions. Run after a Release MetalHost build.
 
 Pass --cpu-only to check the portable path on a machine without Metal.

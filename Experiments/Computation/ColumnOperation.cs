@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 namespace Monad.Computation;
 
 /// <summary>Exact intrinsic names and signatures. Bytes are opaque until

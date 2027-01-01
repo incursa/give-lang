@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Independently check the actual signed row bounds emitted by ArrayChecks."""
 from collections import Counter
 from copy import deepcopy

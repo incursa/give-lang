@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // S16 and FE06. Only the position of the update and the spelling of the
 // stable source vary. The counted loop and the array have different sizes.
 internal static class Blocks

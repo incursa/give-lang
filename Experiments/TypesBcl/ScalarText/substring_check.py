@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Check ordinal search against Python Unicode scalar indices in public Give callers."""
 import json
 from itertools import product

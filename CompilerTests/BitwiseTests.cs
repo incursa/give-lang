@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 namespace Monad.Compiler;
 
 /// <summary>Give v3 syntax and binding checks independent of the execution backend.</summary>

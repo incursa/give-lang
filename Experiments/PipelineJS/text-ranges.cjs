@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 "use strict";
 // From the root after Release builds of Library and RequestHost:
 // node Experiments/PipelineJS/text-ranges.cjs NEW_DIRECTORY

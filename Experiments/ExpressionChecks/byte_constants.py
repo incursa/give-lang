@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Source, transport, projection, immutable storage and independent byte constants."""
 import importlib.util
 import json

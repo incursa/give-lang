@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Run python3 -IB Experiments/LanguageChecks/linked_build.py after building Library and RecordRunner."""
 import argparse
 import hashlib

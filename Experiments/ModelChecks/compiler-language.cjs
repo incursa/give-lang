@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // Run independently chosen programs through the saved compiler. Expected
 // values come from the examples below, never from a second compiler.
 const assert = require("node:assert/strict");

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // Offline host for a compiler-generated app.wasm and its matching app.json graph.
 // Load ../Text/browser.js first. The host owns reads, branch choice and lifetimes.
 (() => {

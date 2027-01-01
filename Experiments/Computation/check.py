@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Check the evaluated model/compiler/runtime dependencies and a deployed C# host."""
 
 import json

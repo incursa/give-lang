@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // COMP-01. Every row exercises the same use sites. Leaving one use site
 // out for a particular spelling would hide precisely the difference under test.
 internal static class Substitutions

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Check private, generic discriminated unions on both Give service runners."""
 from pathlib import Path
 from tempfile import TemporaryDirectory

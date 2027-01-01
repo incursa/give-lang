@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Verify grouped Metal commands and time them against per-slot dispatch."""
 import ctypes as c
 import json

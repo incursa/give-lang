@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 "use strict";
 // After building, run node check.cjs PATH/TO/NumericWasmChecks.dll
 const assert = require("node:assert/strict");

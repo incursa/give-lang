@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Offline Apps.dll package and execution checks. No compiler or Manager imports."""
 
 import argparse

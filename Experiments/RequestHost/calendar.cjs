@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // Execute the embedded calendar plans with an independent verifier and runner.
 // The JSONL host and the retained request planner do not run inside Node.
 "use strict";

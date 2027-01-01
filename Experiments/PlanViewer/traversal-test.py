@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Validate complete and partial traversal captures from the two sample applications."""
 from copy import deepcopy
 import json

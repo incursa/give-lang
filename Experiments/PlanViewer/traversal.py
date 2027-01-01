@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Build an offline timeline for a single measured traversal or range enumeration."""
 import argparse
 import json

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Exercise the public loop readers from a checkout with offline .NET and Node."""
 import json
 from pathlib import Path

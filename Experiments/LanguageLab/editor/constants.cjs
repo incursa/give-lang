@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 'use strict';
 // Run the real providers and buffers process without starting a desktop.
 // Only the VS Code registration, document and presentation APIs are in memory.

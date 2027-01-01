@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Check published Bitset.gv or Scale.gv applications after relocation."""
 import argparse
 import hashlib

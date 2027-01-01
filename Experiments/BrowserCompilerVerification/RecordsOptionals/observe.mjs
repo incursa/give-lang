@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // This same function runs in Node and in a dedicated browser worker. Its
 // inputs contain only the compiler, the unmodified source and call arguments.
 export async function observe(createCompiler, loadProgram, image, inputs) {

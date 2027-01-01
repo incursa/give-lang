@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 let valid = [
     "/*🎸*/\r\nint main() { // first\n return (2 + 3) * 4; }\t// end 💡"
     "int main(){return 9 - (4 - 1);}"

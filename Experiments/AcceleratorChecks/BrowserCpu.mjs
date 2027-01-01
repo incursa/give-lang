@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // Exercise the same trusted compiler entries in isolated CPU-only workers.
 // Source and emitted programs are data, never JavaScript to evaluate.
 import assert from "node:assert/strict";

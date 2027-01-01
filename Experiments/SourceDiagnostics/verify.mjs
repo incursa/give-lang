@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // The offline page and Node exercise the same compiler images and fixtures.
 function check(condition, message) {
     if (!condition) throw new Error(message);

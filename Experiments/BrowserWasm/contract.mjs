@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // The playground is a single-int host. These are browser resource budgets,
 // independent of what the Give grammar or a different host can accept.
 export const imageLimit = 1024 * 1024;

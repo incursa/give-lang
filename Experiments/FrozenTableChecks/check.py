@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Independent little-endian encoding from the fixture's logical values."""
 import hashlib
 import json

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 using static ImportEffects.Access;
 using static ImportEffects.Resource;
 

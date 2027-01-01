@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Rebuild the pilot in separate directories and compare independent runs."""
 import argparse
 from contextlib import nullcontext

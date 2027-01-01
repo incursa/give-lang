@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Small counterexamples for scheduling checks. No CLI or timing dependency."""
 
 import json

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Check the opt-in linked model against real Give services and independent request oracles."""
 import argparse
 import hashlib

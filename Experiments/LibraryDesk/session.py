@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Drive the kit-local provider directly. The desktop owns the separate consent UI."""
 from base64 import b64encode
 from hashlib import sha256

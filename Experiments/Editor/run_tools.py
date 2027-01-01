@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Build and check the optional, framework-dependent tools for saved Give Run and Replay."""
 import hashlib
 import json

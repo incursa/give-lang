@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Full records are an explicit publication boundary on an otherwise lazy graph."""
 from copy import deepcopy
 from hashlib import sha256

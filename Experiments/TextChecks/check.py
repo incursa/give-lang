@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Compare generated text programs with an independent oracle, the CLI and Wasm."""
 
 import argparse

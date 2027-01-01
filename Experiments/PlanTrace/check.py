@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Black-box regression against compiled Dialogue, then offline mutations."""
 import json
 import subprocess

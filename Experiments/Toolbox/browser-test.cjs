@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // Requires Playwright on the Node module path. No server or external requests.
 const assert = require("node:assert/strict");
 const { chromium } = require("playwright");

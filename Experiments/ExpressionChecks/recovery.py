@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Retained error observation, private result helpers, model and rebuild compatibility."""
 import importlib.util
 import json

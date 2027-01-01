@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 "use strict";
 // Optional Node WASI Preview 1 binding. Each instance receives its own
 // iovec scratch page, never the memory of an application or another caller.

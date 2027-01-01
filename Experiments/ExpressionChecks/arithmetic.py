@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Independent rational rounding, operator obligations and source-version controls."""
 from fractions import Fraction
 import importlib.util

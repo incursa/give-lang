@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // Exercise the independent model reader, including the boundary between
 // input validation and opening or closing a counted step.
 "use strict";

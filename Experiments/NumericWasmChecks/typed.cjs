@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 "use strict";
 // Run from the checkout root after building NumericWasmChecks in Release.
 const assert = require("node:assert/strict");

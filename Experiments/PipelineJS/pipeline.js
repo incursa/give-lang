@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // Standalone Give interpreter and optional Wasm stage compiler for ordered records, fixed segments and packets.
 (() => {
     "use strict";

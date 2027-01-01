@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 internal static partial class Corpus
 {
     // Visiting a tag does not force an optional payload. An attempt settles

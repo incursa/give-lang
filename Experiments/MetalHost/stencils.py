@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Compare one Give pixel pipeline against its separate passes and integer references."""
 import base64
 import json

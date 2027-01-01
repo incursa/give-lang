@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Exercise structural composition and derived record layouts in the Give lab."""
 import json
 from pathlib import Path

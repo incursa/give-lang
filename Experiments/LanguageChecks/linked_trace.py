@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Check linked scalar replay after building Library and RecordRunner.
 
 Usage: python3 -B Experiments/LanguageChecks/linked_trace.py

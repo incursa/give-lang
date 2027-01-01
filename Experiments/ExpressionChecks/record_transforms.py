@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Run from the repository root after building Library and RecordRunner."""
 import json
 from pathlib import Path

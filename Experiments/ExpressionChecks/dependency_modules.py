@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Run python3 -B Experiments/ExpressionChecks/dependency_modules.py from the repo root.
 
 Build Library and RequestHost in Release first. Exercise the same CLI commands

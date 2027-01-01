@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // Execute the browser adapter unchanged in Node. Its Wasm kernels and
 // JavaScript evaluator are separate from the programs it produces.
 import assert from "node:assert/strict";

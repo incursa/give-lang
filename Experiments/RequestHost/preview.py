@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Run the same pinned module in the CLI and in a multi-entry, multi-worker service."""
 import hashlib
 import json

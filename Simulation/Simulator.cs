@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 namespace Monad;
 
 /// <summary>Runs the supplied graph as written, including deliberately weakened test graphs.</summary>

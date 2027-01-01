@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // Run a real module worker in a local headless Chromium-family browser.
 // A pending page resource keeps --dump-dom open until the worker replies.
 import assert from "node:assert/strict";

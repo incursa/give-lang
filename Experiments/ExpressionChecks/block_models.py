@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Exercise blocks through independent portable input, both hosts and source archives."""
 import importlib.util
 import json

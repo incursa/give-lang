@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Check one gated CIL trace and offline controls against compiler-produced plans."""
 import json
 import subprocess

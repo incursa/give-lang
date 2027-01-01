@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 using Monad.Computation;
 using Monad.Computation.Frozen;
 using System.Text;

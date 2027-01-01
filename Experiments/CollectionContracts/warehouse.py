@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Compare one-file and sibling-file array storage. Build Library and RequestHost in Release."""
 import argparse
 from hashlib import sha256

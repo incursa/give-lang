@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Build the postage library with and without a pin, then replay the executable models."""
 from hashlib import sha256
 import json

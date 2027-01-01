@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // A prediction has no win count. Only actual paired measurements go into
 // the history. The estimator never sees the source, input bytes or results.
 internal sealed record PlacementEstimate(double Cpu, double Metal, long Startup, bool Faster, string Evidence)

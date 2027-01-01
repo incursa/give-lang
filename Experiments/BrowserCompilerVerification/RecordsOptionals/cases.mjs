@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // Outcomes are written independently of both compilers. A '#' marks the
 // first reference diagnostic and the expected UTF-16 refusal offset.
 const header = "namespace Trial; ";

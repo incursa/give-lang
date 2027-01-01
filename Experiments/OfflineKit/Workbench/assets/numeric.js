@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // Inlined in the two offline pages and the isolated calculation worker.
 // This host accepts the Give integer entry point, never a general Wasm program.
 globalThis.GiveNumeric = (() => {

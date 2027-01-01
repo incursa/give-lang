@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // Unicode 17.0. Property bits and cluster rules match ConsoleText.cs.
 (() => {
     "use strict";

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 'use strict';
 const assert=require('node:assert/strict');
 const {createHash}=require('node:crypto');

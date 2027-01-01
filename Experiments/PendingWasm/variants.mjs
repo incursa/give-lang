@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // Compile source edits in isolation. Exercise the emitted code directly so
 // a scheduling rule in an adapter cannot make the controls pass.
 import assert from "node:assert/strict";

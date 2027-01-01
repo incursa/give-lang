@@ -1,4 +1,7 @@
 #!/bin/sh
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 # Requires build.sh and a local VS Code desktop. Isolate both the profile and the new app.
 set -eu
 cd "$(dirname "$0")/../../.."

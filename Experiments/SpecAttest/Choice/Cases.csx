@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 using System.Text.Json;
 
 internal sealed record Attempt(string Id, string Resource, string Op, int? Value, string? Error);

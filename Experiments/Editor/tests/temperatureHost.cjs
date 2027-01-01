@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 'use strict';
 // This runs in the trusted *disposable* profile of packaged.py. Only VS Code
 // requests tokens. Observe the client log so a manual full request cannot

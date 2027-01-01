@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Build Library and RequestHost in Release. Use --baseline only with the .36 compiler."""
 import argparse
 from collections import defaultdict

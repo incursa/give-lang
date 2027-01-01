@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Cross-check checked scalar values and both generated images against Python integers."""
 
 from hashlib import sha256

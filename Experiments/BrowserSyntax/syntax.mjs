@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // Decode the pilot's length-prefixed observation. Give's Length and
 // JavaScript string offsets both count UTF-16 code units.
 function observation(report) {

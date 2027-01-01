@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Check the arithmetic lemmas used by GroupedRows.Bounds, independently of Give."""
 import argparse
 import json

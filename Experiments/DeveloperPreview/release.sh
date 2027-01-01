@@ -1,4 +1,7 @@
 #!/bin/sh
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 # Run inside a fresh copy. These checks require a native toolchain and desktop VS Code.
 set -eu
 cd "$(dirname "$0")/../.."

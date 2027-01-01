@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Check local function lowering at the public package, model, JS and archive boundaries."""
 import importlib.util
 import json

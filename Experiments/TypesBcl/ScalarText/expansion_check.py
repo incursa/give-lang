@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Build Library, RequestHost and RecordRunner in Release, then run python3 -B expansion_check.py."""
 from functools import partial
 from hashlib import sha256

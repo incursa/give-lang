@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // The two closed entries are built together from the same source snapshot.
 // Caller-supplied source is data. Only instantiate trusted compiler images.
 export function createWasmCompiler(instantiate, image, diagnostics) {

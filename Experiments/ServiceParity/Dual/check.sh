@@ -1,4 +1,7 @@
 #!/bin/sh
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 set -eu
 test "$#" -eq 2 || { echo "usage: sh check.sh NEW_DIRECTORY STRATEGY" >&2; exit 1; }
 case "$2" in async-frame|async-independent) ;; *) exit 1 ;; esac

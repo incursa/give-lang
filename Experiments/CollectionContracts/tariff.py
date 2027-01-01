@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Check the same shipping tariff from source, pinned collections and a pinned service."""
 from hashlib import sha256
 import json

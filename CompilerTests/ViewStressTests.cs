@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 namespace Monad.Compiler;
 
 /// <summary>Test the observable mapping from positional constructors to named scalar fields.</summary>

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Test Give and source-free pipelines against a separate arithmetic oracle."""
 import importlib.util
 import json

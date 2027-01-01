@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // Each substitution is the single edit in docs/specs/semantic-probes.md.
 // The expected result is a property of the source, independent of either runner.
 internal static class Pairs

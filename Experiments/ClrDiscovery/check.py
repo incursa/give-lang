@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Build local .NET 10 fixtures, scan metadata, then compile the proposed method groups."""
 
 import argparse

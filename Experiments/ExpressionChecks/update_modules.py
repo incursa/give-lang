@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Run against Release Library and RequestHost. Check scoped update module boundaries."""
 import json
 from pathlib import Path

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 namespace Monad.Apps;
 
 /// <summary>Finds outstanding demand in a verified Flow. Execution permissions stay with the scheduler.</summary>

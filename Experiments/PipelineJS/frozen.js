@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // Standalone GIVETB01 reader. The enclosing application approves the directory
 // pin and the complete ordered vector of typed references before deployment.
 (() => {

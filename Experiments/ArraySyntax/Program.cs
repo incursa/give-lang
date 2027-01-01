@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 using Monad.Compiler;
 
 // Syntax only. A successful parse makes no claim about the element type,

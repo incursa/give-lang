@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Prove the signed cursor bound used by Give loops and direct tail calls."""
 import argparse
 

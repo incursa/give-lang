@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Check FastId's frozen dictionary against the two previous decoders and optional C# oracle."""
 import argparse
 from base64 import b64decode, b64encode

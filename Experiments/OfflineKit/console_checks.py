@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Black-box checks for both compiled Console code and the optional checked player."""
 import json
 import shutil

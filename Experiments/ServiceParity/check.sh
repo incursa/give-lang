@@ -1,4 +1,7 @@
 #!/bin/sh
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 # Validate the real generated service, including synchronous failures and
 # cancellation. A changed transcript requires review against the original.
 set -eu

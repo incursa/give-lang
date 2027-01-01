@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Exercise real Give Folder Replay with an empty workspace and a private editor."""
 import argparse
 import hashlib

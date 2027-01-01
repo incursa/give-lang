@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """The Python oracle counts scalar positions and encodes only the desired UTF-16 span."""
 
 from pathlib import Path

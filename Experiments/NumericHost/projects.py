@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Replay the checked numeric deployment boundary across Give v3 projects.
 
 Run in a clean copy. The ordinary deployment tests use independent expected

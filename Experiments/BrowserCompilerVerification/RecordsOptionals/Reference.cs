@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // The parent project includes all nested .cs files by default.
 #if RECORDS_OPTIONALS
 using System.Text.Json;

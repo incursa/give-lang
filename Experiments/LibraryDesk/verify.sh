@@ -1,4 +1,7 @@
 #!/bin/sh
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 # Rehearse the saved project with the checkout command and local data only.
 set -eu
 cd "$(dirname "$0")/../.."

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Give radix formatting, canonical parsing and a consumer of the pinned module."""
 from hashlib import sha256
 from pathlib import Path

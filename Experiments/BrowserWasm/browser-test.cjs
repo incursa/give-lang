@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // Serve only the explicit static bundle in an isolated, intercepted origin.
 // Optionally exercise an unmodified copy of the site's engine.ts as well.
 "use strict";

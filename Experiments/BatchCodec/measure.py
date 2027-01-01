@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Run the BVR comparison in a prepared directory, with a balanced order."""
 import argparse
 import csv

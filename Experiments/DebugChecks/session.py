@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """A line-at-a-time client and independent checks for the Apps debugger protocol."""
 
 import json

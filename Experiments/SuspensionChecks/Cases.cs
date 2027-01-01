@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 using Monad.Computation;
 
 // These are two descriptions of each small program. The left side specifies

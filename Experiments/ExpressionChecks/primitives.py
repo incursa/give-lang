@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Check Give source, independent model bytes, consumer rejection and legacy pins."""
 import importlib.util
 import json

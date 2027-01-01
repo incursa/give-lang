@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """A focused consumer of bool results and int[] generic helper ports."""
 from hashlib import sha256
 import json

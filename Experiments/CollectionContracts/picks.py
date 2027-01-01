@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Compare the pick-list service against an independent latest-row oracle."""
 import argparse
 from hashlib import sha256

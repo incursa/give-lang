@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """After building Library and RequestHost, run python3 -B Experiments/CollectionContracts/receipt.py."""
 from hashlib import sha256
 from collections import defaultdict

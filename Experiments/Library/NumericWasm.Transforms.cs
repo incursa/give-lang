@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 using static Monad.Library.WasmEncoding;
 using Pixel = Monad.Library.ByteTransform.Expr;
 

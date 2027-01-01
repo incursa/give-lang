@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 set -euo pipefail
 cd "$(dirname "$0")"
 scratch=$(mktemp -d "${TMPDIR:-/tmp}/msh-serial.XXXXXXXX")

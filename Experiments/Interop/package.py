@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Build and run the portable C# sample in isolation before publishing its ZIP."""
 
 import argparse

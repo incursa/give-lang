@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // JavaScript string offsets and compiler TextSpans both count UTF-16 units.
 // The graph supplies all mappings. Token colors are presentation only.
 function sourceView(container, text, nodes, select) {

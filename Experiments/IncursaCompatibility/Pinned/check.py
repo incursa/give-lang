@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Offline v22 acceptance for a monthly billing calculation."""
 from hashlib import sha256
 import json

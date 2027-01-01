@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Exercise the local terminal and the editor's private, single-order protocol.
 
 Use a directory created by check.py --out and build LocalRequests in Release first.

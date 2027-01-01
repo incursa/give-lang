@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Black-box Give segment checks using only temporary files and Python's standard library.
 
 Run python3 -B Experiments/RecordChecks/segments.py LIBRARY_DLL RECORDRUNNER_DLL.

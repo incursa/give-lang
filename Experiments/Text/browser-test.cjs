@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // node Experiments/Text/browser-test.cjs [--browser]
 // --browser also runs the compiled modules in offline Chromium with Playwright.
 "use strict";

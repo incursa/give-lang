@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 #r "Monad.Computation.dll"
 #r "Monad.Compiler.dll"
 #r "Monad.MapExecution.dll"

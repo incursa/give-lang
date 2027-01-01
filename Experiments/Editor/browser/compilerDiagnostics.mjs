@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // The Give entry reports one UTF-16 boundary, including EOF. Only the
 // compiler can supply a token width or a more specific reason for refusal.
 function locate(source, offset) {

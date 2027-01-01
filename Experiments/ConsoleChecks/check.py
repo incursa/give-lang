@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Exercise actual CLI pipes. Never send an answer before observing the prompt."""
 import os
 from pathlib import Path

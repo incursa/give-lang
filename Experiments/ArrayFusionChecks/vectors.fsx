@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // Exercise the actual emitted DLLs on both sides of the vector threshold,
 // at every possible tail, and on inputs much larger than a ushort subtotal.
 open System

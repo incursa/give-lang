@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 import {CompilerRefusal, requireSource, validEvaluation} from './compilerDiagnostics.mjs';
 
 // Use the trusted compiler and its matching program loader. Only the

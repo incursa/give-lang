@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // The Give parser returns postorder nodes. Validate each reduction before
 // comparing syntax. No C# parse information is used to construct the tree.
 open System

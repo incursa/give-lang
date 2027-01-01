@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Round-trip real collection clients through the checked model tool.
 
 Usage: python3 -B Experiments/ModelLanguage/Checks/source_roundtrip.py LIBRARY_DLL MODEL_DLL

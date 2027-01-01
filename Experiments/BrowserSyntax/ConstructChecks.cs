@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 internal sealed partial class Checks
 {
     private const string Total = "\n\nint Total(int n, int acc) {\n    if (n <= 0) { return acc; }\n" +

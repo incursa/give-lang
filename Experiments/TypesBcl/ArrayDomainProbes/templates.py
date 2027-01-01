@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Standalone template links. Build Library and RequestHost in Release first.
 
 Run python3 -B Experiments/TypesBcl/ArrayDomainProbes/templates.py from the root.

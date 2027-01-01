@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Run python3 -B Experiments/RecordChecks/collection_cases.py LIBRARY_DLL RUNNER_DLL.
 
 Black-box v2 collection tests. Compile temporary projects, then send generated

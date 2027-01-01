@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Projected foreach over Series<T> in a standalone FastId consumer.
 
 Build Library and RequestHost in Release, then run this file with python3 -B.

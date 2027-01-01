@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Source-independent trial for one checked int -> int console entry with text constants."""
 import json
 import re

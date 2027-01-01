@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // Compile the fixture afresh. Only the emitted plan and Wasm cross into runPlan.
 "use strict";
 const assert = require("node:assert/strict");

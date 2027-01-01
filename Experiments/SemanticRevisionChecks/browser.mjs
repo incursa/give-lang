@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // Run only with a trusted build of the browser compiler and its matching host.
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";

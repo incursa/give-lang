@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // Deliberately mix optional demand with checked arithmetic, Unicode scalars,
 // tail calls and nested record publication. Each bad edit has a working twin.
 internal static partial class Corpus

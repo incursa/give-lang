@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Check actual tool invocations in a private checkout. No timing thresholds."""
 from pathlib import Path
 import json

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Small project commands. All source, plan and trace semantics belong to the .NET tools."""
 from hashlib import sha256
 from io import BytesIO

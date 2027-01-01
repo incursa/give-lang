@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // Valid Wasm can still be a bad host binding. Keep these inputs independent
 // of all three emitters and prove rejection before any read or observation.
 "use strict";

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Invariant text plus int has the same executable model as explicit FormatInt."""
 from pathlib import Path
 from tempfile import TemporaryDirectory

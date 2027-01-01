@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // Run after build.sh. Exercise the packaged .NET and browser artifacts with
 // separate schedulers. Compare settled outcomes without imposing a global order
 // on independent work. Timings are observations, never acceptance criteria.

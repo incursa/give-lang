@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // Only time and compare the generated Give delegates. Each block tests
 // both execution orders on the same immutable bytes and worker setting.
 open System

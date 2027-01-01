@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Native Console text tests use independent scalar, UTF-16 and UTF-8 coordinates."""
 
 

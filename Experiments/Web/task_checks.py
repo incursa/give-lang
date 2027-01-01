@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Task lifecycle and request controls. The desktop suite covers actual Run Task."""
 from contextlib import contextmanager
 import errno

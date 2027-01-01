@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Check source/plan feature selection and ordered type arguments independently."""
 import json
 from pathlib import Path

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 # Run after a Release build of Experiments/Library. The host calls one fixed
 # Give method directly, so trimming has no reflective entry points to preserve.
 param([switch]$JitOnly, [string]$OtherDotNet, [string]$NativeRid)

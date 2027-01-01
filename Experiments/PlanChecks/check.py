@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Exercise the standalone plan wire format and terminal host across CLI boundaries."""
 
 from copy import deepcopy

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Maintainer-only packaging for one pinned Mac arm64 Native AOT profile."""
 from pathlib import Path
 import shutil

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // Supply the same loopback price service to each independently built target.
 import {spawn} from "node:child_process";
 import {once} from "node:events";

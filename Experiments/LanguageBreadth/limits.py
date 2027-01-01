@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Measure source, plan and boundary limits without timing or touching the examples.
 
 Run after building the four projects in Limits.md. Print JSON lines to stdout.

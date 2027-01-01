@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Check source-bearing versions, ABI stability and independent reader replay for local annotations."""
 import json
 import sys

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // Run after build.sh. Inspect UI state independently at every recorded prefix.
 const assert = require("node:assert/strict");
 const { spawnSync } = require("node:child_process");

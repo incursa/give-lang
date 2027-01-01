@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Check the fixed bookshop example using Release builds of Library and LocalRequests.
 
 Only the temporary copies of the example, pins, table and expected cases are edited.

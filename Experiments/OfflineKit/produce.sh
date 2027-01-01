@@ -1,4 +1,7 @@
 #!/bin/sh
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 # Maintainers only. Run from a disposable product copy with cached official packs.
 set -eu
 here=$(CDPATH= cd "$(dirname "$0")" && pwd -P)

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 "use strict";
 // After Release builds of Library and NumericHost, run from the checkout:
 // node Experiments/NumericWasmChecks/edit-joins.cjs NEW_DIRECTORY

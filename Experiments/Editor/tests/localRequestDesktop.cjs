@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 'use strict';
 // Isolated VS Code extension tests only. Exercise the real bound project,
 // the fixed local provider and VS Code's UI, debug service and DAP tracker.

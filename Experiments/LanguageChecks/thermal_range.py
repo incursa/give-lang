@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Check the exact saved nominal temperature graphs, without executing main.
 
 Build Library in Release first, then run

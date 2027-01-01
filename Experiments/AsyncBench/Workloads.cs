@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 using Acme;
 using Fetch = System.Func<int, System.Threading.CancellationToken, System.Threading.Tasks.Task<string>>;
 

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // Load Text/browser.js, PlanBrowser/browser.js and text.js before this script.
 // Use a trusted matching Wasm module from PlanWasm. No ambient DOM or I/O.
 (() => {

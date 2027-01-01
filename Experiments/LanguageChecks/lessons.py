@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Verify both Language 101 library exercises with the published project formats.
 
 Requires Release builds of Library and LocalRequests. Work on disposable copies

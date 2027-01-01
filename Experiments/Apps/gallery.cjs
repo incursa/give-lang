@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // Run from the repository root after build.sh. See README for browser setup.
 const { chromium } = require('playwright-core');
 const { pathToFileURL } = require('node:url');

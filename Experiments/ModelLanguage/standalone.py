@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Build, author, edit and run checked models with no Give frontend or source files."""
 import argparse
 import json

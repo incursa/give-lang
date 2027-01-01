@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Check the FastId alphabet built with the imported, variable-size Series."""
 import argparse
 from base64 import b64decode

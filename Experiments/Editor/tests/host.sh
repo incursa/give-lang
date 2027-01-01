@@ -1,4 +1,7 @@
 #!/bin/sh
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 set -eu
 cd "$(dirname "$0")/.."
 if [ "${1:-}" = --give101 ]; then

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Check a pending HTTP response against events from the actual checked worker."""
 import argparse
 from contextlib import contextmanager

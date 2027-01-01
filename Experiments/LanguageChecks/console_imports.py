@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Check Console main with inline, source and pinned pure helpers via ./give."""
 from concurrent.futures import ThreadPoolExecutor
 from hashlib import sha256

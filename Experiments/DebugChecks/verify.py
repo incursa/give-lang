@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Exercise the real Apps debug process over stdin/stdout. No debugger internals are imported."""
 
 import argparse

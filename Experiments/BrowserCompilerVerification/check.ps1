@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 [CmdletBinding()]
 param(
     [ValidatePattern('^[0-9a-fA-F]{40}$')]

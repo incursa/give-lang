@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """After building Library and RequestHost in Release, run python3 -B Experiments/TypesBcl/ArrayDomainProbes/check.py."""
 from hashlib import sha256
 import json

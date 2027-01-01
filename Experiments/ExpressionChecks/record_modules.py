@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Check loop-carried record source modules with the Release Library and RequestHost."""
 import json
 from pathlib import Path

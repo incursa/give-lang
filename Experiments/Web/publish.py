@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Build an isolated loopback service for one linked Give integer program."""
 import argparse
 from hashlib import sha256

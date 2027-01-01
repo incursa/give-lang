@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Check retained column execution. The two Give sources do all input and array work."""
 import json
 from pathlib import Path

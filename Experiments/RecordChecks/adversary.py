@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Exercise Give record projects through the public compiler CLI using generated local files.
 
 Run with python3 -B Experiments/RecordChecks/adversary.py LIBRARY_DLL.

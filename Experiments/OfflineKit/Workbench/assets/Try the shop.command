@@ -1,4 +1,7 @@
 #!/bin/zsh -f
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 # Launch the standalone shop. This command never starts the compiler.
 emulate -R zsh
 set -euo pipefail

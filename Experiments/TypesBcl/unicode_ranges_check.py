@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Check the full Unicode table and exercise every transition in the Give reader."""
 from pathlib import Path
 from tempfile import TemporaryDirectory

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // Read the fixture ABI independently of the host driver. These callers use
 // one ordered receiver per resource, so each can issue once in a turn.
 import assert from "node:assert/strict";

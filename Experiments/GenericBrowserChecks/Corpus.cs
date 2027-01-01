@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // Give offsets and .NET string indices both count UTF-16 code units.
 internal sealed record Sample(int Input, int Expected, int Status = 0);
 internal sealed record Refusal(string Positive, string Code, int Start, int Length);

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 "use strict";
 // Run with node Experiments/PipelineJS/lines-check.cjs. No compiler required.
 const assert = require("node:assert/strict");

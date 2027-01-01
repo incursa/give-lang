@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // Standalone .NET oracle. One batch of spellings in, eight decimal
 // strings (or null on failure) per spelling out. No Give dependency.
 open System

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Unicode scalar iteration and ordinal equality across authoring, transport and execution."""
 import importlib.util
 import json

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 namespace Monad.Compiler;
 
 /// <summary>Independent guarantees for a Give collection value. None of these

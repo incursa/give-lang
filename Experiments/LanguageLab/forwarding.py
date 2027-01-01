@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Test structural forwarding in the isolated language lab, including unused generic bodies."""
 from pathlib import Path
 from tempfile import TemporaryDirectory

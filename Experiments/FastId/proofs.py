@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Check Give theorem and proof model parity for Digit against the pinned C# oracle.
 
 python3 -B Experiments/FastId/proofs.py --types ../types --evidence tmp/digit-proof

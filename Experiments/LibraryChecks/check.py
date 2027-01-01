@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Compile a fresh library, then call it from an isolated .NET consumer."""
 
 from hashlib import sha256

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // Inspect the actual published method metadata. JIT timings and code shape
 // vary by machine, so neither is a portable correctness assertion.
 open System

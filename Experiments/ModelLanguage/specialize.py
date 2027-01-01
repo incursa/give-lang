@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Run python3 -B Experiments/ModelLanguage/specialize.py [NEW_DIRECTORY] from the checkout root."""
 from hashlib import sha256
 import json

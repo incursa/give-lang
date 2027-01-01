@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Compare direct arrays of imported lookups to the earlier one-field row workaround."""
 from hashlib import sha256
 import json

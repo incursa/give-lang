@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Check quote values, identity and withdrawal using the kit's real local host."""
 import argparse
 from base64 import b64encode

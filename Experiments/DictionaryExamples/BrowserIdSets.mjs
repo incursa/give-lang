@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // Exercise the offline compiler's public loader using a trusted artifact
 // directory. No browser compiler or generated Wasm is part of this library.
 import {readFileSync} from "node:fs";

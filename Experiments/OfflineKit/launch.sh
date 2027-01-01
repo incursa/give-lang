@@ -1,4 +1,7 @@
 #!/bin/sh
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 # Resolve only shipped tools and macOS system utilities.
 set -eu
 PATH=/usr/bin:/bin:/usr/sbin:/sbin

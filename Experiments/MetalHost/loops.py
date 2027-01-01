@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Verify real Metal loop splits. Add --bench for warm, interleaved timings."""
 import base64
 import json

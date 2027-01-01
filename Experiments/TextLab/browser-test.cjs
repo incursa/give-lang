@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // Run after build.sh. The .NET CLI and Chromium consume the same source files.
 const assert = require("node:assert/strict");
 const { spawnSync } = require("node:child_process");

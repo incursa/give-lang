@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """The reader must know the grammar even if the marked body is dormant."""
 import json
 import sys

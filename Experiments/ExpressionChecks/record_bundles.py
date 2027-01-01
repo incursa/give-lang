@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Replay current source bundles with ordinary record locals across loop backedges."""
 from pathlib import Path
 import sys

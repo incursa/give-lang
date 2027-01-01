@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // Run the requested compiler in the page. The program loader is shared.
 import {loadProgram} from './bundle/playground.mjs';
 import {createCompilerBackend} from './compilerBackend.mjs';

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // Transport the Give decision between two independent, trusted Wasm images.
 // Source offsets are UTF-16 units, just like JavaScript string indices.
 function readReport(bytes, length) {

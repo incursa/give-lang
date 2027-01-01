@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // Structural types for consumers of the browser ES module.
 type Program = {url: string; source: string};
 type Result = {output: string; diagnostics: string[]};

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // Package only trusted outputs of the WasmCompiler browser target. No
 // compiler source, plans, example modules or .NET assemblies are served.
 import {createHash} from "node:crypto";

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 "use strict";
 // node Experiments/PipelineJS/columns-check.cjs [NEW_BROWSER_PAGE.html]
 const assert = require("node:assert/strict");

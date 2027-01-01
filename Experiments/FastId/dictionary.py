@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Compare the imported FastId dictionary with the positional array and optional pinned C# oracle."""
 import argparse
 from base64 import b64decode, b64encode

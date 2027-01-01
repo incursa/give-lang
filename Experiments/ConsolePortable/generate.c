@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // Generate the shared range table once, never during a normal build.
 // Input is the Unicode 17.0 database in ICU 78. See Unicode-LICENSE.txt.
 #include <unicode/uchar.h>

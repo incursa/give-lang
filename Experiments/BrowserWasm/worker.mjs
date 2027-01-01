@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 import {checkProgramTransfer, checkSource, CompilerRefusal} from "./contract.mjs";
 import {execute, UnsupportedEntry} from "./image.mjs";
 import {loadCompiler} from "./bind.mjs";

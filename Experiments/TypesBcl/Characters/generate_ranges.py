@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Print the Give character ranges, or compare them with the checked-in table."""
 import argparse
 from pathlib import Path

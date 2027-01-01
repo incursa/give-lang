@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Differential checks for the standalone division study. Run from a checkout."""
 from itertools import combinations, product
 import json

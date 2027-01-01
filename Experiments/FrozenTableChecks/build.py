@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Build a real checked table, independently reconstruct its approval and probe both runners."""
 import hashlib
 import json

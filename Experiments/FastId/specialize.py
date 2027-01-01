@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Measure the serialized FastId decoder before and after ordinary call specialization."""
 import argparse
 from base64 import b64decode, b64encode

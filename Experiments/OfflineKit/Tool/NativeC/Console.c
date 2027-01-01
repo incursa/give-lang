@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 /* Give Console program. Compile with a C11 compiler (Clang or GCC) on POSIX.
  * This translation unit contains all the code needed by the application.
  * Integer conversion, Unicode, and line endings follow Give.Console. */

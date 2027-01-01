@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // Run the C# wire fixture in the JS host. No kernel exports are needed.
 const assert = require("node:assert/strict");
 const fs = require("node:fs");

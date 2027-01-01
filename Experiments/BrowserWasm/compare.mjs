@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // Consume the unmodified WasmCompiler check driver's outputs. The driver
 // uses checked Give execution as its oracle for each row of cases.json.
 import assert from "node:assert/strict";

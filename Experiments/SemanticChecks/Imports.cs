@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // Generic iteration, an independent library caller and the constraints
 // that must survive a substitution. Each pin is reopened from its bytes.
 internal static class Imports

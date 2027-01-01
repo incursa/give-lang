@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Check kit and player notice inventories without requiring the Mac toolchain."""
 from contextlib import redirect_stdout
 from io import StringIO

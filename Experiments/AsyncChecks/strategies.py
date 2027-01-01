@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Bounded checks that the direct pair path keeps its admission boundary."""
 import json
 import sys

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """VS Code process task for a saved Give caller and its library (POSIX)."""
 from contextlib import contextmanager
 from hashlib import sha256

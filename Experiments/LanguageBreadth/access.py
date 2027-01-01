@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Exercise the same checkout from source, a sealed dependency and two model encodings."""
 import hashlib
 import json

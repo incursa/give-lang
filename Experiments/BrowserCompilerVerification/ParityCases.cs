@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // Reference answers belong to the caller. A # in a valid case marks the
 // only known refusal point on older compilers. Remove it before either run.
 internal static partial class Corpus

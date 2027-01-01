@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Exercise reviewed relinking before the request host consumes any input."""
 from hashlib import sha256
 import json

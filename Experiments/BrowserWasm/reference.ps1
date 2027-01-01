@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 # Compile only this test driver against an existing Release Library.
 [CmdletBinding()]
 param(

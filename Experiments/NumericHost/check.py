@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Build from a pinned library, test each deployment and its framing against an independent oracle."""
 import argparse
 from hashlib import sha256

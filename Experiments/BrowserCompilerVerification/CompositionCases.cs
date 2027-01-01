@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // Use the same helper from unrelated callers. An edit inside a generic
 // argument must not turn a dormant fault into an eager one.
 internal static partial class Corpus

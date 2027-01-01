@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // Keep the intermediate entry package outside the static browser directory.
 // Capture the compiler's stdout as bytes, including on Windows PowerShell.
 import {execFileSync} from 'node:child_process';

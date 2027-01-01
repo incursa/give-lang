@@ -1,4 +1,7 @@
 #!/bin/sh
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 set -eu
 here=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
 repo=$(cd "$here/../.." && pwd)

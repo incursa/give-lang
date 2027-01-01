@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // Use real builds as negative controls. No compiler source or mock adapter
 // is required. Leave the supplied artifacts untouched.
 import assert from "node:assert/strict";

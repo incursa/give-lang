@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // Run the three emitted artifacts against the same loopback price service.
 // The gates below use observed events. The timeout only catches a stall.
 import assert from "node:assert/strict";

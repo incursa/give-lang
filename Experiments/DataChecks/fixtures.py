@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Source fixtures and direct Python expectations. No emitted plan is used here."""
 
 import base64

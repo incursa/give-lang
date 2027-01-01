@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 /* Include the exact runtime emitted into a Console translation unit. */
 #include <assert.h>
 #include <stdlib.h>

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Check the library independently of Python's unbounded integer representation."""
 from base64 import b64encode
 from hashlib import sha256

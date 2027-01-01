@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // A few examples are generic libraries or callers requiring a library or
 // peer's headers. Use the compiler's own template environment for that pass.
 open System

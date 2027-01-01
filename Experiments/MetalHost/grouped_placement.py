@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Exercise grouped scheduling, extent changes, reuse and failed trials.
 
 Run after the Release MetalHost build. Use --cpu-only without a Metal bridge.

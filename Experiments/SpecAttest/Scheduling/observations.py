@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Independent expectations for the scheduling samples, using event order only."""
 
 from dataclasses import dataclass

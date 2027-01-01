@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 "use strict";
 // From the checkout after a Release build of Library. Keep generated plans
 // outside the sources. A failing run leaves them available for inspection.

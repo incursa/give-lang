@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Run with --cpu-only on a host without Metal. No device override in the product."""
 import base64
 import json

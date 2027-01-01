@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Reload specialized Give text ranges and challenge the ordered graph proof."""
 from pathlib import Path
 import sys

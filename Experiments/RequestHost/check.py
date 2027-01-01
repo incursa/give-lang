@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Exercise source packages, inspection and the long-lived host through their public CLIs."""
 import json
 from pathlib import Path

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Build one catalog per tier. Verify each route against the independent tariff oracle."""
 import argparse
 import hashlib

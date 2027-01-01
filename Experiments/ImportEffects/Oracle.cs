@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 namespace ImportEffects;
 
 // Physical devices in the fake world. The oracle never receives a manifest, review or plan.

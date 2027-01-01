@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Independent compact folds producer (--compact) and offline conversion checks."""
 from base64 import b64encode
 from hashlib import sha256

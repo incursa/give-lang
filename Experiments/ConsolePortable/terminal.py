@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Check the actual process profile under a pseudo-terminal and a pipe."""
 import select
 import os

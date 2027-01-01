@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Publish a compiled scalar or array CLI, staging beside the destination for atomic installation."""
 import argparse
 import json

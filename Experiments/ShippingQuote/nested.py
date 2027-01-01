@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Compare nested Give estimates with a second model producer and a demand oracle."""
 from itertools import product
 import json

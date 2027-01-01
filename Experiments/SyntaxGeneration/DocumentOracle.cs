@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // Independent expected occurrences. Nothing here reads the shape description
 // or infers trivia from the generated output.
 internal static partial class Oracle

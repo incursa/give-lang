@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Build a self-contained source kit for an installed .NET 10 SDK and test the extracted ZIP."""
 import base64
 import html

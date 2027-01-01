@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 namespace ImportEffects;
 
 internal readonly record struct Run(string Events, int Failures, int Breaches);

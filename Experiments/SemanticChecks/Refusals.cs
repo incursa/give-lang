@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // Mark the exact failing use with @...@. A syntax error cannot pass a
 // binding test, nor can a diagnostic on an adjacent use of the same name.
 internal static class Refusals

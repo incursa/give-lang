@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // Generic Preview 1 command runner for Node. No Give imports or setup.
 import {WASI} from "node:wasi";
 import {readFileSync} from "node:fs";

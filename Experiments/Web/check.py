@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Exercise relocated Give HTTP deployments using only loopback and offline builds."""
 import argparse
 from contextlib import contextmanager

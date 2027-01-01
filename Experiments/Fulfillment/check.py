@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Build Library, RequestHost and RecordRunner in Release. Run python3 -B check.py
 with optional --out NEW_DIRECTORY to keep the artifacts for give serve and give run-plan.
 For example, after creating a new directory named tmp/orders with --out tmp/orders,

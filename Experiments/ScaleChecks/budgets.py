@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Black-box admissions, public entry selection, deployment and retry checks."""
 import json
 from catalog import generator, ports, read_catalog

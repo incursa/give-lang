@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Build Library in Release, then run check.py [--out NEW_DIRECTORY].
 
 Compare the exact source and sealed Shipping library for both tariffs.

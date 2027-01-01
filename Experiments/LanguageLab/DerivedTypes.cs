@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 namespace LanguageLab;
 
 // Sources are resolved in the declaring namespace, even when the caller

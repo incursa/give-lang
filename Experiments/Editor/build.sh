@@ -1,4 +1,7 @@
 #!/bin/sh
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 set -eu
 cd "$(dirname "$0")"
 dotnet publish server -c Release -m:2 -o client/server --no-self-contained -p:UseAppHost=false

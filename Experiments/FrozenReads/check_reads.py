@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Rebuild raw-table identities and read results independently of the .NET storage layer."""
 import hashlib
 import json

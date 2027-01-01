@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Run from the checkout root after the four builds listed in Limits.md."""
 import hashlib
 import json

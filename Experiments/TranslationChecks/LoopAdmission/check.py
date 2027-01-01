@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Independent finite oracle for the warehouse caller in the scalar loop experiment."""
 import argparse
 from copy import deepcopy

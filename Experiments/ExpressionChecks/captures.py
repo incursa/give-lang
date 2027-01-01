@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Replay projected loop inputs through the public model and source contracts."""
 import importlib.util
 import json

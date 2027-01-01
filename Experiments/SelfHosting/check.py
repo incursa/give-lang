@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Build the Give frontend from source and from pins, then run the differential oracle."""
 import argparse
 import hashlib

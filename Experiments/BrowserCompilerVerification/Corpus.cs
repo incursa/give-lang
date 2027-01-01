@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // The answers here are fixed by the source contract. Neither compiler supplies them.
 internal sealed record Call(int[] Args, int Status, int Value);
 internal sealed record Sample(string Name, string Body, params Call[] Calls);

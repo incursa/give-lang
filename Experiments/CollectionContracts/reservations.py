@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Exercise a private generic helper from its sibling file and check the import boundary."""
 import argparse
 from hashlib import sha256

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Verify imported generic fields in concrete records and arrays of those records."""
 from hashlib import sha256
 import json

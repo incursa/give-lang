@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Run after building Library, ModelTool and RequestHost (as in check.sh)."""
 import json
 from pathlib import Path

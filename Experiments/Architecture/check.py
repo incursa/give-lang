@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Check evaluated .NET 10 Release dependencies and source ownership without restoring."""
 import copy
 import json

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Build a path service and replay an independently pinned Unix corpus offline."""
 from argparse import ArgumentParser
 from hashlib import sha256

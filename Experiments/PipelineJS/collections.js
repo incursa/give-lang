@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // GIVECOL1 data only. Load frozen.js first. The caller approves the table
 // pin, every ordered reference and the independent schema of each slot.
 (() => {

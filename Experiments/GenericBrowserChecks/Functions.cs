@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 internal static partial class Corpus
 {
     private static IEnumerable<Probe> Lambdas()

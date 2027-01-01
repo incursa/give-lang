@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Cross-check both fields and time the four assignments on the same Give record."""
 import base64
 import json

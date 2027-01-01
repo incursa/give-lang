@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Run from the repository root. Check real source, portable models, JS and bundles."""
 from pathlib import Path
 from tempfile import TemporaryDirectory

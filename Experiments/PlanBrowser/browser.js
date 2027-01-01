@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // Load ../Text/browser.js first. Use matching compiler-generated JSON and Wasm.
 (() => {
     "use strict";

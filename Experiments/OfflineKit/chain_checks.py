@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """A Console caller imports pricing, which in turn imports sheet layout."""
 from hashlib import sha256
 import json

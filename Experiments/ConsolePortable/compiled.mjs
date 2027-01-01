@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // Run after Release builds of Library and RecordRunner. Every target reopens
 // the same entry package. No source or checked runner ships in the Wasm folder.
 import assert from "node:assert/strict";

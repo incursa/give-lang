@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // Node and .NET 10 build the test artifacts. Only WebAssembly evaluates the slots.
 "use strict";
 const assert = require("node:assert/strict");

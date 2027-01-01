@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // Compile the library declarations as Give source in the single-file playground.
 // Module imports and qualified namespaces are exercised by the package checks.
 import assert from "node:assert/strict";

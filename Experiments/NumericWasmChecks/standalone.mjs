@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 import assert from "node:assert/strict";
 import {execFileSync, spawnSync} from "node:child_process";
 import {readFileSync} from "node:fs";

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Contextual primitive spellings in value bindings, including old bundle controls."""
 import importlib.util
 import json

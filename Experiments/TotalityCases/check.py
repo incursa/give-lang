@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Bounded acceptance cases for Give's checked and prepared entry runners."""
 from base64 import b64encode
 import json

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Build Library, RequestHost and RecordRunner in Release before running this check."""
 from hashlib import sha256
 import json

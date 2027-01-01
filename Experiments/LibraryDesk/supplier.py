@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Verify the same pure stock library and local supplier with one bin and a two-bin order."""
 
 from base64 import b64encode

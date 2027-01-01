@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 # Additional groups for encoding_check.ps1. Each library uses only its
 # small source set, even when the wider binary and text modules are absent.
 function Add-WindowCases {

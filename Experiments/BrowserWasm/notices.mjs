@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // Packaging inputs only. These files never enter the compiler or the program it emits.
 import {lstatSync, readFileSync, writeFileSync} from "node:fs";
 import {join} from "node:path";

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Verify that C# callers cannot return, capture, mutate or box borrowed bytes."""
 from pathlib import Path
 import subprocess

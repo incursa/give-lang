@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Compare eager staging and demand-driven graph transfers in paired rounds."""
 import base64
 import json

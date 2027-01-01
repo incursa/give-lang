@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // Check both artifact profiles against the driver's original point, with
 // optional independent editor diagnostics from the matching checkout.
 import assert from "node:assert/strict";

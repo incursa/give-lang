@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Exercise only public commands for creation through repeatable delivery."""
 from pathlib import Path
 import hashlib

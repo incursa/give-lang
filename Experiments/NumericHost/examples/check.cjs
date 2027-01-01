@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // Independent typed execution. Invalid wire rows are rejected by the CSV hosts
 // before an invocation and do not become typed requests here.
 "use strict";

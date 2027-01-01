@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Run a real calendar client through the CLI, independent JS and retained service."""
 import hashlib
 import json

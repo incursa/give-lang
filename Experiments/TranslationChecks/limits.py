@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Focused translation replay for LimitChecks, using prebuilt Release tools."""
 from pathlib import Path
 from tempfile import TemporaryDirectory

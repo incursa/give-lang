@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Check inferred Give predicates against an independent JS model on the FastId Digit root.
 
 Requires Python 3, .NET 10 and Node. Run with --evidence pointing to a new directory.

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 #if BROWSER_WASM
 using System.Text.Json;
 using Monad.Compiler;

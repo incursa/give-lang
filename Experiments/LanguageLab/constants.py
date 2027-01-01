@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Closed generic constant trials. Run with python3 -B Experiments/LanguageLab/constants.py."""
 import json
 from pathlib import Path

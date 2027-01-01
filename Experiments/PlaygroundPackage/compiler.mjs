@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 function isInt(n) {
     return Number.isInteger(n) && n === (n | 0);
 }

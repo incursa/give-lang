@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs/promises');

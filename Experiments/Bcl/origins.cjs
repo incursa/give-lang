@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // Run after dotnet build Experiments/Bcl -c Release. Tests use only disposable output paths.
 const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');

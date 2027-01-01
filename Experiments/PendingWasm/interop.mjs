@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // Exercise the real driver and grants with three independently compiled entries.
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";

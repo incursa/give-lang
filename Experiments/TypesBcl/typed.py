@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Check typed words, canonical formatting and two separately pinned libraries."""
 
 from hashlib import sha256

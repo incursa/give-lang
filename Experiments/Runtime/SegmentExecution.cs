@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 namespace Monad.Runtime;
 
 /// <summary>A synchronous versioned provider. The visitor borrows the slice

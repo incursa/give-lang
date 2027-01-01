@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Run the isolated proposal against the unchanged compiler, codec and checked hosts."""
 from itertools import permutations, product
 import json

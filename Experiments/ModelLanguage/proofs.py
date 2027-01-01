@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Compare Give and independent JS-authored theorems. Run python3 -B Experiments/ModelLanguage/proofs.py [NEW_DIRECTORY]."""
 import argparse
 from base64 import b64decode

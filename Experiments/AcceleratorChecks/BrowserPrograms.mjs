@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // Each successful edit runs on one instance. A trap must leave the next
 // invocation usable. Refusals identify a token in the original UTF-16 text.
 const min = -2147483648;

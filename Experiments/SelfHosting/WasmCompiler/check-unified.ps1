@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 # Run after the shared and StandardLibrary standalone checks. Require the same
 # compiler and adapters before using the shared image for both larger corpora.
 [CmdletBinding()]

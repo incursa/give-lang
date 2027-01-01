@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // Same tests in Node and an offline browser page. Gates create happens-before
 // assertions without using elapsed time to infer whether providers overlap.
 (() => {

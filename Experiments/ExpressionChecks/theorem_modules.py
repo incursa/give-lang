@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Run from repo root after building Experiments/Library in Release mode."""
 import json
 from pathlib import Path

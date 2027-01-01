@@ -1,4 +1,7 @@
 #!/bin/sh
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 # Offline managed and Wasm gates. Native AOT and desktop tests are separate.
 set -eu
 cd "$(dirname "$0")/../.."

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // Shared by the browser probe and the refusal tests. No host or compiler imports.
 export const identity = 'int main(int n) { return n; }\n';
 export const edited = 'int main(int n) { return n * 3 + 7; }\n';

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Replay FastId through a fixed-size collection written in Give."""
 import argparse
 import json

@@ -1,4 +1,7 @@
 #!/bin/sh
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 set -eu
 cd "$(dirname "$0")"
 : "${PLATFORM_HEALTH:?Set PLATFORM_HEALTH to the absolute path of Incursa.Platform.Health.dll}"

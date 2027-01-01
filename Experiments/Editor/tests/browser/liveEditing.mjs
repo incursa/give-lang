@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 import {watchDiagnostics} from './compilerDiagnostics.mjs';
 
 // Use one URL for every edit. The worker must compile the supplied source.

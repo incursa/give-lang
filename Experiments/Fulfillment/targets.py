@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Run the same CSV requests on the checked, JIT and Node/Wasm quote hosts.
 
 Build Library and NumericHost in Release, then pass --plans the directory from

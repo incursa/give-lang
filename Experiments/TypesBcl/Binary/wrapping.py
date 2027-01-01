@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Compare ordinary wrapping functions with Python integers and optionally a Metal device."""
 import argparse
 from hashlib import sha256

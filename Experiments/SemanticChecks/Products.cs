@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // S03 / FE08. Read the live slot of a unary or binary product. A constant
 // in the other slot makes accidental argument swaps visible.
 internal static class Products

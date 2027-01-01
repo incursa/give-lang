@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Independent profile 17 bytes and offline conversion checks for retained lengths."""
 import json
 from pathlib import Path

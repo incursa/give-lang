@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Exercise a closed build through Give, entry hosting and both model encodings."""
 from hashlib import sha256
 from importlib.util import module_from_spec, spec_from_file_location

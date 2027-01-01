@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Author map documents with Python alone. Build and run only the standalone reader."""
 import argparse
 import json

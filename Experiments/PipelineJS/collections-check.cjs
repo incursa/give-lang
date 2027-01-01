@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 "use strict";
 // node Experiments/PipelineJS/collections-check.cjs [directory-of-dotnet-frames]
 const assert = require("node:assert/strict");

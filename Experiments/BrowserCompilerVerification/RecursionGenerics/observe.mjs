@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // This function runs unchanged in Node and inside each offline worker.
 // The only test data the compiler sees is original source text.
 export function observe(compile, trials) {

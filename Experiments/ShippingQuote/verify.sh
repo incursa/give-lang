@@ -1,4 +1,7 @@
 #!/bin/sh
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 # Offline replay. The real editor exercises are separate.
 set -eu
 cd "$(dirname "$0")/../.."

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 namespace Monad.Computation;
 
 /// <summary>Integer semantics shared by closed-bound folding and execution.

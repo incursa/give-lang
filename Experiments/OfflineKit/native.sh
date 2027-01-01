@@ -1,4 +1,7 @@
 #!/bin/sh
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 # Invoked by the optional launcher.
 set -eu
 here=$(CDPATH= cd -P "$(dirname "$0")" && pwd -P)

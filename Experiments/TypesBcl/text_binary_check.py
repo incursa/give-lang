@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Run with python3 -B after building Library and RequestHost in Release."""
 from base64 import b64encode
 from bisect import bisect_right

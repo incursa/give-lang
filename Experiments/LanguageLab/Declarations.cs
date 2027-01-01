@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 namespace LanguageLab;
 
 // A single invariant parameter is sufficient to compare a concrete record,

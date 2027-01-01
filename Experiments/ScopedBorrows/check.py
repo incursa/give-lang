@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Cross the public model and service boundaries without enabling any trial grammar there."""
 import base64
 import json

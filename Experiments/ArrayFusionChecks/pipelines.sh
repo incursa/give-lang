@@ -1,4 +1,7 @@
 #!/bin/sh
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 # Run inside check.sh's scratch directory with its compiled library.
 set -eu
 here=$(CDPATH= cd -- "$(dirname "$0")" && pwd)

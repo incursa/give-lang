@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // Hand-built, engine-valid modules isolate the Console ABI from the compiler.
 import assert from "node:assert/strict";
 import {bind} from "./GiveConsole.mjs";

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Literal outcomes for small apps. None in reads denotes an injected failure."""
 
 from dataclasses import dataclass

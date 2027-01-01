@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Exercise the public application linker and reader with real libraries and pinned bodies."""
 from pathlib import Path
 from tempfile import TemporaryDirectory

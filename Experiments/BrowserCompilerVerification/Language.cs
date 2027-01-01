@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // A valid example with no marker must emit a program. A single '#' names
 // the only allowed subset refusal. Once the compiler accepts that source,
 // every call goes through the same independent execution checks as the core.

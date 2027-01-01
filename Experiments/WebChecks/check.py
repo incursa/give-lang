@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Exercise compiled MonadSharp programs over real, ephemeral Kestrel listeners."""
 
 import http.client

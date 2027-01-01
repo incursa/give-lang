@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Compare indexed and single-pass FastId decoders on the same C# and service cases."""
 import argparse
 from base64 import b64encode

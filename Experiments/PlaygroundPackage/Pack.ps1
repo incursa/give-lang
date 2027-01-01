@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 # Build an import-free numeric example for the playground's prebuilt backend.
 [CmdletBinding()]
 param(

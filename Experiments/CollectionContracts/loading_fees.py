@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Compare the same Give pricing logic with build-time and runtime table creation."""
 import argparse
 import json

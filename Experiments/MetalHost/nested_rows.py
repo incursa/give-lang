@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Check typed row paths from Give through optional Metal. Run after a Release MetalHost build."""
 from pathlib import Path
 import hashlib

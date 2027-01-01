@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Compare imported constants with live temperature conversions.
 
 After building Library and RecordRunner, run python3 -IB Experiments/LanguageChecks/thermal_build.py

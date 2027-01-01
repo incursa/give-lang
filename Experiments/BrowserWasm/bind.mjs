@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 import {checkSource, emitted} from "./contract.mjs";
 import {compilerImage, compilerLimit, programModule, standaloneModule} from "./image.mjs";
 

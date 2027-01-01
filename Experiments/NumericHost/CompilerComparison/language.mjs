@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // Each program has a hand-computed outcome. The reference frontend also
 // checks the original source independently of the Give-written compiler.
 export function addLanguageCases(requests, {tailCalls, nestedRecords}) {

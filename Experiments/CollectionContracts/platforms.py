@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Exercise a generic station directory with a fixed, ordinal string key."""
 from hashlib import sha256
 import json

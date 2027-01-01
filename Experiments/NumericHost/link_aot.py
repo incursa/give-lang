@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Shared SDK publishing environment for CIL and Native AOT."""
 from hashlib import sha256
 import json

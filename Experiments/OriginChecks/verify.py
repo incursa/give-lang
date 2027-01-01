@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Build an isolated BCL and check the compiled Apps debugger's source snapshots."""
 
 import hashlib

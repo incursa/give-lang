@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 "use strict";
 // Build only the test images. Run the actual offline templates over file URLs.
 const assert = require("node:assert/strict");

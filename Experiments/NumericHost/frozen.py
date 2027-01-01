@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Check the numeric host from a frozen reader, with independent values and failures."""
 import argparse
 from hashlib import sha256

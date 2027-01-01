@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Verify source-profile replay and proof admission on executable paths."""
 import json
 from pathlib import Path

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // Read only the observed prefix. An int predicate fits in the preview exactly.
 // A missing predicate never implies a false branch.
 function evidence(nodes, history, result) {

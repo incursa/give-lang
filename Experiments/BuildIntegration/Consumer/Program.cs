@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 using Freight;
 
 // The application owns the provider. Its local table keeps this sample offline.

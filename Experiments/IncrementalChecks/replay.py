@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Optional cross-check of logical action events and bytes with the Ninja workload's oracle."""
 
 import json

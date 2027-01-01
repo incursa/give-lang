@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Exercise unsaved edits through the actual sequential Give language server."""
 import json
 import subprocess

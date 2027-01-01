@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // node Experiments/Data/browser-test.cjs [--browser]
 // --browser also checks the generated applications offline in Chromium (Playwright).
 "use strict";

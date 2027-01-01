@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Measure worker ceilings and whole-process CPU use on the same full input."""
 import csv
 import os

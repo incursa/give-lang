@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Compare the Give character library to an independent Unicode category check."""
 import json
 from pathlib import Path

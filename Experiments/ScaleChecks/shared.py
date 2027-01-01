@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Exercise one pinned dependency across tariff regions. A group pass never counts as a whole pass."""
 import argparse
 from collections import Counter

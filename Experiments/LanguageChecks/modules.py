@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Black-box module export, consumer binding and pin checks using the Release CLI."""
 
 import hashlib

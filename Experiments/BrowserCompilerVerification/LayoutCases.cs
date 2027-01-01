@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // Keep the source of the closed record layout visible. The reference can
 // use an explicit type, a typed local or a later declaration of B<int>.
 internal static partial class Corpus

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // Host for compiler-generated text modules. No DOM, network or Node dependencies.
 (() => {
     "use strict";

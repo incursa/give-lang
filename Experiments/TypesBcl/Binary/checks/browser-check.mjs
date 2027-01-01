@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // Exercise the same JavaScript adapter and import-free programs used by the page.
 import assert from "node:assert/strict";
 import {spawnSync} from "node:child_process";

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Library advice must be invisible to compilation, portable encodings and hosts."""
 import json
 from pathlib import Path

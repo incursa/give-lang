@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Check inference on the real FastId alphabet. Build Library and RequestHost in Release."""
 from hashlib import sha256
 import json

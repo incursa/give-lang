@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 # Assemble with WABT 1.0.39 and pass the resulting module as -Image.
 param([Parameter(Mandatory)][string]$Image)
 $ErrorActionPreference = 'Stop'

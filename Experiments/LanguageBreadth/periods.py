@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Check one immutable update in a linked CLI, retained service, model and JavaScript."""
 import hashlib
 from itertools import product

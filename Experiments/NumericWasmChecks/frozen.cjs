@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 "use strict";
 // Run from the checkout root: node Experiments/NumericWasmChecks/frozen.cjs NEW_DIRECTORY
 const assert = require("node:assert/strict");

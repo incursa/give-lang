@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 internal static partial class Corpus
 {
     // Mark the reference token with # and the historical subset token with ^.

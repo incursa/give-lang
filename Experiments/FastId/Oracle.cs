@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // Built in a temporary directory against the unmodified Incursa.Types sources.
 global using System.Diagnostics.CodeAnalysis;
 global using System.Text.Json.Serialization;

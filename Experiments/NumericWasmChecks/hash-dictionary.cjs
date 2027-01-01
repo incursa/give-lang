@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 "use strict";
 // From the checkout root run node Experiments/NumericWasmChecks/hash-dictionary.cjs NEW_DIRECTORY
 // The companion frozen-dictionary.cjs owns the dense and unindexed controls.

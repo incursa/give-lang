@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Release controls for pre-selection source bundles and transform consumers."""
 from hashlib import sha256
 import json

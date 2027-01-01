@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Run each published Console fixture with only its executable in the folder."""
 from pathlib import Path
 import os

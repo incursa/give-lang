@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // An implicit result or option can cross a private helper boundary. Check
 // public visibility and generic substitution separately, with scalar controls.
 internal static partial class Corpus

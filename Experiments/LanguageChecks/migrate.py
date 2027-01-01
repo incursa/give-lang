@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Compare one legacy Give project snapshot against v3 without changing the checkout."""
 import argparse
 import hashlib

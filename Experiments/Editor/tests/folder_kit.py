@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Relocate the kit, exercise the real launcher and simulate only the folder picker and Code UI."""
 import argparse
 from hashlib import sha256

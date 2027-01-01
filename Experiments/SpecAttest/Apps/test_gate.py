@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Handwritten observations and counterexamples, independent of Apps.dll."""
 
 import io

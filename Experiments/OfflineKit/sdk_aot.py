@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Publish the same CIL selected by the developer, using the installed SDK."""
 import hashlib
 import json

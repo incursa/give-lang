@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // Only load the matching runtime and images from a trusted build.
 import {readFileSync} from "node:fs";
 import {resolve} from "node:path";

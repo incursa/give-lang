@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // This adapter is specific to the trusted, closed compiler package produced
 // by Check.cs. It never accepts a plan or a host binding from the editor.
 export function createCompiler(packageData, digit, integers) {

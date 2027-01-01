@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Exercise the current preview, both execution controls and the independent trial."""
 from copy import deepcopy
 from hashlib import sha256

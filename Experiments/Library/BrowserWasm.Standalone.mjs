@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // The caller supplies a trusted compiler produced by EmitStandalone.
 // This adapter only transfers input and output. The compiler has no imports.
 export function createStandaloneCompiler(module) {

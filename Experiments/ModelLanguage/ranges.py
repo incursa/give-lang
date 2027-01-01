@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Independent text-range wire fixture and offline GML conversion checks."""
 import json
 from pathlib import Path

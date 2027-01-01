@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Exercise the publisher with a fake dotnet and no host library lookups."""
 from contextlib import redirect_stderr, redirect_stdout
 from hashlib import sha256

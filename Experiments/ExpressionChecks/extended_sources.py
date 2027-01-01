@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Check source-bearing versions and independent legacy foreach replay."""
 from importlib.util import module_from_spec, spec_from_file_location
 import json

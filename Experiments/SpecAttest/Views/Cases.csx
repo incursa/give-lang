@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // null means a well-formed program with a binding error. Literal expected results
 // keep these decisions independent of the compiler's own type comparison logic.
 internal sealed record Probe(int Rule, string Name, string Source, int? Result)

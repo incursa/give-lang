@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 namespace Monad;
 
 /// <summary>One canonical, fully drained observation for a source program and fault set.</summary>

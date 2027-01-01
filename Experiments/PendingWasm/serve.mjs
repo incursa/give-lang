@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 import {createServer} from "node:http";
 import {readFileSync} from "node:fs";
 import {pathToFileURL} from "node:url";

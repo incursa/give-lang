@@ -1,4 +1,7 @@
 #!/bin/sh
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 # From any working directory. All hooks run in the fake in-process host.
 set -eu
 cd "$(dirname "$0")/../.."

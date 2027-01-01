@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 // Run against the generated app packages, independently of the CIL scheduler.
 "use strict";
 const assert = require("node:assert/strict");

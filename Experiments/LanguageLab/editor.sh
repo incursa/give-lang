@@ -1,4 +1,7 @@
 #!/bin/sh
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 # A disposable development host. Keep the socket path short in deep archives.
 set -eu
 cd "$(dirname "$0")"

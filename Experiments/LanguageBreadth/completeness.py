@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Run with python3 Experiments/LanguageBreadth/completeness.py and the .NET 10 SDK.
 
 Exercise Give v3 source via the package and serve commands. Numbers on the wire

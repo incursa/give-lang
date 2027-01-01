@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 'use strict';
 // Exercise the bidirectional protocol directly. Hold the first refresh reply
 // while the server handles edits and fresh full requests on unchanged siblings.

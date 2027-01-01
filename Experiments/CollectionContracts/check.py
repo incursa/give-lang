@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Samuel McAravey
+# SPDX-License-Identifier: Apache-2.0
+
 """Run the two concrete Give traversals with exact and one-short visit budgets."""
 from collections import defaultdict
 import json

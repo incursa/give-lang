@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Samuel McAravey
+// SPDX-License-Identifier: Apache-2.0
+
 internal sealed partial class Checks
 {
     private const string Identity = "\n\nprivate T Id<T>(T x) { return x; }";
